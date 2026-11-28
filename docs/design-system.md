@@ -32,7 +32,8 @@ The application's screens are in `components/`, built from the flow prototype wi
 | `--subtle` | `#f1f2f4` | The quiet button, the preview stage, hover fills, disabled fills. |
 | `--border` | `rgb(29 31 39 / 0.08)` | The one outline: fields, chips, the user's bubble, round and pill buttons, the composer. |
 | `--page-dim` | `#eef0f3` | Room background while an exam runs inside the conversation. |
-| `--scrim` | `rgb(29 31 39 / 0.32)` | Behind a dialog or the drawer. |
+| `--scrim` | `rgb(29 31 39 / 0.32)` | Behind a dialog. |
+| `--scrim-blur` | `8px` | Blur of the screen behind a centered modal, such as the notebook. |
 | `--primary` | `var(--ink)` | Fill of the main button. Inside a `data-pupil` scope it is the pupil colour. |
 | `--on-primary` | `#fff` | Text on `--primary`. |
 | `--success` | `#1f6e43` | A right answer: its progress step and its verdict. |
@@ -70,7 +71,7 @@ Rules:
 | `--section-doubts` | `#ffcc40` | Questions failed in the last exam. |
 | `--section-exam` | `#5fd3a0` | The last exam. |
 
-These are the colours of the four tabs on the character, and they are the same for every pupil. In the interface they appear only as an 8px marker next to a section's name in the notebook drawer. The name carries the meaning; the marker links it to the tab. The character should read these four values from the token file, so the two cannot drift apart.
+These are the colours of the four tabs on the character, and they are the same for every pupil. In the interface they appear only as a detail of each notebook panel (its top edge) and as the 8px marker of the noted chip. The name carries the meaning; the marker links it to the tab. The character should read these four values from the token file, so the two cannot drift apart.
 
 On the character, each tab has a thin edge in a darker shade of its own colour. Without it a tab can be lost on a cover of the same colour family: measured contrast between cover and tab is 1.1 for yellow and doubts, 1.3 for cyan and facts, and 1.8 for purple and guesses. Changing the cover colours would not solve it, because four of the six share a hue with some tab. Lighter tab colours were tried and rejected: they fade on the yellow cover (1.0 to 1.3) and as markers on a white surface (1.2 to 1.6). The edge belongs to the character and is not a token; it is derived from the tab's colour, as the cover's pressed details are derived from the cover.
 
@@ -176,10 +177,10 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 | Chip | A suggestion that fills a field. | Hover, pressed, focus. |
 | Colour swatch | Picks the cover colour. A button with `aria-pressed`, named by its colour. | Default, selected (an ink ring), focus. |
 | Shelf | A row of slots on a board, with a two-line label under each. | Slot with a notebook (rises 4px on hover), empty slot (dashed), empty shelf (title, one line, action). |
-| Overlay | A surface above the screen: a dialog (create a pupil) or a drawer (the notebook). | Closed, open. Uses the native `dialog` element. |
+| Overlay | A surface above the screen, always the native `dialog` element: the create dialog, and the notebook as a centered modal over the blurred room. | Closed, open. Closes with its X, Esc and a click outside. |
 | Conversation | The pupil's speech as plain text, the user's bubble, and the chip that says a fact was noted. | Speech, bubble, note chip. |
 | Composer | The field for teaching, with the send button inside. | Empty (send disabled), one line, several lines. It grows upward and the button stays on the last line. |
-| Notebook | Inside the drawer: a section heading with its marker, numbered entries, the source line of a guess. | Section with entries, empty section. |
+| Notebook | A centered modal: a still of the pupil, the title and counts, position marks, and one panel per section side by side, the next one cut at the edge. Each panel has its section colour on its top edge and a list with the number in a narrow column. | Panel in focus, neighbour, empty section. On a phone one panel fills the width and the marks and dragging change it. |
 | Exam | Six progress steps, a verdict, the score. | Step: pending, now, right, wrong. Verdict: right, wrong. |
 | Notice | Something went wrong and the user can act on it. | Error. |
 

@@ -84,6 +84,15 @@
   text-align: left;
 }
 
+.log {
+  --fade: var(--space-7);
+  padding-top: var(--fade);
+}
+
+.log[data-scrolled] {
+  mask-image: linear-gradient(to bottom, transparent, black var(--fade));
+}
+
 .log[hidden] {
   display: none;
 }

@@ -10,6 +10,8 @@
   /* Room background while an exam runs inside the conversation. */
   --page-dim: #eef0f3;
   --scrim: rgb(29 31 39 / 0.32);
+  /* Blur of the screen behind a centered modal. */
+  --scrim-blur: 8px;
 
   --primary: var(--ink);
   --on-primary: #fff;

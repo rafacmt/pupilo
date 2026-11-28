@@ -19,7 +19,7 @@ import { ResultCard } from '../exam/ResultCard'
 import { StepTrail } from '../exam/StepTrail'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
-import { NotebookDrawer } from './NotebookDrawer'
+import { Notebook } from './Notebook'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
 import { askOne, QUESTIONS, useExam } from './useExam'
@@ -74,6 +74,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [folded, setFolded] = useState(false)
   const [explained, setExplained] = useState<number | undefined>(undefined)
   const [query, setQuery] = useState<string | undefined>(undefined)
+  const [scrolled, setScrolled] = useState(false)
   const character = useRef<PupilHandle>(null)
   const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)
   const log = useRef<HTMLDivElement>(null)
@@ -301,7 +302,14 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         )}
       </div>
 
-      <div className={styles.log} ref={log} aria-live="polite" hidden={welcome && !failed}>
+      <div
+        className={styles.log}
+        ref={log}
+        aria-live="polite"
+        hidden={welcome && !failed}
+        data-scrolled={scrolled || undefined}
+        onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
+      >
         <p className={styles.pupil}>{greeting(pupil).join(' ')}</p>
         {pupil.chat.map((m, i) =>
           m.from === 'question' ? (
@@ -442,7 +450,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       </p>
 
       {reading && (
-        <NotebookDrawer
+        <Notebook
           pupil={pupil}
           fresh={fresh}
           close={() => setReading(false)}
