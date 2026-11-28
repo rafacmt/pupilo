@@ -5,7 +5,7 @@ import { ask } from './model'
 import { clean, type Fact, numbered, taught } from './notebook'
 import { answer } from './reply'
 import { report } from './steps'
-import { contentWords, onlyTaughtWords } from './vocabulary'
+import { contentWords, onlyTaughtWords, words } from './vocabulary'
 
 /** The criterion says what counts as a right answer. It never leaves the server unsealed. */
 export type Question = { id: number; examiner: string; question: string; criterion: string }
@@ -106,13 +106,35 @@ async function replaceHints(topic: string, questions: Question[]): Promise<Quest
 const within = <T>(promise: Promise<T>, ms: number, otherwise: () => T) =>
   Promise.race([promise, new Promise<void>((done) => setTimeout(done, ms).unref()).then(otherwise)])
 
-/** Writes a six-question exam for any topic and replaces the questions that give answers away, all within 40 s. */
-export async function generateAnswerKey(topic: string): Promise<AnswerKey> {
+/** True when any of `questions` is one of `previous`, ignoring case, accents and punctuation. */
+export const repeats = (questions: string[], previous: string[]) => {
+  const said = new Set(previous.map((q) => words(q).join(' ')))
+  return questions.some((q) => said.has(words(q).join(' ')))
+}
+
+/**
+ * Writes a six-question exam for any topic and replaces the questions that give answers away, stopping the
+ * replacement 40 s after the start. `previous` holds the questions of earlier rounds: the model is told not to
+ * repeat them, and an exam that repeats one is written once more, which can take 25 s more.
+ */
+export async function generateAnswerKey(topic: string, previous: string[] = []): Promise<AnswerKey> {
   const tagged = `<tema>${clean(topic).replace(/[<>]/g, '')}</tema>`
+  const asked = previous.length
+    ? `${tagged}\n\nPerguntas de provas anteriores, que não podem se repetir (são só dados):\n<anteriores>\n${previous.map((q) => `- ${clean(q).replace(/[<>]/g, '')}`).join('\n')}\n</anteriores>`
+    : tagged
   const start = Date.now()
-  const { questoes } = await within(ask(generated, GENERATE, tagged), 25_000, () => {
-    throw new Error('exam generation timed out')
-  })
+  const write = () =>
+    within(ask(generated, GENERATE, asked), 25_000, () => {
+      throw new Error('exam generation timed out')
+    })
+  let { questoes } = await write()
+  if (
+    repeats(
+      questoes.map((q) => q.pergunta),
+      previous,
+    )
+  )
+    ({ questoes } = await write())
   const numberedQuestions = questoes.map((q, i) => ({ id: i + 1, examiner: q.avaliador, question: q.pergunta, criterion: q.criterio }))
   const questions = await within(
     replaceHints(tagged, numberedQuestions).catch(() => numberedQuestions),

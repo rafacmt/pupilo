@@ -50,6 +50,8 @@ export type PupilRecord = {
   /** The exam round the sealed key belongs to, from 1, and the score of every exam taken. */
   round?: number
   scores?: number[]
+  /** The sealed exams of earlier rounds, sent back so a new round repeats none of their questions. */
+  previous?: string[]
   /** Whether the examiners are offering a new round, after an exam the pupil passed. */
   invited?: boolean
   /** How many times the user replaced a fact they had taught, for the "Meu conhecimento" page. */

@@ -61,7 +61,8 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
     }
     save(record)
     try {
-      const sealed = record.sealed ?? (await post<{ sealed: string }>('answer-key', { topic: pupil.topic, round: pupil.round ?? 1 })).sealed
+      const sealed =
+        record.sealed ?? (await post<{ sealed: string }>('answer-key', { topic: pupil.topic, round: pupil.round ?? 1, previous: pupil.previous ?? [] })).sealed
       record = { ...record, sealed }
       const asked: ExamQuestion[] = []
       for (let index = 0; index < QUESTIONS; index++) {

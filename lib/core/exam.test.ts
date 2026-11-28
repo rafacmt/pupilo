@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { answerOne, candidatesFor, doubt, findHints, isMalformed, type Question, takeExam } from './exam'
+import { answerOne, candidatesFor, doubt, findHints, generateAnswerKey, isMalformed, type Question, repeats, takeExam } from './exam'
 import { DONT_KNOW } from './lines'
 import { ask } from './model'
 
@@ -16,6 +16,35 @@ describe('isMalformed', () => {
     ['Por que a Lua brilha? Explique.', true],
     ['Explique a Lua.', true],
   ])('%s -> %s', (q, expected) => expect(isMalformed(q)).toBe(expected))
+})
+
+describe('repeats', () => {
+  it('finds a question asked before, ignoring case, accents and punctuation', () => {
+    expect(repeats(['Por que a Lua brilha?'], ['por que a lua BRILHA'])).toBe(true)
+    expect(repeats(['Por que a Lua brilha à noite?'], ['Por que a Lua brilha?'])).toBe(false)
+  })
+})
+
+describe('generateAnswerKey', () => {
+  const exam = (pergunta: string) => ({
+    questoes: Array.from({ length: 6 }, (_, i) => ({ avaliador: 'Seu Porquê', pergunta: i ? `Pergunta ${i}?` : pergunta, criterio: 'c' })),
+  })
+  const noHints = () => model.mockImplementation(async (_, system) => (String(system).includes('aluno esperto') ? { resposta: null } : { nota: 'errado' }))
+
+  it('tells the model which questions came before, as data, and writes once more when one repeats', async () => {
+    noHints()
+    model.mockResolvedValueOnce(exam('Por que a Lua brilha?')).mockResolvedValueOnce(exam('Por que a Lua muda de forma?'))
+    const key = await generateAnswerKey('Lua', ['Por que a Lua brilha?'])
+    expect(model.mock.calls[0][2]).toContain('<anteriores>\n- Por que a Lua brilha?\n</anteriores>')
+    expect(key.questions[0].question).toBe('Por que a Lua muda de forma?')
+  })
+
+  it('writes once when nothing repeats', async () => {
+    noHints()
+    model.mockResolvedValueOnce(exam('Por que a Lua muda de forma?'))
+    await generateAnswerKey('Lua', ['Por que a Lua brilha?'])
+    expect(model.mock.calls.filter((c) => String(c[1]).startsWith('Você monta'))).toHaveLength(1)
+  })
 })
 
 describe('takeExam', () => {

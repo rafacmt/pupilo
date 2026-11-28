@@ -25,5 +25,20 @@ it('uses the hand-written exam in the first round', async () => {
 
 it('writes a new exam from the second round on', async () => {
   await POST(post({ topic: 'Fases da Lua', round: 2 }))
-  expect(generated).toHaveBeenCalledWith('Fases da Lua')
+  expect(generated).toHaveBeenCalledWith('Fases da Lua', [])
+})
+
+it('keeps the questions of earlier rounds out of a new exam and sends nothing of them back', async () => {
+  const first = (await (await POST(post({ topic: 'Fases da Lua' }))).json()).sealed
+  const asked = unseal<AnswerKey>(first, secret).questions.map((q) => q.question)
+  const response = await POST(post({ topic: 'Fases da Lua', round: 2, previous: [first] }))
+  expect(generated).toHaveBeenCalledWith('Fases da Lua', asked)
+  expect(Object.keys(await response.clone().json())).toEqual(['sealed'])
+  expect(first.length).toBeLessThan(20_000)
+})
+
+it('refuses an earlier exam that was not sealed here, without saying why', async () => {
+  const response = await POST(post({ topic: 'Fases da Lua', round: 2, previous: ['forged'] }))
+  expect(response.status).toBe(500)
+  expect(generated).not.toHaveBeenCalled()
 })

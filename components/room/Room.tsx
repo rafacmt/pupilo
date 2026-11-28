@@ -427,7 +427,19 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             <button type="button" className="quiet" onClick={() => save({ ...pupil, invited: false })}>
               Agora não
             </button>
-            <button type="button" className="primary" onClick={() => testPupil({ ...pupil, invited: false, sealed: null, round: (pupil.round ?? 1) + 1 })}>
+            <button
+              type="button"
+              className="primary"
+              onClick={() =>
+                testPupil({
+                  ...pupil,
+                  invited: false,
+                  sealed: null,
+                  previous: [...(pupil.previous ?? []), ...(pupil.sealed ? [pupil.sealed] : [])],
+                  round: (pupil.round ?? 1) + 1,
+                })
+              }
+            >
               Fazer a rodada nova
             </button>
           </div>
