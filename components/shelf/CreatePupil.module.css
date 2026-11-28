@@ -36,7 +36,7 @@
 }
 
 .preview {
-  height: 196px;
+  height: 168px;
   border-radius: var(--radius-md);
   background: var(--subtle);
 }
@@ -62,7 +62,7 @@
   padding: 0;
 }
 
-.field input {
+.field input:not([type="radio"]) {
   width: 100%;
   min-height: var(--control);
   padding: 0 var(--space-4);
@@ -115,5 +115,94 @@
 @media (prefers-reduced-motion: reduce) {
   .dialog[open] {
     animation: none;
+  }
+}
+
+.progress {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--subtle);
+  overflow: hidden;
+}
+
+.progress i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+.preview {
+  position: relative;
+}
+
+.bubble {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  right: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+  font-size: var(--text-xs);
+  line-height: var(--leading);
+}
+
+.field textarea {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  resize: vertical;
+}
+
+.options {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.options label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--subtle);
+  cursor: pointer;
+}
+
+.options input[type="radio"] {
+  margin: 3px 0 0;
+  accent-color: var(--ink);
+}
+
+.options label span {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.options em {
+  font-style: normal;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.options small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.failed {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress i {
+    transition: none;
   }
 }

@@ -8,7 +8,9 @@ export const line = (max: number) =>
     .regex(/^[^\r\n]*$/)
 export const topic = line(80).trim().min(1)
 const from = z.array(z.number().int().positive()).min(1).max(3)
-export const notebook = z.array(z.object({ n: z.number().int().positive(), text: line(300).min(1), from: from.optional() })).max(40)
+export const notebook = z
+  .array(z.object({ n: z.number().int().positive(), text: line(300).min(1), from: from.optional(), prior: z.literal(true).optional() }))
+  .max(40)
 export const guess = z.object({ text: line(300).min(1), from })
 
 const DEADLINE_MS = 55_000

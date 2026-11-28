@@ -52,7 +52,11 @@ const verdictOf = (q: ExamQuestion): Verdict => (q.right ? 'right' : q.learned ?
 /** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
 const INTRO = [1300, 1900, 2500, 3100]
 
-const greeting = (p: PupilRecord) => [`Oi! Eu sou ${p.name}.`, `Quero virar especialista em ${p.topic}.`, 'Ainda não sei nada. Me ensina?']
+const greeting = (p: PupilRecord) => [
+  `Oi! Eu sou ${p.name}.`,
+  `Quero virar especialista em ${p.topic}.`,
+  p.notebook.some((f) => f.prior) ? 'Já sei um pouco, mas falta muito. Me ensina?' : 'Ainda não sei nada. Me ensina?',
+]
 
 /** The classroom: a conversation with one pupil, its notebook in a drawer, and the exam. */
 export function Room({ id, search }: { id: string; search: boolean }) {
