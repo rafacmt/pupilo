@@ -259,3 +259,64 @@
     transition: none;
   }
 }
+
+.print {
+  margin-top: var(--space-2);
+}
+
+@media print {
+  :global(body *) {
+    visibility: hidden;
+  }
+
+  .dialog,
+  .dialog * {
+    visibility: visible;
+  }
+
+  .dialog[open] {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+    animation: none;
+  }
+
+  .cover,
+  .close,
+  .marks,
+  .print,
+  .panel[data-unprinted] {
+    display: none;
+  }
+
+  .track {
+    display: block;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .panel {
+    margin-top: var(--space-5);
+    padding: 0;
+    box-shadow: none;
+    opacity: 1;
+    overflow: visible;
+  }
+
+  .panel li {
+    break-inside: avoid;
+  }
+
+  .panel a::after {
+    content: " (" attr(href) ")";
+    color: var(--muted);
+    font-size: var(--text-xs);
+  }
+}

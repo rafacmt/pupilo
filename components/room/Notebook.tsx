@@ -201,6 +201,9 @@ export function Notebook({
         <p className="muted small">
           {facts.length} {facts.length === 1 ? 'fato' : 'fatos'} · {guesses.length} {guesses.length === 1 ? 'palpite' : 'palpites'}
         </p>
+        <button type="button" className={`quiet ${styles.print}`} onClick={() => print()}>
+          Imprimir folha de estudo
+        </button>
         <button type="button" className={styles.close} aria-label="Fechar" onClick={() => dialog.current?.close()}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
@@ -244,6 +247,7 @@ export function Notebook({
             aria-labelledby={`tab-${s.key}`}
             className={styles.panel}
             data-current={i === at || undefined}
+            data-unprinted={s.key === 'guesses' || s.key === 'doubts' || undefined}
             style={{ '--section': s.color } as CSSProperties}
             onClick={() => i !== at && goTo(i)}
           >
