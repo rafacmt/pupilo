@@ -205,10 +205,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     }
   }
 
-  async function testPupil() {
-    if (!pupil) return
+  async function testPupil(next = pupil) {
+    if (!next) return
     setDoubt(null)
-    if (await exam.run(pupil)) {
+    if (await exam.run(next)) {
       setFolded(false)
       setDoubt(0)
     }
@@ -264,7 +264,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           <button type="button" className={styles.pill} onClick={() => setReading(true)}>
             Caderno <b>{counts.facts + counts.guesses}</b>
           </button>
-          <button type="button" className="primary" onClick={testPupil} disabled={busy || exam.running}>
+          <button type="button" className="primary" onClick={() => testPupil()} disabled={busy || exam.running}>
             Testar
           </button>
         </div>
@@ -384,6 +384,22 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           onToggle={() => setFolded(!folded)}
           onClose={() => setDoubt(null)}
         />
+      )}
+      {!open && pupil.invited && !exam.running && (
+        <section className={styles.invite} aria-label="Rodada nova">
+          <div>
+            <p>Os especialistas têm perguntas novas para {pupil.name}.</p>
+            <p className="muted small">São 6 perguntas diferentes sobre o mesmo assunto.</p>
+          </div>
+          <div className={styles.actions}>
+            <button type="button" className="quiet" onClick={() => save({ ...pupil, invited: false })}>
+              Agora não
+            </button>
+            <button type="button" className="primary" onClick={() => testPupil({ ...pupil, invited: false, sealed: null, round: (pupil.round ?? 1) + 1 })}>
+              Fazer a rodada nova
+            </button>
+          </div>
+        </section>
       )}
       <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined} data-keyboard={keyboard || undefined}>
         <input

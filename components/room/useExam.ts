@@ -12,7 +12,7 @@ type Graded = Omit<ExamQuestion, 'index' | 'learned'>
 export type LiveQuestion = { step: number; examiner: string; question: string; trail: string[]; graded?: Graded; scanning?: number }
 
 export const QUESTIONS = 6
-const PASS = 5
+export const PASS = 5
 const SCAN_MS = 320
 const PAUSE_MS = 900
 
@@ -46,7 +46,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
     }
     save(record)
     try {
-      const sealed = record.sealed ?? (await post<{ sealed: string }>('answer-key', { topic: pupil.topic })).sealed
+      const sealed = record.sealed ?? (await post<{ sealed: string }>('answer-key', { topic: pupil.topic, round: pupil.round ?? 1 })).sealed
       record = { ...record, sealed }
       const asked: ExamQuestion[] = []
       for (let index = 0; index < QUESTIONS; index++) {
@@ -77,6 +77,8 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
       record = {
         ...record,
         score,
+        scores: [...(record.scores ?? []), score],
+        invited: score >= PASS,
         failed,
         doubts: failed.map((q) => q.question),
         chat: [

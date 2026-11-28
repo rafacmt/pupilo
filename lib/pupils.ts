@@ -47,6 +47,11 @@ export type PupilRecord = {
   turn: number
   sealed: string | null
   score: number | null
+  /** The exam round the sealed key belongs to, from 1, and the score of every exam taken. */
+  round?: number
+  scores?: number[]
+  /** Whether the examiners are offering a new round, after an exam the pupil passed. */
+  invited?: boolean
   doubts: string[]
   /** The questions of the last exam that were not answered right, for the doubt cards. */
   failed?: ExamQuestion[]
