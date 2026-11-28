@@ -1,0 +1,49 @@
+@import "./tokens.css";
+
+/* Provisional: values the approved flow uses that the design system has not defined yet. */
+:root {
+  --board: #e4e5e9;
+  --board-edge: #d3d5db;
+  --scrim: rgb(29 31 39 / 0.32);
+  --slot: 128px;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  font: var(--text-md) / var(--leading) var(--font);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}

@@ -80,6 +80,18 @@ A commit is ready only when all of this is true:
 | --- | --- |
 | `README.md` | What Pupilo is and why. |
 | `docs/` | Specifications. `pupil-character.md` is the contract for the character. |
-| `prototypes/` | Early working versions kept as a record. `pupil-notebook/` is the first version of the character. |
+| `prototypes/` | Early working versions kept as a record. `pupil-notebook/` is the first version of the character, `pupil-flow/` the approved screen flow. |
+| `app/` | The Next.js application. `tokens.css` holds the design tokens, owned by the design system; `globals.css` holds base styles and the provisional values the flow still needs. |
+| `.github/workflows/ci.yml` | Type check, lint, unit tests and build on every push and pull request. It calls no model. |
 
-The application, its core logic, the evals and the experiment write-ups are not in the tree yet. Add their paths and their commands to this file in the same commit that adds them.
+The core logic, the evals and the experiment write-ups are not in the tree yet. Add their paths and their commands to this file in the same commit that adds them.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server on port 3000. Needs `.env.local` (see `.env.example`). |
+| `npm run typecheck` | TypeScript, no emit. |
+| `npm run lint` | Biome lint and format check. `npm run format` applies the fixes. |
+| `npm test` | Unit tests (Vitest). They never call a model. |
+| `npm run build` | Production build. |
