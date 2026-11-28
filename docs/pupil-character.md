@@ -98,7 +98,7 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `fact.removed` | the user asked to drop or replace a fact | attentive | yes | 0.8 s |
 | `fact.conflict` | a new fact contradicts an older one | confused | | 4 s |
 | `message.unclear` | the message taught nothing the pupil could note | confused | | 2.6 s |
-| `question.asked` | the pupil asks why, how or a template question | curious | | 4 s |
+| `question.asked` | the pupil asks why or how | curious | | 4 s |
 | `question.answered` | the pupil answered a question or a request from the notebook | understood | | 1.6 s |
 | `question.unknown` | the user asked something the notebook does not support | unsure | | 3 s |
 | `guess.proposed` | the pupil offers a conclusion and asks if it is right | curious | yes | 5 s |

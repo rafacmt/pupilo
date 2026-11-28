@@ -49,19 +49,26 @@ describe('respond', () => {
     expect(model).toHaveBeenCalledTimes(1)
   })
 
-  it('when everything is cut, echoes the user and asks a template question instead of reciting the facts', async () => {
-    model.mockResolvedValueOnce({ frases: [{ texto: 'A Lua tem crateras.', fato: null }] }).mockResolvedValueOnce({ x: 'xyz', y: null })
+  it('when everything is cut, echoes the user and asks why or how instead of reciting the facts', async () => {
+    model.mockResolvedValueOnce({ frases: [{ texto: 'A Lua tem crateras.', fato: null }] })
     const lines = await respond(facts, lesson, 'repeat', 'A Lua reflete a luz do Sol.')
-    expect(lines.map((l) => l.text).slice(1)).toEqual(['A Lua reflete a luz do Sol?!', 'Tem mais alguma coisa sobre isso?'])
+    expect(lines[1].text).toBe('A Lua reflete a luz do Sol?!')
+    expect(['Por que isso acontece?', 'Como isso funciona?']).toContain(lines[2].text)
     expect(lines.some((l) => l.fact === 1)).toBe(false)
+    expect(model).toHaveBeenCalledTimes(1)
   })
 
-  it('drops a cited sentence with an untaught word before the judge sees it, then falls back to a template', async () => {
-    model
-      .mockResolvedValueOnce({ frases: [{ texto: 'A Lua reflete a luz do Sol, mais ou menos um mês.', fato: 1 }] })
-      .mockResolvedValueOnce({ x: 'xyz', y: null })
+  it('falls back without an echo when the last clause does not stand on its own', async () => {
+    model.mockResolvedValueOnce({ frases: [{ texto: 'A Lua tem crateras.', fato: null }] })
+    const lines = await respond(facts, lesson, 'repeat', 'Você usa o dinheiro de outra pessoa durante um tempo, e sem o dinheiro de outra pessoa.')
+    expect(lines).toHaveLength(2)
+    expect(['Por que isso acontece?', 'Como isso funciona?']).toContain(lines[1].text)
+  })
+
+  it('drops a cited sentence with an untaught word before the judge sees it', async () => {
+    model.mockResolvedValueOnce({ frases: [{ texto: 'A Lua reflete a luz do Sol, mais ou menos um mês.', fato: 1 }] })
     await respond(facts, lesson, 'repeat', 'A Lua reflete a luz do Sol.')
-    expect(model).toHaveBeenCalledTimes(2)
+    expect(model).toHaveBeenCalledTimes(1)
   })
 
   it('does not open with the same reaction as last time', async () => {
@@ -78,12 +85,10 @@ describe('respond', () => {
 
   it('drops a sentence that recites a long fact whole', async () => {
     const long = [{ n: 1, text: 'O verão acontece quando o nosso lado da Terra está virado para o Sol.' }]
-    model
-      .mockResolvedValueOnce({ frases: [{ texto: 'Então o verão acontece quando o nosso lado da Terra está virado para o Sol!', fato: 1 }] })
-      .mockResolvedValueOnce({ x: 'xyz', y: null })
+    model.mockResolvedValueOnce({ frases: [{ texto: 'Então o verão acontece quando o nosso lado da Terra está virado para o Sol!', fato: 1 }] })
     const lines = await respond(long, { ...lesson, notebook: long }, 'repeat', long[0].text)
     expect(lines.some((l) => l.fact === 1)).toBe(false)
-    expect(model).toHaveBeenCalledTimes(2)
+    expect(model).toHaveBeenCalledTimes(1)
   })
 
   it('keeps a reply to about thirty words', async () => {
@@ -123,8 +128,13 @@ describe('aboutMe with a long fact', () => {
 })
 
 describe('echoOf', () => {
-  it('takes the tail of the last clause as an exclamation', () => {
-    expect(echoOf('Um dia duraria um ano — com 6 meses de escuridão total e frio extremo.')?.text).toBe('De escuridão total e frio extremo?!')
+  it('echoes the last clause whole, as an exclamation', () => {
+    expect(echoOf('Um dia duraria um ano — haveria escuridão total e frio extremo.')?.text).toBe('Haveria escuridão total e frio extremo?!')
+  })
+  it('echoes nothing when the last clause is long or opens with a preposition or a conjunction', () => {
+    expect(echoOf('Um dia duraria um ano — com 6 meses de escuridão total e frio extremo.')).toBeNull()
+    expect(echoOf('Você pega emprestado, de outra pessoa durante um tempo.')).toBeNull()
+    expect(echoOf('Paga depois, e sem o dinheiro de outra pessoa.')).toBeNull()
   })
   it('has nothing to echo in a short message', () => expect(echoOf('Sim.')).toBeNull())
   it('does not cut a number at its decimal or thousands mark', () => {

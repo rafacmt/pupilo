@@ -2,12 +2,11 @@ import { z } from 'zod'
 import { keepSupported } from './faithfulness'
 import { because, CHAT, CROSSED_OUT, DIDNT_GET, DONT_KNOW, EMPTY, INSIST, LEARNED, type Line, OPENERS, REACTIONS } from './lines'
 import { ask } from './model'
-import { type Move, TEMPLATES } from './moves'
+import type { Move } from './moves'
 import type { Note } from './note'
 import { clean, derived, type Fact, numbered, taught } from './notebook'
 import { guess } from './reasoning'
 import { report } from './steps'
-import { askTemplate } from './templates'
 import { isQuestion, isReaction, onlyTaughtWords, words } from './vocabulary'
 
 const sentences = z.object({
@@ -95,16 +94,21 @@ export function aboutMe(notebook: Fact[], topic: string, doubts: string[], last:
 const opened = (lines: Line[], openers: string[], seed: string) =>
   lines.map((l) => (isQuestion(l) && l.fact == null ? { ...l, text: `${pick(openers, seed)} ${l.text.charAt(0).toLowerCase()}${l.text.slice(1)}` } : l))
 
-/** The tail of the user's last clause, as an exclamation: "De escuridão total e frio extremo?!". It is the user's own words. */
+const FRAGMENT_STARTS = new Set('de do da dos das e ou mas com sem para pra por pelo pela que em no na nos nas ao aos'.split(' '))
+
+/**
+ * The user's last clause, as an exclamation: "Leva cerca de 29,5 dias?!". It is the user's own words. Only a clause
+ * of three to eight words that does not open with a preposition or a conjunction, so it stands on its own.
+ */
 export function echoOf(message: string): Line | null {
   const clause = message
     .split(/[.,;:!?]+(?=\s|$)|[()\u2013\u2014]/)
     .map((c) => c.trim().split(/\s+/).filter(Boolean))
     .filter((c) => c.length >= 3)
     .at(-1)
-  if (!clause) return null
-  const tail = clause.slice(clause.length <= 8 ? 0 : -6).join(' ')
-  return { text: `${tail.charAt(0).toUpperCase()}${tail.slice(1)}?!`, fact: null }
+  if (!clause || clause.length > 8 || FRAGMENT_STARTS.has(clause[0]?.toLowerCase() ?? '')) return null
+  const text = clause.join(' ')
+  return { text: `${text.charAt(0).toUpperCase()}${text.slice(1)}?!`, fact: null }
 }
 
 /** A sentence that contains a whole fact of more than eight words: reciting, not reacting. */
@@ -169,8 +173,7 @@ export async function respond(notebook: Fact[], note: Note, move: Move, message:
     return [...both, { text: 'Qual dos dois vale?', fact: null }]
   }
   const echo = echoOf(message)
-  const template = await askTemplate(pick([...TEMPLATES], message), facts, focus, message)
-  return [reaction(last, message), ...(echo ? [echo] : []), { text: template ?? 'Por que isso acontece?', fact: null }]
+  return [reaction(last, message), ...(echo ? [echo] : []), { text: pick(['Por que isso acontece?', 'Como isso funciona?'], message), fact: null }]
 }
 
 /**

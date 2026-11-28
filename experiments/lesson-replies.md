@@ -88,3 +88,16 @@ What changed: the note step no longer sees the pupil's lines at all, and its rul
 | Seconds per model call | median 1.7, max 4.1 |
 
 A lesson turn makes two or three calls in sequence (note, reply, and the judge when a sentence cites a fact), and each needs the one before, so they cannot run in parallel without extra calls.
+
+## Fifth pass: a fallback without templates
+
+Not verified with the real model: the model budget agreed for this delivery was spent, so this pass is checked by unit tests only.
+
+In the same real lesson, the fallback (used when every sentence of a reply is cut) gave "De outra pessoa durante um tempo?! E sem o dinheiro de outra pessoa?": an echo cut from the middle of a clause, then a template question built from a phrase that does not stand alone.
+
+What changed: the echo is the user's last clause whole, and only when it has three to eight words and does not open with a preposition or a conjunction; otherwise there is no echo. The question is one of two fixed lines, "Por que isso acontece?" or "Como isso funciona?". The template questions were removed, so the fallback makes no model call.
+
+Known limitations seen in that lesson and left as they are:
+
+- Asked to explain back, the pupil recited the facts close to word for word. The request reply cites each fact and passes the vocabulary check and the judge, so it is faithful, but it reads as recitation.
+- One guess did not reach the number the user had in mind ("1.100"), and that turn took 24 seconds. Guesses come only from combinations of taught facts, and arithmetic is done only on taught numbers.

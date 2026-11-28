@@ -73,6 +73,15 @@ describe('teach', () => {
     expect(noted).toHaveBeenCalledWith('Lua', facts, 'isso mesmo, legal né?')
   })
 
+  it('leaves the notebook as it was when the user confirms a fact it already has', async () => {
+    const juros = [{ n: 1, text: 'Os juros entram na conta do mês seguinte.' }]
+    noted.mockResolvedValue({ ...unchanged('chat'), notebook: juros })
+    responded.mockResolvedValue([])
+    const turn = await teach('Juros', juros, 'isso mesmo, loucura né?', 'Os juros entram na conta do mês seguinte?!', 1, 'curious')
+    expect(noted).toHaveBeenCalledWith('Juros', juros, 'isso mesmo, loucura né?')
+    expect(turn.notebook).toEqual(juros)
+  })
+
   it('ignores a pending guess whose facts are gone', async () => {
     noted.mockResolvedValue(unchanged('chat'))
     responded.mockResolvedValue([])

@@ -1,26 +1,10 @@
 import type { Note } from './note'
 
-export const TEMPLATES = ['kind', 'more', 'without', 'after', 'difference', 'before'] as const
-export type Template = (typeof TEMPLATES)[number]
 /**
  * What the pupil does after a message. `why` and `how` are follow-up questions about what the user just said;
- * `whatIf` imagines a change, `connect` asks how two facts link, `insist` asks why once more. Templates are a
- * fallback question built from a notebook phrase.
+ * `whatIf` imagines a change, `connect` asks how two facts link, `insist` asks why once more.
  */
-export type Move =
-  | 'repeat'
-  | 'why'
-  | 'how'
-  | 'whatIf'
-  | 'connect'
-  | 'insist'
-  | 'conclude'
-  | 'contradiction'
-  | 'unclear'
-  | 'crossOut'
-  | 'chat'
-  | 'self'
-  | Template
+export type Move = 'repeat' | 'why' | 'how' | 'whatIf' | 'connect' | 'insist' | 'conclude' | 'contradiction' | 'unclear' | 'crossOut' | 'chat' | 'self'
 export type Temperament = 'curious' | 'wary' | 'hasty'
 
 /** Follow-up questions come most often, as the research on teachable agents suggests; the other ways rotate in. */
