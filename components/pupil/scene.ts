@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { PupilEvent } from '../../lib/core/events'
-import { type Expression, easeFace, NEUTRAL, pageThickness, REACTIONS, SECTIONS, type Sections, tabLength } from './reactions'
+import { ARRIVAL_SECONDS, arrival, type Expression, easeFace, NEUTRAL, pageThickness, REACTIONS, SECTIONS, type Sections, tabLength } from './reactions'
 
 const INK = '#1b1c24'
 const WIDTH = 1.86
@@ -310,6 +310,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   observer.observe(container)
 
   let hop = 0
+  let arrivedAt = -1
   let nextBlink = 2.2
   let frame = 0
   let restTimer: ReturnType<typeof setTimeout> | undefined
@@ -327,7 +328,10 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       spin += momentum
       momentum *= 0.94
     }
-    notebook.rotation.set(tilt + lean.y * 0.06, -0.4 + spin + lean.x * 0.3, 0)
+    const { rise, turn } = arrivedAt < 0 ? { rise: 0, turn: 0 } : arrival((t - arrivedAt) / ARRIVAL_SECONDS)
+    notebook.position.y += rise
+    shadowMaterial.opacity *= Math.max(0, 1 + rise / 0.6)
+    notebook.rotation.set(tilt + lean.y * 0.06, -0.4 + spin + turn + lean.x * 0.3, 0)
     ground.rotation.y = notebook.rotation.y
     if (!still && t > nextBlink) {
       const phase = (t - nextBlink) / 0.16
@@ -362,9 +366,11 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       expression = reaction.expression
       eyelid = 1
       if (reaction.hop && !still) hop = 1
+      if (reaction.entrance && !still) arrivedAt = performance.now() / 1000
       if (reaction.hold)
         restTimer = setTimeout(() => {
           expression = 'attentive'
+          if (reaction.entrance && !still) hop = 1
         }, reaction.hold)
     },
     capture() {

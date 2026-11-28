@@ -34,7 +34,9 @@ export const EXPRESSIONS = {
 export type Expression = keyof typeof EXPRESSIONS
 
 /** What the pupil does when the app reports an event. `hold` is how long the expression stays before it rests. */
-export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boolean; hold?: number }> = {
+/** `entrance` plays the arrival: the notebook rises, turns to the front and settles, then hops when the hold ends. */
+export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boolean; hold?: number; entrance?: boolean }> = {
+  'pupil.arrived': { expression: 'curious', entrance: true, hold: 1800 },
   'turn.waiting': { expression: 'thinking' },
   'fact.added': { expression: 'understood', hop: true, hold: 1600 },
   'fact.removed': { expression: 'attentive', hop: true, hold: 800 },
@@ -77,6 +79,15 @@ export function tabLength(key: keyof Sections, counts: Sections): number {
 
 /** Thickness of the page block: thin when empty, thickest at 50 facts and guesses. */
 export const pageThickness = (counts: Sections) => 0.12 + (Math.min(50, counts.facts + counts.guesses) / 50) * 0.36
+
+export const ARRIVAL_SECONDS = 1.2
+
+/** Where the notebook is during its arrival, from 0 (below the floor, turned away) to 1 (in place, with a small overshoot on the way). */
+export function arrival(progress: number) {
+  const p = Math.min(1, Math.max(0, progress))
+  const settle = 1 + 2.70158 * (p - 1) ** 3 + 1.70158 * (p - 1) ** 2
+  return { rise: (1 - settle) * -1.8, turn: (1 - p) ** 3 * -2 * Math.PI }
+}
 
 /** Moves the shown face a step toward an expression. `rate` 1 jumps straight to it. */
 export function easeFace(shown: Face, expression: Expression, rate: number) {

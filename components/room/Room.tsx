@@ -28,6 +28,11 @@ const noted = (reply: TurnReply): Message[] =>
       ]
     : []
 
+/** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
+const INTRO = [1300, 1900, 2500, 3100]
+
+const greeting = (p: PupilRecord) => [`Oi! Eu sou ${p.name}.`, `Quero virar especialista em ${p.topic}.`, 'Ainda não sei nada. Me ensina?']
+
 /** The classroom: a conversation with one pupil, its notebook in a drawer, and the exam. */
 export function Room({ id, search }: { id: string; search: boolean }) {
   const [pupils, update] = usePupils()
@@ -39,7 +44,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [searching, setSearching] = useState(false)
   const character = useRef<PupilHandle>(null)
   const log = useRef<HTMLDivElement>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const [shown, setShown] = useState(0)
+  const started = useRef(false)
   const pupil = pupils?.find((p) => p.id === id)
+  const welcome = pupil?.chat.length === 0
+  const introduced = shown === INTRO.length
   const save = (next: PupilRecord) => update((all) => all.map((p) => (p.id === next.id ? next : p)))
   const messages = pupil?.chat.length
 
@@ -47,6 +57,29 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   useEffect(() => {
     log.current?.scrollTo(0, log.current.scrollHeight)
   }, [messages, busy])
+
+  useEffect(() => {
+    if (!pupil || started.current) return
+    started.current = true
+    if (pupil.chat.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(INTRO.length)
+    character.current?.play(['pupil.arrived'])
+    const timers = INTRO.map((at, i) => setTimeout(() => setShown(i + 1), at))
+    const skip = () => {
+      for (const timer of timers) clearTimeout(timer)
+      setShown(INTRO.length)
+    }
+    addEventListener('pointerdown', skip, { once: true })
+    addEventListener('keydown', skip, { once: true })
+    return () => {
+      for (const timer of timers) clearTimeout(timer)
+      removeEventListener('pointerdown', skip)
+      removeEventListener('keydown', skip)
+    }
+  }, [pupil])
+
+  useEffect(() => {
+    if (introduced && welcome) input.current?.focus()
+  }, [introduced, welcome])
 
   if (!pupils) return null
   if (!pupil)
@@ -107,7 +140,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const counts = sectionsOf(pupil)
 
   return (
-    <main className={styles.room} data-pupil={pupil.color}>
+    <main className={styles.room} data-pupil={pupil.color} data-welcome={welcome || undefined}>
       <header className={styles.top}>
         <Link className="round" href="/" aria-label="Voltar para a prateleira">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -134,14 +167,26 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
       <div className={styles.hero}>
         <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} className={styles.view} />
-        <b>{pupil.name}</b>
-        <span className="muted small" aria-live="polite">
-          {busy ? `${pupil.name} está pensando…` : `Aprendendo ${pupil.topic}`}
-        </span>
+        {welcome ? (
+          <div className={styles.hello} aria-live="polite">
+            {greeting(pupil).map((line, i) => (
+              <p key={line} data-shown={shown > i || undefined}>
+                {line}
+              </p>
+            ))}
+          </div>
+        ) : (
+          <>
+            <b>{pupil.name}</b>
+            <span className="muted small" aria-live="polite">
+              {busy ? `${pupil.name} está pensando…` : `Aprendendo ${pupil.topic}`}
+            </span>
+          </>
+        )}
       </div>
 
-      <div className={styles.log} ref={log} aria-live="polite">
-        <p className={styles.pupil}>Oi! Quero virar especialista em {pupil.topic}. Ainda não sei nada. Me ensina?</p>
+      <div className={styles.log} ref={log} aria-live="polite" hidden={welcome && !failed}>
+        <p className={styles.pupil}>{greeting(pupil).join(' ')}</p>
         {pupil.chat.map((m, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
           <p key={i} className={styles[m.from]}>
@@ -155,8 +200,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         )}
       </div>
 
-      <form className={styles.composer} onSubmit={send}>
+      <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined}>
         <input
+          ref={input}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           maxLength={500}
@@ -170,7 +216,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </svg>
         </button>
       </form>
-      <p className="muted small">Ele só aprende o que você explicar com as suas palavras.</p>
+      <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined}>
+        Ele só aprende o que você explicar com as suas palavras.
+      </p>
 
       {reading && <NotebookDrawer pupil={pupil} close={() => setReading(false)} />}
       {searching && <SourceSearch pupil={pupil} save={(sources) => save({ ...pupil, sources })} close={() => setSearching(false)} />}

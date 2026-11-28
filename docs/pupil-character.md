@@ -92,6 +92,7 @@ The app does not choose expressions. It reports what happened, and the table ins
 
 | Event | Emitted when | Expression | Hop | Holds |
 | --- | --- | --- | --- | --- |
+| `pupil.arrived` | the user opens a new pupil's room for the first time | curious, then attentive with a hop | yes | 1.8 s |
 | `turn.waiting` | a request is in flight | thinking | | until the next event |
 | `fact.added` | the note step stored a new fact | understood | yes | 1.6 s |
 | `fact.removed` | the user asked to drop or replace a fact | attentive | yes | 0.8 s |
@@ -113,6 +114,8 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `rest` | nothing is happening | attentive, activity: idle | | |
 
 After the hold time the face returns to `attentive`.
+
+`pupil.arrived` also plays the arrival: over 1.2 s the notebook rises from below the floor, turns a full circle to its resting angle and settles with a small overshoot; when the hold ends it hops once. With `prefers-reduced-motion` the notebook is simply in place.
 
 The pass mark is 5 of 6, the same threshold the knowledge-leakage eval uses.
 

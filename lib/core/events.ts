@@ -2,6 +2,7 @@ import type { Turn } from './turn'
 
 /** The events the pupil character reacts to. The list and the reactions are in docs/pupil-character.md. */
 export type PupilEvent =
+  | 'pupil.arrived'
   | 'turn.waiting'
   | 'fact.added'
   | 'fact.removed'
