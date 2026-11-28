@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { type AnswerKey, doubt, takeExam } from '../../../lib/core/exam'
+import { type AnswerKey, answerOne } from '../../../lib/core/exam'
 import { unseal } from '../../../lib/core/seal'
-import { answerKeySecret, notebook, route } from '../input'
+import { answerKeySecret, notebook, streamed } from '../input'
 
 export const maxDuration = 60
 
@@ -17,11 +17,18 @@ const sealed = z
     }
   })
 
-/** Grades the exam. The response carries each question, the pupil's answer and right or wrong, never a criterion. */
-export const POST = route(z.object({ sealed, notebook }), async ({ sealed: key, notebook }) => {
-  const results = await takeExam(key, notebook)
+/**
+ * Asks one question of a sealed exam and grades it, streaming the pupil's steps. The result carries the
+ * question, the pupil's answer, right or wrong, and the notebook facts it marked and considered; never a criterion.
+ */
+export const POST = streamed(z.object({ sealed, notebook, index: z.number().int().min(0).max(5) }), async ({ sealed: key, notebook, index }) => {
+  const r = await answerOne(key, notebook, index)
   return {
-    results: results.map((r) => ({ examiner: r.question.examiner, question: r.question.question, answer: r.answer, right: r.right })),
-    doubts: results.filter((r) => !r.right).map(doubt),
+    examiner: r.question.examiner,
+    question: r.question.question,
+    answer: r.answer,
+    right: r.right,
+    marked: r.marked,
+    alternatives: r.candidates.flatMap((n) => notebook.filter((f) => f.n === n).map((f) => ({ fact: n, text: f.text }))),
   }
 })

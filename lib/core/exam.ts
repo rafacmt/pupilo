@@ -1,9 +1,9 @@
 import { z } from 'zod'
 import { DONT_KNOW, spoken } from './lines'
 import { ask } from './model'
-import { clean, type Fact, numbered } from './notebook'
+import { clean, type Fact, numbered, taught } from './notebook'
 import { answer } from './reply'
-import { onlyTaughtWords } from './vocabulary'
+import { contentWords, onlyTaughtWords } from './vocabulary'
 
 export const EXAMINERS = ['Professora Exata', 'Seu Porquê', 'Tia Exemplo'] as const
 
@@ -11,6 +11,8 @@ export const EXAMINERS = ['Professora Exata', 'Seu Porquê', 'Tia Exemplo'] as c
 export type Question = { id: number; examiner: string; question: string; criterion: string }
 export type AnswerKey = { topic: string; questions: Question[] }
 export type Result = { question: Question; answer: string; right: boolean }
+/** One graded question with the notebook facts on screen: the ones the answer rests on (`marked`) and up to four candidates. */
+export type Answered = Result & { marked: number[]; candidates: number[] }
 
 const generated = z.object({
   questoes: z.array(z.object({ avaliador: z.enum(EXAMINERS), pergunta: z.string(), criterio: z.string() })).length(6),
@@ -122,16 +124,38 @@ export async function generateAnswerKey(topic: string): Promise<AnswerKey> {
 }
 
 /** Asks every question, the pupil answering from its notebook alone, and grades each answer against its criterion. */
+const graded = async (question: Question, said: string) =>
+  said !== DONT_KNOW &&
+  (await ask(grade, GRADE, `Pergunta: ${question.question}\nCritério: ${question.criterion}\nResposta do aluno: ${said}`)).nota === 'certo'
+
 export async function takeExam(key: AnswerKey, notebook: Fact[], respond = async (n: Fact[], q: string) => spoken(await answer(n, q))): Promise<Result[]> {
   return Promise.all(
     key.questions.map(async (question) => {
       const said = await respond(notebook, question.question)
-      const right =
-        said !== DONT_KNOW &&
-        (await ask(grade, GRADE, `Pergunta: ${question.question}\nCritério: ${question.criterion}\nResposta do aluno: ${said}`)).nota === 'certo'
-      return { question, answer: said, right }
+      return { question, answer: said, right: await graded(question, said) }
     }),
   )
+}
+
+/**
+ * The facts shown as the pupil's options for a question: the marked ones, then the facts that share the most
+ * content words with the question, up to four, in notebook order. They are the user's own facts, never answers
+ * written by the exam.
+ */
+export function candidatesFor(question: string, facts: Fact[], marked: number[]): number[] {
+  const asked = new Set(contentWords(question))
+  const score = (f: Fact) => contentWords(f.text).filter((w) => asked.has(w)).length
+  const related = facts.filter((f) => !marked.includes(f.n) && score(f) > 0).sort((a, b) => score(b) - score(a))
+  return [...marked, ...related.map((f) => f.n)].slice(0, 4).sort((a, b) => a - b)
+}
+
+/** Asks one question of the exam and grades the answer. The facts marked are the ones the graded answer cites. */
+export async function answerOne(key: AnswerKey, notebook: Fact[], index: number): Promise<Answered> {
+  const question = key.questions[index]
+  const lines = await answer(notebook, question.question)
+  const marked = [...new Set(lines.flatMap((l) => l.guess?.from ?? (l.fact == null ? [] : [l.fact])))]
+  const said = spoken(lines)
+  return { question, answer: said, right: await graded(question, said), marked, candidates: candidatesFor(question.question, taught(notebook), marked) }
 }
 
 /** What the pupil brings back from a question it got wrong. It never contains the criterion. */

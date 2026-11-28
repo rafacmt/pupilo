@@ -22,6 +22,9 @@ export const words = (s: string) =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
 
+/** The words of `text` that carry content: not function words, and at least three letters ("Lua", "Sol"). */
+export const contentWords = (text: string) => words(text).filter((w) => w.length >= 3 && !FREE_WORDS.has(w))
+
 export const isQuestion = (l: Line) => l.text.trim().endsWith('?')
 export const isReaction = (l: Line) => REACTIONS.includes(l.text.trim())
 

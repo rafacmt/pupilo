@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { post } from '../../lib/api'
+import { post, stream } from '../../lib/api'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
@@ -25,7 +25,8 @@ export function ExamStage({ pupil, finish, cancel }: { pupil: PupilRecord; finis
     character.current?.play(['exam.started'])
     ;(async () => {
       const sealed = pupil.sealed ?? (await post<{ sealed: string }>('answer-key', { topic: pupil.topic })).sealed
-      const { results, doubts } = await post<{ results: Graded[]; doubts: string[] }>('exam', { sealed, notebook: pupil.notebook })
+      const results = await Promise.all([0, 1, 2, 3, 4, 5].map((index) => stream<Graded>('exam', { sealed, notebook: pupil.notebook, index }, () => {})))
+      const doubts = results.filter((r) => !r.right).map((r) => `${r.examiner} me perguntou: "${r.question}" Eu não soube responder. Me explica?`)
       setGraded({ sealed, results, doubts })
     })().catch(() => setGraded('error'))
   }, [pupil])
