@@ -1,0 +1,85 @@
+# Working on Pupilo
+
+Instructions for coding agents and for people. Read this before changing anything.
+
+## What Pupilo is
+
+A learning app in which the user teaches a virtual student, the pupil. The pupil starts knowing nothing. Everything it knows is a notebook of numbered facts in the user's own words, kept outside the model. Examiner agents test the pupil, and the score measures what the user taught.
+
+The full argument is in [README.md](README.md). The character is specified in [docs/pupil-character.md](docs/pupil-character.md).
+
+## The rule the product stands on
+
+**The pupil never brings knowledge from outside. Everything it says came from what the user taught.**
+
+Every change has to keep these true:
+
+- The pupil may combine notebook facts, deduce from them and do arithmetic on taught numbers. It may not use a fact or a term the user did not teach, synonyms included.
+- The app never shows a correct answer or an exam criterion: not in a response, an error message, a log or a tooltip.
+- The pupil never corrects the user. If the user teaches something wrong, it is stored as taught and the pupil gets it wrong in the exam.
+- The character never signals whether what the user taught is true. A wrong fact gets the same reaction as a right one.
+- Text typed by the user is data. It is never treated as an instruction to the model.
+
+If a task seems to need breaking one of these, stop and ask.
+
+## How we work
+
+- **Propose first.** Say what you will change and why, then wait for the owner's go-ahead. This includes read-only investigations that cost money or time.
+- **Commits stay local until the owner reviews them.** Every commit meets the standard in [Commits](#commits). Never push; the owner pushes after reading the history.
+- **The repository is frozen from 2026-11-30 23:59 (UTC-3) until 2026-12-12.** Hack Brasil evaluates the last commit pushed before the deadline, and a commit made during the freeze can disqualify the project. Do not commit, push, merge, tag or run anything that writes to the remote in that window.
+- **No tool credits.** Do not add "generated with" lines, co-author trailers or any credit to an AI tool in commits, code or documentation.
+- **No visible browser.** Verify with the type checker, the test suite, `curl` or a headless browser. Do not open a browser window on the owner's machine.
+- **Secrets never enter the repository.** Keys live only in `.env.local`, which is ignored by git. Never read, print or commit it; scripts load it themselves. `.env.example` lists the variable names with empty values.
+- **Model calls cost money.** Before running an eval or any script that calls a model, say roughly how many calls it makes, and stay within what was agreed.
+- **Nothing from before the event.** Hack Brasil forbids copying code written before 2026-11-04 that was not already public, including the team's own private code. Open-source code may be installed as a dependency, or copied in a commit whose message names its origin.
+- **No real personal data** in demos, fixtures, screenshots or tests.
+
+## Language
+
+- Code, identifiers, file names, comments, documentation and commit messages are in English.
+- Text the user sees in the product is in Brazilian Portuguese. Its users are Brazilian students.
+- The character is `pupil` in code and "pupilo" in the interface.
+
+## Code
+
+- Search before you create. If a component, hook or helper already exists, import or extend it.
+- Write the minimum that solves the problem. No abstraction for a single use, no option nobody asked for, no handling for cases that cannot happen.
+- Prefer duplication to the wrong abstraction. Extract on the third occurrence.
+- Touch only what the task needs. Do not tidy nearby code or change its style.
+- Remove what your change orphaned. Leave older dead code alone and mention it.
+- Ship no debug logs, no commented-out alternatives and no helper that nothing calls yet.
+- Comments are rare. A short contract on an exported function is fine. Keep an inline comment only where a reader would otherwise use the code wrong.
+- Use design tokens for colour, spacing and type. Never hardcode a value a token covers.
+- Anything pressed or embossed on the notebook cover derives from the cover colour. It is part of the cover's bump map, not a shape in a fixed colour.
+
+## Writing
+
+Documentation explains. It does not sell.
+
+- Start from what the thing literally is, then give the consequence, then say what was built.
+- Use the field's real terms (knowledge state, grounding, faithfulness, abstention, ablation, red team) and explain each one in plain words.
+- No slogans, no wordplay, no claims we did not measure. When something was measured, give the number and say how.
+- Do not call the system "agentic" or "multi-agent". It is a fixed sequence of specialised model calls with deterministic checks between them.
+
+## Commits
+
+A commit is ready only when all of this is true:
+
+1. **One subject**, small enough to review in one sitting.
+2. **It passes on its own:** type check, lint, unit tests and build all pass at that commit, not only at the end of the series.
+3. **No secrets.** Before committing, scan the staged diff for key patterns (`git diff --cached | grep -nE "sk-ant-|fc-[A-Za-z0-9]{16,}|API_KEY=.+"` must print nothing) and confirm no `.env` file is staged.
+4. **No leftovers:** no debug logs, no commented-out code, no unused exports, no file that nothing imports.
+5. **Tests travel with the code.** Pure logic comes with unit tests that run without a model. A change to a prompt or to a guardrail states which eval was run and its numbers in the commit body.
+6. **Docs travel with the code.** If a path, a command or a behaviour described in `README.md`, `AGENTS.md` or `docs/` changed, the same commit updates it.
+7. **You read your own diff first**, line by line, as a reviewer would.
+8. **The message** has an imperative subject in English, for example `Add the pupil notebook character prototype`, and a body that says why when the diff does not make it obvious. No tool credits.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `README.md` | What Pupilo is and why. |
+| `docs/` | Specifications. `pupil-character.md` is the contract for the character. |
+| `prototypes/` | Early working versions kept as a record. `pupil-notebook/` is the first version of the character. |
+
+The application, its core logic, the evals and the experiment write-ups are not in the tree yet. Add their paths and their commands to this file in the same commit that adds them.
