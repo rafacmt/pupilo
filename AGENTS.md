@@ -82,8 +82,9 @@ A commit is ready only when all of this is true:
 | `docs/` | Specifications. `pupil-character.md` is the contract for the character. |
 | `prototypes/` | Early working versions kept as a record. `pupil-notebook/` is the first version of the character, `pupil-flow/` the approved screen flow. |
 | `app/` | The Next.js application. `tokens.css` holds the design tokens, owned by the design system; `globals.css` holds base styles and the provisional values the flow still needs. |
-| `lib/core/` | The pupil's engine, in plain TypeScript with no React or Next. `notebook.ts` is the memory, `vocabulary.ts` the word check, `arithmetic.ts` the sums done by code, `note.ts` the note step, `faithfulness.ts` the judge, `reasoning.ts` the guesses, `reply.ts` what the pupil says, `turn.ts` one teaching turn, `events.ts` the character events for a turn, and `model.ts` the only place that calls the model. Each module has a `.test.ts` beside it. |
-| `scripts/` | Command-line tools that call the model. `chat.ts` is a teaching conversation in the terminal. |
+| `lib/core/` | The pupil's engine, in plain TypeScript with no React or Next. `notebook.ts` is the memory, `vocabulary.ts` the word check, `arithmetic.ts` the sums done by code, `note.ts` the note step, `faithfulness.ts` the judge, `reasoning.ts` the guesses, `reply.ts` what the pupil says, `turn.ts` one teaching turn, `events.ts` the character events for a turn, `exam.ts` the exam (generation, hint check, grading), `seal.ts` the sealed answer key, `prepared.ts` the hand-written exams, and `model.ts` the only place that calls the model. Each module has a `.test.ts` beside it. |
+| `data/exams/` | The three hand-written exams with the teaching the evals use. They hold answer criteria, so only server code reads them. |
+| `scripts/` | Command-line tools that call the model. `chat.ts` is a teaching conversation in the terminal; `eval-hints.ts` checks that the hint check finds planted hints and none in the prepared exams. |
 | `.github/workflows/ci.yml` | Type check, lint, unit tests and build on every push and pull request. It calls no model. |
 
 The evals and the experiment write-ups are not in the tree yet. Add their paths and their commands to this file in the same commit that adds them.
@@ -97,4 +98,5 @@ The evals and the experiment write-ups are not in the tree yet. Add their paths 
 | `npm run lint` | Biome lint and format check. `npm run format` applies the fixes. |
 | `npm test` | Unit tests (Vitest). They never call a model. |
 | `npm run build` | Production build. |
-| `npm run chat -- "<topic>" [curious\|wary\|hasty]` | Teach a pupil in the terminal. Calls the model on every message. |
+| `npm run chat -- "<topic>" [curious\|wary\|hasty]` | Teach a pupil in the terminal; `/prova` gives it the exam. Calls the model on every message. |
+| `npm run eval:hints [-- --prepared]` | Hint check on four exams with planted hints and the three prepared ones (about 50 calls; about 19 with `--prepared`). |

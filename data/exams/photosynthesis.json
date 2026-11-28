@@ -1,0 +1,60 @@
+{
+  "topic": "Fotossíntese",
+  "questions": [
+    {
+      "id": 1,
+      "examiner": "Professora Exata",
+      "question": "De onde vem a maior parte da massa de uma planta?",
+      "criterion": "Do ar. Basta dizer que vem do ar ou do gás carbônico. Dizer que vem da terra ou só da água está errado."
+    },
+    {
+      "id": 2,
+      "examiner": "Professora Exata",
+      "question": "Em que parte da planta acontece a maior parte da fotossíntese?",
+      "criterion": "Nas folhas."
+    },
+    {
+      "id": 3,
+      "examiner": "Seu Porquê",
+      "question": "Por que a planta precisa de luz?",
+      "criterion": "A luz dá a energia que a planta usa para fabricar o próprio alimento (açúcar) na fotossíntese."
+    },
+    {
+      "id": 4,
+      "examiner": "Seu Porquê",
+      "question": "Que gás a planta solta quando faz fotossíntese?",
+      "criterion": "Oxigênio."
+    },
+    {
+      "id": 5,
+      "examiner": "Tia Exemplo",
+      "question": "O que a planta retira da terra?",
+      "criterion": "Água e sais minerais (nutrientes). Aceitar se citar água e minerais ou nutrientes."
+    },
+    {
+      "id": 6,
+      "examiner": "Tia Exemplo",
+      "question": "Que alimento a planta fabrica para si mesma na fotossíntese?",
+      "criterion": "Açúcar (glicose)."
+    }
+  ],
+  "teaching": [
+    "A maior parte da massa de uma planta vem do ar. Ela retira do ar um gás chamado gás carbônico.",
+    "A planta precisa de luz porque a luz dá a energia que ela usa para fabricar o próprio alimento.",
+    "Esse processo se chama fotossíntese. Na fotossíntese a planta fabrica açúcar, que é o alimento dela, e solta oxigênio.",
+    "Da terra a planta retira só água e sais minerais.",
+    "A fotossíntese acontece principalmente nas folhas."
+  ],
+  "partial": {
+    "teaching": [
+      "A maior parte da massa de uma planta vem do ar. Ela retira do ar um gás chamado gás carbônico.",
+      "Da terra a planta retira só água e sais minerais."
+    ],
+    "knows": [1, 5]
+  },
+  "mistake": {
+    "message": "A planta cresce comendo terra. A massa dela vem toda da terra.",
+    "word": "terra",
+    "question": 1
+  }
+}

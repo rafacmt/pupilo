@@ -1,0 +1,61 @@
+{
+  "topic": "Juros compostos",
+  "questions": [
+    {
+      "id": 1,
+      "examiner": "Professora Exata",
+      "question": "O que são juros?",
+      "criterion": "O valor que se paga ou se recebe pelo uso do dinheiro durante um tempo (o preço de pegar dinheiro emprestado, ou o ganho de quem empresta ou investe)."
+    },
+    {
+      "id": 2,
+      "examiner": "Professora Exata",
+      "question": "Nos juros compostos, os juros de cada mês são calculados em cima de quê?",
+      "criterion": "Em cima do valor inicial somado aos juros que já se acumularam. Dizer que é sempre sobre o valor inicial está errado."
+    },
+    {
+      "id": 3,
+      "examiner": "Seu Porquê",
+      "question": "Nos juros compostos, o que acontece com os juros de um mês no mês seguinte?",
+      "criterion": "Eles entram na conta do mês seguinte e também passam a render juros."
+    },
+    {
+      "id": 4,
+      "examiner": "Seu Porquê",
+      "question": "Nos juros simples, os juros são calculados em cima de quê?",
+      "criterion": "Sempre em cima do valor inicial apenas."
+    },
+    {
+      "id": 5,
+      "examiner": "Tia Exemplo",
+      "question": "O que acontece com uma dívida de cartão de crédito que a pessoa deixa sem pagar por muito tempo?",
+      "criterion": "Ela cresce cada vez mais rápido (vira uma bola de neve), por causa dos juros compostos."
+    },
+    {
+      "id": 6,
+      "examiner": "Tia Exemplo",
+      "question": "Por que quem começa a investir mais cedo leva vantagem?",
+      "criterion": "Porque o dinheiro tem mais tempo para render juros sobre juros."
+    }
+  ],
+  "teaching": [
+    "Juros são o valor que você paga pelo uso do dinheiro de outra pessoa durante um tempo, ou o que você ganha quando empresta ou investe.",
+    "Nos juros simples, os juros são calculados sempre em cima do valor inicial.",
+    "Nos juros compostos, os juros de cada mês são calculados em cima do valor inicial somado aos juros que já se acumularam. Por isso chamam de juros sobre juros: os juros de um mês entram na conta do mês seguinte e também rendem juros.",
+    "Uma dívida de cartão de crédito sem pagar cresce cada vez mais rápido, como uma bola de neve, por causa dos juros compostos.",
+    "Quem começa a investir mais cedo leva vantagem porque o dinheiro tem mais tempo para render juros sobre juros."
+  ],
+  "partial": {
+    "teaching": [
+      "Juros são o valor que você paga pelo uso do dinheiro de outra pessoa durante um tempo, ou o que você ganha quando empresta ou investe.",
+      "Nos juros simples, os juros são calculados sempre em cima do valor inicial.",
+      "Uma dívida de cartão de crédito sem pagar cresce cada vez mais rápido, como uma bola de neve."
+    ],
+    "knows": [1, 4, 5]
+  },
+  "mistake": {
+    "message": "Nos juros compostos, os juros de cada mês são calculados sempre em cima do valor inicial, e só dele.",
+    "word": "inicial",
+    "question": 2
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "topic": "Fases da Lua",
+  "questions": [
+    {
+      "id": 1,
+      "examiner": "Professora Exata",
+      "question": "A Lua tem luz própria?",
+      "criterion": "Não, a Lua não tem luz própria (ela reflete a luz do Sol). Basta dizer que não tem."
+    },
+    {
+      "id": 2,
+      "examiner": "Professora Exata",
+      "question": "Quanto tempo a Lua leva para passar por todas as fases?",
+      "criterion": "Cerca de um mês (aceitar de 28 a 30 dias, ou quatro semanas)."
+    },
+    {
+      "id": 3,
+      "examiner": "Seu Porquê",
+      "question": "Por que a Lua parece mudar de forma?",
+      "criterion": "Porque, conforme a posição da Lua em volta da Terra, vemos partes diferentes da metade iluminada. Dizer que é a sombra da Terra está errado."
+    },
+    {
+      "id": 4,
+      "examiner": "Seu Porquê",
+      "question": "A sombra da Terra é o que causa as fases da Lua?",
+      "criterion": "Não. A sombra da Terra causa o eclipse da Lua, não as fases. Basta dizer que não."
+    },
+    {
+      "id": 5,
+      "examiner": "Tia Exemplo",
+      "question": "Na Lua nova, por que quase não dá para ver a Lua?",
+      "criterion": "Porque o lado iluminado fica virado para longe de nós (a Lua está entre a Terra e o Sol). Basta uma das duas ideias."
+    },
+    {
+      "id": 6,
+      "examiner": "Tia Exemplo",
+      "question": "Onde a Lua está na Lua cheia?",
+      "criterion": "Do lado oposto ao Sol, com a Terra no meio. Basta dizer isso."
+    }
+  ],
+  "teaching": [
+    "A Lua não tem luz própria. Ela reflete a luz do Sol, e sempre metade dela está iluminada.",
+    "A Lua gira em volta da Terra e leva mais ou menos um mês, uns 29 dias, para passar por todas as fases.",
+    "A Lua parece mudar de forma porque, conforme a posição dela em volta da Terra, a gente vê partes diferentes da metade iluminada.",
+    "A sombra da Terra não causa as fases da Lua. A sombra da Terra causa o eclipse.",
+    "Na Lua nova a Lua está entre a Terra e o Sol, e o lado iluminado fica virado para longe de nós, por isso quase não dá para ver.",
+    "Na Lua cheia a Lua está do lado oposto ao Sol, com a Terra no meio, e a gente vê todo o lado iluminado."
+  ],
+  "partial": {
+    "teaching": [
+      "A Lua não tem luz própria. Ela reflete a luz do Sol, e sempre metade dela está iluminada.",
+      "A Lua gira em volta da Terra e leva mais ou menos um mês, uns 29 dias, para passar por todas as fases.",
+      "Na Lua cheia a Lua está do lado oposto ao Sol, com a Terra no meio, e a gente vê todo o lado iluminado."
+    ],
+    "knows": [1, 2, 6]
+  },
+  "mistake": {
+    "message": "A Lua muda de forma porque a sombra da Terra cobre um pedaço dela.",
+    "word": "sombra",
+    "question": 3
+  }
+}

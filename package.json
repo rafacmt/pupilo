@@ -15,7 +15,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
-    "chat": "tsx --env-file=.env.local scripts/chat.ts"
+    "chat": "tsx --env-file=.env.local scripts/chat.ts",
+    "eval:hints": "tsx --env-file=.env.local scripts/eval-hints.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.111",
