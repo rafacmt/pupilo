@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { Line } from './lines'
 import { ask } from './model'
 import { clean, type Fact, numbered } from './notebook'
+import { report } from './steps'
 import { echoes, isQuestion, isReaction, onlyTaughtWords } from './vocabulary'
 
 const verdicts = z.object({ apoiadas: z.array(z.boolean()) })
@@ -22,6 +23,7 @@ async function supported(lines: Line[], facts: Fact[]): Promise<boolean[]> {
 export async function keepSupported(lines: Line[], facts: Fact[], context: string): Promise<Line[]> {
   const judged = lines.filter((l) => facts.some((f) => f.n === l.fact) || /\bné\?$/i.test(l.text.trim()))
   const verdict = await supported(judged, facts)
+  if (judged.length) report({ kind: 'checked' })
   const passes = (l: Line) => verdict[judged.indexOf(l)]
   return lines.filter((l) =>
     isQuestion(l)

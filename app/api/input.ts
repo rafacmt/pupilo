@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { withSteps } from '../../lib/core/steps'
 
 export const line = (max: number) =>
   z
@@ -24,27 +25,75 @@ function overLimit(request: Request): boolean {
   return recent.length > LIMIT_PER_MINUTE
 }
 
+const FAILED = 'Não deu certo agora. Tente de novo.'
+
+async function accept<T>(request: Request, input: z.ZodType<T>): Promise<{ data: T } | Response> {
+  if (overLimit(request)) return Response.json({ error: 'Muitos pedidos. Espere um minuto.' }, { status: 429 })
+  const parsed = input.safeParse(await request.json().catch(() => null))
+  return parsed.success ? { data: parsed.data } : Response.json({ error: 'Pedido inválido.' }, { status: 400 })
+}
+
+async function inTime<T>(work: Promise<T>): Promise<T> {
+  let timer: NodeJS.Timeout | undefined
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('deadline')), DEADLINE_MS)
+  })
+  try {
+    return await Promise.race([work, late])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+const logged = (request: Request, error: unknown) => console.error(new URL(request.url).pathname, error instanceof Error ? error.name : typeof error)
+
 /**
  * Wraps a stateless JSON route: validates the body, limits the rate and the time, and answers any failure
  * with a fixed message. Error details are logged by name only, so nothing from an answer key reaches a client or a log.
  */
 export function route<T>(input: z.ZodType<T>, handle: (data: T) => Promise<unknown>) {
   return async (request: Request) => {
-    if (overLimit(request)) return Response.json({ error: 'Muitos pedidos. Espere um minuto.' }, { status: 429 })
-    const data = input.safeParse(await request.json().catch(() => null))
-    if (!data.success) return Response.json({ error: 'Pedido inválido.' }, { status: 400 })
-    let timer: NodeJS.Timeout | undefined
+    const accepted = await accept(request, input)
+    if (accepted instanceof Response) return accepted
     try {
-      const late = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error('deadline')), DEADLINE_MS)
-      })
-      return Response.json(await Promise.race([handle(data.data), late]))
+      return Response.json(await inTime(handle(accepted.data)))
     } catch (error) {
-      console.error(new URL(request.url).pathname, error instanceof Error ? error.name : typeof error)
-      return Response.json({ error: 'Não deu certo agora. Tente de novo.' }, { status: 500 })
-    } finally {
-      clearTimeout(timer)
+      logged(request, error)
+      return Response.json({ error: FAILED }, { status: 500 })
     }
+  }
+}
+
+/**
+ * Like `route`, but streams newline-delimited JSON while the pipeline works: one `{ step }` line for each
+ * stage as it finishes, then `{ done }` with the result, or `{ error }` with the fixed message.
+ */
+export function streamed<T>(input: z.ZodType<T>, handle: (data: T) => Promise<unknown>) {
+  return async (request: Request) => {
+    const accepted = await accept(request, input)
+    if (accepted instanceof Response) return accepted
+    const encoder = new TextEncoder()
+    const body = new ReadableStream({
+      async start(controller) {
+        const send = (value: unknown) => controller.enqueue(encoder.encode(`${JSON.stringify(value)}\n`))
+        try {
+          send({
+            done: await inTime(
+              withSteps(
+                (step) => send({ step }),
+                () => handle(accepted.data),
+              ),
+            ),
+          })
+        } catch (error) {
+          logged(request, error)
+          send({ error: FAILED })
+        } finally {
+          controller.close()
+        }
+      },
+    })
+    return new Response(body, { headers: { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' } })
   }
 }
 

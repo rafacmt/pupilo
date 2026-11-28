@@ -16,7 +16,8 @@ export type PupilColor = (typeof COLORS)[number]['name']
 /** The topics with a hand-written exam. They must match data/exams; the test checks it. */
 export const TOPICS = ['Juros compostos', 'Fases da Lua', 'Fotossíntese']
 
-export type Message = { from: 'me' | 'pupil' | 'noted'; text: string }
+/** A line of the conversation. A pupil reply keeps the steps the pipeline finished for it and how long it took. */
+export type Message = { from: 'me' | 'pupil' | 'noted'; text: string; steps?: string[]; seconds?: number }
 
 /** Everything about one pupil. It lives in the browser; the server keeps nothing. */
 export type PupilRecord = {

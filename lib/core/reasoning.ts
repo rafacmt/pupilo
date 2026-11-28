@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { calculate } from './arithmetic'
 import { ask } from './model'
 import { clean, derived, type Fact, type Guess, numbered, taught } from './notebook'
+import { report } from './steps'
 import { onlyTaughtWords } from './vocabulary'
 
 const premises = z.object({
@@ -81,6 +82,7 @@ export async function guess(notebook: Fact[], request: string, inExam: boolean):
   const stored = kept.find((g) => g.n === picked.palpite)
   if (stored?.from) return { text: stored.text, from: stored.from }
   const used = facts.filter((f) => picked.fatos.includes(f.n)).slice(0, 3)
+  report({ kind: 'premises', facts: used.map((f) => f.n) })
   if (!used.length) return null
   let retry = ''
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -94,6 +96,7 @@ export async function guess(notebook: Fact[], request: string, inExam: boolean):
         `${inExam ? `${request}\n\n` : ''}Fatos:\n${bullets(used)}\n\nFrases:\n${said.map((s, i) => `${i + 1}. ${s}`).join('\n')}`,
       )
       const text = said[(frase ?? 0) - 1]
+      report({ kind: 'concluded', found: !!text })
       return text ? { text, from: used.map((f) => f.n) } : null
     }
     retry = RETRY

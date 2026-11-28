@@ -2,13 +2,16 @@
 
 import Link from 'next/link'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
-import { post } from '../../lib/api'
+import { stream } from '../../lib/api'
 import type { PupilEvent } from '../../lib/core/events'
 import { type Line, spoken } from '../../lib/core/lines'
 import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
+import { isReaction } from '../../lib/core/vocabulary'
 import { type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
+import { withStep } from '../../lib/trail'
+import { StepTrail } from '../exam/StepTrail'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { type ExamOutcome, ExamStage } from './ExamStage'
@@ -28,6 +31,13 @@ const noted = (reply: TurnReply): Message[] =>
       ]
     : []
 
+/** The reply as chat lines: an opening reaction in its own bubble, then the rest. The first carries the steps. */
+function replyMessages(lines: Line[], steps: string[], seconds: number): Message[] {
+  const split = lines.length > 1 && isReaction(lines[0])
+  const parts = split ? [lines.slice(0, 1), lines.slice(1)] : [lines]
+  return parts.map((part, i) => ({ from: 'pupil', text: spoken(part), ...(i === 0 ? { steps, seconds } : {}) }))
+}
+
 /** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
 const INTRO = [1300, 1900, 2500, 3100]
 
@@ -44,6 +54,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [searching, setSearching] = useState(false)
   const [fresh, setFresh] = useState<number[]>([])
   const [keyboard, setKeyboard] = useState(false)
+  const [trail, setTrail] = useState<string[]>([])
+  const [opened, setOpened] = useState<number | null>(null)
   const character = useRef<PupilHandle>(null)
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -114,26 +126,32 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setFailed(false)
     setBusy(true)
     character.current?.play(['turn.waiting'])
+    setTrail([])
+    const started = Date.now()
+    let steps: string[] = []
+    let shownNote = false
     try {
       const last = pupil.chat.findLast((m) => m.from === 'pupil')?.text.slice(0, 2000) ?? ''
-      const reply = await post<TurnReply>('turn', {
-        topic: pupil.topic,
-        notebook: pupil.notebook,
-        message,
-        last,
-        turn: pupil.turn + 1,
-        temperament: pupil.temperament,
-        pending: pupil.pending,
+      const body = { topic: pupil.topic, notebook: pupil.notebook, message, last, turn: pupil.turn + 1, temperament: pupil.temperament, pending: pupil.pending }
+      const reply = await stream<TurnReply>('turn', body, (step) => {
+        steps = withStep(steps, step)
+        setTrail(steps)
+        if (step.kind === 'noted' && step.added.length && !step.conflict) {
+          shownNote = true
+          save({ ...asked, notebook: step.notebook })
+          setFresh(step.added)
+          character.current?.play(['fact.added', 'turn.waiting'])
+        }
       })
       save({
         ...asked,
         notebook: reply.notebook,
         pending: reply.lines.find((l) => l.guess)?.guess ?? null,
         turn: reply.move === null || reply.move === 'chat' ? pupil.turn : pupil.turn + 1,
-        chat: [...asked.chat, ...noted(reply), { from: 'pupil', text: spoken(reply.lines) }],
+        chat: [...asked.chat, ...noted(reply), ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000))],
       })
       setFresh(reply.added)
-      character.current?.play(reply.events)
+      character.current?.play(reply.events.filter((e) => !(shownNote && e === 'fact.added')))
     } catch {
       save(pupil)
       setDraft(message)
@@ -191,9 +209,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         ) : (
           <>
             <b>{pupil.name}</b>
-            <span className="muted small" aria-live="polite">
-              {busy ? `${pupil.name} está pensando…` : `Aprendendo ${pupil.topic}`}
-            </span>
+            <span className="muted small">Aprendendo {pupil.topic}</span>
           </>
         )}
       </div>
@@ -202,10 +218,31 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         <p className={styles.pupil}>{greeting(pupil).join(' ')}</p>
         {pupil.chat.map((m, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
-          <p key={i} className={styles[m.from]}>
-            {m.text}
-          </p>
+          <div key={i} className={styles[m.from]}>
+            {m.steps && m.steps.length > 0 && (
+              <>
+                <StepTrail
+                  steps={[]}
+                  collapsed
+                  summary={`${m.steps.length} ${m.steps.length === 1 ? 'passo' : 'passos'} · ${m.seconds} s`}
+                  onToggle={() => setOpened(opened === i ? null : i)}
+                />
+                {opened === i && <StepTrail steps={m.steps.map((label) => ({ label, state: 'done' }))} />}
+              </>
+            )}
+            <p>{m.text}</p>
+          </div>
         ))}
+        {busy && (
+          <div className={styles.pupil} role="status">
+            <StepTrail
+              steps={[
+                ...trail.map((label) => ({ label, state: 'done' as const })),
+                { label: trail.length ? 'Pensando no que dizer' : 'Lendo o que você escreveu', state: 'active' },
+              ]}
+            />
+          </div>
+        )}
         {failed && (
           <p className={styles.failed} role="alert">
             {pupil.name} se distraiu e não ouviu. Manda de novo?

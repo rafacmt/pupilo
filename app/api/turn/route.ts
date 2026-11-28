@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { turnEvents } from '../../../lib/core/events'
 import { teach } from '../../../lib/core/turn'
-import { guess, line, notebook, route, topic } from '../input'
+import { guess, line, notebook, streamed, topic } from '../input'
 
 export const maxDuration = 60
 
@@ -17,7 +17,7 @@ const input = z.object({
   pending: guess.nullish(),
 })
 
-export const POST = route(input, async (p) => {
+export const POST = streamed(input, async (p) => {
   const turn = await teach(p.topic, p.notebook, p.message, p.last, p.turn, p.temperament, p.pending ?? null)
   if (!notebook.safeParse(turn.notebook).success)
     return { notebook: p.notebook, added: [], move: 'unclear', lines: [{ text: NOTEBOOK_FULL, fact: null }], events: ['message.unclear'] }

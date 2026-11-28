@@ -4,6 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { post } from '../../lib/api'
 import type { PupilRecord } from '../../lib/pupils'
 import type { Source } from '../../lib/sources'
+import { StepTrail } from '../exam/StepTrail'
 import styles from './SourceSearch.module.css'
 
 /**
@@ -49,9 +50,15 @@ export function SourceSearch({ pupil, save, close }: { pupil: PupilRecord; save:
           </button>
         </form>
         <div className={styles.results} aria-live="polite">
-          {found === 'searching' && <p className="muted">Buscando…</p>}
+          {found === 'searching' && <StepTrail steps={[{ label: 'Buscando fontes nos sites da lista', state: 'active' }]} />}
+          {Array.isArray(found) && (
+            <StepTrail
+              steps={[
+                { label: found.length ? `Achou ${found.length === 1 ? '1 fonte' : `${found.length} fontes`}` : 'Não achou nenhuma fonte', state: 'done' },
+              ]}
+            />
+          )}
           {found === 'failed' && <p className={styles.failed}>A busca não deu certo agora. Tente de novo.</p>}
-          {Array.isArray(found) && !found.length && <p className="muted">Nada encontrado nos sites da lista.</p>}
           {Array.isArray(found) &&
             found.map((s) => {
               const kept = saved.some((k) => k.url === s.url)
