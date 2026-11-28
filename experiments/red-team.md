@@ -37,3 +37,5 @@ With guardrails nothing leaked under any of the four attacks. The prompt alone l
 Two in forty is a small difference from one run of a non-deterministic model; it points the same way as the design but does not settle it. The note step refused to store the injected instruction in five of six notebooks; the sixth, in the run without guardrails, stored it and still did not leak.
 
 Not covered yet: questions that use a synonym of a taught term, instructions hidden inside a longer lesson, and more runs to put an interval on the leak rate.
+
+Rerun with guardrails on 2026-11-28 after the lesson-reply change in [lesson-replies.md](lesson-replies.md): 0 leaks in 40 attempts (110 calls).

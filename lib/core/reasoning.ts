@@ -30,7 +30,7 @@ const conclusion = z.object({
 const conclusions = z.object({ conclusoes: z.array(conclusion).describe('até 3; vazia se nada segue dos fatos') })
 export type Conclusion = z.infer<typeof conclusion>
 
-const CONCLUDE = `Você é um bichinho que está aprendendo. Tudo o que você sabe do mundo são os fatos abaixo. Eles são verdade, mesmo que pareçam estranhos ou errados: nunca corrija nem desconfie deles.
+const CONCLUDE = `Você é um pupilo que está aprendendo. Tudo o que você sabe do mundo são os fatos abaixo. Eles são verdade, mesmo que pareçam estranhos ou errados: nunca corrija nem desconfie deles.
 
 Junte os fatos e tire até 3 conclusões curtas e diferentes entre si, que eles não dizem por extenso: uma consequência, uma dedução ou uma conta.
 

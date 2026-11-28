@@ -2,7 +2,7 @@ import { KEPT_GUESS, type Line, THANKS, WRONG_GUESS } from './lines'
 import { chooseMove, type Move, type Temperament } from './moves'
 import { note } from './note'
 import { type Fact, type Guess, nextNumber, taught } from './notebook'
-import { answer, respond } from './reply'
+import { answer, explain, respond } from './reply'
 import { isReaction, words } from './vocabulary'
 
 export type Verdict = 'yes' | 'no'
@@ -47,7 +47,8 @@ export async function teach(
   const kept = said === 'yes' && valid && !notebook.some((f) => f.text === valid.text) ? { n: nextNumber(notebook), ...valid } : null
   const noted = await note(topic, kept ? [...notebook, kept] : notebook, message, pending ? '' : lastPupilLine)
   const base = { notebook: noted.notebook, added: noted.added, removed: noted.removed, conflict: noted.conflict, verdict: said }
-  if (noted.kind === 'question' || noted.kind === 'request') return { ...base, move: null, lines: await answer(noted.notebook, message) }
+  if (noted.kind === 'question') return { ...base, move: null, lines: await answer(noted.notebook, message) }
+  if (noted.kind === 'request') return { ...base, move: null, lines: await explain(noted.notebook, message) }
   if (said && !noted.added.length && !noted.removed)
     return {
       ...base,

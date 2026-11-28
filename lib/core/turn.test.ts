@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { KEPT_GUESS } from './lines'
 import { note } from './note'
-import { answer, respond } from './reply'
+import { answer, explain, respond } from './reply'
 import { teach, verdict } from './turn'
 
 vi.mock('./note', () => ({ note: vi.fn() }))
-vi.mock('./reply', () => ({ answer: vi.fn(), respond: vi.fn() }))
+vi.mock('./reply', () => ({ answer: vi.fn(), explain: vi.fn(), respond: vi.fn() }))
 const noted = vi.mocked(note)
 const answered = vi.mocked(answer)
+const explained = vi.mocked(explain)
 const responded = vi.mocked(respond)
 beforeEach(() => vi.resetAllMocks())
 
@@ -31,13 +32,22 @@ describe('verdict', () => {
 })
 
 describe('teach', () => {
-  it('answers a question or a request instead of choosing a move', async () => {
-    noted.mockResolvedValue(unchanged('request'))
+  it('answers a question instead of choosing a move', async () => {
+    noted.mockResolvedValue(unchanged('question'))
     answered.mockResolvedValue([{ text: 'A taxa é de 10% ao mês.', fact: 2 }])
-    const turn = await teach('Juros', facts, 'Me dá um exemplo', '', 1, 'curious')
+    const turn = await teach('Juros', facts, 'Qual é a taxa', '', 1, 'curious')
     expect(turn.move).toBeNull()
     expect(turn.lines).toEqual([{ text: 'A taxa é de 10% ao mês.', fact: 2 }])
     expect(responded).not.toHaveBeenCalled()
+  })
+
+  it('explains back on a request, not with the exam answer', async () => {
+    noted.mockResolvedValue(unchanged('request'))
+    explained.mockResolvedValue([{ text: 'A pessoa aplicou 1000 reais.', fact: 1 }])
+    const turn = await teach('Juros', facts, 'Me explica de volta', '', 1, 'curious')
+    expect(turn.move).toBeNull()
+    expect(explained).toHaveBeenCalledWith(facts, 'Me explica de volta')
+    expect(answered).not.toHaveBeenCalled()
   })
 
   it('stores a confirmed guess with the facts it came from', async () => {
