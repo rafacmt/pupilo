@@ -1,0 +1,59 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { KEPT_GUESS } from './lines'
+import { note } from './note'
+import { answer, respond } from './reply'
+import { teach, verdict } from './turn'
+
+vi.mock('./note', () => ({ note: vi.fn() }))
+vi.mock('./reply', () => ({ answer: vi.fn(), respond: vi.fn() }))
+const noted = vi.mocked(note)
+const answered = vi.mocked(answer)
+const responded = vi.mocked(respond)
+beforeEach(() => vi.resetAllMocks())
+
+const facts = [
+  { n: 1, text: 'Uma pessoa aplicou 1000 reais.' },
+  { n: 2, text: 'A taxa é de 10% ao mês.' },
+]
+const unchanged = (kind: 'lesson' | 'question' | 'request' | 'chat') => ({ notebook: facts, added: [], removed: false, conflict: null, kind })
+
+describe('verdict', () => {
+  it.each([
+    ['Sim!', 'yes'],
+    ['Isso mesmo', 'yes'],
+    ['Tá certo', 'yes'],
+    ['Sim, não tem erro', 'yes'],
+    ['Não.', 'no'],
+    ['Acho que não', 'no'],
+    ['Nada a ver', 'no'],
+    ['Me explica de novo', null],
+  ])('reads "%s" as %s', (message, expected) => expect(verdict(message)).toBe(expected))
+})
+
+describe('teach', () => {
+  it('answers a question or a request instead of choosing a move', async () => {
+    noted.mockResolvedValue(unchanged('request'))
+    answered.mockResolvedValue([{ text: 'A taxa é de 10% ao mês.', fact: 2 }])
+    const turn = await teach('Juros', facts, 'Me dá um exemplo', '', 1, 'curious')
+    expect(turn.move).toBeNull()
+    expect(turn.lines).toEqual([{ text: 'A taxa é de 10% ao mês.', fact: 2 }])
+    expect(responded).not.toHaveBeenCalled()
+  })
+
+  it('stores a confirmed guess with the facts it came from', async () => {
+    noted.mockImplementation(async (_t, notebook) => ({ notebook, added: [], removed: false, conflict: null, kind: 'lesson' }))
+    const pending = { text: 'ela tem 1.100 reais', from: [1, 2] }
+    const turn = await teach('Juros', facts, 'Sim!', '', 1, 'curious', pending)
+    expect(turn.notebook.at(-1)).toEqual({ n: 3, ...pending })
+    expect(turn.added).toEqual([3])
+    expect(turn.lines).toEqual([{ text: KEPT_GUESS, fact: null }])
+  })
+
+  it('ignores a pending guess whose facts are gone', async () => {
+    noted.mockResolvedValue(unchanged('chat'))
+    responded.mockResolvedValue([])
+    const turn = await teach('Juros', facts, 'Sim!', '', 1, 'curious', { text: 'x', from: [9] })
+    expect(turn.verdict).toBeNull()
+    expect(turn.move).toBe('chat')
+  })
+})

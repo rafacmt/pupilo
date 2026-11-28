@@ -98,6 +98,7 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `fact.conflict` | a new fact contradicts an older one | confused | | 4 s |
 | `message.unclear` | the message taught nothing the pupil could note | confused | | 2.6 s |
 | `question.asked` | the pupil asks why, how or a template question | curious | | 4 s |
+| `question.answered` | the pupil answered a question or a request from the notebook | understood | | 1.6 s |
 | `question.unknown` | the user asked something the notebook does not support | unsure | | 3 s |
 | `guess.proposed` | the pupil offers a conclusion and asks if it is right | curious | yes | 5 s |
 | `guess.confirmed` | the user said yes; the guess is stored | proud | yes | 2 s |
@@ -146,6 +147,7 @@ A doubt stays open until the next exam, where its question either passes or stay
 | The pupil's reply carries a guess | pending guess | `react('guess.proposed')` |
 | The user confirms the guess | new notebook | `setSections`, `react('guess.confirmed')` |
 | The user rejects the guess | unchanged | `react('guess.rejected')` |
+| The user asks something the notebook answers | unchanged | `react('question.answered')` |
 | The user asks something not in the notebook | unchanged | `react('question.unknown')` |
 
 When one turn produces two events (a fact was added and the pupil asks a question), send the notebook event first and the question event once the first hold ends.
