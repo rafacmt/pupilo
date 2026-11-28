@@ -14,6 +14,8 @@ export type PupilInsight = {
   doubts: number
   /** The score of each exam, oldest first: the record's history, or the result cards in the conversation for older records. */
   scores: number[]
+  /** Each exam with its round, oldest first. The round is `null` for exams saved before rounds were kept. */
+  history: { round: number | null; score: number }[]
   questions: Record<QuestionStatus, string[]>
 }
 
@@ -42,6 +44,7 @@ function insightOf(pupil: PupilRecord): PupilInsight {
 
   const questions: PupilInsight['questions'] = { known: [], learned: [], rejected: [], open: [] }
   for (const [question, status] of last) questions[status].push(question)
+  const taken = pupil.scores ?? scores
 
   return {
     id: pupil.id,
@@ -50,7 +53,8 @@ function insightOf(pupil: PupilRecord): PupilInsight {
     color: pupil.color,
     facts: taught(pupil.notebook).length,
     doubts: pupil.doubts.length,
-    scores: pupil.scores ?? scores,
+    scores: taken,
+    history: taken.map((score, i) => ({ round: pupil.examRounds?.[i] ?? null, score })),
     questions,
   }
 }

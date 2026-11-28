@@ -77,6 +77,16 @@ it('takes the scores from the record history when it has one', () => {
   expect(summarise([{ ...pupil('Nina', {}), scores: [4, 6] }]).pupils[0].scores).toEqual([4, 6])
 })
 
+it('pairs each exam with its round, and leaves the round out for older records', () => {
+  const nina = { ...pupil('Nina', {}), scores: [3, 5, 6], examRounds: [1, 1, 2] }
+  expect(summarise([nina]).pupils[0].history).toEqual([
+    { round: 1, score: 3 },
+    { round: 1, score: 5 },
+    { round: 2, score: 6 },
+  ])
+  expect(summarise([{ ...pupil('Gema', {}), scores: [4] }]).pupils[0].history).toEqual([{ round: null, score: 4 }])
+})
+
 it('reads corrected facts when the record has them', () => {
   expect(summarise([{ ...pupil('Nina', {}), corrected: 3 }]).teaching.corrected).toBe(3)
 })

@@ -1,12 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { PageShell } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
+import { QUESTIONS } from '../room/useExam'
 import styles from './Insights.module.css'
 import { type PupilInsight, type QuestionStatus, summarise } from './summary'
 
@@ -45,16 +46,19 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
         </Link>
       </header>
 
-      {insight.scores.length > 0 ? (
-        <p className={styles.rounds}>
-          <span className="muted small">Provas</span>
-          {insight.scores.map((score, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the rounds never reorder
-            <span key={i} className={styles.round}>
-              {score} de 6
-            </span>
+      {insight.history.length > 0 ? (
+        <ol className={styles.rounds} aria-label="Nota de cada prova">
+          {insight.history.map(({ round, score }, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the exams never reorder
+            <li key={i}>
+              <span className="muted small">{round ? `Rodada ${round}` : `Prova ${i + 1}`}</span>
+              <span className={styles.bar} style={{ '--score': score / QUESTIONS } as CSSProperties} />
+              <b className={styles.round}>
+                {score} de {QUESTIONS}
+              </b>
+            </li>
           ))}
-        </p>
+        </ol>
       ) : (
         <p className="muted small">Ainda sem prova.</p>
       )}

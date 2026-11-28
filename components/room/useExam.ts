@@ -98,6 +98,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
         ...record,
         score,
         scores: [...(record.scores ?? []), score],
+        examRounds: [...(record.examRounds ?? []), record.round ?? 1],
         invited: score >= PASS,
         failed,
         doubts: failed.map((q) => q.question),
