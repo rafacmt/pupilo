@@ -3,23 +3,68 @@ import type { Guess } from './notebook'
 /** One sentence the pupil says. `fact` is the notebook number it rests on; a guess carries where it came from. */
 export type Line = { text: string; fact: number | null; guess?: Guess }
 
-export const GOT_IT = 'Ah, entendi!'
+// The fixed lines below are drafts by the branding work, not yet read by Rafa. None names the topic, and none
+// depends on whether what was taught is true: they say the pupil noted, wondered or got lost.
+
+/** Reactions after the pupil learns something. Also the openers the persona prompt may use. */
+export const LEARNED = [
+  'Ah, entendi!',
+  'Nossa!',
+  'Eita!',
+  'Legal!',
+  'Anotei.',
+  'Tá no caderno.',
+  'Opa, essa eu não sabia.',
+  'Mais uma pro caderno.',
+  'Peraí, deixa eu anotar. Pronto.',
+  'Olha só!',
+  'Uau, isso é novo pra mim.',
+  'Tá, peguei.',
+  'Fiquei curioso.',
+  'Hm, guardei.',
+]
 export const THANKS = 'Obrigado por me ensinar!'
-export const REACTIONS = [GOT_IT, 'Hmm, não entendi.', 'Legal!', 'Nossa!', 'Eita!', 'Uau!', 'Caramba!', 'Que demais!', 'Hum, entendi.', THANKS]
+export const REACTIONS = [...LEARNED, 'Hmm, não entendi.', THANKS]
 
 export const DONT_KNOW = 'Isso eu ainda não sei. Me explica?'
-export const DIDNT_GET = 'Hmm, não entendi. Me explica de outro jeito?'
+/** The message gave nothing to note. About the pupil being lost, never about the explanation being wrong. */
+export const DIDNT_GET = [
+  'Hmm, não entendi. Me explica de outro jeito?',
+  'Me perdi. Dá pra dizer com outras palavras?',
+  'Não consegui anotar nada disso. Tenta de novo, mais devagar?',
+  'Essa passou direto por mim. Explica de novo?',
+  'Ainda não peguei. Pode ir por partes?',
+]
 export const CROSSED_OUT = 'Tá, risquei isso do caderno.'
 export const KEPT_GUESS = 'Legal! Guardei esse palpite no caderno.'
 export const WRONG_GUESS = 'Ih, então não é isso. Obrigado por me corrigir!'
-/** Replies to chat and to a confirmation that teaches nothing new. Fixed, so they carry no content. */
-export const CHAT = [
-  'Oba! Me ensina mais?',
-  'Haha, né? Me conta mais!',
-  'Legal! O que mais você sabe disso?',
-  'Hehe. E o que vem depois?',
-  'Que bom! Tem mais coisa pra me ensinar?',
+
+/** Replies when the user taught nothing new: confirmed, commented, laughed or praised. */
+export const CHAT = {
+  confirmed: ['Oba! Então fica assim no caderno.', 'Boa. Deixo anotado desse jeito.', 'Tá bom, não mexo nisso.', 'Fechado. O que vem depois?'],
+  amazed: ['Né? Fiquei pensando nisso.', 'Demais. Tem mais?', 'Eu também achei. Me conta mais?'],
+  nice: ['Tô gostando. Continua?', 'Legal mesmo. E depois?'],
+  laugh: ['Hehe.', 'Haha, e eu anotando tudo.'],
+  praise: ['Valeu! Foi você que me ensinou.', 'Obrigado! Só sei o que você me explicou.', 'Fico feliz. Me ensina mais?'],
+  other: ['Oba! Me ensina mais?'],
+}
+
+/** What the pupil says when asked what it knows and its notebook is empty. `{tema}` is the topic the user wrote. */
+export const EMPTY = [
+  'Tudo! Meu caderno tá em branco. Só sei que o assunto se chama {tema}. Por onde a gente começa?',
+  'Ainda não sei nada de {tema}. Por onde a gente começa?',
+  'Meu caderno não tem nenhuma linha. De {tema} eu só conheço o nome. O que vem primeiro?',
+  'Não sei nem o começo. Qual é a primeira coisa que eu preciso saber de {tema}?',
 ]
+
+/** Openers for the pupil's own questions. What follows is built from notebook words and checked in code. */
+export const OPENERS = {
+  whatIf: ['Fiquei pensando:', 'Me bateu uma curiosidade:', 'Uma dúvida:'],
+  connect: ['Não liguei os pontos:', 'Tem duas coisas no caderno que eu não consegui juntar:'],
+}
+
+/** Asking once more when the answer to a why added nothing to the notebook. Never twice in a row. */
+export const INSIST = ['Entendi que é assim, mas por quê?', 'Tá, mas por que é assim?', 'Anotei, mas ainda não entendi o porquê.']
 
 export const because = (from: number[]) =>
   `por causa ${from

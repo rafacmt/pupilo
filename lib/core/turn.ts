@@ -1,8 +1,8 @@
-import { KEPT_GUESS, type Line, THANKS, WRONG_GUESS } from './lines'
+import { INSIST, KEPT_GUESS, type Line, THANKS, WRONG_GUESS } from './lines'
 import { chooseMove, type Move, type Temperament } from './moves'
 import { note } from './note'
 import { type Fact, type Guess, nextNumber, taught } from './notebook'
-import { answer, explain, respond } from './reply'
+import { aboutMe, answer, explain, respond } from './reply'
 import { report } from './steps'
 import { isReaction, words } from './vocabulary'
 
@@ -32,7 +32,9 @@ export function verdict(message: string): Verdict | null {
 /**
  * One teaching turn. The note step updates the notebook and classifies the message; a question or a request
  * is answered from the notebook; a yes or a no settles a pending guess; a confirmation that teaches nothing new
- * ("isso mesmo, loucura né?") is chat, not a message the pupil failed to understand; anything else gets the pupil's move.
+ * ("isso mesmo, loucura né?") is chat, not a message the pupil failed to understand; an answer to the pupil's
+ * question that adds nothing gets one insistence; a question about the pupil is answered from its state; anything
+ * else gets the pupil's move.
  */
 export async function teach(
   topic: string,
@@ -42,6 +44,7 @@ export async function teach(
   turn: number,
   temperament: Temperament,
   pending: Guess | null = null,
+  doubts: string[] = [],
 ): Promise<Turn> {
   const facts = taught(notebook)
   const valid = pending?.from.every((n) => facts.some((f) => f.n === n)) ? pending : null
@@ -52,6 +55,7 @@ export async function teach(
   const base = { notebook: noted.notebook, added: noted.added, removed: noted.removed, conflict: noted.conflict, verdict: said }
   if (noted.kind === 'question') return { ...base, move: null, lines: await answer(noted.notebook, message) }
   if (noted.kind === 'request') return { ...base, move: null, lines: await explain(noted.notebook, message) }
+  if (noted.kind === 'self') return { ...base, move: 'self', lines: aboutMe(noted.notebook, topic, doubts, lastPupilLine) }
   if (said && !noted.added.length && !noted.removed)
     return {
       ...base,
@@ -60,7 +64,8 @@ export async function teach(
       lines: [{ text: said === 'yes' ? KEPT_GUESS : WRONG_GUESS, fact: null }],
     }
   const confirmed = !valid && noted.kind === 'lesson' && !noted.added.length && !noted.removed && verdict(message) === 'yes'
-  const move = chooseMove(turn, confirmed ? { ...noted, kind: 'chat' } : noted, temperament)
+  const insist = lastPupilLine.trim().endsWith('?') && !INSIST.some((i) => lastPupilLine.includes(i))
+  const move = chooseMove(turn, confirmed ? { ...noted, kind: 'chat' } : noted, temperament, insist)
   const lines = await respond(noted.notebook, noted, move, message, lastPupilLine)
   return { ...base, move, lines: said === 'no' ? [{ text: THANKS, fact: null }, ...lines.filter((l) => !isReaction(l))] : lines }
 }

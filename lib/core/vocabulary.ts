@@ -43,13 +43,27 @@ export function echoes(text: string, source: string): boolean {
 }
 
 /**
- * True when every word of `text` was taught: it is in the facts or in `context`, shares a four-letter root
- * with a taught word of five letters or more, or is a function word. Digits must appear as written.
+ * Words of curiosity a question may use without having been taught: verbs and ideas for imagining a change
+ * ("e se a Lua parasse?"). Things and names in a question must still come from the notebook. Statements never
+ * get this list.
  */
-export function onlyTaughtWords(text: string, facts: Fact[], context: string): boolean {
+const CURIOUS_WORDS = new Set(
+  `parar parasse parassem parou sumir sumisse sumissem sumiu dobrar dobrasse dobrassem dobrou inverter invertesse invertessem inverteu
+  maior maiores menor menores rapido rapida rapidos rapidas devagar perto longe sempre nunca antes depois
+  aconteceria aconteceriam acontecesse mudaria mudasse seria seriam ficaria ficariam teria teriam liga ligam junta juntam ver`.split(/\s+/),
+)
+
+/**
+ * True when every word of `text` was taught: it is in the facts or in `context`, shares a four-letter root
+ * with a taught word of five letters or more, or is a function word. Digits must appear as written. With `curious`,
+ * a question may also use the closed list of curiosity words.
+ */
+export function onlyTaughtWords(text: string, facts: Fact[], context: string, curious = false): boolean {
   const taughtWords = new Set(words(`${facts.map((f) => f.text).join(' ')} ${context}`))
   const roots = new Set([...taughtWords].filter((w) => w.length >= 5).map((w) => w.slice(0, 4)))
   return words(text).every(
-    (w) => /^[a-z0-9]+$/.test(w) && (FREE_WORDS.has(w) || taughtWords.has(w) || (w.length >= 5 && !/\d/.test(w) && roots.has(w.slice(0, 4)))),
+    (w) =>
+      /^[a-z0-9]+$/.test(w) &&
+      (FREE_WORDS.has(w) || (curious && CURIOUS_WORDS.has(w)) || taughtWords.has(w) || (w.length >= 5 && !/\d/.test(w) && roots.has(w.slice(0, 4)))),
   )
 }

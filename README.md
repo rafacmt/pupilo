@@ -14,7 +14,7 @@ We want a student whose knowledge is exactly what it was taught.
 
 So we are building Pupilo, a teachable agent whose knowledge state lives outside the model. Instead of trying to make the model forget, we store what the user teaches in an external memory: a file of numbered facts, in the user's own words, that anyone can open and read. That memory is the agent's only source.
 
-Every sentence the agent produces is checked against the memory before it is shown. Deterministic checks validate citations and vocabulary, and an LLM judge checks faithfulness. Anything the memory does not support becomes an abstention: "I don't know that yet."
+Every sentence the agent produces is checked against the memory before it is shown. Deterministic checks validate citations and vocabulary, and an LLM judge checks faithfulness. Its questions may use a closed list of curiosity verbs ("what if it stopped?"), but every thing and name in them must have been taught. Anything the memory does not support becomes an abstention: "I don't know that yet."
 
 The agent can also reason over what it was taught. One call selects premises by number; a second call infers while seeing only those premises; arithmetic is delegated to code. Each conclusion keeps a pointer to the facts it came from, and it is withdrawn when one of those facts is removed.
 

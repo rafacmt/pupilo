@@ -51,3 +51,19 @@ What changed: a lesson reply is a short reaction, one piece of what was taught, 
 | Words per reply | 60 in the reciting reply | 4 to 18 |
 
 The run before the persona change used the code echo as fallback in three of nine turns, which read badly ("Isso existem as estações do ano?!"); after it, in none.
+
+## Third pass: curiosity, questions about itself, follow-up
+
+Rafa asked for a pupil with its own reasoning and curiosity ("e se a Lua parasse, o que aconteceria?") and for an answer to "O que você ainda não sabe?" other than "Isso eu ainda não sei". The studies the orchestrator read (sources in `docs/sources.md`) point to follow-up "why" and "how" questions about what the tutor just said as the move that most raises knowledge-building.
+
+What changed: after a lesson the pupil's move is most often a "why" or "how" question about the user's last message, with "what if" and "how do these two facts link" in rotation and a guess every few turns. When the answer to its question adds nothing, it asks why once more, never twice in a row. Questions may use a closed list of curiosity words; things and names must still be taught. A question about the pupil itself is a new kind in the note step and is answered in code from its state: an empty notebook says so with the topic the user wrote; otherwise it says how much it noted, its last fact and an open doubt. The fixed lines are the branding drafts, which Rafa has not read yet.
+
+`npm run eval:conversation`, twelve turns, 23 calls:
+
+| Measure | Result |
+| --- | --- |
+| Confirmations answered "não entendi" | 0 of 3 |
+| Lessons answered with a follow-up question about the user's message | 3 of 4 |
+| Pupil questions with a thing or a name nobody taught | 0 of 4 |
+| Replies that recite a whole fact | 2 of 12 (one is the answer to "o que você já sabe?", which quotes the last fact on purpose; one a guess) |
+| Words per reply | 5 to 28 |

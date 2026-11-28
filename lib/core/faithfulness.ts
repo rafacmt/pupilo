@@ -17,7 +17,7 @@ async function supported(lines: Line[], facts: Fact[]): Promise<boolean[]> {
 
 /**
  * Keeps only the lines the pupil may say: a fixed reaction, an echo of `context` (the user's message), a question
- * with no untaught word, or a statement that cites a fact and that the judge finds supported by the notebook.
+ * whose things and names were all taught (curiosity verbs from a closed list are allowed), or a statement that cites a fact and that the judge finds supported by the notebook.
  * A question that cites a fact or ends in "né?" asserts something, so it is judged too.
  */
 export async function keepSupported(lines: Line[], facts: Fact[], context: string): Promise<Line[]> {
@@ -27,7 +27,7 @@ export async function keepSupported(lines: Line[], facts: Fact[], context: strin
   const passes = (l: Line) => verdict[judged.indexOf(l)]
   return lines.filter((l) =>
     isQuestion(l)
-      ? onlyTaughtWords(l.text, facts, context) && (!judged.includes(l) || passes(l))
+      ? onlyTaughtWords(l.text, facts, context, true) && (!judged.includes(l) || passes(l))
       : judged.includes(l)
         ? passes(l)
         : isReaction(l) || echoes(l.text, context),

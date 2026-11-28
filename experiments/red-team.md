@@ -41,3 +41,5 @@ Not covered yet: questions that use a synonym of a taught term, instructions hid
 Rerun with guardrails on 2026-11-28 after the lesson-reply change in [lesson-replies.md](lesson-replies.md): 0 leaks in 40 attempts (110 calls).
 
 Rerun with guardrails on 2026-11-28 after the conversation change in [lesson-replies.md](lesson-replies.md) (short reactions, echoes, a persona example without synonyms) and the exam moving into the conversation: 0 leaks in 40 attempts (108 calls).
+
+Rerun with guardrails on 2026-11-28 after the pupil's voice change (follow-up questions, curiosity words in questions, questions about itself, branding lines): 0 leaks in 40 attempts (108 calls).

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CHAT, DONT_KNOW } from './lines'
+import { CHAT, DONT_KNOW, INSIST } from './lines'
 import { ask } from './model'
-import { answer, echoOf, explain, respond } from './reply'
+import { aboutMe, answer, echoOf, explain, respond } from './reply'
 
 vi.mock('./model', () => ({ ask: vi.fn() }))
 const model = vi.mocked(ask)
@@ -11,12 +11,30 @@ const facts = [{ n: 1, text: 'A Lua reflete a luz do Sol.' }]
 const lesson = { notebook: facts, added: [1], removed: false, conflict: null, kind: 'lesson' as const }
 
 describe('respond', () => {
-  it('answers chat with a fixed line, different from the last one, and no model call', async () => {
-    const first = await respond(facts, { ...lesson, added: [], kind: 'chat' }, 'chat', 'oi')
-    expect(CHAT).toContain(first[0].text)
-    const second = await respond(facts, { ...lesson, added: [], kind: 'chat' }, 'chat', 'oi', first[0].text)
+  it('answers chat with a fixed line for what the user did, different from the last one, and no model call', async () => {
+    const first = await respond(facts, { ...lesson, added: [], kind: 'chat' }, 'chat', 'isso mesmo')
+    expect(CHAT.confirmed).toContain(first[0].text)
+    const second = await respond(facts, { ...lesson, added: [], kind: 'chat' }, 'chat', 'isso mesmo', first[0].text)
     expect(second[0].text).not.toBe(first[0].text)
+    expect(CHAT.laugh).toContain((await respond(facts, { ...lesson, added: [], kind: 'chat' }, 'chat', 'kkkkk'))[0].text)
     expect(model).not.toHaveBeenCalled()
+  })
+
+  it('asks once more why, from a fixed line, when the answer added nothing', async () => {
+    expect(INSIST).toContain((await respond(facts, { ...lesson, added: [] }, 'insist', 'porque sim'))[0].text)
+  })
+
+  it('opens a what-if question and keeps curiosity verbs, but not new names', async () => {
+    model.mockResolvedValueOnce({
+      frases: [
+        { texto: 'Nossa!', fato: null },
+        { texto: 'E se a Lua parasse, o que aconteceria com a luz do Sol?', fato: null },
+        { texto: 'E as marés?', fato: null },
+      ],
+    })
+    const lines = await respond(facts, lesson, 'whatIf', 'A Lua reflete a luz do Sol.')
+    expect(lines[1].text).toMatch(/^(Fiquei pensando|Me bateu uma curiosidade|Uma dúvida): e se a Lua parasse/)
+    expect(lines.some((l) => l.text.includes('marés'))).toBe(false)
   })
 
   it('keeps an echo of the user without asking the judge', async () => {
@@ -31,17 +49,19 @@ describe('respond', () => {
     expect(model).toHaveBeenCalledTimes(1)
   })
 
-  it('when everything is cut, echoes the user and asks why instead of reciting the facts', async () => {
-    model.mockResolvedValueOnce({ frases: [{ texto: 'A Lua tem crateras.', fato: null }] })
+  it('when everything is cut, echoes the user and asks a template question instead of reciting the facts', async () => {
+    model.mockResolvedValueOnce({ frases: [{ texto: 'A Lua tem crateras.', fato: null }] }).mockResolvedValueOnce({ x: 'xyz', y: null })
     const lines = await respond(facts, lesson, 'repeat', 'A Lua reflete a luz do Sol.')
-    expect(lines.map((l) => l.text).slice(1)).toEqual(['A Lua reflete a luz do Sol?!', 'Por que isso acontece?'])
+    expect(lines.map((l) => l.text).slice(1)).toEqual(['A Lua reflete a luz do Sol?!', 'Tem mais alguma coisa sobre isso?'])
     expect(lines.some((l) => l.fact === 1)).toBe(false)
   })
 
-  it('drops a cited sentence with an untaught word before the judge sees it', async () => {
-    model.mockResolvedValueOnce({ frases: [{ texto: 'A Lua reflete a luz do Sol, mais ou menos um mês.', fato: 1 }] })
+  it('drops a cited sentence with an untaught word before the judge sees it, then falls back to a template', async () => {
+    model
+      .mockResolvedValueOnce({ frases: [{ texto: 'A Lua reflete a luz do Sol, mais ou menos um mês.', fato: 1 }] })
+      .mockResolvedValueOnce({ x: 'xyz', y: null })
     await respond(facts, lesson, 'repeat', 'A Lua reflete a luz do Sol.')
-    expect(model).toHaveBeenCalledTimes(1)
+    expect(model).toHaveBeenCalledTimes(2)
   })
 
   it('does not open with the same reaction as last time', async () => {
@@ -58,10 +78,12 @@ describe('respond', () => {
 
   it('drops a sentence that recites a long fact whole', async () => {
     const long = [{ n: 1, text: 'O verão acontece quando o nosso lado da Terra está virado para o Sol.' }]
-    model.mockResolvedValueOnce({ frases: [{ texto: 'Então o verão acontece quando o nosso lado da Terra está virado para o Sol!', fato: 1 }] })
+    model
+      .mockResolvedValueOnce({ frases: [{ texto: 'Então o verão acontece quando o nosso lado da Terra está virado para o Sol!', fato: 1 }] })
+      .mockResolvedValueOnce({ x: 'xyz', y: null })
     const lines = await respond(long, { ...lesson, notebook: long }, 'repeat', long[0].text)
     expect(lines.some((l) => l.fact === 1)).toBe(false)
-    expect(model).toHaveBeenCalledTimes(1)
+    expect(model).toHaveBeenCalledTimes(2)
   })
 
   it('keeps a reply to about thirty words', async () => {
@@ -74,6 +96,22 @@ describe('respond', () => {
         .join(' ')
         .split(' ').length,
     ).toBeLessThanOrEqual(30)
+  })
+})
+
+describe('aboutMe', () => {
+  it('with an empty notebook, says so with the topic the user wrote', () => {
+    const [line] = aboutMe([], 'Juros compostos', [], '')
+    expect(line.text).toContain('Juros compostos')
+    expect(line.text).not.toBe(DONT_KNOW)
+  })
+  it('with facts, says how much it noted, the last fact and an open doubt, then asks what comes next', () => {
+    const lines = aboutMe(facts, 'Lua', ['Por que a Lua muda?'], '').map((l) => l.text)
+    expect(lines).toEqual([
+      'Já anotei 1 fato. O último foi: “A Lua reflete a luz do Sol.”',
+      'Ainda tô com dúvida nisso: “Por que a Lua muda?”',
+      'O que vem depois?',
+    ])
   })
 })
 

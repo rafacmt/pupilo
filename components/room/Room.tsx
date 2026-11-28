@@ -174,7 +174,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           .flatMap((m) => (m.from === 'pupil' ? [m.text] : []))
           .at(-1)
           ?.slice(0, 2000) ?? ''
-      const body = { topic: pupil.topic, notebook: pupil.notebook, message, last, turn: pupil.turn + 1, temperament: pupil.temperament, pending: pupil.pending }
+      const body = {
+        topic: pupil.topic,
+        notebook: pupil.notebook,
+        message,
+        last,
+        turn: pupil.turn + 1,
+        temperament: pupil.temperament,
+        pending: pupil.pending,
+        doubts: pupil.doubts,
+      }
       const reply = await stream<TurnReply>('turn', body, (step) => {
         steps = withStep(steps, step)
         setTrail(steps)

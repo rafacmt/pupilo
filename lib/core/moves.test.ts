@@ -8,14 +8,15 @@ describe('chooseMove', () => {
   it('says it crossed a fact out', () => expect(chooseMove(1, { ...lesson, added: [], removed: true }, 'curious')).toBe('crossOut'))
   it('answers chat with chat', () => expect(chooseMove(1, { ...lesson, added: [], kind: 'chat' }, 'curious')).toBe('chat'))
   it('says it did not get a lesson that added nothing', () => expect(chooseMove(1, { ...lesson, added: [] }, 'curious')).toBe('unclear'))
-  it('alternates repeating and asking when curious', () => {
-    expect(chooseMove(1, lesson, 'curious')).toBe('repeat')
-    expect(chooseMove(2, lesson, 'curious')).toBe('why')
-    expect(chooseMove(4, lesson, 'curious')).toBe('more')
+  it('insists once when the answer to its question added nothing', () => expect(chooseMove(1, { ...lesson, added: [] }, 'curious', true)).toBe('insist'))
+  it('asks follow-up questions most of the time', () => {
+    const moves = Array.from({ length: 12 }, (_, i) => chooseMove(i + 1, lesson, 'curious'))
+    expect(moves.filter((m) => m === 'why' || m === 'how').length).toBeGreaterThanOrEqual(6)
+    expect(moves).toContain('whatIf')
+    expect(moves).toContain('connect')
   })
-  it('concludes more often when hasty', () => expect(chooseMove(2, lesson, 'hasty')).toBe('conclude'))
-  it('concludes every third odd turn when wary', () => {
-    expect(chooseMove(3, lesson, 'wary')).toBe('conclude')
-    expect(chooseMove(5, lesson, 'wary')).toBe('repeat')
+  it('guesses more often when hasty', () => {
+    const guesses = (t: 'hasty' | 'curious') => Array.from({ length: 12 }, (_, i) => chooseMove(i + 1, lesson, t)).filter((m) => m === 'conclude').length
+    expect(guesses('hasty')).toBeGreaterThan(guesses('curious'))
   })
 })
