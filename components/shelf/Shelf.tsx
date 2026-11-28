@@ -1,0 +1,80 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+import { type PupilRecord, sectionsOf } from '../../lib/pupils'
+import { usePupils } from '../../lib/storage'
+import { coverColor } from '../pupil/color'
+import { stillOf } from '../pupil/stills'
+import { CreatePupil } from './CreatePupil'
+import styles from './Shelf.module.css'
+
+function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
+  return (
+    <button type="button" className={styles.slot} onClick={open} aria-label={`Abrir ${pupil.name}, ${pupil.topic}`}>
+      {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
+      <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil))} alt="" />
+    </button>
+  )
+}
+
+/** The home screen: every pupil in this browser, standing on a shelf. */
+export function Shelf() {
+  const [pupils, update] = usePupils()
+  const [creating, setCreating] = useState(false)
+  const router = useRouter()
+  if (!pupils) return null
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.top}>
+        <span className={styles.brand}>Pupilo</span>
+        {pupils.length > 0 && (
+          <button type="button" className="primary" onClick={() => setCreating(true)}>
+            Novo pupilo
+          </button>
+        )}
+      </header>
+
+      <div className={styles.shelf}>
+        <div className={styles.books}>
+          {pupils.map((p) => (
+            <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
+          ))}
+          <button type="button" className={styles.new} onClick={() => setCreating(true)} aria-label="Criar um pupilo">
+            +
+          </button>
+        </div>
+        <div className={styles.labels}>
+          {pupils.map((p) => (
+            <div key={p.id} className={`${styles.label} small`}>
+              <b>{p.name}</b>
+              <span className="muted">{p.topic}</span>
+            </div>
+          ))}
+          <div className={`${styles.label} small muted`}>Novo pupilo</div>
+        </div>
+      </div>
+
+      {pupils.length === 0 && (
+        <div className={styles.empty}>
+          <h1>Sua prateleira está vazia</h1>
+          <p className="muted">Um pupilo começa sem saber nada. Você escolhe o assunto e ensina.</p>
+          <button type="button" className="primary" onClick={() => setCreating(true)}>
+            Criar pupilo
+          </button>
+        </div>
+      )}
+
+      {creating && (
+        <CreatePupil
+          close={() => setCreating(false)}
+          create={(pupil) => {
+            update((all) => [...all, pupil])
+            router.push(`/pupils/${pupil.id}`)
+          }}
+        />
+      )}
+    </main>
+  )
+}

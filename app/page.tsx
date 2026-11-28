@@ -1,3 +1,5 @@
+import { Shelf } from '../components/shelf/Shelf'
+
 export default function Home() {
-  return <h1>Pupilo</h1>
+  return <Shelf />
 }

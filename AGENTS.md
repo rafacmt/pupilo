@@ -82,6 +82,8 @@ A commit is ready only when all of this is true:
 | `docs/` | Specifications. `pupil-character.md` is the contract for the character. |
 | `prototypes/` | Early working versions kept as a record. `pupil-notebook/` is the first version of the character, `pupil-flow/` the approved screen flow. |
 | `app/` | The Next.js application. `tokens.css` holds the design tokens, owned by the design system; `globals.css` holds base styles and the provisional values the flow still needs. |
+| `components/` | Screens and the character. `pupil/` is the 3D pupil, `shelf/` the home screen and the create dialog. Each has its CSS module. |
+| `lib/pupils.ts`, `lib/storage.ts` | The pupil record kept in the browser and the hook that stores it in `localStorage`. |
 | `app/api/` | Three stateless routes. `turn` runs one teaching turn, `answer-key` writes or loads an exam and seals it, `exam` grades a sealed exam. `input.ts` holds the input schemas and the wrapper that limits rate and time and hides error details. |
 | `lib/core/` | The pupil's engine, in plain TypeScript with no React or Next. `notebook.ts` is the memory, `vocabulary.ts` the word check, `arithmetic.ts` the sums done by code, `note.ts` the note step, `faithfulness.ts` the judge, `reasoning.ts` the guesses, `reply.ts` what the pupil says, `turn.ts` one teaching turn, `events.ts` the character events for a turn, `exam.ts` the exam (generation, hint check, grading), `seal.ts` the sealed answer key, `prepared.ts` the hand-written exams, and `model.ts` the only place that calls the model. Each module has a `.test.ts` beside it. |
 | `data/exams/` | The three hand-written exams with the teaching the evals use. They hold answer criteria, so only server code reads them. |

@@ -47,3 +47,76 @@ button {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: var(--text-xs);
+}
+
+.primary,
+.quiet {
+  min-height: var(--control);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-full);
+  font-weight: var(--weight-medium);
+  transition: scale var(--duration-fast) var(--ease-out);
+}
+
+.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.primary:disabled {
+  background: var(--subtle);
+  color: var(--disabled);
+  cursor: default;
+}
+
+.quiet {
+  background: var(--subtle);
+}
+
+.primary:active:not(:disabled),
+.quiet:active {
+  scale: 0.96;
+}
+
+.close {
+  width: var(--control);
+  height: var(--control);
+  margin: -10px -10px 0 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  font-size: var(--text-lg);
+  line-height: 1;
+  color: var(--muted);
+}
+
+.close:hover {
+  background: var(--subtle);
+}
+
+dialog {
+  border: 0;
+  padding: 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+dialog::backdrop {
+  background: var(--scrim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .quiet {
+    transition: none;
+  }
+}

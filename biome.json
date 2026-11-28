@@ -3,7 +3,7 @@
   "files": { "includes": ["**", "!prototypes", "!docs", "!.next", "!next-env.d.ts", "!app/tokens.css", "!**/*.md"] },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 160 },
   "javascript": { "formatter": { "quoteStyle": "single", "semicolons": "asNeeded", "jsxQuoteStyle": "double" } },
-  "css": { "parser": { "cssModules": false } },
+  "css": { "parser": { "cssModules": true } },
   "linter": { "enabled": true, "rules": { "preset": "recommended" } },
   "assist": { "actions": { "source": { "organizeImports": "on" } } }
 }
