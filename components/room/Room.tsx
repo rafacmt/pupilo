@@ -14,6 +14,7 @@ import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { type ExamOutcome, ExamStage } from './ExamStage'
 import { NotebookDrawer } from './NotebookDrawer'
 import styles from './Room.module.css'
+import { SourceSearch } from './SourceSearch'
 
 type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[] }
 
@@ -28,13 +29,14 @@ const noted = (reply: TurnReply): Message[] =>
     : []
 
 /** The classroom: a conversation with one pupil, its notebook in a drawer, and the exam. */
-export function Room({ id }: { id: string }) {
+export function Room({ id, search }: { id: string; search: boolean }) {
   const [pupils, update] = usePupils()
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [reading, setReading] = useState(false)
   const [examining, setExamining] = useState(false)
+  const [searching, setSearching] = useState(false)
   const character = useRef<PupilHandle>(null)
   const log = useRef<HTMLDivElement>(null)
   const pupil = pupils?.find((p) => p.id === id)
@@ -113,6 +115,14 @@ export function Room({ id }: { id: string }) {
           </svg>
         </Link>
         <div className={styles.actions}>
+          {search && (
+            <button type="button" className="round" onClick={() => setSearching(true)} aria-label="Buscar fontes">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6" />
+                <path d="M20 20l-4.5-4.5" />
+              </svg>
+            </button>
+          )}
           <button type="button" className={styles.pill} onClick={() => setReading(true)}>
             Caderno <b>{counts.facts + counts.guesses}</b>
           </button>
@@ -163,6 +173,7 @@ export function Room({ id }: { id: string }) {
       <p className="muted small">Ele só aprende o que você explicar com as suas palavras.</p>
 
       {reading && <NotebookDrawer pupil={pupil} close={() => setReading(false)} />}
+      {searching && <SourceSearch pupil={pupil} save={(sources) => save({ ...pupil, sources })} close={() => setSearching(false)} />}
       {examining && <ExamStage pupil={pupil} finish={backFromExam} cancel={() => setExamining(false)} />}
     </main>
   )

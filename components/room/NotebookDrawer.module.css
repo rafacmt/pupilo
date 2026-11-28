@@ -102,3 +102,7 @@
     animation: none;
   }
 }
+
+.part a {
+  color: var(--ink);
+}

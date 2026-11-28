@@ -1,6 +1,7 @@
 import type { Sections } from '../components/pupil/reactions'
 import type { Temperament } from './core/moves'
 import type { Fact, Guess } from './core/notebook'
+import type { Source } from './sources'
 
 export const COLORS = [
   { name: 'orange', label: 'Laranja' },
@@ -31,6 +32,7 @@ export type PupilRecord = {
   sealed: string | null
   score: number | null
   doubts: string[]
+  sources?: Source[]
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({

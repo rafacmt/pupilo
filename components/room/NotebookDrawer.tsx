@@ -5,7 +5,7 @@ import { because } from '../../lib/core/lines'
 import type { PupilRecord } from '../../lib/pupils'
 import styles from './NotebookDrawer.module.css'
 
-type Entry = { n: number | string; text: string; note?: string }
+type Entry = { n: number | string; text: string; note?: string; href?: string }
 
 function Part({ title, dot, entries, empty }: { title: string; dot: string; entries: Entry[]; empty: string }) {
   return (
@@ -19,7 +19,13 @@ function Part({ title, dot, entries, empty }: { title: string; dot: string; entr
             <li key={e.n}>
               <span>{e.n}</span>
               <span>
-                {e.text}
+                {e.href ? (
+                  <a href={e.href} target="_blank" rel="noopener noreferrer">
+                    {e.text}
+                  </a>
+                ) : (
+                  e.text
+                )}
                 {e.note && <small>{e.note}</small>}
               </span>
             </li>
@@ -39,6 +45,7 @@ export function NotebookDrawer({ pupil, close }: { pupil: PupilRecord; close: ()
   const facts = pupil.notebook.filter((f) => !f.from).map((f) => ({ n: f.n, text: f.text }))
   const guesses = pupil.notebook.filter((f) => f.from).map((f) => ({ n: f.n, text: `Acho que ${f.text}.`, note: f.from && because(f.from) }))
   const doubts = pupil.doubts.map((text, i) => ({ n: i + 1, text }))
+  const sources = (pupil.sources ?? []).map((s, i) => ({ n: i + 1, text: s.title, note: s.snippet, href: s.url }))
 
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: a click on the backdrop closes the drawer; Escape already does the same from the keyboard
@@ -70,6 +77,7 @@ export function NotebookDrawer({ pupil, close }: { pupil: PupilRecord; close: ()
             empty="Nenhum ainda. Eles aparecem quando ele tira uma conclusão e você confirma."
           />
           <Part title="Dúvidas" dot="var(--section-doubts)" entries={doubts} empty="Nenhuma. Elas aparecem depois de uma prova." />
+          {sources.length > 0 && <Part title="Fontes" dot="var(--muted)" entries={sources} empty="" />}
         </div>
       </div>
     </dialog>

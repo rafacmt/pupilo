@@ -1,5 +1,5 @@
 /** Posts JSON to one of the app's routes. Throws on any failure; the routes never explain why. */
-export async function post<T>(route: 'turn' | 'answer-key' | 'exam', body: unknown): Promise<T> {
+export async function post<T>(route: 'turn' | 'answer-key' | 'exam' | 'search', body: unknown): Promise<T> {
   const response = await fetch(`/api/${route}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
