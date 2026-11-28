@@ -53,7 +53,17 @@ function Guess({ guess, facts, index }: { guess: Fact; facts: Fact[]; index: num
  * The notebook, read-only, as a page with a tab per section. Facts are what the user taught, guesses what the
  * pupil concluded with the facts they came from, doubts the questions it failed, and sources what the user saved.
  */
-export function NotebookDrawer({ pupil, fresh, close }: { pupil: PupilRecord; fresh: number[]; close: () => void }) {
+export function NotebookDrawer({
+  pupil,
+  fresh,
+  close,
+  openDoubt,
+}: {
+  pupil: PupilRecord
+  fresh: number[]
+  close: () => void
+  openDoubt: (question: string) => void
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const title = useRef<HTMLHeadingElement>(null)
@@ -139,7 +149,11 @@ export function NotebookDrawer({ pupil, fresh, close }: { pupil: PupilRecord; fr
               pupil.doubts.map((text, i) => (
                 <li key={text} style={order(i)}>
                   <span>{i + 1}</span>
-                  <div>{text}</div>
+                  <div>
+                    <button type="button" className={styles.guess} onClick={() => openDoubt(text)}>
+                      {text}
+                    </button>
+                  </div>
                 </li>
               ))}
             {open === 'sources' &&

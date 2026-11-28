@@ -5,6 +5,8 @@ const facts = (ns: number[]) => (ns.length === 1 ? `o fato ${ns[0]}` : `os fatos
 /** The line a finished step shows in the trail. It describes what was done, never whether what was taught is true. */
 export function stepLabel(step: Step): string {
   switch (step.kind) {
+    case 'asked':
+      return 'Leu a pergunta'
     case 'noted':
       if (step.added.length) return `Anotou ${step.added.length === 1 ? '1 fato' : `${step.added.length} fatos`} · ${facts(step.added).replace(/^os? /, '')}`
       return step.removed ? 'Riscou do caderno' : 'Leu o que você escreveu'

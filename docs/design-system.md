@@ -12,7 +12,7 @@ The application's screens are in `components/`, built from the flow prototype wi
 
 ## Principles
 
-1. **The interface is neutral. The only colour on a screen is the pupil's.** Each pupil is a notebook with one cover colour. Outside the pupil, colour appears in three places only: right and wrong in the exam, the four small section markers of the notebook, and an error notice.
+1. **The interface is neutral. The only colour on a screen is the pupil's.** Each pupil is a notebook with one cover colour. Outside the pupil, colour appears in four places only: right and wrong in the exam, the four small section markers of the notebook, a dot beside each examiner's name, and an error notice.
 2. **One layer of tokens, named by role.** A token says what it is for (`--muted`, `--surface`, `--shelf`), not what it looks like. No token has two meanings.
 3. **Components hold no raw values of a kind a token covers.** Colour, type size, weight, spacing, radius, shadow and duration always come from a token. A size that belongs to one component, such as a 128px shelf slot or a 36px swatch, stays in that component.
 4. **Space separates, lines do not.** There are no dividers. The system has one outline, at 8% ink, and it is used only where a white control sits on a near-white page.
@@ -31,6 +31,7 @@ The application's screens are in `components/`, built from the flow prototype wi
 | `--surface` | `#fff` | Dialogs, the drawer, fields, the user's bubble, round and pill buttons. |
 | `--subtle` | `#f1f2f4` | The quiet button, the preview stage, hover fills, disabled fills. |
 | `--border` | `rgb(29 31 39 / 0.08)` | The one outline: fields, chips, the user's bubble, round and pill buttons, the composer. |
+| `--page-dim` | `#eef0f3` | Room background while an exam runs inside the conversation. |
 | `--scrim` | `rgb(29 31 39 / 0.32)` | Behind a dialog or the drawer. |
 | `--primary` | `var(--ink)` | Fill of the main button. Inside a `data-pupil` scope it is the pupil colour. |
 | `--on-primary` | `#fff` | Text on `--primary`. |
@@ -72,6 +73,16 @@ Rules:
 These are the colours of the four tabs on the character, and they are the same for every pupil. In the interface they appear only as an 8px marker next to a section's name in the notebook drawer. The name carries the meaning; the marker links it to the tab. The character should read these four values from the token file, so the two cannot drift apart.
 
 On the character, each tab has a thin edge in a darker shade of its own colour. Without it a tab can be lost on a cover of the same colour family: measured contrast between cover and tab is 1.1 for yellow and doubts, 1.3 for cyan and facts, and 1.8 for purple and guesses. Changing the cover colours would not solve it, because four of the six share a hue with some tab. Lighter tab colours were tried and rejected: they fade on the yellow cover (1.0 to 1.3) and as markers on a white surface (1.2 to 1.6). The edge belongs to the character and is not a token; it is derived from the tab's colour, as the cover's pressed details are derived from the cover.
+
+### Examiners
+
+| Token | Value | Examiner |
+| --- | --- | --- |
+| `--examiner-1` | `#4f8f8b` | Professora Exata |
+| `--examiner-2` | `#8d6aa8` | Seu Porquê |
+| `--examiner-3` | `#a8853f` | Tia Exemplo |
+
+The order is the order of `EXAMINERS` in `lib/core/exam.ts`. Each value is used only as an 8px dot beside the examiner's name. The three are muted on purpose, so the pupil stays the only saturated colour on the screen. The name carries the meaning; the dot helps tell three people apart at a glance.
 
 ### The exam scene
 
@@ -181,6 +192,36 @@ Notes that are easy to get wrong:
 - Notebook entries are 12px apart and have no dividers.
 - An empty section says what will appear there.
 - Icons are one set: 20px, 2px stroke, round caps. No text glyph is used as an icon.
+
+## The exam in the conversation
+
+The exam can also run as messages in the classroom, where the user watches the pupil read each question, look through its notebook and answer. These five components draw it. They are in `components/exam/`, each with its own CSS module. They take props only: they fetch nothing and hold no state, and the caller binds any keyboard shortcut.
+
+One rule comes from the product and the components do not enforce it, so the caller must: the alternatives of a question are facts from the user's own notebook, plus "Não sei". They are never answers written by the application.
+
+| Component | What it is | Props | States |
+| --- | --- | --- | --- |
+| `QuestionCard` | An exam question as a message. Nothing in it is pressable. | `step`, `total`, `examiner`, `tone`, `question`, `alternatives` (`{ fact, text }[]`, up to four), `scanning?`, `marked?`, `answer?`, `verdict?` (`'right'`, `'wrong'`, `'learned'`) | Reading (nothing set), scanning (`scanning` is the row being looked at), marked (`marked` holds one or two rows), answered (`answer`), graded (`verdict`). With no alternatives it says the notebook has nothing on the question. |
+| `ResultCard` | The end of the exam: the score, one mark per question, and two lists of questions. | `pupilName`, `results` (`boolean[]`), `known`, `unknown`, `onFindSource(question)` | A list is left out when it is empty. |
+| `DoubtCard` | A failed question held above the composer until the user deals with it. | `step`, `total`, `examiner`, `tone`, `question`, `answer?`, `actions` (`{ label, onSelect }[]`), `noted?`, `onRetry?`, `collapsed?`, `onToggle`, `onClose` | Open with numbered actions, noted (`noted` is the number of the fact just taught), collapsed. |
+| `StepTrail` | What the pupil is doing while it thinks, one step per line. | `steps` (`{ label, state }[]`), `collapsed?`, `summary?`, `onToggle?` | Step: done, active, pending. Collapsed: one line, such as "4 passos · 6 s", that opens again. |
+| `ExaminerLine` | A short line an examiner says outside an exam. | `examiner`, `tone`, `children` | One. |
+
+Notes:
+
+- "Não sei" is always the last row of a `QuestionCard`, at index `alternatives.length`. `scanning` and `marked` use that index for it.
+- The number at the right of a row is the fact's number in the notebook, not its position in the card.
+- `tone` is 1, 2 or 3: the examiner's position in `EXAMINERS`.
+- A `QuestionCard` never shows the right answer. Its footer holds what the pupil said and the verdict.
+- A `ResultCard` shows questions only. It has no answers and no criteria.
+- The counter in the corner (`2/6`) takes the pupil's colour. Outside a `data-pupil` scope it is ink.
+- A marked row is shown three ways: the pupil's tint, a filled box with a check, and the text "(marcada)" for screen readers.
+- The footer of a card is one step darker than the card (`--subtle`), with no line between them.
+- `DoubtCard` shows a number beside each action. It does not listen for keys.
+
+Motion: the scanning highlight and the check change over `--duration-fast`. The dot of the active step fades in a 1.2 second loop. With `prefers-reduced-motion` the loop stops and the check appears without scaling.
+
+Checked with a static page outside the repository, at 680px and 390px: no horizontal overflow, and every state above captured. The type check and the linter pass. The classroom uses them for the exam in the conversation and for the doubt cards; that flow was checked headless with the routes faked.
 
 ## Motion
 

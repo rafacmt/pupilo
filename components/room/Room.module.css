@@ -88,6 +88,10 @@
   display: none;
 }
 
+.log > * {
+  flex-shrink: 0;
+}
+
 .log > :first-child {
   margin-top: auto;
 }
@@ -229,4 +233,16 @@
     translate: 0;
     transition: opacity var(--duration-base) var(--ease-out);
   }
+}
+
+.room[data-exam] {
+  background: var(--page-dim);
+  box-shadow: 0 0 0 100vmax var(--page-dim);
+  clip-path: inset(0 -100vmax);
+  transition: background var(--duration-base) var(--ease-out);
+}
+
+.asking {
+  display: grid;
+  gap: var(--space-2);
 }

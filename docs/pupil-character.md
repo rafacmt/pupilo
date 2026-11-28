@@ -105,8 +105,8 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `guess.confirmed` | the user said yes; the guess is stored | proud | yes | 2 s |
 | `guess.rejected` | the user said no; the guess is dropped | unsure | | 1.8 s |
 | `exam.started` | the exam begins | focused | | until the next event |
-| `exam.answer.right` | an answer was graded right | proud | yes | 1.4 s |
-| `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | unsure | | 1.4 s |
+| `exam.answer.right` | an answer was graded right | proud | yes | until the next event |
+| `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | unsure | | until the next event |
 | `exam.passed` | the exam ended at or above the pass mark | proud | yes | 4 s |
 | `exam.failed` | the exam ended below the pass mark | unsure | | 4 s |
 | `source.reading` | the pupil and the user are reading a source | activity: reading | | until `rest` |

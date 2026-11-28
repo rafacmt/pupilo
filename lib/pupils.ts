@@ -17,7 +17,22 @@ export type PupilColor = (typeof COLORS)[number]['name']
 export const TOPICS = ['Juros compostos', 'Fases da Lua', 'Fotossíntese']
 
 /** A line of the conversation. A pupil reply keeps the steps the pipeline finished for it and how long it took. */
-export type Message = { from: 'me' | 'pupil' | 'noted'; text: string; steps?: string[]; seconds?: number }
+export type Message =
+  | { from: 'me' | 'pupil' | 'noted' | 'system'; text: string; steps?: string[]; seconds?: number }
+  | { from: 'question'; question: ExamQuestion }
+  | { from: 'result'; results: boolean[]; known: string[]; unknown: string[] }
+
+/** One exam question as it was asked and answered. `alternatives` are the user's facts shown as options. */
+export type ExamQuestion = {
+  index: number
+  examiner: string
+  question: string
+  alternatives: { fact: number; text: string }[]
+  marked: number[]
+  answer: string
+  right: boolean
+  learned?: boolean
+}
 
 /** Everything about one pupil. It lives in the browser; the server keeps nothing. */
 export type PupilRecord = {
@@ -33,6 +48,8 @@ export type PupilRecord = {
   sealed: string | null
   score: number | null
   doubts: string[]
+  /** The questions of the last exam that were not answered right, for the doubt cards. */
+  failed?: ExamQuestion[]
   sources?: Source[]
 }
 

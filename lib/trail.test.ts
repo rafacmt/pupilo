@@ -13,6 +13,9 @@ it('reads a message with nothing to note the same way whatever it said', () => {
   expect(stepLabel({ kind: 'noted', added: [], removed: false, conflict: false, notebook: [] })).toBe('Leu o que você escreveu')
 })
 
+it('reads an exam question without repeating it', () =>
+  expect(stepLabel({ kind: 'asked', examiner: 'Seu Porquê', question: 'Por quê?' })).toBe('Leu a pergunta'))
+
 it('keeps trail lines unique', () => {
   const once = withStep([], { kind: 'checked' })
   expect(withStep(once, { kind: 'checked' })).toEqual(['Conferiu com o caderno'])

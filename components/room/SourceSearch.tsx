@@ -11,9 +11,19 @@ import styles from './SourceSearch.module.css'
  * Looks up sources for the user to read. A saved source goes to the notebook's Sources section; it never
  * becomes a fact and the pupil never reads it. Only what the user explains in their own words is learned.
  */
-export function SourceSearch({ pupil, save, close }: { pupil: PupilRecord; save: (sources: Source[]) => void; close: () => void }) {
+export function SourceSearch({
+  pupil,
+  query: start,
+  save,
+  close,
+}: {
+  pupil: PupilRecord
+  query?: string
+  save: (sources: Source[]) => void
+  close: () => void
+}) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [query, setQuery] = useState(pupil.topic)
+  const [query, setQuery] = useState(start ?? pupil.topic)
   const [found, setFound] = useState<Source[] | 'searching' | 'failed' | null>(null)
   const saved = pupil.sources ?? []
   useEffect(() => dialog.current?.showModal(), [])

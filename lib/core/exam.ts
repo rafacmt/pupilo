@@ -1,11 +1,11 @@
 import { z } from 'zod'
+import { EXAMINERS } from './examiners'
 import { DONT_KNOW, spoken } from './lines'
 import { ask } from './model'
 import { clean, type Fact, numbered, taught } from './notebook'
 import { answer } from './reply'
+import { report } from './steps'
 import { contentWords, onlyTaughtWords } from './vocabulary'
-
-export const EXAMINERS = ['Professora Exata', 'Seu Porquê', 'Tia Exemplo'] as const
 
 /** The criterion says what counts as a right answer. It never leaves the server unsealed. */
 export type Question = { id: number; examiner: string; question: string; criterion: string }
@@ -152,6 +152,7 @@ export function candidatesFor(question: string, facts: Fact[], marked: number[])
 /** Asks one question of the exam and grades the answer. The facts marked are the ones the graded answer cites. */
 export async function answerOne(key: AnswerKey, notebook: Fact[], index: number): Promise<Answered> {
   const question = key.questions[index]
+  report({ kind: 'asked', examiner: question.examiner, question: question.question })
   const lines = await answer(notebook, question.question)
   const marked = [...new Set(lines.flatMap((l) => l.guess?.from ?? (l.fact == null ? [] : [l.fact])))]
   const said = spoken(lines)

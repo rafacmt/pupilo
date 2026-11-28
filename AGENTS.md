@@ -82,7 +82,7 @@ A commit is ready only when all of this is true:
 | `docs/` | Specifications. `pupil-character.md` is the contract for the character, `design-system.md` the rules for the interface and its tokens. |
 | `prototypes/` | Early working versions kept as a record. `pupil-notebook/` is the first version of the character, `pupil-flow/` the approved screen flow. |
 | `app/` | The Next.js application. `tokens.css` holds the design tokens, owned by the design system; `globals.css` holds the base styles shared by every screen. |
-| `components/` | Screens and the character. `pupil/` is the 3D pupil, `shelf/` the home screen and the create dialog, `room/` the conversation, the notebook drawer and the exam. Each has its CSS module. |
+| `components/` | Screens and the character. `pupil/` is the 3D pupil, `shelf/` the home screen and the create dialog, `room/` the conversation, the notebook drawer, the exam inside the conversation (`useExam.ts`) and the doubt cards. Each has its CSS module. |
 | `lib/pupils.ts`, `lib/storage.ts`, `lib/api.ts` | The pupil record kept in the browser, the hook that stores it in `localStorage`, and the call to the routes. |
 | `lib/trail.ts` | The line each finished step shows in the trail on screen. |
 | `components/exam/` | Presentational components for the exam and the trail, built by the design system work. |

@@ -6,6 +6,7 @@ import type { Fact } from './notebook'
  * on screen never shows progress that did not happen. None says whether what the user taught is true.
  */
 export type Step =
+  | { kind: 'asked'; examiner: string; question: string }
   | { kind: 'noted'; added: number[]; removed: boolean; conflict: boolean; notebook: Fact[] }
   | { kind: 'looked'; facts: number[] }
   | { kind: 'premises'; facts: number[] }

@@ -4,20 +4,25 @@ import Link from 'next/link'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { stream } from '../../lib/api'
 import type { PupilEvent } from '../../lib/core/events'
+import { toneOf } from '../../lib/core/examiners'
 import { type Line, spoken } from '../../lib/core/lines'
 import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
-import { type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
+import { type ExamQuestion, type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
+import { DoubtCard } from '../exam/DoubtCard'
+import { ExaminerLine } from '../exam/ExaminerLine'
+import { QuestionCard, type Verdict } from '../exam/QuestionCard'
+import { ResultCard } from '../exam/ResultCard'
 import { StepTrail } from '../exam/StepTrail'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
-import { type ExamOutcome, ExamStage } from './ExamStage'
 import { NotebookDrawer } from './NotebookDrawer'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
+import { askOne, QUESTIONS, useExam } from './useExam'
 
 type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[] }
 
@@ -38,6 +43,12 @@ function replyMessages(lines: Line[], steps: string[], seconds: number): Message
   return parts.map((part, i) => ({ from: 'pupil', text: spoken(part), ...(i === 0 ? { steps, seconds } : {}) }))
 }
 
+/** The rows a question card marks: the marked facts, or "Não sei", which is the last row. */
+const markedRows = (q: Pick<ExamQuestion, 'alternatives' | 'marked'>) =>
+  q.marked.length ? q.marked.map((n) => q.alternatives.findIndex((a) => a.fact === n)).filter((i) => i >= 0) : [q.alternatives.length]
+
+const verdictOf = (q: ExamQuestion): Verdict => (q.right ? 'right' : q.learned ? 'learned' : 'wrong')
+
 /** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
 const INTRO = [1300, 1900, 2500, 3100]
 
@@ -50,13 +61,17 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [reading, setReading] = useState(false)
-  const [examining, setExamining] = useState(false)
   const [searching, setSearching] = useState(false)
   const [fresh, setFresh] = useState<number[]>([])
   const [keyboard, setKeyboard] = useState(false)
   const [trail, setTrail] = useState<string[]>([])
   const [opened, setOpened] = useState<number | null>(null)
+  const [doubt, setDoubt] = useState<number | null>(null)
+  const [folded, setFolded] = useState(false)
+  const [explained, setExplained] = useState<number | undefined>(undefined)
+  const [query, setQuery] = useState<string | undefined>(undefined)
   const character = useRef<PupilHandle>(null)
+  const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [shown, setShown] = useState(0)
@@ -105,6 +120,29 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     if (introduced && welcome) input.current?.focus()
   }, [introduced, welcome])
 
+  const misses = pupil?.failed ?? []
+  const open = doubt !== null && !exam.running ? misses[doubt] : undefined
+  const findSource = (question: string) => {
+    setQuery(question)
+    setSearching(true)
+  }
+  const doubtActions = open
+    ? [...(search ? [{ label: 'Procurar uma fonte', onSelect: () => findSource(open.question) }] : []), { label: 'Pular', onSelect: () => next() }]
+    : []
+  const next = () => {
+    setExplained(undefined)
+    setDoubt(doubt !== null && doubt + 1 < misses.length ? doubt + 1 : null)
+  }
+
+  useEffect(() => {
+    const byNumber = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || folded) return
+      doubtActions[Number(e.key) - 1]?.onSelect()
+    }
+    addEventListener('keydown', byNumber)
+    return () => removeEventListener('keydown', byNumber)
+  })
+
   if (!pupils) return null
   if (!pupil)
     return (
@@ -131,7 +169,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     let steps: string[] = []
     let shownNote = false
     try {
-      const last = pupil.chat.findLast((m) => m.from === 'pupil')?.text.slice(0, 2000) ?? ''
+      const last =
+        pupil.chat
+          .flatMap((m) => (m.from === 'pupil' ? [m.text] : []))
+          .at(-1)
+          ?.slice(0, 2000) ?? ''
       const body = { topic: pupil.topic, notebook: pupil.notebook, message, last, turn: pupil.turn + 1, temperament: pupil.temperament, pending: pupil.pending }
       const reply = await stream<TurnReply>('turn', body, (step) => {
         steps = withStep(steps, step)
@@ -151,6 +193,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         chat: [...asked.chat, ...noted(reply), ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000))],
       })
       setFresh(reply.added)
+      if (open && reply.added.length) setExplained(reply.added[0])
       character.current?.play(reply.events.filter((e) => !(shownNote && e === 'fact.added')))
     } catch {
       save(pupil)
@@ -162,16 +205,47 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     }
   }
 
-  function backFromExam({ sealed, score, failed: questions, doubts }: ExamOutcome) {
+  async function testPupil() {
     if (!pupil) return
-    save({ ...pupil, sealed, score, doubts: questions, chat: [...pupil.chat, ...doubts.map((text) => ({ from: 'pupil' as const, text }))] })
-    setExamining(false)
+    setDoubt(null)
+    if (await exam.run(pupil)) {
+      setFolded(false)
+      setDoubt(0)
+    }
+  }
+
+  /** Asks a doubt's question again after the user explained it. The exam's score does not change. */
+  async function retry() {
+    if (!pupil?.sealed || !open || doubt === null) return
+    setBusy(true)
+    character.current?.play(['turn.waiting'])
+    try {
+      const graded = await askOne(pupil.sealed, pupil, open.index, () => {})
+      const learned = graded.right
+      const mark = (q: ExamQuestion) => (q.index === open.index ? { ...q, learned } : q)
+      save({
+        ...pupil,
+        failed: pupil.failed?.map(mark),
+        doubts: learned ? pupil.doubts.filter((q) => q !== open.question) : pupil.doubts,
+        chat: [
+          ...pupil.chat.map((m) => (m.from === 'question' ? { ...m, question: mark(m.question) } : m)),
+          { from: 'pupil', text: learned ? 'Agora eu soube responder. Obrigado por me ensinar!' : 'Ainda não sei responder isso. Me explica de outro jeito?' },
+        ],
+      })
+      character.current?.play([learned ? 'exam.answer.right' : 'exam.answer.wrong'])
+      if (learned) next()
+      else setExplained(undefined)
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const counts = sectionsOf(pupil)
 
   return (
-    <main className={styles.room} data-pupil={pupil.color} data-welcome={welcome || undefined}>
+    <main className={styles.room} data-pupil={pupil.color} data-welcome={welcome || undefined} data-exam={exam.running || undefined}>
       <header className={styles.top}>
         <Link className="round" href="/" aria-label="Voltar para a prateleira">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -180,7 +254,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </Link>
         <div className={styles.actions}>
           {search && (
-            <button type="button" className="round" onClick={() => setSearching(true)} aria-label="Buscar fontes">
+            <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar fontes">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="6" />
                 <path d="M20 20l-4.5-4.5" />
@@ -190,7 +264,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           <button type="button" className={styles.pill} onClick={() => setReading(true)}>
             Caderno <b>{counts.facts + counts.guesses}</b>
           </button>
-          <button type="button" className="primary" onClick={() => setExamining(true)} disabled={busy}>
+          <button type="button" className="primary" onClick={testPupil} disabled={busy || exam.running}>
             Testar
           </button>
         </div>
@@ -216,23 +290,68 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
       <div className={styles.log} ref={log} aria-live="polite" hidden={welcome && !failed}>
         <p className={styles.pupil}>{greeting(pupil).join(' ')}</p>
-        {pupil.chat.map((m, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
-          <div key={i} className={styles[m.from]}>
-            {m.steps && m.steps.length > 0 && (
-              <>
-                <StepTrail
-                  steps={[]}
-                  collapsed
-                  summary={`${m.steps.length} ${m.steps.length === 1 ? 'passo' : 'passos'} · ${m.seconds} s`}
-                  onToggle={() => setOpened(opened === i ? null : i)}
-                />
-                {opened === i && <StepTrail steps={m.steps.map((label) => ({ label, state: 'done' }))} />}
-              </>
-            )}
-            <p>{m.text}</p>
-          </div>
-        ))}
+        {pupil.chat.map((m, i) =>
+          m.from === 'question' ? (
+            <QuestionCard
+              // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
+              key={i}
+              step={m.question.index + 1}
+              total={QUESTIONS}
+              examiner={m.question.examiner}
+              tone={toneOf(m.question.examiner)}
+              question={m.question.question}
+              alternatives={m.question.alternatives}
+              marked={markedRows(m.question)}
+              answer={m.question.answer}
+              verdict={verdictOf(m.question)}
+            />
+          ) : m.from === 'result' ? (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
+            <ResultCard key={i} pupilName={pupil.name} results={m.results} known={m.known} unknown={m.unknown} onFindSource={findSource} />
+          ) : (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
+            <div key={i} className={styles[m.from]}>
+              {m.steps && m.steps.length > 0 && (
+                <>
+                  <StepTrail
+                    steps={[]}
+                    collapsed
+                    summary={`${m.steps.length} ${m.steps.length === 1 ? 'passo' : 'passos'} · ${m.seconds} s`}
+                    onToggle={() => setOpened(opened === i ? null : i)}
+                  />
+                  {opened === i && <StepTrail steps={m.steps.map((label) => ({ label, state: 'done' }))} />}
+                </>
+              )}
+              <p>{m.text}</p>
+            </div>
+          ),
+        )}
+        {exam.live &&
+          (exam.live.graded ? (
+            <QuestionCard
+              step={exam.live.step}
+              total={QUESTIONS}
+              examiner={exam.live.graded.examiner}
+              tone={toneOf(exam.live.graded.examiner)}
+              question={exam.live.graded.question}
+              alternatives={exam.live.graded.alternatives}
+              scanning={exam.live.scanning}
+            />
+          ) : (
+            <div className={styles.asking} role="status">
+              {exam.live.question && (
+                <ExaminerLine examiner={exam.live.examiner} tone={toneOf(exam.live.examiner)}>
+                  {exam.live.question}
+                </ExaminerLine>
+              )}
+              <StepTrail
+                steps={[
+                  ...exam.live.trail.map((label) => ({ label, state: 'done' as const })),
+                  { label: exam.live.question ? 'Procurando no caderno' : 'Lendo a pergunta', state: 'active' },
+                ]}
+              />
+            </div>
+          ))}
         {busy && (
           <div className={styles.pupil} role="status">
             <StepTrail
@@ -250,6 +369,22 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         )}
       </div>
 
+      {open && doubt !== null && (
+        <DoubtCard
+          step={doubt + 1}
+          total={misses.length}
+          examiner={open.examiner}
+          tone={toneOf(open.examiner)}
+          question={open.question}
+          answer={open.marked.length ? open.answer : undefined}
+          actions={doubtActions}
+          noted={explained}
+          onRetry={busy ? undefined : retry}
+          collapsed={folded}
+          onToggle={() => setFolded(!folded)}
+          onClose={() => setDoubt(null)}
+        />
+      )}
       <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined} data-keyboard={keyboard || undefined}>
         <input
           ref={input}
@@ -257,10 +392,17 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           onChange={(e) => setDraft(e.target.value)}
           maxLength={500}
           autoComplete="off"
-          placeholder={`Ensine algo para ${pupil.name}…`}
-          aria-label="Sua mensagem"
+          placeholder={
+            exam.running
+              ? `${pupil.name} está fazendo a prova. Você volta a ensinar no fim.`
+              : open
+                ? `Explique para ${pupil.name}…`
+                : `Ensine algo para ${pupil.name}…`
+          }
+          disabled={exam.running}
+          aria-label={exam.running ? 'Campo de mensagem desativado durante a prova' : 'Sua mensagem'}
         />
-        <button type="submit" className={`round ${styles.send}`} disabled={busy || !draft.trim()} aria-label="Enviar">
+        <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label="Enviar">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 19V5M6 11l6-6 6 6" />
           </svg>
@@ -270,9 +412,22 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         Ele só aprende o que você explicar com as suas palavras.
       </p>
 
-      {reading && <NotebookDrawer pupil={pupil} fresh={fresh} close={() => setReading(false)} />}
-      {searching && <SourceSearch pupil={pupil} save={(sources) => save({ ...pupil, sources })} close={() => setSearching(false)} />}
-      {examining && <ExamStage pupil={pupil} finish={backFromExam} cancel={() => setExamining(false)} />}
+      {reading && (
+        <NotebookDrawer
+          pupil={pupil}
+          fresh={fresh}
+          close={() => setReading(false)}
+          openDoubt={(question) => {
+            const at = misses.findIndex((q) => q.question === question)
+            if (at >= 0) {
+              setFolded(false)
+              setDoubt(at)
+            }
+            setReading(false)
+          }}
+        />
+      )}
+      {searching && <SourceSearch pupil={pupil} query={query} save={(sources) => save({ ...pupil, sources })} close={() => setSearching(false)} />}
     </main>
   )
 }

@@ -1,0 +1,6 @@
+.line {
+  max-width: 86%;
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}

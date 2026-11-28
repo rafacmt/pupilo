@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { EXAMINERS, isMalformed } from './exam'
+import { isMalformed } from './exam'
+import { EXAMINERS } from './examiners'
 import { PREPARED, preparedAnswerKey } from './prepared'
 
 describe.each(PREPARED)('the prepared exam on $topic', (exam) => {
