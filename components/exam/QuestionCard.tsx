@@ -3,9 +3,9 @@ import styles from './QuestionCard.module.css'
 
 /** One notebook fact offered as an alternative. `fact` is its number in the notebook. */
 export type Alternative = { fact: number; text: string }
-export type Verdict = 'right' | 'wrong' | 'learned'
+export type Verdict = 'right' | 'wrong' | 'learned' | 'none'
 
-const VERDICTS: Record<Verdict, string> = { right: 'Certo', wrong: 'Errado', learned: 'Aprendeu depois' }
+const VERDICTS: Record<Verdict, string> = { right: 'Certo', wrong: 'Errado', learned: 'Aprendeu depois', none: 'Sem nota' }
 
 /**
  * An exam question as a message in the conversation. The user watches; nothing in it is pressable.

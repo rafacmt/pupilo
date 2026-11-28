@@ -32,6 +32,8 @@ export type ExamQuestion = {
   answer: string
   right: boolean
   learned?: boolean
+  /** Asked by an examiner visiting the lesson: shown with no grade, and it changes no score. */
+  ungraded?: true
 }
 
 /** Everything about one pupil. It lives in the browser; the server keeps nothing. */
@@ -60,6 +62,9 @@ export type PupilRecord = {
   /** The questions of the last exam that were not answered right, for the doubt cards. */
   failed?: ExamQuestion[]
   sources?: Source[]
+  /** Lesson turns that noted a new fact, and the questions of this round examiners already asked in a visit. */
+  taughtTurns?: number
+  visited?: number[]
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({

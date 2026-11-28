@@ -86,6 +86,7 @@ A commit is ready only when all of this is true:
 | `components/` | Screens and the character. `pupil/` is the 3D pupil, `shelf/` the home screen and the create dialog, `room/` the conversation, the notebook modal, the exam inside the conversation (`useExam.ts`) and the doubt cards. Each has its CSS module. |
 | `lib/pupils.ts`, `lib/storage.ts`, `lib/api.ts` | The pupil record kept in the browser, the hook that stores it in `localStorage`, and the call to the routes. |
 | `lib/trail.ts` | The line each finished step shows in the trail on screen. |
+| `lib/visit.ts` | When an examiner visits the lesson: after every fifth lesson turn that noted a fact, with a question of the last exam still open and not asked in a visit before. The card has no grade ("Sem nota") and changes no score; if the pupil has nothing for it, its doubt card opens. |
 | `components/exam/` | Presentational components for the exam and the trail, built by the design system work. |
 | `lib/sources.ts` | The source search: a short list of allowed sites, plain-text snippets, never sent to a model. Sources sit in the notebook's Sources section; they are not facts and the exam never sees them. |
 | `app/me`, `app/about`, `app/privacy` | "Meu conhecimento" (what the records in the browser say the user taught and what is open, with rename and delete), "Como funciona" and "Privacidade", built from `components/insights/` and `components/onboarding/`. Every statement on the privacy page is checked against the code. |

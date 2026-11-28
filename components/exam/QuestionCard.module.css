@@ -145,7 +145,8 @@ li[data-marked] .box svg {
   background: var(--danger);
 }
 
-.verdict[data-verdict="learned"] {
+.verdict[data-verdict="learned"],
+.verdict[data-verdict="none"] {
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--border);
   color: var(--ink);

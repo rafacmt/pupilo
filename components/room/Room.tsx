@@ -12,6 +12,7 @@ import { isReaction } from '../../lib/core/vocabulary'
 import { type ExamQuestion, type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
+import { visitQuestion } from '../../lib/visit'
 import { DoubtCard } from '../exam/DoubtCard'
 import { ExaminerLine } from '../exam/ExaminerLine'
 import { QuestionCard, type Verdict } from '../exam/QuestionCard'
@@ -47,7 +48,7 @@ function replyMessages(lines: Line[], steps: string[], seconds: number): Message
 const markedRows = (q: Pick<ExamQuestion, 'alternatives' | 'marked'>) =>
   q.marked.length ? q.marked.map((n) => q.alternatives.findIndex((a) => a.fact === n)).filter((i) => i >= 0) : [q.alternatives.length]
 
-const verdictOf = (q: ExamQuestion): Verdict => (q.right ? 'right' : q.learned ? 'learned' : 'wrong')
+const verdictOf = (q: ExamQuestion): Verdict => (q.ungraded ? 'none' : q.right ? 'right' : q.learned ? 'learned' : 'wrong')
 
 /** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
 const INTRO = [1300, 1900, 2500, 3100]
@@ -199,17 +200,22 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           character.current?.play(['fact.added', 'turn.waiting'])
         }
       })
-      save({
+      const taughtFact = reply.added.some((n) => !reply.notebook.find((f) => f.n === n)?.from)
+      const replied: PupilRecord = {
         ...asked,
         notebook: reply.notebook,
         pending: reply.lines.find((l) => l.guess)?.guess ?? null,
         turn: reply.move === null || reply.move === 'chat' ? pupil.turn : pupil.turn + 1,
         corrected: (pupil.corrected ?? 0) + reply.added.filter((n) => pupil.notebook.some((f) => f.n === n && !f.from)).length,
+        taughtTurns: (pupil.taughtTurns ?? 0) + (taughtFact ? 1 : 0),
         chat: [...asked.chat, ...noted(reply), ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000))],
-      })
+      }
+      save(replied)
       setFresh(reply.added)
       if (open && reply.added.length) setExplained(reply.added[0])
       character.current?.play(reply.events.filter((e) => !(shownNote && e === 'fact.added')))
+      const visiting = taughtFact && !open && introduced ? visitQuestion(replied, replied.taughtTurns ?? 0) : null
+      if (visiting !== null) await visit(replied, visiting)
     } catch {
       save(pupil)
       setDraft(message)
@@ -218,6 +224,35 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     } finally {
       setBusy(false)
     }
+  }
+
+  /**
+   * An examiner visiting the lesson asks one question of the last exam that is still open. The card has no grade
+   * and changes no score. When the pupil has nothing in the notebook for it, the doubt card opens at once.
+   */
+  async function visit(record: PupilRecord, index: number) {
+    if (!record.sealed) return
+    setTrail([])
+    let steps: string[] = []
+    try {
+      const graded = await askOne(record.sealed, record, index, (step) => {
+        steps = withStep(steps, step)
+        setTrail(steps)
+      })
+      save({
+        ...record,
+        visited: [...(record.visited ?? []), index],
+        chat: [
+          ...record.chat,
+          { from: 'system', text: `Visita · ${graded.examiner} passou para perguntar. Sem nota.` },
+          { from: 'question', question: { ...graded, index, answer: examAnswer(graded.answer), ungraded: true } },
+        ],
+      })
+      if (!graded.marked.length) {
+        setFolded(false)
+        setDoubt((record.failed ?? []).findIndex((q) => q.index === index))
+      }
+    } catch {}
   }
 
   async function testPupil(next = pupil) {
@@ -436,6 +471,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                   invited: false,
                   sealed: null,
                   previous: [...(pupil.previous ?? []), ...(pupil.sealed ? [pupil.sealed] : [])],
+                  visited: [],
                   round: (pupil.round ?? 1) + 1,
                 })
               }

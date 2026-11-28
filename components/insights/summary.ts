@@ -32,7 +32,7 @@ function insightOf(pupil: PupilRecord): PupilInsight {
   const scores: number[] = []
   for (const message of pupil.chat) {
     if (message.from === 'result') scores.push(message.results.filter(Boolean).length)
-    if (message.from !== 'question') continue
+    if (message.from !== 'question' || message.question.ungraded) continue
     const { question, right, marked } = message.question
     last.set(question, right ? (missed.has(question) ? 'learned' : 'known') : marked.length ? 'rejected' : 'open')
     if (!right) missed.add(question)
