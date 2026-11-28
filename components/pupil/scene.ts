@@ -129,7 +129,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
 
   const counts: Sections = { facts: 0, guesses: 0, doubts: 0, exam: null }
   const tabs = SECTIONS.map((section, i) => {
-    const tab = new THREE.Mesh(slab(TAB, 0.28, 0.018, 0.05, 0.005), matte(section.color, 0.9))
+    const color = getComputedStyle(document.documentElement).getPropertyValue(`--section-${section.key}`).trim()
+    const tab = new THREE.Mesh(slab(TAB, 0.28, 0.018, 0.05, 0.005), matte(color, 0.9))
     tab.position.y = 0.82 - i * 0.4
     tab.scale.x = 0.001
     notebook.add(tab)

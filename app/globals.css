@@ -1,11 +1,6 @@
 @import "./tokens.css";
 
-/* Provisional: values the approved flow uses that the design system has not defined yet. */
 :root {
-  --board: #e4e5e9;
-  --board-edge: #d3d5db;
-  --scrim: rgb(29 31 39 / 0.32);
-  --slot: 128px;
   color-scheme: light;
 }
 
@@ -99,6 +94,20 @@ button {
   box-shadow: 0 0 0 1px var(--border);
 }
 
+.close {
+  width: var(--control);
+  height: var(--control);
+  margin: -10px -10px 0 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.close svg,
 .round svg {
   width: 20px;
   height: 20px;
@@ -109,20 +118,10 @@ button {
   stroke-linejoin: round;
 }
 
-.close {
-  width: var(--control);
-  height: var(--control);
-  margin: -10px -10px 0 0;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: none;
-  font-size: var(--text-lg);
-  line-height: 1;
-  color: var(--muted);
-}
-
-.close:hover {
-  background: var(--subtle);
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: var(--subtle);
+  }
 }
 
 dialog {
@@ -130,7 +129,7 @@ dialog {
   padding: 0;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-overlay);
 }
 
 dialog::backdrop {

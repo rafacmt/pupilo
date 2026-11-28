@@ -81,7 +81,7 @@ A commit is ready only when all of this is true:
 | `README.md` | What Pupilo is and why. |
 | `docs/` | Specifications. `pupil-character.md` is the contract for the character. |
 | `prototypes/` | Early working versions kept as a record. `pupil-notebook/` is the first version of the character, `pupil-flow/` the approved screen flow. |
-| `app/` | The Next.js application. `tokens.css` holds the design tokens, owned by the design system; `globals.css` holds base styles and the provisional values the flow still needs. |
+| `app/` | The Next.js application. `tokens.css` holds the design tokens, owned by the design system; `globals.css` holds the base styles shared by every screen. |
 | `components/` | Screens and the character. `pupil/` is the 3D pupil, `shelf/` the home screen and the create dialog, `room/` the conversation, the notebook drawer and the exam. Each has its CSS module. |
 | `lib/pupils.ts`, `lib/storage.ts`, `lib/api.ts` | The pupil record kept in the browser, the hook that stores it in `localStorage`, and the call to the routes. |
 | `app/api/` | Three stateless routes. `turn` runs one teaching turn, `answer-key` writes or loads an exam and seals it, `exam` grades a sealed exam. `input.ts` holds the input schemas and the wrapper that limits rate and time and hides error details. |

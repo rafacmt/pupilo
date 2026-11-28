@@ -2,6 +2,7 @@
   margin: 0 0 0 auto;
   text-align: left;
   width: min(420px, 100%);
+  max-width: 100%;
   height: 100%;
   max-height: 100%;
   border-radius: var(--radius-lg) 0 0 var(--radius-lg);
@@ -58,9 +59,9 @@
 
 .part h3::before {
   content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
   background: var(--dot);
 }
 

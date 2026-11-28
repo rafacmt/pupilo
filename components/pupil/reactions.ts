@@ -57,11 +57,12 @@ export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boole
 /** How much each part of the notebook holds. `exam: null` means no exam yet; `exam: 0` is an exam scored zero. */
 export type Sections = { facts: number; guesses: number; doubts: number; exam: number | null }
 
+/** The four tabs, top to bottom, and the count at which each reaches full length. Their colours are the `--section-*` tokens. */
 export const SECTIONS = [
-  { key: 'facts', color: '#7cc6f0', full: 40 },
-  { key: 'guesses', color: '#a892f5', full: 10 },
-  { key: 'doubts', color: '#ffcc40', full: 6 },
-  { key: 'exam', color: '#5fd3a0', full: 6 },
+  { key: 'facts', full: 40 },
+  { key: 'guesses', full: 10 },
+  { key: 'doubts', full: 6 },
+  { key: 'exam', full: 6 },
 ] as const
 
 const HIDDEN = 0.001

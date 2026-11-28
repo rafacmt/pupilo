@@ -87,17 +87,25 @@
   font-size: var(--text-xs);
 }
 
-.chip:hover {
-  background: var(--subtle);
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    background: var(--subtle);
+  }
 }
 
 .swatch {
+  position: relative;
   width: 36px;
   height: 36px;
   padding: 0;
   border: 3px solid var(--surface);
   border-radius: var(--radius-full);
-  box-shadow: 0 0 0 1px var(--border);
+}
+
+.swatch::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
 }
 
 .swatch[aria-pressed="true"] {

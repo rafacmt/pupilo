@@ -34,7 +34,9 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
             <p className="muted small">Ele nasce com o caderno em branco.</p>
           </div>
           <button type="button" className="close" aria-label="Fechar" onClick={() => dialog.current?.close()}>
-            ×
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
           </button>
         </header>
         <div className={styles.preview}>{cover && <Pupil ref={pupil} color={cover} sections={BLANK} className={styles.view} />}</div>
