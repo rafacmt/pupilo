@@ -1,0 +1,174 @@
+# The pupil character
+
+Pupilo's character is a small 3D notebook that stands upright, with a face on its cover. This document is its contract: what each visible part means, which events it reacts to, and how the app drives it.
+
+The current implementation is a prototype in [`prototypes/pupil-notebook`](../prototypes/pupil-notebook). It calls no model and no server.
+
+## Why a notebook
+
+Pupilo's thesis is that the agent's knowledge lives outside the model, in a file anyone can open and read. A notebook on a shelf is that file, drawn as an object. The character and the architecture say the same thing.
+
+The notebook is the pupil's memory, and the face makes it someone you teach. Each pupil has one notebook, one cover colour and one topic.
+
+## What the object shows
+
+Every visible part carries one piece of state. Nothing is decoration.
+
+| Part | Shows | Driven by |
+| --- | --- | --- |
+| Cover colour | Which pupil this is | `setColor` |
+| Thickness of the page block | How much the pupil holds: facts plus guesses | `setSections` |
+| Four side tabs | Which sections of the notebook have content, and how much | `setSections` |
+| Face | What the pupil is feeling right now | `react`, `setExpression` |
+| Magnifier and flying pages | The pupil is looking something up | `react`, `setActivity` |
+| Grain, groove on the cover, page lines | Nothing. They make it read as a real notebook. | fixed |
+
+The grain and the pressed groove are one bump map on the cover material, so they take the cover colour by themselves. Any future pressed or embossed detail should be added to that map, not drawn in a fixed colour.
+
+## The four tabs
+
+A tab exists only when its section has content. Its length grows with the amount.
+
+| Tab | Colour | Appears when | Full length at | Source in the app |
+| --- | --- | --- | --- | --- |
+| `facts` | blue | the user teaches the first fact | 40 | notebook entries the user taught |
+| `guesses` | violet | the pupil keeps its first conclusion | 10 | notebook entries the pupil derived, each with the facts it came from |
+| `doubts` | yellow | the pupil returns from an exam with questions | 6 | exam questions it failed and the user has not addressed yet |
+| `exam` | green | the pupil has taken an exam | 6 | score of the last exam; `null` means no exam yet |
+
+A newly created pupil is a plain notebook with no tabs.
+
+`exam: 0` and `exam: null` are different states: a pupil that scored zero has a short green tab, a pupil that never took an exam has none.
+
+The tab colours are the same for every pupil, so a shelf of notebooks can be read at a glance.
+
+## API
+
+```js
+const pupil = PupilNotebook.create(container, { color, sections })
+```
+
+| Method | Use |
+| --- | --- |
+| `setColor(color)` | Cover colour, any CSS colour string. |
+| `setSections({ facts, guesses, doubts, exam })` | Counts for the tabs and the thickness. Pass only what changed. |
+| `react(event)` | Tell the pupil something happened. It picks the expression, the hop and how long to hold it. This is the call the app should use. |
+| `setExpression(name)` | Force an expression. For tools and tests. |
+| `setActivity(name)` | `idle`, `reading` or `searching`. |
+| `dispose()` | Stop the loop and remove the canvas. |
+
+`PupilNotebook.EXPRESSIONS`, `PupilNotebook.EVENTS` and `PupilNotebook.SECTIONS` list the valid names. An unknown expression or event throws, so a typo fails loudly during development.
+
+The user can drag the notebook to turn it and double-click to face it front. That needs no code from the app.
+
+## Expressions
+
+The face is two eyes and a mouth in one ink colour, printed on the cover. An expression is a set of numbers (eye size, top lid, lid tilt, cheek, glint position, mouth curve and width). Changing expression eases every number toward the new set, so one shape morphs into the next.
+
+| Name | Reads as | Shape |
+| --- | --- | --- |
+| `attentive` | listening, at rest | round eyes, short smile |
+| `understood` | "got it" | half-moon eyes, smile |
+| `curious` | has a question | one eye larger, small round mouth |
+| `confused` | two things do not fit | one eye half closed, mouth slightly down |
+| `unsure` | "I don't know that yet" | eyes open, looking aside, small flat mouth |
+| `thinking` | working something out | both eyes open, looking up and aside, small mouth off-centre |
+| `focused` | concentrating before a test | both lids slightly lowered and level, looking ahead, small firm mouth |
+| `proud` | did well | half-moon eyes, open smile |
+
+## Activities
+
+| Name | What happens |
+| --- | --- |
+| `idle` | Blinks, breathes, follows the pointer slightly. |
+| `reading` | Lids lower in focus and the eyes run along a line and jump back, about 2.6 lines per second. |
+| `searching` | A magnifier sits over one eye, which appears larger, and small web pages fly in and into the notebook. |
+
+`searching` is staged. No search runs yet.
+
+## Events
+
+The app does not choose expressions. It reports what happened, and the table inside `pupil-notebook.js` decides the reaction. Changing how the pupil feels about an event is a one-line change in that table.
+
+| Event | Emitted when | Expression | Hop | Holds |
+| --- | --- | --- | --- | --- |
+| `turn.waiting` | a request is in flight | thinking | | until the next event |
+| `fact.added` | the note step stored a new fact | understood | yes | 1.6 s |
+| `fact.removed` | the user asked to drop or replace a fact | attentive | yes | 0.8 s |
+| `fact.conflict` | a new fact contradicts an older one | confused | | 4 s |
+| `message.unclear` | the message taught nothing the pupil could note | confused | | 2.6 s |
+| `question.asked` | the pupil asks why, how or a template question | curious | | 4 s |
+| `question.unknown` | the user asked something the notebook does not support | unsure | | 3 s |
+| `guess.proposed` | the pupil offers a conclusion and asks if it is right | curious | yes | 5 s |
+| `guess.confirmed` | the user said yes; the guess is stored | proud | yes | 2 s |
+| `guess.rejected` | the user said no; the guess is dropped | unsure | | 1.8 s |
+| `exam.started` | the exam begins | focused | | until the next event |
+| `exam.answer.right` | an answer was graded right | proud | yes | 1.4 s |
+| `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | unsure | | 1.4 s |
+| `exam.passed` | the exam ended at or above the pass mark | proud | yes | 4 s |
+| `exam.failed` | the exam ended below the pass mark | unsure | | 4 s |
+| `source.reading` | the pupil and the user are reading a source | activity: reading | | until `rest` |
+| `source.searching` | the pupil is looking something up | activity: searching | | until `rest` |
+| `rest` | nothing is happening | attentive, activity: idle | | |
+
+After the hold time the face returns to `attentive`.
+
+The pass mark is 5 of 6, the same threshold the knowledge-leakage eval uses.
+
+## How the app connects to it
+
+The character is a view of state the app already has. Two calls per update, in this order:
+
+1. `setSections(...)` with counts derived from the notebook.
+2. `react(...)` with the event for what just happened.
+
+### Counts
+
+| Count | Derivation |
+| --- | --- |
+| `facts` | notebook entries with no list of source facts |
+| `guesses` | notebook entries that carry the facts they were derived from |
+| `doubts` | questions failed in the last exam, minus those the user has addressed since |
+| `exam` | score of the last exam, or `null` |
+
+A doubt stays open until the next exam, where its question either passes or stays.
+
+### A teaching turn
+
+| Step | App state | Calls |
+| --- | --- | --- |
+| The user sends a message | request in flight | `react('turn.waiting')` |
+| The note step added a fact | new notebook | `setSections`, `react('fact.added')` |
+| The note step removed or replaced a fact | new notebook | `setSections`, `react('fact.removed')` |
+| The new fact contradicts an older one | new notebook | `setSections`, `react('fact.conflict')` |
+| Nothing could be noted | unchanged | `react('message.unclear')` |
+| The pupil's reply ends in a question | | `react('question.asked')` |
+| The pupil's reply carries a guess | pending guess | `react('guess.proposed')` |
+| The user confirms the guess | new notebook | `setSections`, `react('guess.confirmed')` |
+| The user rejects the guess | unchanged | `react('guess.rejected')` |
+| The user asks something not in the notebook | unchanged | `react('question.unknown')` |
+
+When one turn produces two events (a fact was added and the pupil asks a question), send the notebook event first and the question event once the first hold ends.
+
+### An exam
+
+| Step | Calls |
+| --- | --- |
+| The exam opens | `react('exam.started')` |
+| Each answer is revealed | `react('exam.answer.right')` or `react('exam.answer.wrong')` |
+| The score is shown | `setSections({ exam: score, doubts: failed })`, then `react('exam.passed')` or `react('exam.failed')` |
+
+## Rules
+
+- The flow is one way: the app tells the pupil what happened. The character never decides anything and holds no knowledge.
+- The character shows no text. What the pupil says belongs to the chat.
+- The character must never signal whether something the user taught is true. It reacts to what was stored, not to whether it is correct. A wrong fact gets the same `understood` as a right one.
+- `prefers-reduced-motion` is respected: no hop, no breathing, no blink, no flying pages, and expressions switch without morphing.
+
+## Limitations
+
+- The face is a texture on the cover, so it disappears when the notebook is seen edge-on.
+- Each pupil opens its own WebGL context, and browsers allow only a few. A shelf of many notebooks needs one shared scene or still images.
+- The face is redrawn every frame, including when nothing changes.
+- The canvas has no accessible name of its own. The app must describe the pupil's state in text next to it.
+- `searching` is staged. No search runs.
