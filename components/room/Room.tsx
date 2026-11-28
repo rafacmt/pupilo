@@ -330,8 +330,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               verdict={verdictOf(m.question)}
             />
           ) : m.from === 'result' ? (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
-            <ResultCard key={i} pupilName={pupil.name} results={m.results} known={m.known} unknown={m.unknown} onFindSource={findSource} />
+            <ResultCard
+              // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
+              key={i}
+              pupilName={pupil.name}
+              results={m.results}
+              known={m.known}
+              rejected={m.rejected}
+              unknown={m.unknown}
+              onFindSource={findSource}
+            />
           ) : (
             // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
             <div key={i} className={styles[m.from]}>

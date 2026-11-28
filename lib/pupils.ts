@@ -20,7 +20,7 @@ export const TOPICS = ['Juros compostos', 'Fases da Lua', 'Fotossíntese']
 export type Message =
   | { from: 'me' | 'pupil' | 'noted' | 'system'; text: string; steps?: string[]; seconds?: number }
   | { from: 'question'; question: ExamQuestion }
-  | { from: 'result'; results: boolean[]; known: string[]; unknown: string[] }
+  | { from: 'result'; results: boolean[]; known: string[]; rejected?: string[]; unknown: string[] }
 
 /** One exam question as it was asked and answered. `alternatives` are the user's facts shown as options. */
 export type ExamQuestion = {
