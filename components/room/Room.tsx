@@ -48,8 +48,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [shown, setShown] = useState(0)
-  const started = useRef(false)
   const pupil = pupils?.find((p) => p.id === id)
+  const hasPupil = Boolean(pupil)
   const welcome = pupil?.chat.length === 0
   const introduced = shown === INTRO.length
   const save = (next: PupilRecord) => update((all) => all.map((p) => (p.id === next.id ? next : p)))
@@ -61,9 +61,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }, [messages, busy])
 
   useEffect(() => {
-    if (!pupil || started.current) return
-    started.current = true
-    if (pupil.chat.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(INTRO.length)
+    if (!hasPupil) return
+    if (!welcome || matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(INTRO.length)
     character.current?.play(['pupil.arrived'])
     const timers = INTRO.map((at, i) => setTimeout(() => setShown(i + 1), at))
     const skip = () => {
@@ -77,7 +76,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       removeEventListener('pointerdown', skip)
       removeEventListener('keydown', skip)
     }
-  }, [pupil])
+  }, [hasPupil, welcome])
 
   useEffect(() => {
     const byKey = (e: KeyboardEvent) => e.key === 'Tab' && setKeyboard(true)
