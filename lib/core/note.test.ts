@@ -14,6 +14,15 @@ it('maps the kind of message and applies the edits', async () => {
   expect(result.added).toEqual([1])
 })
 
+it("never shows the model the pupil's own lines, so an echo cannot be confirmed into a fact", async () => {
+  model.mockResolvedValue({ fala: 'conversa', operacoes: [] })
+  await note('Lua', [{ n: 1, text: 'A Lua leva cerca de 29,5 dias para passar por todas as fases.' }], 'isso mesmo, legal né?')
+  const [, system, prompt] = model.mock.calls[0]
+  expect(prompt).not.toContain('aluno')
+  expect(system).toContain('Uma confirmação')
+  expect(system).toContain('nunca vira fato')
+})
+
 it('sends only taught facts to the model, never guesses', async () => {
   model.mockResolvedValue({ fala: 'conversa', operacoes: [] })
   await note(

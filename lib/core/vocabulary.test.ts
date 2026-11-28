@@ -22,6 +22,14 @@ describe('echoes', () => {
   const said = 'Haveria 6 meses de escuridão total e frio extremo.'
   it("accepts a run of the user's words after an exclamation", () => expect(echoes('Nossa, 6 meses de escuridão total?!', said)).toBe(true))
   it('rejects words that are not consecutive in the message', () => expect(echoes('6 meses de frio?!', said)).toBe(false))
+  it('keeps a number with its decimal mark, thousands mark or percent sign as one word', () => {
+    const taught = 'A Lua leva cerca de 29,5 dias. Ela custa 1.000 reais a 10% ao mês.'
+    expect(echoes('5 dias para passar?!', 'A Lua leva cerca de 29,5 dias para passar')).toBe(false)
+    expect(echoes('29,5 dias?!', taught)).toBe(true)
+    expect(echoes('000 reais?!', taught)).toBe(false)
+    expect(echoes('1.000 reais?!', taught)).toBe(true)
+    expect(echoes('10% ao mês?!', taught)).toBe(true)
+  })
   it('rejects a single word and a long copy', () => {
     expect(echoes('Escuridão?!', said)).toBe(false)
     expect(echoes('a b c d e f g h i j k', 'a b c d e f g h i j k')).toBe(false)

@@ -104,8 +104,15 @@ export function templateQuestion(template: Template, x: Phrase | null, y: Phrase
   return `Tem mais alguma coisa sobre ${named(x)}?`
 }
 
-/** One model call picks the phrases; code checks they are in the notebook and writes the question. */
-export async function askTemplate(template: Template, facts: Fact[], focus: number[]): Promise<string | null> {
+/**
+ * One model call picks the phrases; code checks they are in the notebook and writes the question. The difference
+ * template is kept only when the user's `message` named both things, so the pupil never compares two things at random.
+ */
+export async function askTemplate(template: Template, facts: Fact[], focus: number[], message = ''): Promise<string | null> {
   const picked = await ask(span, SPAN, `Caderno:\n${numbered(facts)}\n\nFatos em foco: ${focus.join(', ')}\n\n${WANTED[template]}`)
-  return templateQuestion(template, findPhrase(facts, picked.x), findPhrase(facts, picked.y))
+  const x = findPhrase(facts, picked.x)
+  const y = findPhrase(facts, picked.y)
+  const said = message.toLowerCase()
+  if (template === 'difference' && !(x && y && said.includes(x.x.toLowerCase()) && said.includes(y.x.toLowerCase()))) return null
+  return templateQuestion(template, x, y)
 }

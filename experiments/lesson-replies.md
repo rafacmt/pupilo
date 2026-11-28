@@ -69,3 +69,22 @@ What changed: after a lesson the pupil's move is most often a "why" or "how" que
 | Words per reply | 5 to 28 |
 
 Known limitation: a question of the pupil's that the user never answered does not come back later in the conversation. That needs the open questions kept in the record and was left out of this delivery.
+
+## Fourth pass: a confirmation never becomes a fact
+
+In a real lesson the orchestrator ran, "isso mesmo, legal né?" stored a fact nobody taught: the note step's rule 6 ("if the message only confirms the pupil's last question, store what was confirmed") took the pupil's echo "5 dias para passar por todas as fases?!" as the confirmed question. The echo had also cut "29,5" at its decimal comma.
+
+What changed: the note step no longer sees the pupil's lines at all, and its rule 6 now says a confirmation never becomes a fact; a confirmation that settles a pending guess is stored by code, as that guess with its sources. A confirmation is classified as chat. Echoes treat a number with a decimal mark, a thousands mark or a percent sign as one word, both when cut and when checked. The "what is the difference between X and Y" template is used only when the user's message named both things. The answer to "o que você já sabe?" shows the last fact whole.
+
+`npm run eval:conversation`, thirteen turns including that case, 19 calls:
+
+| Measure | Result |
+| --- | --- |
+| Confirmations answered "não entendi" | 0 of 4 |
+| Facts stored from a confirmation | 0 |
+| Lessons answered with a follow-up question about the user's message | 4 of 4 |
+| Pupil questions with a thing or a name nobody taught | 0 of 4 |
+| Replies that recite a whole fact | 2 of 13 (the answer to "o que você já sabe?" and one other) |
+| Seconds per model call | median 1.7, max 4.1 |
+
+A lesson turn makes two or three calls in sequence (note, reply, and the judge when a sentence cites a fact), and each needs the one before, so they cannot run in parallel without extra calls.

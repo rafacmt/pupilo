@@ -28,6 +28,14 @@ export const contentWords = (text: string) => words(text).filter((w) => w.length
 export const isQuestion = (l: Line) => l.text.trim().endsWith('?')
 export const isReaction = (l: Line) => REACTIONS.includes(l.text.trim())
 
+/** Words for an echo, where a number with its decimal mark, thousands mark or percent sign ("29,5", "1.000", "10%") is one word. */
+const tokens = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .match(/\d+(?:[.,]\d+)*%?|\p{L}+/gu) ?? []
+
 const OPENERS = new Set(['nossa', 'uau', 'eita', 'caramba', 'entao', 'serio', 'ue', 'oxe', 'que', 'e', 'mas'])
 
 /**
@@ -35,10 +43,10 @@ const OPENERS = new Set(['nossa', 'uau', 'eita', 'caramba', 'entao', 'serio', 'u
  * of `source`. An echo of the user's own words carries nothing from outside, so it needs no judge.
  */
 export function echoes(text: string, source: string): boolean {
-  const said = words(text)
-  while (said.length && OPENERS.has(said[0])) said.shift()
+  const said = tokens(text)
+  while (said.length && OPENERS.has(said[0] ?? '')) said.shift()
   if (said.length < 2 || said.length > 10) return false
-  const from = words(source)
+  const from = tokens(source)
   return from.some((_, i) => said.every((w, j) => from[i + j] === w))
 }
 

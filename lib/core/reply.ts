@@ -81,10 +81,9 @@ export function aboutMe(notebook: Fact[], topic: string, doubts: string[], last:
   if (!facts.length) return [{ text: fresh(EMPTY, last, topic).replace('{tema}', clean(topic)), fact: null }]
   const guesses = derived(notebook).length
   const latest = facts.at(-1) as Fact
-  const short = count(latest.text) > 10 ? `${latest.text.split(/\s+/).slice(0, 10).join(' ')}…` : latest.text
   return [
     {
-      text: `Já anotei ${facts.length === 1 ? '1 fato' : `${facts.length} fatos`}${guesses ? ` e ${guesses === 1 ? '1 palpite' : `${guesses} palpites`}` : ''}. O último foi: “${short}”`,
+      text: `Já anotei ${facts.length === 1 ? '1 fato' : `${facts.length} fatos`}${guesses ? ` e ${guesses === 1 ? '1 palpite' : `${guesses} palpites`}` : ''}. O último foi: “${latest.text}”`,
       fact: null,
     },
     ...(doubts.length ? [{ text: `Ainda tô com dúvida nisso: “${doubts[0]}”`, fact: null }] : []),
@@ -99,7 +98,7 @@ const opened = (lines: Line[], openers: string[], seed: string) =>
 /** The tail of the user's last clause, as an exclamation: "De escuridão total e frio extremo?!". It is the user's own words. */
 export function echoOf(message: string): Line | null {
   const clause = message
-    .split(/[.,;:!?()\u2013\u2014]+/)
+    .split(/[.,;:!?]+(?=\s|$)|[()\u2013\u2014]/)
     .map((c) => c.trim().split(/\s+/).filter(Boolean))
     .filter((c) => c.length >= 3)
     .at(-1)
@@ -170,7 +169,7 @@ export async function respond(notebook: Fact[], note: Note, move: Move, message:
     return [...both, { text: 'Qual dos dois vale?', fact: null }]
   }
   const echo = echoOf(message)
-  const template = await askTemplate(pick([...TEMPLATES], message), facts, focus)
+  const template = await askTemplate(pick([...TEMPLATES], message), facts, focus, message)
   return [reaction(last, message), ...(echo ? [echo] : []), { text: template ?? 'Por que isso acontece?', fact: null }]
 }
 

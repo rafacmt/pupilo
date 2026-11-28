@@ -30,16 +30,20 @@ Regras:
 3. Não acrescente nada que a fala não diz.
 4. Se o professor deixa claro que está corrigindo algo ("na verdade", "errei", "esquece o que eu disse"), use trocar ou remover.
 5. Se a fala diz o contrário de um fato antigo sem avisar que é correção, use acrescentar e preencha "contradiz" com o número do fato antigo.
-6. Se a fala só confirma ("sim", "isso mesmo") a última pergunta do aluno, registre como fato o que foi confirmado, com as palavras da pergunta.
+6. Uma confirmação ("sim", "isso mesmo", "exato") nunca vira fato: só o que o professor afirma com as palavras dele entra no caderno.
 7. Cumprimento, elogio, pergunta, pedido, um "não" solto ou fala sem afirmação sobre o tema não viram fato: se a fala só tem isso, devolva a lista vazia. Uma frase negativa completa ("X não causa Y") é uma afirmação e entra no caderno.
-8. Em "fala", diga o que o professor quer: "aula" se ensina, confirma ou corrige algo sobre o tema; "pergunta" se quer saber algo, com ou sem ponto de interrogação; "pedido" se pede que o aluno faça algo, como dar um exemplo, explicar com as palavras dele ou resumir o que sabe; "aluno" se pergunta sobre o próprio aluno e não sobre o tema: o que ele já sabe, o que ainda não sabe, o que entendeu, que dúvidas tem, como ele está; "conversa" se só cumprimenta, elogia ou comenta, sem afirmar nada sobre o tema. Se a fala ensina e também pergunta ou pede, escolha "pergunta" ou "pedido"; os fatos ensinados entram nas operações do mesmo jeito.`
+8. Em "fala", diga o que o professor quer: "aula" se ensina ou corrige algo sobre o tema; "pergunta" se quer saber algo, com ou sem ponto de interrogação; "pedido" se pede que o aluno faça algo, como dar um exemplo, explicar com as palavras dele ou resumir o que sabe; "aluno" se pergunta sobre o próprio aluno e não sobre o tema: o que ele já sabe, o que ainda não sabe, o que entendeu, que dúvidas tem, como ele está; "conversa" se só cumprimenta, confirma, elogia ou comenta, sem afirmar nada sobre o tema. Se a fala ensina e também pergunta ou pede, escolha "pergunta" ou "pedido"; os fatos ensinados entram nas operações do mesmo jeito.`
 
-/** The note step: one model call reads the user's message, says what kind it is and returns the notebook edits, which code applies. */
-export async function note(topic: string, notebook: Fact[], message: string, lastPupilLine = ''): Promise<Note> {
+/**
+ * The note step: one model call reads the user's message, says what kind it is and returns the notebook edits,
+ * which code applies. It never sees the pupil's own lines, so nothing the pupil said, an echo included, can be
+ * confirmed into a fact. A confirmed guess is stored by code in `teach`, with the facts it came from.
+ */
+export async function note(topic: string, notebook: Fact[], message: string): Promise<Note> {
   const { fala, operacoes } = await ask(
     answer,
     NOTE,
-    `Tema: ${clean(topic)}\n\nCaderno:\n${numbered(taught(notebook))}\n\nÚltima fala do aluno: ${clean(lastPupilLine) || '(nenhuma)'}\n\nFala do professor: ${clean(message)}`,
+    `Tema: ${clean(topic)}\n\nCaderno:\n${numbered(taught(notebook))}\n\nFala do professor: ${clean(message)}`,
   )
   const edits = operacoes.map((o) => ({ kind: EDITS[o.tipo], n: o.n, text: o.texto, contradicts: o.contradiz }))
   return { ...applyEdits(notebook, edits), kind: KINDS[fala] }

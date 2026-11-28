@@ -66,6 +66,13 @@ describe('teach', () => {
     expect(turn.move).toBe('chat')
   })
 
+  it("never hands the pupil's echo to the note step, so a confirmation cannot store it as a fact", async () => {
+    noted.mockResolvedValue(unchanged('chat'))
+    responded.mockResolvedValue([])
+    await teach('Lua', facts, 'isso mesmo, legal né?', 'Ah, entendi! 5 dias para passar por todas as fases?!', 1, 'curious')
+    expect(noted).toHaveBeenCalledWith('Lua', facts, 'isso mesmo, legal né?')
+  })
+
   it('ignores a pending guess whose facts are gone', async () => {
     noted.mockResolvedValue(unchanged('chat'))
     responded.mockResolvedValue([])

@@ -115,11 +115,22 @@ describe('aboutMe', () => {
   })
 })
 
+describe('aboutMe with a long fact', () => {
+  it('shows the last fact whole, never cut in the middle', () => {
+    const long = [{ n: 1, text: 'Na Lua nova a face iluminada fica virada para o lado oposto da Terra, por isso quase não dá para ver.' }]
+    expect(aboutMe(long, 'Lua', [], '')[0].text).toContain('por isso quase não dá para ver.”')
+  })
+})
+
 describe('echoOf', () => {
   it('takes the tail of the last clause as an exclamation', () => {
     expect(echoOf('Um dia duraria um ano — com 6 meses de escuridão total e frio extremo.')?.text).toBe('De escuridão total e frio extremo?!')
   })
   it('has nothing to echo in a short message', () => expect(echoOf('Sim.')).toBeNull())
+  it('does not cut a number at its decimal or thousands mark', () => {
+    expect(echoOf('A Lua orbita a Terra, leva cerca de 29,5 dias.')?.text).toBe('Leva cerca de 29,5 dias?!')
+    expect(echoOf('Ela aplicou 1.000 reais a 10% ao mês.')?.text).toBe('Ela aplicou 1.000 reais a 10% ao mês?!')
+  })
 })
 
 describe('explain', () => {

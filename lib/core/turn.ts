@@ -50,7 +50,7 @@ export async function teach(
   const valid = pending?.from.every((n) => facts.some((f) => f.n === n)) ? pending : null
   const said = valid ? verdict(message) : null
   const kept = said === 'yes' && valid && !notebook.some((f) => f.text === valid.text) ? { n: nextNumber(notebook), ...valid } : null
-  const noted = await note(topic, kept ? [...notebook, kept] : notebook, message, pending ? '' : lastPupilLine)
+  const noted = await note(topic, kept ? [...notebook, kept] : notebook, message)
   report({ kind: 'noted', added: noted.added, removed: noted.removed, conflict: !!noted.conflict, notebook: noted.notebook })
   const base = { notebook: noted.notebook, added: noted.added, removed: noted.removed, conflict: noted.conflict, verdict: said }
   if (noted.kind === 'question') return { ...base, move: null, lines: await answer(noted.notebook, message) }
