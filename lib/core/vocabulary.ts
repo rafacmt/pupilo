@@ -25,6 +25,9 @@ export const words = (s: string) =>
 /** The words of `text` that carry content: not function words, and at least three letters ("Lua", "Sol"). */
 export const contentWords = (text: string) => words(text).filter((w) => w.length >= 3 && !FREE_WORDS.has(w))
 
+/** The key a word matches by when it has five letters or more and no digit: its first four letters ("rotação", "rotacionar"). */
+export const rootOf = (w: string) => (w.length >= 5 && !/\d/.test(w) ? w.slice(0, 4) : null)
+
 export const isQuestion = (l: Line) => l.text.trim().endsWith('?')
 export const isReaction = (l: Line) => REACTIONS.includes(l.text.trim())
 
@@ -68,10 +71,9 @@ const CURIOUS_WORDS = new Set(
  */
 export function onlyTaughtWords(text: string, facts: Fact[], context: string, curious = false): boolean {
   const taughtWords = new Set(words(`${facts.map((f) => f.text).join(' ')} ${context}`))
-  const roots = new Set([...taughtWords].filter((w) => w.length >= 5).map((w) => w.slice(0, 4)))
+  const roots = new Set([...taughtWords].map(rootOf))
   return words(text).every(
     (w) =>
-      /^[a-z0-9]+$/.test(w) &&
-      (FREE_WORDS.has(w) || (curious && CURIOUS_WORDS.has(w)) || taughtWords.has(w) || (w.length >= 5 && !/\d/.test(w) && roots.has(w.slice(0, 4)))),
+      /^[a-z0-9]+$/.test(w) && (FREE_WORDS.has(w) || (curious && CURIOUS_WORDS.has(w)) || taughtWords.has(w) || (rootOf(w) !== null && roots.has(rootOf(w)))),
   )
 }

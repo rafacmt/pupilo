@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Fact } from './notebook'
-import { echoes, isQuestion, isReaction, onlyTaughtWords, words } from './vocabulary'
+import { echoes, isQuestion, isReaction, onlyTaughtWords, rootOf, words } from './vocabulary'
 
 const notebook: Fact[] = [{ n: 1, text: 'A planta retira do ar um gás chamado gás carbônico.' }]
 
@@ -42,4 +42,14 @@ describe('line kinds', () => {
     expect(isReaction({ text: 'Legal!', fact: null })).toBe(true)
     expect(isReaction({ text: 'Legal demais!', fact: null })).toBe(false)
   })
+})
+
+describe('rootOf', () => {
+  it('gives the first four letters of a word of five letters or more', () => expect(rootOf('rotacao')).toBe('rota'))
+  it('gives no root to a short word or one with a digit', () => {
+    expect(rootOf('lua')).toBeNull()
+    expect(rootOf('fase1')).toBeNull()
+  })
+  it('lets no taught word with a digit lend its root to another word', () =>
+    expect(onlyTaughtWords('fases', [{ n: 1, text: 'Na fase1 a Lua some.' }], '')).toBe(false))
 })

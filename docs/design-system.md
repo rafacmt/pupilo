@@ -254,6 +254,27 @@ Rules:
 
 Checked on the development server with a headless browser, at 1280px and 390px, with invented pupils: no horizontal overflow and no console error on the three routes, the empty state, and the delete confirmation.
 
+## The knowledge map and the origin mark
+
+Presentational pieces, driven by props. Neither calls a route or reads the browser's storage.
+
+| Component | File | Props | What it shows |
+| --- | --- | --- | --- |
+| `FactMap` | `components/map/FactMap.tsx` | `map: KnowledgeMap` (from `lib/map.ts`), `fresh?: number[]` | The notebook as numbered nodes with lines between them, the selected entry's text under the map, and a legend. |
+| `OriginMark` | `components/voice/OriginMark.tsx` | `how: Origin`, `label?: boolean` | A 16px mark for spoken, typed or pasted. Without `label` the word is the icon's accessible name. |
+
+The map:
+
+- A node shows the entry's number, not its text: a sentence does not fit in a node at 375px. Selecting a node writes the text under the map, with how it was taught and, for each shared term, the facts that share it. Every node is a button whose accessible name carries the full text.
+- A node's place comes from its own number, on a sunflower spiral (`components/map/layout.ts`). Teaching or removing a fact moves no other node. The spiral is sized for 8, 14, 20, 30 or 40 entries, so the map only rescales when the highest number crosses one of those.
+- Node size follows the field's width, with a cap of 44, 38, 34, 30 and 26px at the five sizes. Below the cap it is a share of the width, so nodes never touch in a narrow panel. These nodes are under the 44px target on purpose: the notebook list is the full-size way to read the same entries.
+- Treatments: a taught fact is a filled circle in `--section-facts`; a fact the pupil already knew is a hollow one; a spoken fact has a second ring; a pasted fact has square corners; a guess is filled in `--section-guesses` and joined to its source facts by a thicker line of the same colour; an open exam question is a dashed "?" on the rim.
+- An open question has no line to any fact. A line from a question to the facts that answer it would be a hint about the exam.
+- When the map has more than two lines per entry, the lines between facts rest at 20% opacity, and selecting a node draws its own lines in ink.
+- A node in `fresh` enters with opacity and a 0.9 scale over `--duration-base`, and its lines fade in after it. Under reduced motion nothing animates.
+
+Checked with a headless browser on a static build of the components (bundled with esbuild, not by Next): a map of 3 facts and one of 28 facts, 2 guesses and 2 open questions, at 375px and 1280px, with no horizontal overflow; and a full map of 46 entries in fields of 280px and 343px, with 6.6px and 8.2px between the two closest nodes. Wired into the notebook modal and `/me`, it was checked again on the development server at 375px and 1100px with a 4-fact and a 28-fact notebook. Not checked: a screen reader and a touch device.
+
 ## Motion
 
 These rules cover the interface. How the pupil blinks, breathes, hops and changes expression is defined in the character document.

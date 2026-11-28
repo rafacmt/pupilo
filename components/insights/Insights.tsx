@@ -2,8 +2,10 @@
 
 import Link from 'next/link'
 import { type CSSProperties, useState } from 'react'
+import { knowledgeMap } from '../../lib/map'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
+import { FactMap } from '../map/FactMap'
 import { PageShell } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
@@ -62,6 +64,8 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
       ) : (
         <p className="muted small">Ainda sem prova.</p>
       )}
+
+      {pupil.notebook.length > 0 && <FactMap map={knowledgeMap(pupil.notebook, pupil.doubts)} />}
 
       {asked && (
         <div className={styles.groups}>

@@ -3,14 +3,16 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { because } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
-import { ORIGIN_LABEL } from '../../lib/origin'
+import { knowledgeMap } from '../../lib/map'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
+import { FactMap } from '../map/FactMap'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
+import { OriginMark } from '../voice/OriginMark'
 import styles from './Notebook.module.css'
 
 type Entry = { key: string | number; n: number | string; body: React.ReactNode; fresh?: boolean }
-type Section = { key: string; label: string; color: string; empty: string; entries: Entry[] }
+type Section = { key: string; label: string; color: string; empty: string; entries: Entry[]; body?: React.ReactNode }
 
 const order = (i: number) => ({ '--i': i }) as CSSProperties
 
@@ -85,7 +87,9 @@ export function Notebook({
     body: f.how ? (
       <>
         {f.text}
-        <small>{ORIGIN_LABEL[f.how]}</small>
+        <small>
+          <OriginMark how={f.how} label />
+        </small>
       </>
     ) : (
       f.text
@@ -116,6 +120,14 @@ export function Notebook({
           </button>
         ),
       })),
+    },
+    {
+      key: 'map',
+      label: 'Mapa',
+      color: 'var(--subtle)',
+      empty: '',
+      entries: [],
+      body: <FactMap map={knowledgeMap(pupil.notebook, pupil.doubts)} fresh={fresh} />,
     },
     {
       key: 'sources',
@@ -218,7 +230,7 @@ export function Notebook({
               id={`tab-${s.key}`}
               aria-selected={i === at}
               aria-controls={`panel-${s.key}`}
-              aria-label={`${s.label}, ${s.entries.length}`}
+              aria-label={s.body ? s.label : `${s.label}, ${s.entries.length}`}
               tabIndex={i === at ? 0 : -1}
               onClick={() => goTo(i)}
             >
@@ -247,25 +259,26 @@ export function Notebook({
             aria-labelledby={`tab-${s.key}`}
             className={styles.panel}
             data-current={i === at || undefined}
-            data-unprinted={s.key === 'guesses' || s.key === 'doubts' || undefined}
+            data-unprinted={s.key === 'guesses' || s.key === 'doubts' || s.key === 'map' || undefined}
             style={{ '--section': s.color } as CSSProperties}
             onClick={() => i !== at && goTo(i)}
           >
             <h3>
-              {s.label} <b>{s.entries.length}</b>
+              {s.label} {!s.body && <b>{s.entries.length}</b>}
             </h3>
-            {s.entries.length ? (
-              <ol>
-                {s.entries.map((e, j) => (
-                  <li key={e.key} style={order(j)} data-fresh={e.fresh || undefined}>
-                    <span>{e.n}</span>
-                    <div>{e.body}</div>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="muted">{s.empty}</p>
-            )}
+            {s.body ??
+              (s.entries.length ? (
+                <ol>
+                  {s.entries.map((e, j) => (
+                    <li key={e.key} style={order(j)} data-fresh={e.fresh || undefined}>
+                      <span>{e.n}</span>
+                      <div>{e.body}</div>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="muted">{s.empty}</p>
+              ))}
           </section>
         ))}
       </div>
