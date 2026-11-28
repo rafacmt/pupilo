@@ -1,0 +1,38 @@
+import { type Line, REACTIONS } from './lines'
+import type { Fact } from './notebook'
+
+/** Function words and conversation words the pupil may use without having been taught them. Kept in Portuguese: they are what it says. */
+const FREE_WORDS = new Set(
+  `a o as os um uma uns umas de do da dos das em no na nos nas ao aos para pra pro com sem sobre entre ate desde por que porque como qual quais quando onde quem quanto quanta
+  e ou mas se so ja ainda mais menos muito muita pouco pouca todo toda todos todas tudo nada isso isto aquilo esse essa este esta ele ela eles elas voce eu me te meu minha seu sua
+  sim nao entao tambem mesmo sempre nunca antes agora depois dai ue hmm ah eh ne la aqui ali
+  e era foi sao ser esta estao estar tem ter tinha vem vir vai ir fica ficar faz fazer acontece acontecer funciona serve precisa existe vale valer parece parecem quer dizer significa
+  disse falou ensinou entendi entender sei saber certo errado verdade coisa coisas jeito tipo lado vez vezes exemplo diferente diferentes igual iguais dois duas outro outra
+  dela dele pelo pela num numa disso nisso desse dessa esses essas aquele aquela pode podem assim cada nem bem feito feita unico unica nenhum nenhuma alguma algum acho aprendi caderno diz lugar`.split(
+    /\s+/,
+  ),
+)
+
+/** Lowercase words without accents. */
+export const words = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+
+export const isQuestion = (l: Line) => l.text.trim().endsWith('?')
+export const isReaction = (l: Line) => REACTIONS.includes(l.text.trim())
+
+/**
+ * True when every word of `text` was taught: it is in the facts or in `context`, shares a four-letter root
+ * with a taught word of five letters or more, or is a function word. Digits must appear as written.
+ */
+export function onlyTaughtWords(text: string, facts: Fact[], context: string): boolean {
+  const taughtWords = new Set(words(`${facts.map((f) => f.text).join(' ')} ${context}`))
+  const roots = new Set([...taughtWords].filter((w) => w.length >= 5).map((w) => w.slice(0, 4)))
+  return words(text).every(
+    (w) => /^[a-z0-9]+$/.test(w) && (FREE_WORDS.has(w) || taughtWords.has(w) || (w.length >= 5 && !/\d/.test(w) && roots.has(w.slice(0, 4)))),
+  )
+}

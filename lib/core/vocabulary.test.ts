@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+import type { Fact } from './notebook'
+import { isQuestion, isReaction, onlyTaughtWords, words } from './vocabulary'
+
+const notebook: Fact[] = [{ n: 1, text: 'A planta retira do ar um gás chamado gás carbônico.' }]
+
+describe('words', () => {
+  it('lowercases and strips accents', () => expect(words('Gás Carbônico, não!')).toEqual(['gas', 'carbonico', 'nao']))
+})
+
+describe('onlyTaughtWords', () => {
+  it('accepts words from the facts and function words', () => expect(onlyTaughtWords('Então a planta retira gás do ar!', notebook, '')).toBe(true))
+  it('accepts another form of a taught word with the same root', () => expect(onlyTaughtWords('A planta retirou o gás', notebook, '')).toBe(true))
+  it('rejects a term nobody taught', () => expect(onlyTaughtWords('A planta faz fotossíntese', notebook, '')).toBe(false))
+  it('rejects a synonym', () => expect(onlyTaughtWords('A planta pega dióxido de carbono', notebook, '')).toBe(false))
+  it('rejects a number that is not written', () => expect(onlyTaughtWords('Tem 3 gás', notebook, '')).toBe(false))
+  it('accepts words from the extra context', () => expect(onlyTaughtWords('Tem 3 gás', notebook, '3')).toBe(true))
+  it('rejects text in another script', () => expect(onlyTaughtWords('planta 植物', notebook, '')).toBe(false))
+})
+
+describe('line kinds', () => {
+  it('spots questions and fixed reactions', () => {
+    expect(isQuestion({ text: 'E o ar? ', fact: null })).toBe(true)
+    expect(isReaction({ text: 'Legal!', fact: null })).toBe(true)
+    expect(isReaction({ text: 'Legal demais!', fact: null })).toBe(false)
+  })
+})

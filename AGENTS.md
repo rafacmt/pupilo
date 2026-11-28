@@ -82,9 +82,10 @@ A commit is ready only when all of this is true:
 | `docs/` | Specifications. `pupil-character.md` is the contract for the character. |
 | `prototypes/` | Early working versions kept as a record. `pupil-notebook/` is the first version of the character, `pupil-flow/` the approved screen flow. |
 | `app/` | The Next.js application. `tokens.css` holds the design tokens, owned by the design system; `globals.css` holds base styles and the provisional values the flow still needs. |
+| `lib/core/` | The pupil's engine, in plain TypeScript with no React or Next. `notebook.ts` is the memory, `vocabulary.ts` the word check, `arithmetic.ts` the sums done by code. Each module has a `.test.ts` beside it. |
 | `.github/workflows/ci.yml` | Type check, lint, unit tests and build on every push and pull request. It calls no model. |
 
-The core logic, the evals and the experiment write-ups are not in the tree yet. Add their paths and their commands to this file in the same commit that adds them.
+The model calls, the evals and the experiment write-ups are not in the tree yet. Add their paths and their commands to this file in the same commit that adds them.
 
 ## Commands
 
