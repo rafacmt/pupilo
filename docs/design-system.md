@@ -1,0 +1,262 @@
+# Design system
+
+Pupilo's interface is built from one file of design tokens and a small set of components. This document lists them, gives the rule for using each, and records what was measured and what was left out.
+
+The tokens are in [`app/tokens.css`](../app/tokens.css), which `app/globals.css` imports once. The screens this system serves are the ones in [`prototypes/pupil-flow`](../prototypes/pupil-flow). The character is not part of this system: [pupil-character.md](pupil-character.md) is its contract and wins wherever the two meet.
+
+## Status
+
+The structure, the names and the rules are settled. Two groups of values are provisional until the brand is defined: every colour value, and the type family, which is the system font stack for now. Changing them means editing `app/tokens.css` only.
+
+The application's screens are in `components/`, built from the flow prototype with these tokens. The prototype predates some of them; the differences are listed under [Differences from the flow prototype](#differences-from-the-flow-prototype).
+
+## Principles
+
+1. **The interface is neutral. The only colour on a screen is the pupil's.** Each pupil is a notebook with one cover colour. Outside the pupil, colour appears in three places only: right and wrong in the exam, the four small section markers of the notebook, and an error notice.
+2. **One layer of tokens, named by role.** A token says what it is for (`--muted`, `--surface`, `--shelf`), not what it looks like. No token has two meanings.
+3. **Components hold no raw values of a kind a token covers.** Colour, type size, weight, spacing, radius, shadow and duration always come from a token. A size that belongs to one component, such as a 128px shelf slot or a 36px swatch, stays in that component.
+4. **Space separates, lines do not.** There are no dividers. The system has one outline, at 8% ink, and it is used only where a white control sits on a near-white page.
+5. **Theming is done by scope, not by variants.** A screen takes a pupil's colour when `data-pupil` is set on it. The exam is darkened by the `.stage` class. Components do not know which scope they are in.
+
+## Colour
+
+### Interface
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--ink` | `#1d1f27` | Main text, headings, the focus ring. |
+| `--muted` | `#565b6b` | Support text, labels, placeholders. There is no lighter text level. |
+| `--disabled` | `#9a9fac` | Text and icons of a disabled control. |
+| `--page` | `#fafafb` | Screen background. |
+| `--surface` | `#fff` | Dialogs, the drawer, fields, the user's bubble, round and pill buttons. |
+| `--subtle` | `#f1f2f4` | The quiet button, the preview stage, hover fills, disabled fills. |
+| `--border` | `rgb(29 31 39 / 0.08)` | The one outline: fields, chips, the user's bubble, round and pill buttons, the composer. |
+| `--scrim` | `rgb(29 31 39 / 0.32)` | Behind a dialog or the drawer. |
+| `--primary` | `var(--ink)` | Fill of the main button. Inside a `data-pupil` scope it is the pupil colour. |
+| `--on-primary` | `#fff` | Text on `--primary`. |
+| `--success` | `#1f6e43` | A right answer: its progress step and its verdict. |
+| `--danger`, `--danger-soft` | `#a83818`, `#fde6dc` | A wrong answer; the text and background of an error notice. |
+| `--shelf`, `--shelf-edge` | `#e4e5e9`, `#d3d5db` | The board of the shelf; its lower edge and the dashed empty slot. |
+| `--shadow` | `0 8px 24px rgb(29 31 39 / 0.06)` | Under the composer. |
+| `--shadow-overlay` | `0 24px 64px rgb(29 31 39 / 0.16)` | Under a dialog or the drawer. |
+
+### Pupil colours
+
+Six cover colours, one token each. A scope picks one with `data-pupil="blue"`, which sets `--pupil` and `--on-pupil` and points `--primary` at them. `--pupil-tint` is derived in CSS as 16% of the pupil colour over the page.
+
+| Token | Value | Text on it |
+| --- | --- | --- |
+| `--pupil-yellow` | `#ffc22e` | ink |
+| `--pupil-orange` | `#ff6a1f` | ink |
+| `--pupil-pink` | `#f76fd3` | ink |
+| `--pupil-purple` | `#8a4dff` | white |
+| `--pupil-blue` | `#2f5bff` | white |
+| `--pupil-cyan` | `#1cb4f5` | ink |
+
+Rules:
+
+- The pupil colour fills the main button and the send button of its scope.
+- The tint is used in two places: the classroom background, as a gradient from the tint at the top to the page at 62% of the height, and the chip that says a fact was noted.
+- The pupil colour is never a text colour and never signals a status.
+- `--on-pupil` is a literal ink value, not `var(--ink)`, so it does not turn white when a pupil scope contains a `.stage` scope.
+
+### Notebook sections
+
+| Token | Value | Section |
+| --- | --- | --- |
+| `--section-facts` | `#7cc6f0` | What the user taught. |
+| `--section-guesses` | `#a892f5` | What the pupil concluded, each with the facts it came from. |
+| `--section-doubts` | `#ffcc40` | Questions failed in the last exam. |
+| `--section-exam` | `#5fd3a0` | The last exam. |
+
+These are the colours of the four tabs on the character, and they are the same for every pupil. In the interface they appear only as an 8px marker next to a section's name in the notebook drawer. The name carries the meaning; the marker links it to the tab. The character should read these four values from the token file, so the two cannot drift apart.
+
+On the character, each tab has a thin edge in a darker shade of its own colour. Without it a tab can be lost on a cover of the same colour family: measured contrast between cover and tab is 1.1 for yellow and doubts, 1.3 for cyan and facts, and 1.8 for purple and guesses. Changing the cover colours would not solve it, because four of the six share a hue with some tab. Lighter tab colours were tried and rejected: they fade on the yellow cover (1.0 to 1.3) and as markers on a white surface (1.2 to 1.6). The edge belongs to the character and is not a token; it is derived from the tab's colour, as the cover's pressed details are derived from the cover.
+
+### The exam scene
+
+`.stage` redefines the same tokens with dark values. The ordinary components are used inside it and need no dark variant.
+
+| Token | Value in `.stage` |
+| --- | --- |
+| `--page` | `#17171a` |
+| `--surface`, `--subtle` | `#26262b` |
+| `--ink` | `#fff` |
+| `--muted` | `#a9adb8` |
+| `--border` | `rgb(255 255 255 / 0.1)` |
+| `--primary`, `--on-primary` | `#fff`, `#1d1f27` |
+| `--success`, `--danger` | `#9ed48a`, `#f29c7e` |
+
+The product has one light theme and this one dark scene, by decision. There is no dark theme for the whole application.
+
+### Contrast
+
+Ratios are WCAG 2 contrast ratios computed from the token values. Text needs 4.5:1.
+
+| Pair | Ratio |
+| --- | --- |
+| ink on page, on surface | 15.7, 16.4 |
+| muted on page, on surface, on subtle | 6.4, 6.7, 6.0 |
+| muted on the shelf board | 5.3 |
+| button label on each pupil colour | 4.5 (white on purple) to 10.1 (ink on yellow) |
+| verdict text on success, on danger | 5.9, 6.2 |
+| danger on danger-soft | 5.4 |
+| stage: ink on page, on surface | 17.8, 15.0 |
+| stage: muted on page, on surface | 7.9, 6.7 |
+| stage: verdict text on success, on danger | 10.4, 8.3 |
+
+Two things are below the 3:1 guideline for non-text marks, on purpose:
+
+- The outline of a white control on the page (`--border`). The control is found by its label, its placeholder or its icon, and focus draws a 2px ink ring.
+- The section markers on a white surface (1.5 to 2.6). They are never the only carrier of meaning.
+
+## Type
+
+One family, six sizes, three weights, two line heights. Five sizes form a scale; the sixth, `--text-speech`, is named for its one use.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--font` | the system font stack | Everything. Provisional. |
+| `--text-display` | `clamp(40px, 9vw, 64px)` | The exam score. |
+| `--text-xl` | 24px | Screen titles and exam questions. |
+| `--text-lg` | 20px | The product name, dialog and drawer titles, the pupil's name. |
+| `--text-speech` | 18px | What the pupil says, in the classroom and in the exam. |
+| `--text-md` | 16px | Body, fields, buttons, the user's bubble. The default. |
+| `--text-xs` | 13px | Labels, support text, chips. Nothing is smaller. |
+| `--weight-regular`, `--weight-medium`, `--weight-semibold` | 400, 500, 600 | Text; buttons and labels; headings. |
+| `--leading-tight`, `--leading` | 1.15, 1.5 | Headings; running text. |
+
+Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
+
+## Space, size and radius
+
+| Token | Value | Typical use |
+| --- | --- | --- |
+| `--space-1` | 4px | Between the lines under the character; padding of the note chip. |
+| `--space-2` | 8px | Between two buttons; between chips. |
+| `--space-3` | 12px | Between notebook entries; bubble padding. |
+| `--space-4` | 16px | Between turns of the conversation; field padding. |
+| `--space-5` | 24px | Dialog and drawer padding; side padding of a button. |
+| `--space-6` | 32px | Between notebook sections; between the blocks of a screen. |
+| `--space-7` | 48px | Reserved for the top of a screen. |
+| `--control` | 44px | Height of every button and field; the minimum touch target. |
+| `--radius-xs` | 4px | The tail corner of the bubble; the lower corners of the shelf. |
+| `--radius-sm` | 8px | Reserved for small insets. |
+| `--radius-md` | 12px | Fields, the preview stage, notices, shelf slots. |
+| `--radius-lg` | 24px | Dialogs, the drawer, the bubble. |
+| `--radius-full` | 999px | Buttons, chips, swatches, progress steps. |
+
+Rules:
+
+- Space tokens are for padding, gap and margin only. They are not used as a radius or as the size of a thing.
+- When in doubt, use the larger step.
+- A nested corner is concentric: inner radius = outer radius − the padding between them. The composer's radius is computed that way, as half the control height plus its padding (22 + 8 = 30), so the round send button nests exactly in the corner.
+
+## Components
+
+Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px offset, and scales to 0.96 while pressed.
+
+| Component | What it is | Variants and states |
+| --- | --- | --- |
+| Button | One height, pill shape. | Primary, quiet (subtle fill). Hover (quiet only), pressed, focus, disabled. |
+| Round button | A 44px circle with one icon and an accessible name. | Default (white, outlined), bare (no fill), send (primary). Hover, pressed, focus, disabled. |
+| Pill button | An icon, a label and a counter, such as "Caderno 4". | Hover, pressed, focus. |
+| Field | A single-line input with a label above it. | Empty, filled, focus. |
+| Chip | A suggestion that fills a field. | Hover, pressed, focus. |
+| Colour swatch | Picks the cover colour. A button with `aria-pressed`, named by its colour. | Default, selected (an ink ring), focus. |
+| Shelf | A row of slots on a board, with a two-line label under each. | Slot with a notebook (rises 4px on hover), empty slot (dashed), empty shelf (title, one line, action). |
+| Overlay | A surface above the screen: a dialog (create a pupil) or a drawer (the notebook). | Closed, open. Uses the native `dialog` element. |
+| Conversation | The pupil's speech as plain text, the user's bubble, and the chip that says a fact was noted. | Speech, bubble, note chip. |
+| Composer | The field for teaching, with the send button inside. | Empty (send disabled), one line, several lines. It grows upward and the button stays on the last line. |
+| Notebook | Inside the drawer: a section heading with its marker, numbered entries, the source line of a guess. | Section with entries, empty section. |
+| Exam | Six progress steps, a verdict, the score. | Step: pending, now, right, wrong. Verdict: right, wrong. |
+| Notice | Something went wrong and the user can act on it. | Error. |
+
+Notes that are easy to get wrong:
+
+- There is one primary button per screen.
+- The pupil has no bubble. Only the user does. The pupil's speech is larger than body text (`--text-speech`).
+- A verdict always carries its word ("Certo", "Errado"), not only its colour. The current exam step is shown by brightness, not by hue.
+- A swatch is 36px and its touch area is extended to 44px. A chip is 32px tall, under the 44px target on purpose: it is a shortcut for typing and never the only way to do something.
+- Notebook entries are 12px apart and have no dividers.
+- An empty section says what will appear there.
+- Icons are one set: 20px, 2px stroke, round caps. No text glyph is used as an icon.
+
+## Motion
+
+These rules cover the interface. How the pupil blinks, breathes, hops and changes expression is defined in the character document.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--duration-fast` | 150ms | Hover and press. |
+| `--duration-base` | 240ms | Something entering; a notebook rising on hover. |
+| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Every transition. It starts fast, so the interface answers at once. |
+
+Rules:
+
+- Only `transform` properties, `opacity` and background colour are animated.
+- An overlay enters with a fade and a short move. Nothing enters from scale 0, and nothing uses ease-in.
+- Hover styles apply only where a mouse exists (`hover: hover` and `pointer: fine`), so a tap does not leave a control looking hovered.
+- With `prefers-reduced-motion`, movement and scaling are removed. Colour changes stay.
+
+## Accessibility
+
+- Text meets 4.5:1 in every pairing listed under Contrast. The two exceptions for non-text marks are stated there.
+- Buttons and fields are 44px tall, on phones and on desktop. The two smaller controls, the swatch and the chip, are described under Components.
+- Focus is always visible and always the same: a 2px ink ring.
+- Nothing is conveyed by colour alone. A selected swatch has a ring and `aria-pressed`, a verdict has its word, a section has its name.
+- The character's canvas has no accessible name. The pupil's state is described in text next to it, as the character document requires.
+- An error is announced with `role="alert"`. The conversation is a polite live region.
+
+## What was checked
+
+A headless measurement pass was run on a static page that draws every component and the five screens of the flow with these tokens, in the light scope:
+
+| Rule | Items measured | Outside tolerance |
+| --- | --- | --- |
+| Concentric corners and equal insets (±1px) | 9 | 0. The close button of the dialog was flagged and dismissed: it has no painted shape at rest. |
+| Optical centring of single-line labels (±0.5px) | 43 | 0 |
+| Pills as wide as their content (±1px) | 29 | 0 |
+
+The `.stage` scope was reviewed by eye and not measured. The flow prototype itself was not measured. The application's screens were checked with headless screenshots on desktop and at 390px wide, not measured; there is no automated regression check yet.
+
+## Differences from the flow prototype
+
+The prototype defines the structure of the screens, and that structure does not change. It was written before some of these tokens existed, so it holds values the application should take from this system instead.
+
+| In `flow.html` | In the system |
+| --- | --- |
+| `--board`, `--board-edge` | `--shelf`, `--shelf-edge`, same values. |
+| `--shadow` is a colour; the composer's shadow is a literal | `--shadow-overlay` and `--shadow`, both complete values. |
+| One `--duration` | `--duration-fast` for hover and press, `--duration-base` for entering. |
+| A literal 18px for the pupil's speech | `--text-speech`. No existing size token was renamed. |
+| Score size as a literal `clamp()` | `--text-display`, same value. |
+| Composer radius 28px | Computed, 30px. |
+| Bubble radius 20px, tail 6px | `--radius-lg`, tail `--radius-xs`. |
+| Markers 10px in the drawer, 8px in the note chip | 8px in both. |
+| Press `scale: .97` | `scale: 0.96`. |
+| `.exam` with `--right`, `--wrong` | `.stage` with `--success`, `--danger`. |
+| Verdict text `#17171a` | `var(--page)`, so the same class works on a light screen. |
+| Room tint and note chip mixed inline | `--pupil-tint`, one value for both. |
+| `--pupil` and `--on-pupil` set inline from a table in the script | `data-pupil="blue"`; the values are in the token file. |
+| Section colours taken from `PupilNotebook.SECTIONS` | `--section-*` tokens. |
+| Swatch with a white border and a ring at rest | No ring at rest; touch area extended to 44px. |
+| `×` and `+` typed as text | Icons from the one stroke set. |
+| Hover styles on every device | Only where a mouse exists. |
+| Reduced motion removes every transition | Movement and scale are removed; colour changes stay. |
+| The composer is a one-line input | It grows upward with the text. |
+| No error state | Notice. |
+
+## Open
+
+- Colour values and the type family wait for the brand definition.
+- On the shelf, the notebooks stand slightly above the board. That comes from the camera and the slot height in the prototype, not from a token.
+- The application's composer is still a one-line field; growing upward with the text is not built yet.
+- Where component styles live in the application is for its structure to decide.
+
+## Left out on purpose
+
+- A dark theme for the whole application.
+- A second layer of primitive tokens under the semantic ones. With five screens, it would add names without adding choices.
+- Components no screen uses: cards, badges, toggles, segmented controls, tooltips.
+- Utility classes, CSS-in-JS and a component library.
