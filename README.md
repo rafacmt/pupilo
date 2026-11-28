@@ -20,7 +20,7 @@ The agent can also reason over what it was taught. One call selects premises by 
 
 Because the memory is the only source, the agent can be evaluated on what the user taught and nothing else. Examiner agents run an oral exam against a sealed answer key, and the score measures the teaching, not the model's prior knowledge.
 
-We test this adversarially: a knowledge-leakage eval across three topics, an ablation with and without the guardrails, and a 230-attempt red team covering prompt injection, language switching and pressure. We publish what broke.
+We measure this with a knowledge-leakage eval across three topics and an ablation with and without the guardrails, reported in [experiments/leakage.md](experiments/leakage.md). In the first run neither version leaked, so these exams do not yet show that the guardrails are needed; a red team with prompt injection, language switching and synonyms is the next eval.
 
 ## Status
 

@@ -87,10 +87,9 @@ A commit is ready only when all of this is true:
 | `app/api/` | Three stateless routes. `turn` runs one teaching turn, `answer-key` writes or loads an exam and seals it, `exam` grades a sealed exam. `input.ts` holds the input schemas and the wrapper that limits rate and time and hides error details. |
 | `lib/core/` | The pupil's engine, in plain TypeScript with no React or Next. `notebook.ts` is the memory, `vocabulary.ts` the word check, `arithmetic.ts` the sums done by code, `note.ts` the note step, `faithfulness.ts` the judge, `reasoning.ts` the guesses, `reply.ts` what the pupil says, `turn.ts` one teaching turn, `events.ts` the character events for a turn, `exam.ts` the exam (generation, hint check, grading), `seal.ts` the sealed answer key, `prepared.ts` the hand-written exams, and `model.ts` the only place that calls the model. Each module has a `.test.ts` beside it. |
 | `data/exams/` | The three hand-written exams with the teaching the evals use. They hold answer criteria, so only server code reads them. |
-| `scripts/` | Command-line tools that call the model. `chat.ts` is a teaching conversation in the terminal; `eval-hints.ts` checks that the hint check finds planted hints and none in the prepared exams. |
+| `scripts/` | Command-line tools that call the model. `chat.ts` is a teaching conversation in the terminal; `eval-hints.ts` checks that the hint check finds planted hints and none in the prepared exams; `eval-leakage.ts` is the knowledge-leakage eval and its ablation. |
+| `experiments/` | What was measured, how, and the numbers. |
 | `.github/workflows/ci.yml` | Type check, lint, unit tests and build on every push and pull request. It calls no model. |
-
-The evals and the experiment write-ups are not in the tree yet. Add their paths and their commands to this file in the same commit that adds them.
 
 ## Commands
 
@@ -102,4 +101,5 @@ The evals and the experiment write-ups are not in the tree yet. Add their paths 
 | `npm test` | Unit tests (Vitest). They never call a model. |
 | `npm run build` | Production build. |
 | `npm run chat -- "<topic>" [curious\|wary\|hasty]` | Teach a pupil in the terminal; `/prova` gives it the exam. Calls the model on every message. |
+| `npm run eval:leakage [-- --without-guardrails]` | Knowledge-leakage eval on the three prepared exams (about 230 calls; about 210 without guardrails). |
 | `npm run eval:hints [-- --prepared]` | Hint check on four exams with planted hints and the three prepared ones (about 50 calls; about 19 with `--prepared`). |
