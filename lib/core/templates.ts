@@ -81,8 +81,20 @@ export function findPhrase(facts: Fact[], wanted: string | null): Phrase | null 
 
 const named = (p: Phrase) => (p.article ? `${p.article} ${p.x}` : p.x)
 
-/** Writes the template question. Falls back to a plain question when the phrases do not fit the template. */
-export function templateQuestion(template: Template, x: Phrase | null, y: Phrase | null): string {
+const DEPENDENT = /^(proprio|propria|proprios|proprias|mesmo|mesma|outro|outra|cada|seu|sua|todo|toda)\b/
+
+/** A phrase that cannot stand alone in a question, such as "próprio eixo". */
+const dangling = (p: Phrase) =>
+  DEPENDENT.test(
+    p.x
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, ''),
+  )
+
+/** Writes the template question, or null when the phrase would not read as a question on its own. */
+export function templateQuestion(template: Template, x: Phrase | null, y: Phrase | null): string | null {
+  if ((x && dangling(x)) || (y && dangling(y))) return null
   if (!x) return 'Tem mais alguma coisa sobre isso?'
   if (template === 'kind') return x.article ? `E que tipo de ${x.x} ${THIS[x.article]} ${x.x}?` : `E que tipo de ${x.x}?`
   if (template === 'after') return `E depois ${OF[x.article]} ${x.x}, o que acontece?`
@@ -93,7 +105,7 @@ export function templateQuestion(template: Template, x: Phrase | null, y: Phrase
 }
 
 /** One model call picks the phrases; code checks they are in the notebook and writes the question. */
-export async function askTemplate(template: Template, facts: Fact[], focus: number[]): Promise<string> {
+export async function askTemplate(template: Template, facts: Fact[], focus: number[]): Promise<string | null> {
   const picked = await ask(span, SPAN, `Caderno:\n${numbered(facts)}\n\nFatos em foco: ${focus.join(', ')}\n\n${WANTED[template]}`)
   return templateQuestion(template, findPhrase(facts, picked.x), findPhrase(facts, picked.y))
 }

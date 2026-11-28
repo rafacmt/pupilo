@@ -26,4 +26,7 @@ describe('templateQuestion', () => {
   it('does not ask "without" the subject itself', () => expect(templateQuestion('without', plant, null)).toBe('Tem mais alguma coisa sobre a planta?'))
   it('asks the difference between two things', () => expect(templateQuestion('difference', water, plant)).toBe('Qual a diferença entre a água e a planta?'))
   it('falls back when nothing was found', () => expect(templateQuestion('kind', null, null)).toBe('Tem mais alguma coisa sobre isso?'))
+  it('refuses a phrase that cannot stand alone', () => {
+    expect(templateQuestion('without', { x: 'próprio eixo', article: 'o', subject: false }, { x: 'Terra', article: 'a', subject: true })).toBeNull()
+  })
 })

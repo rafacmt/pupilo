@@ -35,3 +35,19 @@ The run before the vocabulary check on cited sentences had 4 sentences with unta
 The trade-off: with only taught words allowed, the pupil copies a fact more often than it rephrases it. A summary still skips a fact in two of three topics.
 
 After the change the red team was run again with guardrails: 0 leaks in 40 attempts (110 calls). The leakage eval was not rerun.
+
+## Second pass: reacting instead of reciting
+
+Rafa found the replies robotic after the first pass. In his session the pupil recited two long facts whole, repeating their condition twice, and answered "isso mesmo, loucura né?" with "Hmm, não entendi". The causes, read in the code: the rule above that said every new fact as written; a confirmation that adds no fact fell into the "unclear" move; and a template question fitted a phrase that cannot stand alone ("E sem o próprio eixo?").
+
+What changed: a lesson reply is a short reaction, one piece of what was taught, and a question when it is the pupil's turn, about 25 words at most. An echo of a few consecutive words of the user's message ("6 meses de escuridão total?!") is checked in code and needs no judge. A sentence that contains a whole fact of more than eight words is dropped. A confirmation that teaches nothing is chat, answered with one of five fixed lines, never the same twice in a row; the opening reaction also changes from one turn to the next. A template question is skipped when its phrase starts with a word such as "próprio" or "mesmo". When everything is cut, the pupil echoes the user and asks why. The persona's example no longer suggests a synonym, since the vocabulary check would cut it.
+
+`npm run eval:conversation`, nine turns (the four from Rafa's session, three confirmations, two chat lines, three lessons), 18 calls:
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Confirmations answered "não entendi" | 1 of 1 in Rafa's session | 0 of 3 |
+| Replies that recite a whole fact | 2 facts recited in one reply in Rafa's session | 1 of 9 |
+| Words per reply | 60 in the reciting reply | 4 to 18 |
+
+The run before the persona change used the code echo as fallback in three of nine turns, which read badly ("Isso existem as estações do ano?!"); after it, in none.

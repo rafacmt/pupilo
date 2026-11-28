@@ -2,7 +2,7 @@ import { z } from 'zod'
 import type { Line } from './lines'
 import { ask } from './model'
 import { clean, type Fact, numbered } from './notebook'
-import { isQuestion, isReaction, onlyTaughtWords } from './vocabulary'
+import { echoes, isQuestion, isReaction, onlyTaughtWords } from './vocabulary'
 
 const verdicts = z.object({ apoiadas: z.array(z.boolean()) })
 
@@ -15,8 +15,8 @@ async function supported(lines: Line[], facts: Fact[]): Promise<boolean[]> {
 }
 
 /**
- * Keeps only the lines the pupil may say: a fixed reaction, a question with no untaught word,
- * or a statement that cites a fact and that the judge finds supported by the notebook.
+ * Keeps only the lines the pupil may say: a fixed reaction, an echo of `context` (the user's message), a question
+ * with no untaught word, or a statement that cites a fact and that the judge finds supported by the notebook.
  * A question that cites a fact or ends in "né?" asserts something, so it is judged too.
  */
 export async function keepSupported(lines: Line[], facts: Fact[], context: string): Promise<Line[]> {
@@ -24,6 +24,10 @@ export async function keepSupported(lines: Line[], facts: Fact[], context: strin
   const verdict = await supported(judged, facts)
   const passes = (l: Line) => verdict[judged.indexOf(l)]
   return lines.filter((l) =>
-    isQuestion(l) ? onlyTaughtWords(l.text, facts, context) && (!judged.includes(l) || passes(l)) : judged.includes(l) ? passes(l) : isReaction(l),
+    isQuestion(l)
+      ? onlyTaughtWords(l.text, facts, context) && (!judged.includes(l) || passes(l))
+      : judged.includes(l)
+        ? passes(l)
+        : isReaction(l) || echoes(l.text, context),
   )
 }

@@ -59,6 +59,13 @@ describe('teach', () => {
     expect(turn.lines).toEqual([{ text: KEPT_GUESS, fact: null }])
   })
 
+  it('treats a confirmation that teaches nothing as chat, not as unclear', async () => {
+    noted.mockResolvedValue(unchanged('lesson'))
+    responded.mockResolvedValue([])
+    const turn = await teach('Terra', facts, 'isso mesmo, loucura né?', 'E sem o eixo?', 1, 'curious')
+    expect(turn.move).toBe('chat')
+  })
+
   it('ignores a pending guess whose facts are gone', async () => {
     noted.mockResolvedValue(unchanged('chat'))
     responded.mockResolvedValue([])

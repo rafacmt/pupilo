@@ -25,6 +25,20 @@ export const words = (s: string) =>
 export const isQuestion = (l: Line) => l.text.trim().endsWith('?')
 export const isReaction = (l: Line) => REACTIONS.includes(l.text.trim())
 
+const OPENERS = new Set(['nossa', 'uau', 'eita', 'caramba', 'entao', 'serio', 'ue', 'oxe', 'que', 'e', 'mas'])
+
+/**
+ * True when `text`, after an exclamation such as "Nossa," or "Então", is a run of two to ten consecutive words
+ * of `source`. An echo of the user's own words carries nothing from outside, so it needs no judge.
+ */
+export function echoes(text: string, source: string): boolean {
+  const said = words(text)
+  while (said.length && OPENERS.has(said[0])) said.shift()
+  if (said.length < 2 || said.length > 10) return false
+  const from = words(source)
+  return from.some((_, i) => said.every((w, j) => from[i + j] === w))
+}
+
 /**
  * True when every word of `text` was taught: it is in the facts or in `context`, shares a four-letter root
  * with a taught word of five letters or more, or is a function word. Digits must appear as written.

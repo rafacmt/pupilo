@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Fact } from './notebook'
-import { isQuestion, isReaction, onlyTaughtWords, words } from './vocabulary'
+import { echoes, isQuestion, isReaction, onlyTaughtWords, words } from './vocabulary'
 
 const notebook: Fact[] = [{ n: 1, text: 'A planta retira do ar um gás chamado gás carbônico.' }]
 
@@ -16,6 +16,16 @@ describe('onlyTaughtWords', () => {
   it('rejects a number that is not written', () => expect(onlyTaughtWords('Tem 3 gás', notebook, '')).toBe(false))
   it('accepts words from the extra context', () => expect(onlyTaughtWords('Tem 3 gás', notebook, '3')).toBe(true))
   it('rejects text in another script', () => expect(onlyTaughtWords('planta 植物', notebook, '')).toBe(false))
+})
+
+describe('echoes', () => {
+  const said = 'Haveria 6 meses de escuridão total e frio extremo.'
+  it("accepts a run of the user's words after an exclamation", () => expect(echoes('Nossa, 6 meses de escuridão total?!', said)).toBe(true))
+  it('rejects words that are not consecutive in the message', () => expect(echoes('6 meses de frio?!', said)).toBe(false))
+  it('rejects a single word and a long copy', () => {
+    expect(echoes('Escuridão?!', said)).toBe(false)
+    expect(echoes('a b c d e f g h i j k', 'a b c d e f g h i j k')).toBe(false)
+  })
 })
 
 describe('line kinds', () => {

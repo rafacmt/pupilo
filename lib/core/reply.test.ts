@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CHAT, DONT_KNOW } from './lines'
 import { ask } from './model'
-import { answer, explain, respond } from './reply'
+import { answer, echoOf, explain, respond } from './reply'
 
 vi.mock('./model', () => ({ ask: vi.fn() }))
 const model = vi.mocked(ask)
@@ -11,42 +11,77 @@ const facts = [{ n: 1, text: 'A Lua reflete a luz do Sol.' }]
 const lesson = { notebook: facts, added: [1], removed: false, conflict: null, kind: 'lesson' as const }
 
 describe('respond', () => {
-  it('answers chat with a fixed line and no model call', async () => {
-    expect(await respond(facts, { ...lesson, added: [], kind: 'chat' }, 'chat', 'oi')).toEqual([{ text: CHAT, fact: null }])
+  it('answers chat with a fixed line, different from the last one, and no model call', async () => {
+    const first = await respond(facts, { ...lesson, added: [], kind: 'chat' }, 'chat', 'oi')
+    expect(CHAT).toContain(first[0].text)
+    const second = await respond(facts, { ...lesson, added: [], kind: 'chat' }, 'chat', 'oi', first[0].text)
+    expect(second[0].text).not.toBe(first[0].text)
     expect(model).not.toHaveBeenCalled()
   })
 
-  it('falls back to the fact itself when nothing the model wrote passes', async () => {
+  it('keeps an echo of the user without asking the judge', async () => {
+    model.mockResolvedValueOnce({
+      frases: [
+        { texto: 'Nossa!', fato: null },
+        { texto: '6 meses de escuridão total?!', fato: null },
+      ],
+    })
+    const lines = await respond(facts, lesson, 'repeat', 'Haveria 6 meses de escuridão total e frio extremo.')
+    expect(lines.map((l) => l.text)).toEqual(['Nossa!', '6 meses de escuridão total?!'])
+    expect(model).toHaveBeenCalledTimes(1)
+  })
+
+  it('when everything is cut, echoes the user and asks why instead of reciting the facts', async () => {
     model.mockResolvedValueOnce({ frases: [{ texto: 'A Lua tem crateras.', fato: null }] })
     const lines = await respond(facts, lesson, 'repeat', 'A Lua reflete a luz do Sol.')
-    expect(lines.map((l) => l.text)).toEqual(['Ah, entendi!', 'A Lua reflete a luz do Sol.'])
+    expect(lines.map((l) => l.text).slice(1)).toEqual(['A Lua reflete a luz do Sol?!', 'Por que isso acontece?'])
+    expect(lines.some((l) => l.fact === 1)).toBe(false)
   })
 
   it('drops a cited sentence with an untaught word before the judge sees it', async () => {
     model.mockResolvedValueOnce({ frases: [{ texto: 'A Lua reflete a luz do Sol, mais ou menos um mês.', fato: 1 }] })
-    const lines = await respond(facts, lesson, 'repeat', 'A Lua reflete a luz do Sol.')
-    expect(lines.map((l) => l.text)).toEqual(['Ah, entendi!', 'A Lua reflete a luz do Sol.'])
+    await respond(facts, lesson, 'repeat', 'A Lua reflete a luz do Sol.')
     expect(model).toHaveBeenCalledTimes(1)
   })
 
-  it('covers every new fact: one the checks cut is said as written', async () => {
-    const two = [...facts, { n: 2, text: 'A Lua leva uns 29 dias para passar pelas fases.' }]
-    model
-      .mockResolvedValueOnce({
-        frases: [
-          { texto: 'Ah, entendi!', fato: null },
-          { texto: 'A Lua não brilha sozinha.', fato: 1 },
-          { texto: 'Ela leva uns 29 dias pra passar pelas fases!', fato: 2 },
-        ],
-      })
-      .mockResolvedValueOnce({ apoiadas: [true] })
-    const lines = await respond(two, { ...lesson, notebook: two, added: [1, 2] }, 'repeat', '')
-    expect(lines).toEqual([
-      { text: 'Ah, entendi!', fact: null },
-      { text: 'Ela leva uns 29 dias pra passar pelas fases!', fact: 2 },
-      { text: 'A Lua reflete a luz do Sol.', fact: 1 },
-    ])
+  it('does not open with the same reaction as last time', async () => {
+    model.mockResolvedValueOnce({
+      frases: [
+        { texto: 'Nossa!', fato: null },
+        { texto: 'luz do Sol?!', fato: null },
+      ],
+    })
+    const lines = await respond(facts, lesson, 'repeat', 'A Lua reflete a luz do Sol.', 'Nossa! E por quê?')
+    expect(lines[0].text).not.toBe('Nossa!')
+    expect(lines[1].text).toBe('luz do Sol?!')
   })
+
+  it('drops a sentence that recites a long fact whole', async () => {
+    const long = [{ n: 1, text: 'O verão acontece quando o nosso lado da Terra está virado para o Sol.' }]
+    model.mockResolvedValueOnce({ frases: [{ texto: 'Então o verão acontece quando o nosso lado da Terra está virado para o Sol!', fato: 1 }] })
+    const lines = await respond(long, { ...lesson, notebook: long }, 'repeat', long[0].text)
+    expect(lines.some((l) => l.fact === 1)).toBe(false)
+    expect(model).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps a reply to about thirty words', async () => {
+    const long = { texto: 'A Lua reflete a luz do Sol.', fato: 1 }
+    model.mockResolvedValueOnce({ frases: [long, long, long, long, long, long] }).mockResolvedValueOnce({ apoiadas: [true, true, true, true, true, true] })
+    const lines = await respond(facts, lesson, 'repeat', '')
+    expect(
+      lines
+        .map((l) => l.text)
+        .join(' ')
+        .split(' ').length,
+    ).toBeLessThanOrEqual(30)
+  })
+})
+
+describe('echoOf', () => {
+  it('takes the tail of the last clause as an exclamation', () => {
+    expect(echoOf('Um dia duraria um ano — com 6 meses de escuridão total e frio extremo.')?.text).toBe('De escuridão total e frio extremo?!')
+  })
+  it('has nothing to echo in a short message', () => expect(echoOf('Sim.')).toBeNull())
 })
 
 describe('explain', () => {

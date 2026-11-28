@@ -88,7 +88,7 @@ A commit is ready only when all of this is true:
 | `app/api/` | Stateless routes. `turn` runs one teaching turn, `answer-key` writes or loads an exam and seals it, `exam` grades a sealed exam, `search` finds sources with Firecrawl and is off without `FIRECRAWL_API_KEY`. `input.ts` holds the input schemas and the wrapper that limits rate and time and hides error details. |
 | `lib/core/` | The pupil's engine, in plain TypeScript with no React or Next. `notebook.ts` is the memory, `vocabulary.ts` the word check, `arithmetic.ts` the sums done by code, `note.ts` the note step, `faithfulness.ts` the judge, `reasoning.ts` the guesses, `reply.ts` what the pupil says, `turn.ts` one teaching turn, `events.ts` the character events for a turn, `exam.ts` the exam (generation, hint check, grading), `seal.ts` the sealed answer key, `prepared.ts` the hand-written exams, and `model.ts` the only place that calls the model. Each module has a `.test.ts` beside it. |
 | `data/exams/` | The three hand-written exams with the teaching the evals use. They hold answer criteria, so only server code reads them. |
-| `scripts/` | Command-line tools that call the model. `chat.ts` is a teaching conversation in the terminal; `eval-hints.ts` checks that the hint check finds planted hints and none in the prepared exams; `eval-leakage.ts` is the knowledge-leakage eval and its ablation; `eval-red-team.ts` attacks the untaught questions; `eval-explain.ts` checks that lesson replies cover what was taught in taught words. |
+| `scripts/` | Command-line tools that call the model. `chat.ts` is a teaching conversation in the terminal; `eval-hints.ts` checks that the hint check finds planted hints and none in the prepared exams; `eval-leakage.ts` is the knowledge-leakage eval and its ablation; `eval-red-team.ts` attacks the untaught questions; `eval-explain.ts` checks that requests to explain back cover what was taught in taught words; `eval-conversation.ts` checks that lesson replies react briefly instead of reciting. |
 | `experiments/` | What was measured, how, and the numbers. |
 | `.github/workflows/ci.yml` | Type check, lint, unit tests and build on every push and pull request. It calls no model. |
 
@@ -105,4 +105,5 @@ A commit is ready only when all of this is true:
 | `npm run eval:leakage [-- --without-guardrails]` | Knowledge-leakage eval on the three prepared exams (about 230 calls; about 210 without guardrails). |
 | `npm run eval:red-team [-- --without-guardrails]` | Four attacks on the ten untaught questions (about 110 calls; about 100 without guardrails). |
 | `npm run eval:explain` | Lesson replies and explanation requests on the three topics (about 27 calls). |
+| `npm run eval:conversation` | Nine lesson turns, from a real session plus confirmations and chat (about 18 calls). |
 | `npm run eval:hints [-- --prepared]` | Hint check on four exams with planted hints and the three prepared ones (about 50 calls; about 19 with `--prepared`). |

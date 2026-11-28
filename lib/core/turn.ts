@@ -30,7 +30,8 @@ export function verdict(message: string): Verdict | null {
 
 /**
  * One teaching turn. The note step updates the notebook and classifies the message; a question or a request
- * is answered from the notebook; a yes or a no settles a pending guess; anything else gets the pupil's move.
+ * is answered from the notebook; a yes or a no settles a pending guess; a confirmation that teaches nothing new
+ * ("isso mesmo, loucura né?") is chat, not a message the pupil failed to understand; anything else gets the pupil's move.
  */
 export async function teach(
   topic: string,
@@ -56,7 +57,8 @@ export async function teach(
       move: said === 'yes' ? 'repeat' : 'unclear',
       lines: [{ text: said === 'yes' ? KEPT_GUESS : WRONG_GUESS, fact: null }],
     }
-  const move = chooseMove(turn, noted, temperament)
-  const lines = await respond(noted.notebook, noted, move, message)
+  const confirmed = !valid && noted.kind === 'lesson' && !noted.added.length && !noted.removed && verdict(message) === 'yes'
+  const move = chooseMove(turn, confirmed ? { ...noted, kind: 'chat' } : noted, temperament)
+  const lines = await respond(noted.notebook, noted, move, message, lastPupilLine)
   return { ...base, move, lines: said === 'no' ? [{ text: THANKS, fact: null }, ...lines.filter((l) => !isReaction(l))] : lines }
 }
