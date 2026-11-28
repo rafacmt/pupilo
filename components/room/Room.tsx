@@ -22,7 +22,7 @@ import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { Notebook } from './Notebook'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
-import { askOne, QUESTIONS, useExam } from './useExam'
+import { askOne, examAnswer, QUESTIONS, useExam } from './useExam'
 
 type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[] }
 
@@ -243,6 +243,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         doubts: learned ? pupil.doubts.filter((q) => q !== open.question) : pupil.doubts,
         chat: [
           ...pupil.chat.map((m) => (m.from === 'question' ? { ...m, question: mark(m.question) } : m)),
+          { from: 'system', text: `Dúvida anterior · ${open.examiner} perguntou de novo` },
+          { from: 'question', question: { ...graded, index: open.index, answer: examAnswer(graded.answer), right: false, learned } },
           { from: 'pupil', text: learned ? 'Agora eu soube responder. Obrigado por me ensinar!' : 'Ainda não sei responder isso. Me explica de outro jeito?' },
         ],
       })
@@ -421,6 +423,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             </button>
           </div>
         </section>
+      )}
+      {exam.verdict && (
+        <div className={styles.verdict} data-right={exam.verdict.right || undefined} role="status">
+          <b>{exam.verdict.right ? 'Certo' : 'Errado'}</b>
+          {/* biome-ignore lint/a11y/noAutofocus: the verdict's only action takes focus, so Enter moves the exam on */}
+          <button type="button" className="primary" onClick={exam.advance} autoFocus>
+            {exam.verdict.last ? 'Ver a nota' : 'Continuar'}
+          </button>
+        </div>
       )}
       <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined} data-keyboard={keyboard || undefined}>
         <input

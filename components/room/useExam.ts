@@ -1,6 +1,6 @@
 'use client'
 
-import { type RefObject, useState } from 'react'
+import { type RefObject, useRef, useState } from 'react'
 import { post, stream } from '../../lib/api'
 import { DONT_KNOW } from '../../lib/core/lines'
 import type { ExamQuestion, PupilRecord } from '../../lib/pupils'
@@ -14,7 +14,6 @@ export type LiveQuestion = { step: number; examiner: string; question: string; t
 export const QUESTIONS = 6
 export const PASS = 5
 const SCAN_MS = 320
-const PAUSE_MS = 900
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
@@ -25,8 +24,21 @@ export const examAnswer = (answer: string) => (answer === DONT_KNOW ? 'Isso eu a
 export const askOne = (sealed: string, pupil: PupilRecord, index: number, onTrail: (step: Parameters<typeof withStep>[1]) => void) =>
   stream<Graded>('exam', { sealed, notebook: pupil.notebook, index }, onTrail)
 
+/** The pupil's last line, by how the exam went. It talks about its answers, never about what was taught being right. */
 const endLine = (failed: number) =>
-  failed ? `Terminei. Voltei com ${failed === 1 ? '1 dúvida' : `${failed} dúvidas`}. Me explica?` : 'Terminei. Respondi tudo o que perguntaram.'
+  failed === 0
+    ? 'Terminei. Respondi tudo o que perguntaram.'
+    : failed === 1
+      ? 'Terminei. Só uma ficou faltando. Me explica?'
+      : failed <= 3
+        ? `Terminei. Voltei com ${failed} dúvidas. Me explica?`
+        : `Ufa, terminei. Voltei com ${failed} dúvidas, mas agora sei o que perguntar. Me ajuda?`
+
+const factCount = (n: number) => (n === 1 ? '1 fato usado' : `${n} fatos usados`)
+const doubtCount = (n: number) => (n === 1 ? '1 dúvida nova' : `${n} dúvidas novas`)
+
+/** The answer just graded, waiting at the bottom of the room for the user to move on. */
+export type Verdict = { right: boolean; last: boolean }
 
 /**
  * Runs an exam inside the conversation, one question at a time. Each examiner's question appears, the pupil's
@@ -36,6 +48,9 @@ const endLine = (failed: number) =>
 export function useExam(save: (next: PupilRecord) => void, character: RefObject<PupilHandle | null>) {
   const [running, setRunning] = useState(false)
   const [live, setLive] = useState<LiveQuestion | null>(null)
+  const [verdict, setVerdict] = useState<Verdict | null>(null)
+  const onward = useRef<() => void>(() => {})
+  const advance = () => onward.current()
 
   async function run(pupil: PupilRecord) {
     setRunning(true)
@@ -70,7 +85,11 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
         record = { ...record, score: asked.filter((q) => q.right).length, chat: [...record.chat, { from: 'question', question }] }
         setLive(null)
         save(record)
-        await wait(PAUSE_MS)
+        setVerdict({ right: graded.right, last: index === QUESTIONS - 1 })
+        await new Promise<void>((done) => {
+          onward.current = done
+        })
+        setVerdict(null)
       }
       const failed = asked.filter((q) => !q.right)
       const score = QUESTIONS - failed.length
@@ -89,6 +108,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
             known: asked.filter((q) => q.right).map((q) => q.question),
             unknown: failed.map((q) => q.question),
           },
+          { from: 'system', text: `${score} de ${QUESTIONS} · ${factCount(new Set(asked.flatMap((q) => q.marked)).size)} · ${doubtCount(failed.length)}` },
           { from: 'pupil', text: endLine(failed.length) },
         ],
       }
@@ -101,9 +121,10 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
       return false
     } finally {
       setLive(null)
+      setVerdict(null)
       setRunning(false)
     }
   }
 
-  return { running, live, run }
+  return { running, live, verdict, advance, run }
 }
