@@ -147,3 +147,34 @@
     transition: none;
   }
 }
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.nav a,
+.foot a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover,
+  .foot a:hover {
+    color: var(--ink);
+  }
+}
+
+.foot {
+  margin-top: auto;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .nav {
+    gap: var(--space-3);
+    font-size: var(--text-xs);
+  }
+}

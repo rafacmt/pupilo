@@ -204,6 +204,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         notebook: reply.notebook,
         pending: reply.lines.find((l) => l.guess)?.guess ?? null,
         turn: reply.move === null || reply.move === 'chat' ? pupil.turn : pupil.turn + 1,
+        corrected: (pupil.corrected ?? 0) + reply.added.filter((n) => pupil.notebook.some((f) => f.n === n && !f.from)).length,
         chat: [...asked.chat, ...noted(reply), ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000))],
       })
       setFresh(reply.added)

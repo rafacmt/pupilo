@@ -1,9 +1,11 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
+import { HowItWorks } from '../onboarding/HowItWorks'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
 import { CreatePupil } from './CreatePupil'
@@ -29,11 +31,15 @@ export function Shelf() {
     <main className={styles.page}>
       <header className={styles.top}>
         <span className={styles.brand}>Pupilo</span>
-        {pupils.length > 0 && (
-          <button type="button" className="primary" onClick={() => setCreating(true)}>
-            Novo pupilo
-          </button>
-        )}
+        <nav className={styles.nav}>
+          <Link href="/me">Meu conhecimento</Link>
+          <Link href="/about">Como funciona</Link>
+          {pupils.length > 0 && (
+            <button type="button" className="primary" onClick={() => setCreating(true)}>
+              Novo pupilo
+            </button>
+          )}
+        </nav>
       </header>
 
       <div className={styles.shelf}>
@@ -61,12 +67,18 @@ export function Shelf() {
       {pupils.length === 0 && (
         <div className={styles.empty}>
           <h1>Sua prateleira está vazia</h1>
-          <p className="muted">Um pupilo começa sem saber nada. Você escolhe o assunto e ensina.</p>
+          <p className="muted">Um pupilo começa sem saber nada. Você escolhe o assunto, ensina, e os especialistas testam o que ele aprendeu.</p>
           <button type="button" className="primary" onClick={() => setCreating(true)}>
             Criar pupilo
           </button>
         </div>
       )}
+
+      {pupils.length === 0 && <HowItWorks />}
+
+      <footer className={`${styles.foot} small`}>
+        <Link href="/privacy">Privacidade</Link>
+      </footer>
 
       {creating && (
         <CreatePupil

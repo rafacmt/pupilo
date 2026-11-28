@@ -224,6 +224,36 @@ Motion: the scanning highlight and the check change over `--duration-fast`. The 
 
 Checked with a static page outside the repository, at 680px and 390px: no horizontal overflow, and every state above captured. The type check and the linter pass. The classroom uses them for the exam in the conversation and for the doubt cards; that flow was checked headless with the routes faked.
 
+## Pages outside the classroom
+
+Three pages share one frame, `PageShell` (`components/onboarding/`): a round button back to the shelf, a title, and one 680px column. None of them calls a model.
+
+| Route | What it is | Built from |
+| --- | --- | --- |
+| `/me` | "Meu conhecimento": what the records in the browser say about what the user taught and what is still open. | `Insights` and the pure function `summarise` (`components/insights/`) |
+| `/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`), which the empty shelf can also use |
+| `/privacy` | "Privacidade": four sections of plain text. | `PageShell` and its `prose` class |
+
+`/me` has five parts, in this order:
+
+| Part | What it shows | Notes |
+| --- | --- | --- |
+| Review card | The topic of the pupil with the most open doubts, and one button that opens its classroom. | In that pupil's tint. Left out when nobody has a doubt. |
+| Totals | Four numbers: topics, facts taught, exams taken, open doubts. | Tabular figures. Four columns, two on a phone. |
+| One block per pupil | Name, topic, the score of each exam in order, and the examiners' questions in four groups: "Já sabe", "Aprendeu depois", "Respondeu e não foi aceito", "Ainda em aberto". | Questions only. Each group has a marker and a count; an empty group is left out. |
+| Rename and delete | Two quiet buttons under each block. | Rename swaps them for a field. Delete swaps them for a confirmation in `--danger-soft` that says it cannot be undone. |
+| "Como você ensina" | Facts taught, facts corrected, and in how many of the pupil's "why" and "how" questions the user's reply added a fact. | |
+
+Rules:
+
+- `/me` never shows an answer or an exam criterion. It shows questions and counts.
+- Everything on `/me` is computed by `summarise` from what is already stored: the conversation, the notebook and the open doubts. It needs one field the record does not have yet, `corrected`, and counts it as zero until it exists.
+- A question is "Já sabe" when the pupil got it right and never missed it, and "Aprendeu depois" when it missed it once and got it right later. When its last answer was wrong, it is "Respondeu e não foi aceito" if the pupil answered from facts in its notebook, and "Ainda em aberto" if it had nothing to answer with.
+- The page has an empty state for a browser with no pupils: a title, one line and the action.
+- The text of `/privacy` comes from the branding draft, with each statement checked against the code: what the browser stores, what each route receives, what the logs keep, and what goes to the model provider and to the search service.
+
+Checked on the development server with a headless browser, at 1280px and 390px, with invented pupils: no horizontal overflow and no console error on the three routes, the empty state, and the delete confirmation.
+
 ## Motion
 
 These rules cover the interface. How the pupil blinks, breathes, hops and changes expression is defined in the character document.
