@@ -42,6 +42,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [reading, setReading] = useState(false)
   const [examining, setExamining] = useState(false)
   const [searching, setSearching] = useState(false)
+  const [fresh, setFresh] = useState<number[]>([])
+  const [keyboard, setKeyboard] = useState(false)
   const character = useRef<PupilHandle>(null)
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -76,6 +78,17 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       removeEventListener('keydown', skip)
     }
   }, [pupil])
+
+  useEffect(() => {
+    const byKey = (e: KeyboardEvent) => e.key === 'Tab' && setKeyboard(true)
+    const byPointer = () => setKeyboard(false)
+    addEventListener('keydown', byKey)
+    addEventListener('pointerdown', byPointer)
+    return () => {
+      removeEventListener('keydown', byKey)
+      removeEventListener('pointerdown', byPointer)
+    }
+  }, [])
 
   useEffect(() => {
     if (introduced && welcome) input.current?.focus()
@@ -120,6 +133,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         turn: reply.move === null || reply.move === 'chat' ? pupil.turn : pupil.turn + 1,
         chat: [...asked.chat, ...noted(reply), { from: 'pupil', text: spoken(reply.lines) }],
       })
+      setFresh(reply.added)
       character.current?.play(reply.events)
     } catch {
       save(pupil)
@@ -200,7 +214,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         )}
       </div>
 
-      <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined}>
+      <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined} data-keyboard={keyboard || undefined}>
         <input
           ref={input}
           value={draft}
@@ -220,7 +234,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         Ele só aprende o que você explicar com as suas palavras.
       </p>
 
-      {reading && <NotebookDrawer pupil={pupil} close={() => setReading(false)} />}
+      {reading && <NotebookDrawer pupil={pupil} fresh={fresh} close={() => setReading(false)} />}
       {searching && <SourceSearch pupil={pupil} save={(sources) => save({ ...pupil, sources })} close={() => setSearching(false)} />}
       {examining && <ExamStage pupil={pupil} finish={backFromExam} cancel={() => setExamining(false)} />}
     </main>
