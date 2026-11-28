@@ -130,7 +130,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
               onChange={(e) => setTopic(e.target.value)}
               maxLength={80}
               autoComplete="off"
-              placeholder="Um assunto que você está estudando"
+              placeholder="Um assunto que você estuda"
             />
             <div className={styles.chips}>
               {TOPICS.map((t) => (

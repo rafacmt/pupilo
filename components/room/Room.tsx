@@ -326,7 +326,13 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const counts = sectionsOf(pupil)
 
   return (
-    <main className={styles.room} data-pupil={pupil.color} data-welcome={welcome || undefined} data-exam={exam.running || undefined}>
+    <main
+      className={styles.room}
+      data-pupil={pupil.color}
+      data-welcome={welcome || undefined}
+      data-exam={exam.running || undefined}
+      data-doubt={open ? true : undefined}
+    >
       <header className={styles.top}>
         <Link className="round" href="/" aria-label="Voltar para a prateleira">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -334,20 +340,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </svg>
         </Link>
         <div className={styles.actions}>
-          {voice.canSpeak && (
-            <button
-              type="button"
-              className="round"
-              onClick={voice.toggleMute}
-              aria-pressed={voice.muted}
-              aria-label={voice.muted ? `Ouvir a voz de ${pupil.name}` : `Silenciar ${pupil.name}`}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 10v4h4l5 4V6L8 10z" />
-                {voice.muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M17 9a4 4 0 010 6" />}
-              </svg>
-            </button>
-          )}
           {search && (
             <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar fontes">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -377,7 +369,23 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
         ) : (
           <>
-            <b>{pupil.name}</b>
+            <div className={styles.name}>
+              <b>{pupil.name}</b>
+              {voice.canSpeak && (
+                <button
+                  type="button"
+                  className="round"
+                  onClick={voice.toggleMute}
+                  aria-pressed={voice.muted}
+                  aria-label={voice.muted ? `Ouvir a voz de ${pupil.name}` : `Silenciar ${pupil.name}`}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 10v4h4l5 4V6L8 10z" />
+                    {voice.muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M17 9a4 4 0 010 6" />}
+                  </svg>
+                </button>
+              )}
+            </div>
             <span className="muted small">Aprendendo {pupil.topic}</span>
           </>
         )}
