@@ -15,7 +15,7 @@ The full argument is in [README.md](README.md). The character is specified in [d
 Every change has to keep these true:
 
 - The pupil may combine notebook facts, deduce from them and do arithmetic on taught numbers. Its statements may not use a fact or a term the user did not teach, synonyms included.
-- Asking is not asserting. In the pupil's own questions, the things and the names (nouns, proper names, numbers) still come only from what was taught; the verbs and ideas of curiosity come from a closed list in code (`CURIOUS_WORDS` in `lib/core/vocabulary.ts`: stop, vanish, double, invert, bigger, smaller, faster, slower, nearer, farther, always, never, before, after, "what would happen if"). A question that fails the check is replaced by a template question.
+- Asking is not asserting. In the pupil's own questions, the things and the names (nouns, proper names, numbers) still come only from what was taught; the verbs and ideas of curiosity come from a closed list in code, `CURIOUS_WORDS` in `lib/core/vocabulary.ts`, which is the only source of the list: verbs for imagining a change (stopping, vanishing, doubling, inverting) and their conditional forms, comparisons (bigger, smaller, faster, nearer), time words (always, never, before, after) and words for linking two facts. A question that fails the check is replaced by a template question.
 - The app never shows a correct answer or an exam criterion: not in a response, an error message, a log or a tooltip.
 - The pupil never corrects the user. If the user teaches something wrong, it is stored as taught and the pupil gets it wrong in the exam.
 - The character never signals whether what the user taught is true. A wrong fact gets the same reaction as a right one.

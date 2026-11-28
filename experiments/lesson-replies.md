@@ -67,3 +67,5 @@ What changed: after a lesson the pupil's move is most often a "why" or "how" que
 | Pupil questions with a thing or a name nobody taught | 0 of 4 |
 | Replies that recite a whole fact | 2 of 12 (one is the answer to "o que você já sabe?", which quotes the last fact on purpose; one a guess) |
 | Words per reply | 5 to 28 |
+
+Known limitation: a question of the pupil's that the user never answered does not come back later in the conversation. That needs the open questions kept in the record and was left out of this delivery.
