@@ -7,8 +7,10 @@ export type ExaminerTone = 1 | 2 | 3
 export function ExaminerName({ name, tone, suffix }: { name: string; tone: ExaminerTone; suffix?: string }) {
   return (
     <span className={styles.name} data-tone={tone}>
-      {name}
-      {suffix && ` ${suffix}`}
+      <span>
+        {name}
+        {suffix && <span data-suffix> {suffix}</span>}
+      </span>
     </span>
   )
 }
