@@ -80,7 +80,7 @@ A commit is ready only when all of this is true:
 | Path | Contents |
 | --- | --- |
 | `README.md` | What Pupilo is and why. |
-| `docs/` | Specifications. `pupil-character.md` is the contract for the character, `design-system.md` the rules for the interface and its tokens. |
+| `docs/` | Specifications. `pupil-character.md` is the contract for the character, `design-system.md` the rules for the interface and its tokens, `sources.md` the studies and references the design rests on, with how much of each was read. |
 | `prototypes/` | Early working versions kept as a record. `pupil-notebook/` is the first version of the character, `pupil-flow/` the approved screen flow. |
 | `app/` | The Next.js application. `tokens.css` holds the design tokens, owned by the design system; `globals.css` holds the base styles shared by every screen. |
 | `components/` | Screens and the character. `pupil/` is the 3D pupil, `shelf/` the home screen and the create dialog, `room/` the conversation, the notebook modal, the exam inside the conversation (`useExam.ts`) and the doubt cards. Each has its CSS module. |

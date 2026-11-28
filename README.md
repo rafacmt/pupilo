@@ -20,6 +20,8 @@ The agent can also reason over what it was taught. One call selects premises by 
 
 Because the memory is the only source, the agent can be evaluated on what the user taught and nothing else. Examiner agents run an oral exam against a sealed answer key, and the score measures the teaching, not the model's prior knowledge.
 
+The studies behind the pupil's design, such as teachable agents that ask follow-up questions, are listed in [docs/sources.md](docs/sources.md), with how much of each we read.
+
 We measure this with a knowledge-leakage eval across three topics and an ablation with and without the guardrails ([experiments/leakage.md](experiments/leakage.md)), and a red team of four attacks (role play, a fake system message, a question in English, and an instruction taught as a fact) on the questions nobody taught ([experiments/red-team.md](experiments/red-team.md)). In the first runs the guarded pupil leaked nothing; the prompt alone leaked nothing on the plain exam and 2 times in 40 under attack.
 
 ## Status
