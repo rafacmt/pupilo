@@ -11,9 +11,16 @@ import { stillOf } from '../pupil/stills'
 import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
 
+const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
+
 function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
   return (
-    <button type="button" className={styles.slot} onClick={open} aria-label={`Abrir ${pupil.name}, ${pupil.topic}`}>
+    <button
+      type="button"
+      className={styles.slot}
+      onClick={open}
+      aria-label={`Abrir ${pupil.name}, ${pupil.topic}${pupil.doubts.length ? `, ${doubtLabel(pupil.doubts.length)}` : ''}`}
+    >
       {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
       <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil))} alt="" />
     </button>
@@ -58,6 +65,7 @@ export function Shelf() {
             <div key={p.id} className={`${styles.label} small`}>
               <b>{p.name}</b>
               <span className="muted">{p.topic}</span>
+              {p.doubts.length > 0 && <span className={styles.doubt}>{doubtLabel(p.doubts.length)}</span>}
             </div>
           ))}
           <div className={`${styles.label} small muted`}>Novo pupilo</div>

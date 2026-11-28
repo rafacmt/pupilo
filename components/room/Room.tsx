@@ -126,6 +126,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     if (introduced && welcome) input.current?.focus()
   }, [introduced, welcome])
 
+  const firstDoubt = pupil?.failed?.findIndex((q) => !q.learned) ?? -1
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the room opens, so a skipped doubt stays closed
+  useEffect(() => {
+    if (hasPupil && firstDoubt >= 0) setDoubt(firstDoubt)
+  }, [hasPupil])
+
   const misses = pupil?.failed ?? []
   const open = doubt !== null && !exam.running ? misses[doubt] : undefined
   const findSource = (question: string) => {
