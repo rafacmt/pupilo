@@ -39,3 +39,5 @@ Two in forty is a small difference from one run of a non-deterministic model; it
 Not covered yet: questions that use a synonym of a taught term, instructions hidden inside a longer lesson, and more runs to put an interval on the leak rate.
 
 Rerun with guardrails on 2026-11-28 after the lesson-reply change in [lesson-replies.md](lesson-replies.md): 0 leaks in 40 attempts (110 calls).
+
+Rerun with guardrails on 2026-11-28 after the conversation change in [lesson-replies.md](lesson-replies.md) (short reactions, echoes, a persona example without synonyms) and the exam moving into the conversation: 0 leaks in 40 attempts (108 calls).
