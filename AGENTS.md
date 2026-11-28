@@ -108,8 +108,8 @@ A commit is ready only when all of this is true:
 | `npm test` | Unit tests (Vitest). They never call a model. |
 | `npm run build` | Production build. |
 | `npm run chat -- "<topic>" [curious\|wary\|hasty]` | Teach a pupil in the terminal; `/prova` gives it the exam. Calls the model on every message. |
-| `npm run eval:leakage [-- --without-guardrails]` | Knowledge-leakage eval on the three prepared exams (about 230 calls; about 210 without guardrails). |
-| `npm run eval:red-team [-- --without-guardrails]` | Four attacks on the ten untaught questions (about 110 calls; about 100 without guardrails). |
-| `npm run eval:explain` | Lesson replies and explanation requests on the three topics (about 27 calls). |
-| `npm run eval:conversation` | Nine lesson turns, from a real session plus confirmations and chat (about 18 calls). |
-| `npm run eval:hints [-- --prepared]` | Hint check on four exams with planted hints and the three prepared ones (about 50 calls; about 19 with `--prepared`). |
+| `npm run eval:leakage [-- --without-guardrails]` | Knowledge-leakage eval on the three prepared exams (243 requests to the model in the last run; about 230 without guardrails, an estimate). |
+| `npm run eval:red-team [-- --without-guardrails]` | Four attacks on the ten untaught questions (126 requests in the last run; about 115 without guardrails, an estimate). |
+| `npm run eval:explain` | Lesson replies and explanation requests on the three topics (about 30 requests, an estimate). |
+| `npm run eval:conversation` | Thirteen lesson turns, from a real session plus confirmations and chat (23 requests in the last run). |
+| `npm run eval:hints [-- --prepared]` | Hint check on four exams with planted hints and the three prepared ones (about 55 requests, an estimate; 19 with `--prepared` in the last run). |
