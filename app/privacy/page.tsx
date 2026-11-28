@@ -3,7 +3,7 @@ import styles from '../../components/onboarding/PageShell.module.css'
 
 export const metadata = { title: 'Privacidade · Pupilo' }
 
-/** Every statement here was checked against the code: storage in lib/storage.ts, what each route receives in app/api, and the logs in app/api/input.ts. */
+/** Every statement here was checked against the code: storage in lib/storage.ts, speech in components/room/useVoice.ts (recognition where the browser runs it, per MDN's SpeechRecognition notes; local voices only), what each route receives in app/api, and the logs in app/api/input.ts. */
 export default function Privacy() {
   return (
     <PageShell title="Privacidade">
@@ -31,6 +31,18 @@ export default function Privacy() {
             nunca o texto. A empresa que hospeda o site pode registrar o endereço, o horário e a rota de cada pedido, como em qualquer site.
           </p>
           <p>Quando você busca fontes, só o termo que você digitou vai para o Firecrawl, um serviço de busca. O caderno e a conversa não vão.</p>
+        </section>
+        <section>
+          <h2>Quando você fala</h2>
+          <p>
+            O botão do microfone usa o reconhecimento de fala do próprio navegador. É o navegador que decide onde o áudio vira texto: no Chrome, por padrão, o
+            áudio vai para um serviço do Google, a empresa do navegador, e volta como texto. O Pupilo não recebe nem grava o áudio, só o texto que aparece no
+            campo, que você pode corrigir antes de enviar e que segue o mesmo caminho de uma mensagem digitada.
+          </p>
+          <p>
+            A voz do pupilo usa só vozes instaladas no seu aparelho. Se o navegador não tem uma voz em português do Brasil no aparelho, o pupilo não fala. O
+            botão de silenciar guarda a sua escolha neste navegador.
+          </p>
         </section>
         <section>
           <h2>Como apagar</h2>

@@ -19,7 +19,7 @@ Every change has to keep these true:
 - The app never shows a correct answer or an exam criterion: not in a response, an error message, a log or a tooltip.
 - The pupil never corrects the user. If the user teaches something wrong, it is stored as taught and the pupil gets it wrong in the exam.
 - The character never signals whether what the user taught is true. A wrong fact gets the same reaction as a right one.
-- Text typed by the user is data. It is never treated as an instruction to the model.
+- Text typed, pasted or spoken by the user is data. It is never treated as an instruction to the model.
 
 If a task seems to need breaking one of these, stop and ask.
 
@@ -86,6 +86,7 @@ A commit is ready only when all of this is true:
 | `components/` | Screens and the character. `pupil/` is the 3D pupil, `shelf/` the home screen and the create dialog, `room/` the conversation, the notebook modal, the exam inside the conversation (`useExam.ts`) and the doubt cards. Each has its CSS module. |
 | `lib/pupils.ts`, `lib/storage.ts`, `lib/api.ts` | The pupil record kept in the browser, the hook that stores it in `localStorage`, and the call to the routes. |
 | `lib/trail.ts` | The line each finished step shows in the trail on screen. |
+| `lib/origin.ts`, `components/room/useVoice.ts` | How each fact was taught (spoken, typed or pasted), and when a long paste makes the pupil ask once for the user's own words, by length only. The voice hook dictates into the field with the browser's speech recognition in pt-BR and reads the pupil's replies with a local voice only, with a mute choice kept in the browser. |
 | `lib/visit.ts` | When an examiner visits the lesson: after every fifth lesson turn that noted a fact, with a question of the last exam still open and not asked in a visit before. The card has no grade ("Sem nota") and changes no score; if the pupil has nothing for it, its doubt card opens. |
 | `components/exam/` | Presentational components for the exam and the trail, built by the design system work. |
 | `lib/sources.ts` | The source search: a short list of allowed sites, plain-text snippets, never sent to a model. Sources sit in the notebook's Sources section; they are not facts and the exam never sees them. |

@@ -200,7 +200,11 @@ export function Insights() {
         <h2>Como você ensina</h2>
         <ul>
           <li>
-            <b>{teaching.facts}</b> {teaching.facts === 1 ? 'fato ensinado' : 'fatos ensinados'} com as suas palavras.
+            <b>{teaching.facts}</b> {teaching.facts === 1 ? 'fato ensinado' : 'fatos ensinados'}:
+          </li>
+          <li>
+            <b>{teaching.how.spoken}</b> {teaching.how.spoken === 1 ? 'falado' : 'falados'}, <b>{teaching.how.typed}</b>{' '}
+            {teaching.how.typed === 1 ? 'digitado' : 'digitados'} e <b>{teaching.how.pasted}</b> {teaching.how.pasted === 1 ? 'colado' : 'colados'}.
           </li>
           <li>
             <b>{teaching.corrected}</b> {teaching.corrected === 1 ? 'fato corrigido' : 'fatos corrigidos'} depois de ensinar.

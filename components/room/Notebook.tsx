@@ -3,6 +3,7 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { because } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
+import { ORIGIN_LABEL } from '../../lib/origin'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
@@ -78,7 +79,19 @@ export function Notebook({
   const taught = facts.filter((f) => !f.prior)
   const guesses = pupil.notebook.filter((f) => f.from)
   const sources = pupil.sources ?? []
-  const fact = (f: Fact): Entry => ({ key: f.n, n: f.n, body: f.text, fresh: fresh.includes(f.n) })
+  const fact = (f: Fact): Entry => ({
+    key: f.n,
+    n: f.n,
+    body: f.how ? (
+      <>
+        {f.text}
+        <small>{ORIGIN_LABEL[f.how]}</small>
+      </>
+    ) : (
+      f.text
+    ),
+    fresh: fresh.includes(f.n),
+  })
   const sections: Section[] = [
     ...(known.length ? [{ key: 'prior', label: 'Já sabia', color: 'var(--section-facts)', empty: '', entries: known.map((f) => fact(f)) }] : []),
     { key: 'facts', label: 'Fatos', color: 'var(--section-facts)', empty: 'Ainda em branco. Ensine a primeira coisa.', entries: taught.map((f) => fact(f)) },

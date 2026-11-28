@@ -5,10 +5,11 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { stream } from '../../lib/api'
 import type { PupilEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
-import { type Line, spoken } from '../../lib/core/lines'
+import { type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
 import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
+import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { type ExamQuestion, type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
@@ -24,6 +25,7 @@ import { Notebook } from './Notebook'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
 import { askOne, examAnswer, QUESTIONS, useExam } from './useExam'
+import { useVoice } from './useVoice'
 
 type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[] }
 
@@ -76,6 +78,14 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [explained, setExplained] = useState<number | undefined>(undefined)
   const [query, setQuery] = useState<string | undefined>(undefined)
   const [scrolled, setScrolled] = useState(false)
+  const [pasted, setPasted] = useState(0)
+  const [spokenDraft, setSpokenDraft] = useState(false)
+  const [ownWords, setOwnWords] = useState<string | null>(null)
+  const before = useRef('')
+  const voice = useVoice((text) => {
+    setDraft(before.current ? `${before.current} ${text}` : text)
+    setSpokenDraft(true)
+  })
   const character = useRef<PupilHandle>(null)
   const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)
   const log = useRef<HTMLDivElement>(null)
@@ -170,9 +180,19 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     event.preventDefault()
     const message = draft.trim().replace(/\s+/g, ' ')
     if (!pupil || !message || busy) return
+    const pastedPart = Math.min(pasted, message.length)
+    const how = originOf(pastedPart, spokenDraft)
     const asked: PupilRecord = { ...pupil, chat: [...pupil.chat, { from: 'me', text: message }] }
-    save(asked)
     setDraft('')
+    setPasted(0)
+    setSpokenDraft(false)
+    if (asksOwnWords(message, pastedPart, ownWords)) {
+      setOwnWords(message)
+      save({ ...asked, chat: [...asked.chat, { from: 'pupil', text: OWN_WORDS }] })
+      voice.speak(OWN_WORDS)
+      return
+    }
+    save(asked)
     setFailed(false)
     setBusy(true)
     character.current?.play(['turn.waiting'])
@@ -201,7 +221,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         setTrail(steps)
         if (step.kind === 'noted' && step.added.length && !step.conflict) {
           shownNote = true
-          save({ ...asked, notebook: step.notebook })
+          save({ ...asked, notebook: marked(pupil.notebook, step.notebook, step.added, how) })
           setFresh(step.added)
           character.current?.play(['fact.added', 'turn.waiting'])
         }
@@ -209,7 +229,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       const taughtFact = reply.added.some((n) => !reply.notebook.find((f) => f.n === n)?.from)
       const replied: PupilRecord = {
         ...asked,
-        notebook: reply.notebook,
+        notebook: marked(pupil.notebook, reply.notebook, reply.added, how),
         pending: reply.lines.find((l) => l.guess)?.guess ?? null,
         turn: reply.move === null || reply.move === 'chat' ? pupil.turn : pupil.turn + 1,
         corrected: (pupil.corrected ?? 0) + reply.added.filter((n) => pupil.notebook.some((f) => f.n === n && !f.from)).length,
@@ -217,6 +237,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         chat: [...asked.chat, ...noted(reply), ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000))],
       }
       save(replied)
+      voice.speak(spoken(reply.lines))
       setFresh(reply.added)
       if (open && reply.added.length) setExplained(reply.added[0])
       character.current?.play(reply.events.filter((e) => !(shownNote && e === 'fact.added')))
@@ -225,6 +246,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     } catch {
       save(pupil)
       setDraft(message)
+      setPasted(pastedPart)
+      setSpokenDraft(how === 'spoken')
       setFailed(true)
       character.current?.play(['rest'])
     } finally {
@@ -311,6 +334,20 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </svg>
         </Link>
         <div className={styles.actions}>
+          {voice.canSpeak && (
+            <button
+              type="button"
+              className="round"
+              onClick={voice.toggleMute}
+              aria-pressed={voice.muted}
+              aria-label={voice.muted ? `Ouvir a voz de ${pupil.name}` : `Silenciar ${pupil.name}`}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 10v4h4l5 4V6L8 10z" />
+                {voice.muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M17 9a4 4 0 010 6" />}
+              </svg>
+            </button>
+          )}
           {search && (
             <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar fontes">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -500,24 +537,56 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         <input
           ref={input}
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => {
+            setDraft(e.target.value)
+            if (!e.target.value) {
+              setPasted(0)
+              setSpokenDraft(false)
+            }
+          }}
+          onPaste={(e) => setPasted(pasted + e.clipboardData.getData('text').length)}
           maxLength={500}
           autoComplete="off"
           placeholder={
             exam.running
               ? `${pupil.name} está fazendo a prova. Você volta a ensinar no fim.`
-              : open
-                ? `Explique para ${pupil.name}…`
-                : `Ensine algo para ${pupil.name}…`
+              : voice.listening
+                ? 'Ouvindo…'
+                : open
+                  ? `Explique para ${pupil.name}…`
+                  : `Ensine algo para ${pupil.name}…`
           }
           disabled={exam.running}
           aria-label={exam.running ? 'Campo de mensagem desativado durante a prova' : 'Sua mensagem'}
         />
-        <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label="Enviar">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 19V5M6 11l6-6 6 6" />
-          </svg>
-        </button>
+        {voice.canListen && (voice.listening || !draft.trim()) ? (
+          <button
+            type="button"
+            className={`round ${styles.send}`}
+            data-listening={voice.listening || undefined}
+            disabled={busy || exam.running}
+            onClick={() => {
+              before.current = draft.trim()
+              voice.listen()
+            }}
+            aria-pressed={voice.listening}
+            aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {voice.listening ? (
+                <rect x="7" y="7" width="10" height="10" rx="2" />
+              ) : (
+                <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
+              )}
+            </svg>
+          </button>
+        ) : (
+          <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label="Enviar">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19V5M6 11l6-6 6 6" />
+            </svg>
+          </button>
+        )}
       </form>
       <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined}>
         Ele só aprende o que você explicar com as suas palavras.

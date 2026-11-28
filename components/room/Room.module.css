@@ -193,6 +193,10 @@
   box-shadow: none;
 }
 
+.send[data-listening] {
+  box-shadow: 0 0 0 4px var(--pupil-tint);
+}
+
 .send:disabled {
   background: var(--subtle);
   color: var(--disabled);

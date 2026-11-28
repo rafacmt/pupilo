@@ -1,4 +1,5 @@
 import { taught } from '../../lib/core/notebook'
+import type { Origin } from '../../lib/origin'
 import type { PupilColor, PupilRecord } from '../../lib/pupils'
 
 /** `rejected`: the pupil answered from its notebook and the answer was not accepted. `open`: it had nothing to answer with. */
@@ -21,7 +22,7 @@ export type Insights = {
   review: PupilInsight | null
   totals: { topics: number; facts: number; exams: number; doubts: number }
   pupils: PupilInsight[]
-  teaching: { facts: number; corrected: number; asked: number; answered: number }
+  teaching: { facts: number; corrected: number; asked: number; answered: number; how: Record<Origin, number> }
 }
 
 const WHY_OR_HOW = /\b(por qu[eê]|como)\b[^?]*\?/i
@@ -95,6 +96,11 @@ export function summarise(pupils: PupilRecord[]): Insights {
       corrected: sum(pupils.map((p) => p.corrected ?? 0)),
       asked: sum(answers.map((a) => a.asked)),
       answered: sum(answers.map((a) => a.answered)),
+      how: {
+        spoken: sum(pupils.map((p) => taught(p.notebook).filter((f) => f.how === 'spoken').length)),
+        typed: sum(pupils.map((p) => taught(p.notebook).filter((f) => f.how === 'typed').length)),
+        pasted: sum(pupils.map((p) => taught(p.notebook).filter((f) => f.how === 'pasted').length)),
+      },
     },
   }
 }

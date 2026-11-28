@@ -13,7 +13,7 @@ it('is empty when there are no pupils', () => {
   const insights = summarise([])
   expect(insights.review).toBeNull()
   expect(insights.totals).toEqual({ topics: 0, facts: 0, exams: 0, doubts: 0 })
-  expect(insights.teaching).toEqual({ facts: 0, corrected: 0, asked: 0, answered: 0 })
+  expect(insights.teaching).toEqual({ facts: 0, corrected: 0, asked: 0, answered: 0, how: { spoken: 0, typed: 0, pasted: 0 } })
 })
 
 it('sorts each question by what happened to it across exams', () => {
@@ -79,4 +79,14 @@ it('takes the scores from the record history when it has one', () => {
 
 it('reads corrected facts when the record has them', () => {
   expect(summarise([{ ...pupil('Nina', {}), corrected: 3 }]).teaching.corrected).toBe(3)
+})
+
+it('counts taught facts by how they were taught, leaving out guesses and unmarked facts', () => {
+  const notebook = [
+    { n: 1, text: 'a', how: 'spoken' as const },
+    { n: 2, text: 'b', how: 'pasted' as const },
+    { n: 3, text: 'c' },
+    { n: 4, text: 'd', from: [1], how: 'typed' as const },
+  ]
+  expect(summarise([pupil('Nina', { notebook })]).teaching.how).toEqual({ spoken: 1, typed: 0, pasted: 1 })
 })

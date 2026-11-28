@@ -35,6 +35,8 @@ export const DIDNT_GET = [
   'Essa passou direto por mim. Explica de novo?',
   'Ainda não peguei. Pode ir por partes?',
 ]
+/** A long paste that makes up most of a message. Asked once, whatever the text says. */
+export const OWN_WORDS = 'Me explica com as suas palavras?'
 export const CROSSED_OUT = 'Tá, risquei isso do caderno.'
 export const KEPT_GUESS = 'Legal! Guardei esse palpite no caderno.'
 export const WRONG_GUESS = 'Ih, então não é isso. Obrigado por me corrigir!'
