@@ -38,6 +38,7 @@ export const COPY = {
   exam: {
     label: 'An exam question, as an example',
     count: '2/6',
+    examiners: ['Professora Exata', 'Seu Porquê', 'Tia Exemplo'],
     examiner: 'Seu Porquê asks',
     question: 'What comes after the full Moon?',
     rows: ['After the full Moon comes the last quarter', 'Between the new and the full Moon comes the first quarter', 'I don’t know'],
@@ -76,6 +77,7 @@ export const COPY = {
     ],
     guess: 'I think the light of the Moon comes from the Sun.',
     because: 'because of 1 and 2',
+    tabs: ['Facts', 'Guesses', 'Doubts', 'Exam'],
   },
   measured: {
     title: 'What we measured',
@@ -98,11 +100,16 @@ export const COPY = {
       title: 'It starts blank',
       text: 'The first time, you get a blank notebook with no face. When it gets a name and a colour, it opens its eyes.',
     },
+    {
+      title: 'Seals pressed into the cover',
+      text: 'What you do while teaching earns seals, pressed into the pupil’s cover with no colour of their own. None depends on whether a fact is true, and none on days in a row.',
+    },
   ],
   map: 'A knowledge map, as an example: five numbered facts joined by lines, one guess joined to the two facts it came from, and two open questions with no line.',
   listening: 'Listening…',
   speaking: 'The message field while the microphone listens, as an example.',
-  blank: 'A grey notebook with no face.',
+  blank: 'A grey notebook with no face, which becomes an orange pupil with open eyes.',
+  seals: 'Three seals pressed into an orange cover, as an example: a notebook, a microphone and linked facts.',
   who: {
     title: 'For people who study',
     lead: 'Pupilo was designed for Brazilian students, from school to university. It works for any topic you can explain: it suggests topics in Languages, Mathematics, Natural Sciences and Humanities, and you can write your own.',

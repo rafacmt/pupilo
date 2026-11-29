@@ -196,6 +196,18 @@ Viewed as screenshots only by the design system work; nothing was copied and no 
 
 The object behind the cover relief is a notary's dry seal: a mark pressed into the material with no ink, which is why the seals have no colour of their own.
 
+### Landing page: Superr, Craft, Firecrawl, Attio, Neura and Medusa, from the owner's uistash library, November 2026
+
+Used for the public page in `components/site/`. Read as captures of the sites, with their design notes, their style sheets and a record of their animations (property, duration, easing). No code, text or image was copied.
+
+- Superr (superr.ai), an AI notebook for schoolchildren. Taken: the page is built from the product's own object, a notebook, with ruled paper and tabs; a small drawn icon beside each sentence it explains. Left out: handwriting, stickers, watercolour scenes, name labels, the child's voice in the copy.
+- Craft (craft.do). Taken: the product shown as small interface cards on a soft panel, not as a screenshot; hover as a 0.2 s change of colour only. Left out: the photograph of people, the testimonials, the sky illustration.
+- Firecrawl (firecrawl.dev). Taken: a near-white page, hairlines, one accent, medium-weight headings near 60px; a faint dotted grid behind panels. Left out: the spinning and endlessly scrolling decorations, the logo strip, the orange headline text.
+- Attio (attio.com). Taken: entrances that play once, in about half a second, on opacity and position, with pieces of the interface following one after another. Left out: blur as an animated property, radar rings that loop forever.
+- Neura and Medusa (coded references). Taken: a centred hero with a pill navigation and one primary button; pieces that sit on a panel rising from its edge. Left out: Neura's serif and blue gradient button, Medusa's fanned and rotated cards and its gradient backdrop.
+
+What several share, and the page follows: one page colour, one accent, generous space, motion that plays once on entering and never loops in front of the reader. The page's own rules stay above them: the durations and the easing are the design tokens, only position, opacity and background colour move, and with reduced motion nothing moves.
+
 ### Duolingo (iOS), screens and flows viewed on Mobbin, November 2026
 
 Flows: [onboarding](https://mobbin.com/flows/b0b4f93f-5637-46ec-9d77-49ecda6b991d), [completing a lesson](https://mobbin.com/flows/40841c36-1296-4b96-95a1-1e1c60c64b83). Viewed as screenshots only.
