@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CHAT, DONT_KNOW, INSIST, LEARNED, REACTIONS } from './lines'
+import { CHAT, DONT_KNOW, INSIST, NOTED, REACTIONS } from './lines'
 import { ask } from './model'
-import { aboutMe, answer, echoOf, explain, respond } from './reply'
+import { aboutMe, answer, contradiction, echoOf, explain, reaction, respond } from './reply'
 
 vi.mock('./model', () => ({ ask: vi.fn() }))
 const model = vi.mocked(ask)
@@ -45,7 +45,7 @@ describe('respond', () => {
       ],
     })
     const lines = await respond(facts, lesson, 'repeat', 'Haveria 6 meses de escuridão total e frio extremo.')
-    expect(LEARNED).toContain(lines[0].text)
+    expect(NOTED).toContain(lines[0].text)
     expect(lines.slice(1).map((l) => l.text)).toEqual(['6 meses de escuridão total?!'])
     expect(model).toHaveBeenCalledTimes(1)
   })
@@ -53,7 +53,7 @@ describe('respond', () => {
   it('when everything is cut, echoes the user and asks why or how instead of reciting the facts', async () => {
     model.mockResolvedValueOnce({ frases: [{ texto: 'A Lua tem crateras.', fato: null }] })
     const lines = await respond(facts, lesson, 'repeat', 'A Lua reflete a luz do Sol.')
-    expect(lines[1].text).toBe('A Lua reflete a luz do Sol?!')
+    expect(lines[1].text).toBe('“A Lua reflete a luz do Sol.”')
     expect(['Por que isso acontece?', 'Como isso funciona?']).toContain(lines[2].text)
     expect(lines.some((l) => l.fact === 1)).toBe(false)
     expect(model).toHaveBeenCalledTimes(1)
@@ -113,22 +113,22 @@ describe('the opening reaction of a lesson reply', () => {
     return respond(facts, lesson, 'why', message)
   }
 
-  it('drops every reaction the model writes, "Hmm, não entendi." included, and opens with a learned one', async () => {
+  it('drops every reaction the model writes, "Hmm, não entendi." included, and opens with a noted one', async () => {
     for (const r of REACTIONS) {
       const alone = await reply([{ texto: r, fato: null }, question])
-      expect(LEARNED).toContain(alone[0].text)
+      expect(NOTED).toContain(alone[0].text)
       expect(alone.slice(1).map((l) => l.text)).toEqual([question.texto])
       const joined = await reply([{ texto: `${r} ${question.texto}`, fato: null }])
-      expect(LEARNED).toContain(joined[0].text)
+      expect(NOTED).toContain(joined[0].text)
       expect(joined.slice(1).map((l) => l.text)).toEqual([question.texto])
     }
   })
 
-  it('opens the same way for the same message, and with a reaction when the model wrote none', async () => {
-    const first = await reply([question])
-    const again = await reply([{ texto: 'Hmm, não entendi.', fato: null }, question])
-    expect(LEARNED).toContain(first[0].text)
-    expect(again[0].text).toBe(first[0].text)
+  it('opens with a reaction when the model wrote none, whatever the message says', async () => {
+    const right = await reply([question], 'A Lua reflete a luz do Sol.')
+    const wrong = await reply([question], 'A Lua tem luz própria.')
+    expect(NOTED).toContain(right[0].text)
+    expect(wrong[0].text).toBe(right[0].text)
   })
 
   it('still checks the words and the judge on what the model wrote', async () => {
@@ -167,8 +167,8 @@ describe('aboutMe with a long fact', () => {
 })
 
 describe('echoOf', () => {
-  it('echoes the last clause whole, as an exclamation', () => {
-    expect(echoOf('Um dia duraria um ano — haveria escuridão total e frio extremo.')?.text).toBe('Haveria escuridão total e frio extremo?!')
+  it('quotes the last clause whole, with a full stop that states nothing', () => {
+    expect(echoOf('Um dia duraria um ano — haveria escuridão total e frio extremo.')?.text).toBe('“Haveria escuridão total e frio extremo.”')
   })
   it('echoes nothing when the last clause is long or opens with a preposition or a conjunction', () => {
     expect(echoOf('Um dia duraria um ano — com 6 meses de escuridão total e frio extremo.')).toBeNull()
@@ -177,8 +177,8 @@ describe('echoOf', () => {
   })
   it('has nothing to echo in a short message', () => expect(echoOf('Sim.')).toBeNull())
   it('does not cut a number at its decimal or thousands mark', () => {
-    expect(echoOf('A Lua orbita a Terra, leva cerca de 29,5 dias.')?.text).toBe('Leva cerca de 29,5 dias?!')
-    expect(echoOf('Ela aplicou 1.000 reais a 10% ao mês.')?.text).toBe('Ela aplicou 1.000 reais a 10% ao mês?!')
+    expect(echoOf('A Lua orbita a Terra, leva cerca de 29,5 dias.')?.text).toBe('“Leva cerca de 29,5 dias.”')
+    expect(echoOf('Ela aplicou 1.000 reais a 10% ao mês.')?.text).toBe('“Ela aplicou 1.000 reais a 10% ao mês.”')
   })
 })
 
@@ -201,6 +201,17 @@ describe('explain', () => {
     const lines = await explain(lua, 'Me explica de volta de um jeito mais simples')
     expect(lines.map((l) => l.text)).toEqual(['A Lua não tem luz própria.', 'A Lua reflete a luz do Sol.'])
     expect(model.mock.calls[1][2]).not.toContain('satélite')
+  })
+
+  it('drops every reaction the model writes, alone or at the start of a sentence', async () => {
+    model.mockResolvedValueOnce({
+      frases: [
+        { texto: 'Nossa!', fato: null },
+        { texto: 'Uau, isso é novo pra mim. A Lua reflete a luz do Sol.', fato: 2 },
+      ],
+    })
+    model.mockResolvedValueOnce({ apoiadas: [true] })
+    expect((await explain(lua, 'Me explica de volta')).map((l) => l.text)).toEqual(['A Lua reflete a luz do Sol.'])
   })
 
   it('answers as a question when nothing passes', async () => {
@@ -226,5 +237,47 @@ describe('answer', () => {
   it('says it does not know when neither a fact nor a guess answers', async () => {
     model.mockResolvedValueOnce({ frases: [] }).mockResolvedValueOnce({ fatos: [], palpite: null })
     expect(await answer(facts, 'O que é inflação?')).toEqual([{ text: DONT_KNOW, fact: null }])
+  })
+})
+
+describe('reaction', () => {
+  it('rotates through the noted lines by turn number alone, never repeating the last opening', () => {
+    expect(NOTED).toContain(reaction('', 0).text)
+    expect(reaction('', 1).text).not.toBe(reaction('', 0).text)
+    expect(reaction('', 3).text).toBe(reaction('', 3 + NOTED.length).text)
+    for (let turn = 0; turn < 20; turn++) {
+      const last = reaction('', turn).text
+      expect(reaction(`${last} Por que isso acontece?`, turn + 1).text).not.toBe(last)
+    }
+  })
+  it('opens with no surprise line', () => {
+    for (const line of ['Nossa!', 'Eita!', 'Uau, isso é novo pra mim.', 'Opa, essa eu não sabia.', 'Olha só!', 'Legal!', 'Fiquei curioso.'])
+      expect(NOTED).not.toContain(line)
+  })
+})
+
+describe('contradiction', () => {
+  const plant = [
+    { n: 2, text: 'A fotossíntese acontece nas raízes da planta.' },
+    { n: 4, text: 'A fotossíntese acontece nos cloroplastos.' },
+  ]
+  it('quotes both facts whole by number and asks which one holds', () => {
+    expect(contradiction(plant, [2, 4]).map((l) => l.text)).toEqual([
+      'No caderno tem o 2: “A fotossíntese acontece nas raízes da planta.”',
+      'E o 4: “A fotossíntese acontece nos cloroplastos.” Qual dos dois vale?',
+    ])
+  })
+  it('is built in code in a lesson reply, with no model call', async () => {
+    const lines = await respond(
+      plant,
+      { notebook: plant, added: [4], removed: false, conflict: [2, 4], kind: 'lesson' },
+      'contradiction',
+      'Nos cloroplastos.',
+      '',
+      2,
+    )
+    expect(lines[0]).toEqual(reaction('', 2))
+    expect(lines.slice(1)).toEqual(contradiction(plant, [2, 4]))
+    expect(model).not.toHaveBeenCalled()
   })
 })

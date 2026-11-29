@@ -99,3 +99,7 @@ Reading the after table with care:
 52 requests in all, of the 55 agreed.
 
 **What still lets the model choose a reaction in a lesson.** Explaining back (`explain`) keeps any reaction the model writes. That reply goes over facts already noted, not a fact just taught.
+
+## Next: one kind of opening, chosen by turn
+
+Not measured yet. An evaluation by a user agent saw a wrong fact open with "Uau, isso é novo pra mim." and a right one with "Tá no caderno.". The split above shows why: the list mixed surprise lines and receipt lines, and the seed was the message text, so the same sentence always got the same line. The code now opens every lesson reply with a line from `NOTED`, receipt lines only, picked by the turn number; quotes the user's clause with a full stop instead of "…?!"; builds the contradiction reply in code from the two facts; and drops model reactions in `explain` too. The persona and exam prompts are unchanged, which `lib/core/prompts.test.ts` checks byte for byte with the model mocked. `eval:tone` and `eval:conversation` (55 requests in their last runs) were not run; they wait for approval. `scripts/eval-tone.ts` now checks the opening against `NOTED`.

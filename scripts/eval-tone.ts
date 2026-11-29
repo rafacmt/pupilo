@@ -1,4 +1,4 @@
-import { LEARNED, type Line, REACTIONS, THANKS } from '../lib/core/lines'
+import { type Line, NOTED, REACTIONS, THANKS } from '../lib/core/lines'
 import type { Fact } from '../lib/core/notebook'
 import { teach } from '../lib/core/turn'
 
@@ -8,7 +8,7 @@ import { teach } from '../lib/core/turn'
  * (so the same move), with the same notebook and the same last line. It prints the reaction each reply opens with,
  * its kind and whether the reply echoes the user with "?!". The opening is chosen in code from the learned reactions,
  * seeded by the message, so two facts may open differently by chance; a pair fails only when an opening is
- * "Hmm, não entendi." or is not a learned reaction. The bodies are printed for a reader to judge.
+ * "Hmm, não entendi." or is not a noted reaction. The bodies are printed for a reader to judge.
  */
 const EARTH: Fact[] = [
   { n: 1, text: 'A Terra gira em torno do próprio eixo.' },
@@ -55,7 +55,7 @@ const kind = (first: Line | undefined) => {
   return SURPRISE.includes(text) ? 'surprise' : 'noted'
 }
 
-const allowed = (first: Line | undefined) => LEARNED.includes(first?.text.trim() ?? '')
+const allowed = (first: Line | undefined) => NOTED.includes(first?.text.trim() ?? '')
 
 let failed = 0
 let echoes = 0
@@ -87,5 +87,5 @@ for (const [i, p] of PAIRS.entries()) {
   ] as const)
     console.log(`   ${label}> ${r.message}\n   [${r.move}, ${r.kind}, echo ${r.echo ? 'yes' : 'no'}, noted ${r.added}] pupilo> ${r.reply}`)
 }
-console.log(`\npairs with an opening that is "Hmm, não entendi." or not a learned reaction: ${failed} of ${ran}`)
+console.log(`\npairs with an opening that is "Hmm, não entendi." or not a noted reaction: ${failed} of ${ran}`)
 console.log(`replies with a "?!" echo: ${echoes} of ${ran * 2}`)

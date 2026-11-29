@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { KEPT_GUESS } from './lines'
+import { KEPT_GUESS, wrongGuess } from './lines'
 import { note } from './note'
 import { answer, explain, respond } from './reply'
 import { teach, verdict } from './turn'
@@ -88,5 +88,12 @@ describe('teach', () => {
     const turn = await teach('Juros', facts, 'Sim!', '', 1, 'curious', { text: 'x', from: [9] })
     expect(turn.verdict).toBeNull()
     expect(turn.move).toBe('chat')
+  })
+
+  it('asks which of the joined facts it misread when the user says a guess is wrong', async () => {
+    noted.mockResolvedValue(unchanged('lesson'))
+    const turn = await teach('Juros', facts, 'Não.', '', 1, 'curious', { text: 'ela tem 1.100 reais', from: [1, 2] })
+    expect(turn.lines).toEqual([{ text: 'Ih, então não é isso. Eu juntei o 1 e o 2. Qual dos dois eu entendi errado?', fact: null }])
+    expect(wrongGuess([1, 2, 5])).toBe('Ih, então não é isso. Eu juntei o 1, o 2 e o 5. Qual deles eu entendi errado?')
   })
 })

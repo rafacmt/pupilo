@@ -1,4 +1,4 @@
-import { INSIST, KEPT_GUESS, type Line, THANKS, WRONG_GUESS } from './lines'
+import { INSIST, KEPT_GUESS, type Line, THANKS, wrongGuess } from './lines'
 import { chooseMove, type Move, type Temperament } from './moves'
 import { note } from './note'
 import { type Fact, type Guess, nextNumber, taught } from './notebook'
@@ -61,11 +61,11 @@ export async function teach(
       ...base,
       added: kept ? [kept.n] : [],
       move: said === 'yes' ? 'repeat' : 'unclear',
-      lines: [{ text: said === 'yes' ? KEPT_GUESS : WRONG_GUESS, fact: null }],
+      lines: [{ text: said === 'yes' ? KEPT_GUESS : wrongGuess(valid?.from ?? []), fact: null }],
     }
   const confirmed = !valid && noted.kind === 'lesson' && !noted.added.length && !noted.removed && verdict(message) === 'yes'
   const insist = lastPupilLine.trim().endsWith('?') && !INSIST.some((i) => lastPupilLine.includes(i))
   const move = chooseMove(turn, confirmed ? { ...noted, kind: 'chat' } : noted, temperament, insist)
-  const lines = await respond(noted.notebook, noted, move, message, lastPupilLine)
+  const lines = await respond(noted.notebook, noted, move, message, lastPupilLine, turn)
   return { ...base, move, lines: said === 'no' ? [{ text: THANKS, fact: null }, ...lines.filter((l) => !isReaction(l))] : lines }
 }

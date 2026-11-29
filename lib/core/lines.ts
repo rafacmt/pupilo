@@ -6,7 +6,7 @@ export type Line = { text: string; fact: number | null; guess?: Guess }
 // The fixed lines below are drafts by the branding work, not yet read by Rafa. None names the topic, and none
 // depends on whether what was taught is true: they say the pupil noted, wondered or got lost.
 
-/** Reactions after the pupil learns something. Also the openers the persona prompt may use. */
+/** Reactions the persona prompt may use. No lesson reply opens with these any more: see `NOTED`. */
 export const LEARNED = [
   'Ah, entendi!',
   'Nossa!',
@@ -24,7 +24,26 @@ export const LEARNED = [
   'Hm, guardei.',
 ]
 export const THANKS = 'Obrigado por me ensinar!'
-export const REACTIONS = [...LEARNED, 'Hmm, não entendi.', THANKS]
+
+/**
+ * The lines a lesson reply opens with, all of one energy: the pupil noted something. No surprise line, so a wrong
+ * fact and a right one get the same kind of opening. Picked by the turn number, never by what was said.
+ */
+export const NOTED = [
+  'Anotei.',
+  'Tá no caderno.',
+  'Mais uma pro caderno.',
+  'Peraí, deixa eu anotar. Pronto.',
+  'Tá, peguei.',
+  'Hm, guardei.',
+  'Ah, entendi!',
+  'Guardei aqui.',
+]
+
+/** The reactions the persona prompt names. Kept as they were so the prompt does not change. */
+export const PROMPT_REACTIONS = [...LEARNED, 'Hmm, não entendi.', THANKS]
+/** Every reaction a model line may carry; all are stripped from lesson replies, whose opening comes from code. */
+export const REACTIONS = [...PROMPT_REACTIONS, ...NOTED.filter((n) => !PROMPT_REACTIONS.includes(n))]
 
 export const DONT_KNOW = 'Isso eu ainda não sei. Me explica?'
 /** The message gave nothing to note. About the pupil being lost, never about the explanation being wrong. */
@@ -39,7 +58,12 @@ export const DIDNT_GET = [
 export const OWN_WORDS = 'Me explica com as suas palavras?'
 export const CROSSED_OUT = 'Tá, risquei isso do caderno.'
 export const KEPT_GUESS = 'Legal! Guardei esse palpite no caderno.'
-export const WRONG_GUESS = 'Ih, então não é isso. Obrigado por me corrigir!'
+/** After the user says a guess is wrong: which of the facts it joined, by number only, was misread. */
+export const wrongGuess = (from: number[]) =>
+  `Ih, então não é isso. Eu juntei ${from
+    .map((n) => `o ${n}`)
+    .join(', ')
+    .replace(/, (?=[^,]*$)/, ' e ')}. ${from.length === 2 ? 'Qual dos dois' : 'Qual deles'} eu entendi errado?`
 
 /** Replies when the user taught nothing new: confirmed, commented, laughed or praised. */
 export const CHAT = {

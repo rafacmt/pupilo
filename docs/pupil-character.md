@@ -182,6 +182,7 @@ When one turn produces two events (a fact was added and the pupil asks a questio
 - The flow is one way: the app tells the pupil what happened. The character never decides anything and holds no knowledge.
 - The character shows no text. What the pupil says belongs to the chat.
 - The character must never signal whether something the user taught is true. It reacts to what was stored, not to whether it is correct. A wrong fact gets the same `understood` as a right one.
+- What the pupil says on learning carries no verdict either. A lesson reply opens with a line from `NOTED` (`lib/core/lines.ts`), all of one kind ("Anotei.", "Tá no caderno.", "Tá, peguei."), picked by the turn number and never by what was taught; the surprise lines ("Nossa!", "Eita!", "Uau, isso é novo pra mim.") no longer open a reply. When the checks cut everything the model wrote, the pupil quotes the user's last clause with a full stop, not "?!". A contradiction is built in code, quoting both facts whole by number, and when the user says a guess is wrong the pupil asks which of the facts it joined it misread, by number only.
 - `prefers-reduced-motion` is respected: no hop, no breathing, no blink, no flying pages, and expressions switch without morphing.
 
 ## Limitations
