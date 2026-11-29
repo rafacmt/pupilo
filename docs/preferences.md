@@ -49,6 +49,10 @@ Everything is computed in the browser from the records, and nothing is sent to a
 
 It has no streak, no "days in a row", no goal, points or ranking, and no notification. Decreto 12.880/2026 art. 9 lists rewards for time of use among the incentives to compulsive use, so the page counts days and never rewards coming back. No number on it says or implies that the user's facts are right or wrong: the only scores are the pupil's exam scores per round, as before. The "por quê" and "como" count is what the design rests on, from the teachable-agent studies in [sources.md](sources.md); the page does not claim it improves learning.
 
+## Teaching a topic again
+
+After a round, the exams page offers "Ensinar de novo, de cabeça": a new pupil with a blank notebook, the same topic and colour and the same six questions of round 1. The pupil's notebook never forgets, so asking the same pupil again later would test nothing about the user; teaching a blank pupil again is the user's own retrieval. The two round-1 scores sit side by side. It is a choice, never a reminder, a date or a prompt to come back (Decreto 12.880/2026 art. 9).
+
 ## Before each exam
 
 When "Testar" starts an exam, the room asks once: "Antes de começar: quantas das 6 você acha que {name} acerta?", with the numbers 0 to 6 and "Pular". The answer is kept on that exam in this browser and shown beside the score ("Você disse 4. Nina acertou 2 de 6.", and "você disse 4" on the exams page). It asks about the pupil's score, never about a fact. It changes no score, earns nothing, and the gap is not commented on. This is a judgment of learning, a prediction of how well something was learned; comparing it with the result is called calibration. The studies on it are not yet in [sources.md](sources.md).

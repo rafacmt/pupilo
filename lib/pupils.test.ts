@@ -1,6 +1,6 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { PREPARED } from './core/prepared'
-import { AREAS, areaOf, localDay, newPupil, sectionsOf, suggestedTopics, TOPICS, withDay } from './pupils'
+import { AREAS, areaOf, localDay, newPupil, sectionsOf, suggestedTopics, TOPICS, teachAgain, withDay } from './pupils'
 
 it('offers exactly the topics that have a hand-written exam', () => expect([...TOPICS].sort()).toEqual(PREPARED.map((p) => p.topic).sort()))
 
@@ -53,4 +53,16 @@ it('writes a local day with no time, and adds each day once', () => {
   expect(withDay(undefined, '2026-01-05')).toEqual(['2026-01-05'])
   expect(withDay(['2026-01-05'], '2026-01-05')).toEqual(['2026-01-05'])
   expect(withDay(['2026-01-05'], '2026-01-06')).toEqual(['2026-01-05', '2026-01-06'])
+})
+
+describe('teachAgain', () => {
+  const nina = { ...newPupil('a', 'Nina', 'Fases da Lua', 'blue' as const), notebook: [{ n: 1, text: 'A Lua gira.' }], sealed: 'r1', round: 1 }
+  it('starts a blank notebook on the same topic with the round-1 exam', () => {
+    expect(teachAgain(nina, 'b')).toMatchObject({ id: 'b', name: 'Nina 2', topic: 'Fases da Lua', notebook: [], sealed: 'r1', round: 1, from: 'a' })
+  })
+  it('finds the round-1 exam among the earlier ones after a new round, and keeps the first pupil as the origin', () => {
+    expect(teachAgain({ ...nina, sealed: 'r2', round: 2, previous: ['r1'] }, 'b')?.sealed).toBe('r1')
+    expect(teachAgain({ ...nina, from: 'z' }, 'b')?.from).toBe('z')
+  })
+  it('has nothing to offer before the first exam was sealed', () => expect(teachAgain({ ...nina, sealed: null }, 'b')).toBeNull())
 })

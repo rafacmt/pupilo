@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import type { CSSProperties } from 'react'
 import { taught } from '../../lib/core/notebook'
 import { MISSIONS, missionOf } from '../../lib/levels'
+import { teachAgain } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { MissionCard } from '../achievements/MissionCard'
 import { Icon } from '../icons'
@@ -31,13 +32,23 @@ const GROUPS: { status: QuestionStatus; title: string }[] = [
  * questions by what happened to them. Questions only: never an answer, an alternative or a criterion.
  */
 export function ExamsPage({ id }: { id: string }) {
-  const [pupils] = usePupils()
+  const [pupils, update] = usePupils()
   const router = useRouter()
   const pupil = pupils?.find((p) => p.id === id)
   if (!pupil) return null
   const insight = summarise([pupil]).pupils[0]
   const mission = missionOf(pupil)
   const lesson = `/pupils/${id}`
+  const origin = pupil.from ?? pupil.id
+  const family = (pupils ?? []).filter((p) => (p.from ?? p.id) === origin)
+  const firstRound = (p: typeof pupil) => summarise([p]).pupils[0].history.find((a) => (a.round ?? 1) === 1 && !a.review)?.score
+  const canAgain = Boolean(teachAgain(pupil, ''))
+  const again = () => {
+    const sibling = teachAgain(pupil, crypto.randomUUID())
+    if (!sibling) return
+    update((all) => [...all, sibling])
+    router.push(`/pupils/${sibling.id}`)
+  }
 
   if (!insight.history.length)
     return (
@@ -85,6 +96,32 @@ export function ExamsPage({ id }: { id: string }) {
           ))}
         </ol>
       </Card>
+      {(family.length > 1 || canAgain) && (
+        <Card
+          title="Ensinar de novo, de cabeça"
+          line="Um pupilo novo, com o caderno em branco, o mesmo assunto e as mesmas 6 perguntas da rodada 1. Você ensina sem olhar e compara as duas primeiras rodadas."
+        >
+          {family.length > 1 && (
+            <ul className={styles.list}>
+              {family.map((p) => {
+                const score = firstRound(p)
+                return (
+                  <li key={p.id}>
+                    {p.name} · {score === undefined ? 'ainda sem a rodada 1' : `rodada 1: ${score} de ${QUESTIONS}`}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {canAgain && (
+            <div>
+              <button type="button" className="quiet" onClick={again}>
+                Ensinar de novo, de cabeça
+              </button>
+            </div>
+          )}
+        </Card>
+      )}
       <Card title="Dúvidas abertas" mark="var(--section-doubts)" count={pupil.doubts.length} line="Perguntas de prova que ainda esperam uma explicação.">
         {pupil.doubts.length ? (
           <>
@@ -103,25 +140,27 @@ export function ExamsPage({ id }: { id: string }) {
           <p className="muted">Nenhuma dúvida aberta. Uma rodada nova traz 6 perguntas diferentes sobre o mesmo assunto.</p>
         )}
       </Card>
-      <Card title="Perguntas dos especialistas" mark="var(--section-exam)">
-        <div className={styles.groups}>
-          {GROUPS.map(
-            ({ status, title }) =>
-              insight.questions[status].length > 0 && (
-                <div key={status} className={styles.group} data-status={status}>
-                  <h3>
-                    {title} <span>{insight.questions[status].length}</span>
-                  </h3>
-                  <ul className={styles.list}>
-                    {insight.questions[status].map((q) => (
-                      <li key={q}>{q}</li>
-                    ))}
-                  </ul>
-                </div>
-              ),
-          )}
-        </div>
-      </Card>
+      {GROUPS.some(({ status }) => insight.questions[status].length > 0) && (
+        <Card title="Perguntas dos especialistas" mark="var(--section-exam)">
+          <div className={styles.groups}>
+            {GROUPS.map(
+              ({ status, title }) =>
+                insight.questions[status].length > 0 && (
+                  <div key={status} className={styles.group} data-status={status}>
+                    <h3>
+                      {title} <span>{insight.questions[status].length}</span>
+                    </h3>
+                    <ul className={styles.list}>
+                      {insight.questions[status].map((q) => (
+                        <li key={q}>{q}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ),
+            )}
+          </div>
+        </Card>
+      )}
     </>
   )
 }

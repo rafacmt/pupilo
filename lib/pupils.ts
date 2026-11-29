@@ -141,6 +141,8 @@ export type PupilRecord = {
   printed?: number
   /** "Aula de cabeça": while the user writes, the notebook and the source search stay closed. */
   headOnly?: true
+  /** The pupil this one re-teaches from a blank notebook, with the same round-1 exam. */
+  from?: string
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({
@@ -157,6 +159,16 @@ export const newPupil = (id: string, name: string, topic: string, color: PupilCo
   score: null,
   doubts: [],
 })
+
+/**
+ * A pupil with a blank notebook, the same topic and colour as `pupil` and its round-1 exam, so the user teaches
+ * the topic again from memory and the two first rounds can be compared. `null` when `pupil` has no round-1 exam.
+ */
+export function teachAgain(pupil: PupilRecord, id: string): PupilRecord | null {
+  const first = (pupil.round ?? 1) === 1 ? pupil.sealed : (pupil.previous?.[0] ?? null)
+  if (!first) return null
+  return { ...newPupil(id, `${pupil.name.slice(0, 14)} 2`, pupil.topic, pupil.color), sealed: first, round: 1, from: pupil.from ?? pupil.id }
+}
 
 /** The counts the character shows, derived from the record. */
 export const sectionsOf = (p: PupilRecord): Sections => ({
