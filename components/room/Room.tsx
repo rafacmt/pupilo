@@ -179,7 +179,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setSearching(true)
   }
   const doubtActions = open
-    ? [...(search ? [{ label: 'Procurar uma fonte', onSelect: () => findSource(open.question) }] : []), { label: 'Pular', onSelect: () => next() }]
+    ? [
+        { label: 'Explicar com minhas palavras', onSelect: () => input.current?.focus() },
+        ...(search ? [{ label: 'Procurar uma fonte', onSelect: () => findSource(open.question) }] : []),
+        { label: 'Pular', onSelect: () => next() },
+      ]
     : []
   const next = () => {
     setExplained(undefined)
@@ -248,6 +252,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         temperament: pupil.temperament,
         pending: pupil.pending,
         doubts: pupil.doubts,
+        doubt: Boolean(open),
       }
       const reply = await stream<TurnReply>('turn', body, (step) => {
         steps = withStep(steps, step)
@@ -722,7 +727,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               : voice.listening
                 ? 'Ouvindo…'
                 : open
-                  ? `Explique para ${pupil.name}…`
+                  ? `Explique: ${open.question}`
                   : `Ensine algo para ${pupil.name}…`
           }
           disabled={exam.running}

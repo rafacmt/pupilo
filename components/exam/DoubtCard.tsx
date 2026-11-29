@@ -71,7 +71,7 @@ export function DoubtCard({
                 <span>Anotado · fato {noted}</span>
                 {onRetry && (
                   <button type="button" className="primary" onClick={onRetry}>
-                    Tentar de novo
+                    Perguntar de novo
                   </button>
                 )}
               </div>

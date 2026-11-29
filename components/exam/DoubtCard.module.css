@@ -1,6 +1,8 @@
 .card {
   container-type: inline-size;
-  overflow: hidden;
+  flex: none;
+  max-height: 40dvh;
+  overflow: hidden auto;
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow:
@@ -129,6 +131,11 @@
 
 .actions button:active {
   scale: 0.96;
+}
+
+.actions li:first-child button {
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .actions kbd {
