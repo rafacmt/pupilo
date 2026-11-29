@@ -52,6 +52,30 @@ export default function Privacy() {
         </p>
       </section>
       <section>
+        <h2>Para famílias e escolas</h2>
+        <p>O Pupilo pode ser usado por estudantes menores de idade. Este trecho é para quem cuida deles.</p>
+        <p>O Pupilo não tem conta e não pede nome, e-mail nem senha. Também não pergunta idade nem escola.</p>
+        <p>
+          O que o estudante escreve ou dita vai para o servidor do Pupilo e, de lá, para um modelo de linguagem da Anthropic, que gera a resposta. O servidor do
+          Pupilo não grava esse texto. A Anthropic guarda o que recebe segundo as regras dela.
+        </p>
+        <p>
+          Quando o estudante usa o microfone, é o navegador que transforma a fala em texto. No Chrome, por padrão, o áudio vai para um serviço do Google. O
+          Pupilo recebe só o texto.
+        </p>
+        <p>
+          Os cadernos, as conversas e as provas ficam só no navegador do aparelho usado. Num computador compartilhado, quem abrir o mesmo navegador depois vê os
+          pupilos que ficaram ali. Para apagar, use Gerenciar em cada pupilo, ou “Apagar tudo deste navegador”, nesta página, ou apague os dados deste site nas
+          configurações do navegador.
+        </p>
+        <p>
+          O pupilo é uma inteligência artificial e não corrige o que o estudante ensina. Um fato errado fica no caderno até alguém ler. Vale ler o caderno junto
+          com o estudante.
+        </p>
+        <p>O Pupilo não tem sequência de dias, ranking, pontos por tempo de uso nem notificações.</p>
+        <p>Peça ao estudante que não escreva dados pessoais, dele ou de outras pessoas.</p>
+      </section>
+      <section>
         <h2>Como apagar</h2>
         <p>
           Em Gerenciar, nas páginas de cada pupilo, você apaga um pupilo por vez: o caderno, a conversa, as provas e o diploma dele somem deste navegador. O

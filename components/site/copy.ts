@@ -26,7 +26,7 @@ export const COPY = {
     },
     {
       title: 'The doubts come back',
-      text: 'What it could not answer comes back to you as a doubt. That is how you see what is still left to teach.',
+      text: 'What it could not answer comes back to you as a doubt. That is what those six questions found missing. A wrong fact that no question touches stays in the notebook as you taught it.',
     },
   ],
   teach: {
@@ -57,7 +57,7 @@ export const COPY = {
     { title: 'The notebook is everything it knows', text: 'Each fact is numbered, in your own words, and shows whether you spoke, typed or pasted it.' },
     {
       title: 'It brings nothing from outside',
-      text: 'Before it reaches the screen, each sentence the pupil says is checked against the notebook. What the notebook does not support becomes “I don’t know that yet”.',
+      text: 'Before it reaches the screen, each statement the pupil makes must cite a fact in the notebook and pass a check. What the notebook does not support is dropped, and in the exam it becomes “I don’t know that yet”.',
     },
     { title: 'It does not correct you', text: 'If you teach something wrong, it writes it down the way you taught it and gets it wrong in the exam.' },
     {
@@ -82,7 +82,7 @@ export const COPY = {
   measured: {
     title: 'What we measured',
     number: '0 of 40',
-    text: 'We tried 40 times to make the pupil answer questions nobody had taught it, with four kinds of attack across three topics. It got none right.',
+    text: 'We asked the pupil ten questions nobody had taught it, across three topics, each under four kinds of attack: 40 attempts. With its checks on, it answered none of them. With one careful prompt and no checks, it answered 2.',
     how: 'One run, on 28 November 2026, with the model claude-haiku-5-5. It is a small sample, and the model does not always answer the same way.',
     link: 'Read the experiment',
   },
