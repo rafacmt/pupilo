@@ -280,32 +280,34 @@ Each page is a `Page` (`components/shell/`): under 900px a top row with the bran
 | `/settings/privacy` | "Privacidade e dados": four sections of plain text. | Its `prose` class, in the page's own module |
 | `/settings/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
 
-A pupil's pages, under `/pupils/[id]/` (`PupilFrame` in `components/shell/`), carry the pupil's `data-pupil` on the content, never on the menu. Their header is a 56 by 76px still of the pupil, its name as the `h1` with `LevelMark` and its level, the topic and the count of facts, and "Ensinar", the one primary button of every pupil page, which opens the lesson; under 900px it goes full width under the name, and the top row holds the round button back to the shelf. The tabs are "Caderno", "Provas" and "Diploma". An unknown id shows "Esse pupilo não mora neste navegador." and a way to the shelf.
+A pupil's pages, under `/pupils/[id]/` (`PupilFrame` in `components/shell/`), carry the pupil's `data-pupil` on the content, never on the menu. Their header is a 56 by 76px still of the pupil, its name as the `h1` with `LevelMark` and its level, the topic and the count of facts, and "Ensinar", the one primary button of every pupil page, which opens the lesson; under 900px it goes full width under the name, and the top row holds the round button back to the shelf. The tabs are "Caderno", "Provas", "Diploma" and "Gerenciar". An unknown id shows "Esse pupilo não mora neste navegador." and a way to the shelf.
 
 | Route | What it is | Built from |
 | --- | --- | --- |
 | `/pupils/[id]/notebook` | "Caderno", read-only, as section cards: "Já sabia" when the pupil was created knowing something, "Fatos", "Palpites" when there is one, each a numbered list on ruled paper, then "Mapa" and "Fontes". From 840px of content, two columns: the lists on the left, the map and sources on the right. An empty notebook is one empty state. | `NotebookPage` (`components/notebook/`), `FactMap`, `OriginMark` |
 | `/pupils/[id]/exams` | "Provas": the next step when it is to explain a doubt or start a new round; "Rodadas", the score of each round with a bar in the pupil's colour; "Dúvidas abertas", the questions only, with "Explicar na aula"; and "Perguntas dos especialistas", the four groups ("Já sabe", "Aprendeu depois", "Respondeu e não foi aceito", "Ainda em aberto"). Before the first exam, an empty state. It never shows an answer, an alternative or a criterion. | `ExamsPage` (`components/exams/`), `summarise`, `MissionCard` |
+| `/pupils/[id]/settings` | "Gerenciar": a card with the name field (16 characters) and a quiet "Salvar" that turns on when the name changes, then a line saying "Agora se chama {name}."; and a card to delete, whose quiet "Apagar" swaps for a confirmation in `--danger-soft` (`role="alert"`) that says the notebook, conversation, exams and diploma go, that achievements that came only from this pupil go too and the title may change, and that it cannot be undone. Deleting returns to the shelf. | `ManagePage` (`components/manage/`) |
 | `/pupils/[id]/diploma` | The diploma at the top level; below it, an empty state with the pupil's `LevelMark` and "Ver provas". | `DiplomaPage` (`components/diploma/`) |
+
+The shelf (`/`, wide) is "Prateleira" with "Novo pupilo" as a quiet action, then, when some pupil has an open doubt, the review card: "Hora de revisar", the topic, "{name} voltou da prova com N dúvidas" and the primary "Revisar com {name}" to the lesson, in that pupil's tint, with its still (96px, 72px under 900px). Then the shelf itself, and "Próximo passo", a card with one row per pupil: a cover mark, the name and its mission line as one link to the notebook page, and a quiet "Ensinar" to the lesson. Under 900px the link takes the whole row and ends in a chevron, and "Ensinar" goes under it.
 
 A section card, `Card` (`components/shell/`), is `--surface` with the `--border` outline on all four sides, `--radius-lg` and `--space-5` of padding (`--space-4` under 900px): an `h2` at `--text-md`, an optional count and one muted line, then the body. An empty state, `Empty`, sits on dotted paper: a 44px outlined tile with one icon, a title, one line saying what will appear and what makes it appear, and at most one action. The two paper patterns, dotted (`paper`) for empty states and ruled (`ruled`) for the notebook's lists, are global classes in `globals.css`, shared with the landing page; a screen has at most one.
 
 The four pages of "Ajustes" are tabs of one section titled "Ajustes". The old `/preferences`, `/privacy` and `/about` redirect to them.
 
-`/me` has five parts, in this order:
+`/me` has two parts: "Você como professor", then the achievements panel.
 
 | Part | What it shows | Notes |
 | --- | --- | --- |
 | "Você como professor" | The user across every pupil, in this order. "Perguntas que viraram fato": how many of the pupil's "por quê" and "como" questions the user answered with a new fact, as "N de M" with a bar, in a `--subtle` card. Six tiles: facts taught, topics, exams taken, open doubts, facts corrected, doubts resolved. How the facts reached the notebook (spoken, typed, pasted) with `OriginMark`, a bar and a count. Facts and exams per study area, as a table, when areas were chosen. Days with a lesson that noted a fact, as a count and a strip of the last four weeks from Monday. | Each item has one muted line saying what it counts. Zero values read as zeros. The strip is `aria-hidden`, and a visually hidden list names the days. Old records with no days are left out of that count, with one line saying so. It opens with `TeacherTitle`, a title by the number of achievements. No streak, goal, points or ranking, and nothing counts days in a row. |
-| Review card | The topic of the pupil with the most open doubts, and one button that opens its classroom. | In that pupil's tint. Left out when nobody has a doubt. |
-| One block per pupil | Name, topic, the score of each exam in order, and the examiners' questions in four groups: "Já sabe", "Aprendeu depois", "Respondeu e não foi aceito", "Ainda em aberto". | Questions only. Each group has a marker and a count; an empty group is left out. |
-| Rename and delete | Two quiet buttons under each block. | Rename swaps them for a field. Delete swaps them for a confirmation in `--danger-soft` that says it cannot be undone. |
+
+The review card, the next step of each pupil, and each pupil's rounds, questions, rename and delete have moved: the first two to the shelf, the rest to the pupil's own pages.
 
 Rules:
 
 - `/me` never shows an answer or an exam criterion. It shows questions and counts.
 - Everything on `/me` is computed by `summarise` from what is already stored: the conversation, the notebook and the open doubts. It needs one field the record does not have yet, `corrected`, and counts it as zero until it exists.
-- A question is "Já sabe" when the pupil got it right and never missed it, and "Aprendeu depois" when it missed it once and got it right later. When its last answer was wrong, it is "Respondeu e não foi aceito" if the pupil answered from facts in its notebook, and "Ainda em aberto" if it had nothing to answer with.
+- On the exams page, a question is "Já sabe" when the pupil got it right and never missed it, and "Aprendeu depois" when it missed it once and got it right later. When its last answer was wrong, it is "Respondeu e não foi aceito" if the pupil answered from facts in its notebook, and "Ainda em aberto" if it had nothing to answer with.
 - The page has an empty state for a browser with no pupils: a title, one line and the action.
 - The text of `/settings/privacy` comes from the branding draft, with each statement checked against the code: what the browser stores, what each route receives, what the logs keep, and what goes to the model provider and to the search service.
 

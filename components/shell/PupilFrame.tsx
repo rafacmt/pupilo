@@ -58,6 +58,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
             { href: `${base}/notebook`, label: 'Caderno' },
             { href: `${base}/exams`, label: 'Provas' },
             { href: `${base}/diploma`, label: 'Diploma' },
+            { href: `${base}/settings`, label: 'Gerenciar' },
           ],
         }}
       >

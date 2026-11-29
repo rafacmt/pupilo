@@ -53,8 +53,9 @@ export default function Privacy() {
       <section>
         <h2>Como apagar</h2>
         <p>
-          Em Meu conhecimento você apaga um pupilo por vez: o caderno, a conversa e as provas dele somem deste navegador. Apagar os dados deste site nas
-          configurações do navegador apaga tudo de uma vez. Como nada fica guardado no servidor do Pupilo, não há cópia para recuperar.
+          Em Gerenciar, nas páginas de cada pupilo, você apaga um pupilo por vez: o caderno, a conversa, as provas e o diploma dele somem deste navegador.
+          Apagar os dados deste site nas configurações do navegador apaga tudo de uma vez. Como nada fica guardado no servidor do Pupilo, não há cópia para
+          recuperar.
         </p>
       </section>
       <section>

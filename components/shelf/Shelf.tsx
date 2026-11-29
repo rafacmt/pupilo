@@ -1,15 +1,19 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { sealsOf } from '../../lib/achievements'
-import { LEVELS, levelOf } from '../../lib/levels'
+import { LEVELS, levelOf, MISSIONS, missionOf } from '../../lib/levels'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
+import { Icon } from '../icons'
+import { summarise } from '../insights/summary'
 import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
+import { Card } from '../shell/Card'
 import { Page } from '../shell/Page'
 import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
@@ -36,6 +40,8 @@ export function Shelf() {
   const [creating, setCreating] = useState(false)
   const router = useRouter()
   if (!pupils) return null
+  const review = summarise(pupils).review
+  const reviewed = review && pupils.find((p) => p.id === review.id)
   if (!pupils.length)
     return (
       <main>
@@ -59,6 +65,23 @@ export function Shelf() {
       }
       wide
     >
+      {review && reviewed && (
+        <section className={styles.review} data-pupil={review.color} aria-label="Hora de revisar">
+          <div>
+            <span className={styles.eyebrow}>Hora de revisar</span>
+            <h2>{review.topic}</h2>
+            <p>
+              {review.name} voltou da prova com {review.doubts === 1 ? '1 dúvida' : `${review.doubts} dúvidas`}.
+            </p>
+            <Link className="primary" href={`/pupils/${review.id}`}>
+              Revisar com {review.name}
+            </Link>
+          </div>
+          {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
+          <img src={stillOf(coverColor(reviewed.color), sectionsOf(reviewed), sealsOf(reviewed))} alt="" />
+        </section>
+      )}
+
       <div className={styles.shelf}>
         <div className={styles.books}>
           {pupils.map((p) => (
@@ -83,6 +106,26 @@ export function Shelf() {
           <div className={`${styles.label} small muted`}>Novo pupilo</div>
         </div>
       </div>
+
+      <Card title="Próximo passo" line="Uma sugestão por pupilo. Nada aqui é obrigatório.">
+        <ul className={styles.steps}>
+          {pupils.map((p) => (
+            <li key={p.id} data-pupil={p.color}>
+              <Link className={styles.who} href={`/pupils/${p.id}/notebook`}>
+                <i aria-hidden="true" />
+                <span>
+                  <b>{p.name}</b>
+                  <span className="muted small">{MISSIONS[missionOf(p)](p.name)}</span>
+                </span>
+                <Icon name="chevron" className={styles.chevron} />
+              </Link>
+              <Link className="quiet" href={`/pupils/${p.id}`}>
+                Ensinar
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Card>
 
       {creating && (
         <CreatePupil
