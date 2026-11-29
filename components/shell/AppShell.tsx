@@ -77,7 +77,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ul>
             {pupils.map((p) => (
               <li key={p.id}>
-                <Link href={`/pupils/${p.id}`} className={styles.row} title={p.name} aria-current={path.startsWith(`/pupils/${p.id}/`) ? 'true' : undefined}>
+                <Link
+                  href={`/pupils/${p.id}/notebook`}
+                  className={styles.row}
+                  title={p.name}
+                  aria-current={path.startsWith(`/pupils/${p.id}/`) ? 'true' : undefined}
+                >
                   <span className={styles.cover} data-pupil={p.color} aria-hidden="true" />
                   <span className={styles.name}>
                     {p.name}

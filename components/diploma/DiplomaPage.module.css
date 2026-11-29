@@ -1,3 +1,9 @@
+.page {
+  width: min(720px, 100%);
+  display: grid;
+  gap: var(--space-6);
+}
+
 .controls {
   display: grid;
   gap: var(--space-4);

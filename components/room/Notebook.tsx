@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { sealsOf } from '../../lib/achievements'
 import { because } from '../../lib/core/lines'
@@ -229,6 +230,9 @@ export function Notebook({
         >
           Imprimir folha de estudo
         </button>
+        <Link className={styles.full} href={`/pupils/${pupil.id}/notebook`}>
+          Abrir o caderno completo
+        </Link>
         <button type="button" className={styles.close} aria-label="Fechar" onClick={() => dialog.current?.close()}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />

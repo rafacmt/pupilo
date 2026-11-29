@@ -1,15 +1,15 @@
 'use client'
 
-import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { progressOf, sealsOf, titleOf } from '../../lib/achievements'
-import { levelOf } from '../../lib/levels'
+import { LEVELS, levelOf } from '../../lib/levels'
 import { sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { Diploma } from '../achievements/Diploma'
-import { PageShell } from '../onboarding/PageShell'
+import { LevelMark } from '../achievements/LevelMark'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
+import { Empty } from '../shell/Card'
 import styles from './DiplomaPage.module.css'
 
 /**
@@ -20,19 +20,17 @@ export function DiplomaPage({ id }: { id: string }) {
   const [pupils] = usePupils()
   const [person, setPerson] = useState('')
   const sheet = useRef<HTMLCanvasElement>(null)
-  if (!pupils) return null
-  const pupil = pupils.find((p) => p.id === id)
+  const pupil = pupils?.find((p) => p.id === id)
+  if (!pupil) return null
+  const level = levelOf(pupil)
 
-  if (!pupil || levelOf(pupil) < 4)
+  if (level < 4)
     return (
-      <PageShell title="Diploma">
-        <p className="muted">O diploma chega quando um pupilo responde as 6 perguntas de uma rodada.</p>
-        <div>
-          <Link className="primary" href={pupil ? `/pupils/${pupil.id}` : '/'}>
-            Voltar
-          </Link>
-        </div>
-      </PageShell>
+      <Empty
+        icon={<LevelMark level={level} label={LEVELS[level - 1].name} />}
+        title="O diploma ainda não saiu"
+        text="O diploma chega quando um pupilo responde as 6 perguntas de uma rodada."
+      />
     )
 
   const seals = sealsOf(pupil)
@@ -52,7 +50,7 @@ export function DiplomaPage({ id }: { id: string }) {
   }
 
   return (
-    <PageShell title="Diploma">
+    <div className={styles.page}>
       <div className={styles.controls}>
         <label className={styles.field}>
           <span>Seu nome no diploma (opcional)</span>
@@ -80,6 +78,6 @@ export function DiplomaPage({ id }: { id: string }) {
           seals={seals.map((s) => ({ ...s, label: labels.get(s.id) ?? '' }))}
         />
       </div>
-    </PageShell>
+    </div>
   )
 }

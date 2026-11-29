@@ -73,7 +73,7 @@ Rules:
 | `--section-doubts` | `#ffcc40` | Questions failed in the last exam. |
 | `--section-exam` | `#5fd3a0` | The last exam. |
 
-These are the colours of the four tabs on the character, and they are the same for every pupil. In the interface they appear only as a detail of each notebook panel (its top edge) and as the 8px marker of the noted chip. The name carries the meaning; the marker links it to the tab. The character should read these four values from the token file, so the two cannot drift apart.
+These are the colours of the four tabs on the character, and they are the same for every pupil. In the interface they appear only as a detail of each notebook panel in the lesson's modal (its top edge), as the 12px square before the title of a section card on a pupil's pages, and as the 8px marker of the noted chip. The name carries the meaning; the marker links it to the tab. The character should read these four values from the token file, so the two cannot drift apart.
 
 On the character, each tab has a thin edge in a darker shade of its own colour. Without it a tab can be lost on a cover of the same colour family: measured contrast between cover and tab is 1.1 for yellow and doubts, 1.3 for cyan and facts, and 1.8 for purple and guesses. Changing the cover colours would not solve it, because four of the six share a hue with some tab. Lighter tab colours were tried and rejected: they fade on the yellow cover (1.0 to 1.3) and as markers on a white surface (1.2 to 1.6). The edge belongs to the character and is not a token; it is derived from the tab's colour, as the cover's pressed details are derived from the cover.
 
@@ -183,7 +183,7 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 | Overlay | A surface above the screen, always the native `dialog` element: the create dialog, and the notebook as a centered modal over the blurred room. | Closed, open. Closes with its X, Esc and a click outside. |
 | Conversation | The pupil's speech as plain text, the user's bubble, and the chip that says a fact was noted. | Speech, bubble, note chip. |
 | Composer | The field for teaching, with the send button inside. | Empty (send disabled), one line, several lines. It grows upward and the button stays on the last line. With "Falando" and a browser that can listen, the microphone is always there and larger (`--control` plus `--space-3`), the send button appears beside it once there is text, and the corners grow to stay concentric. |
-| Notebook | A centered modal: a still of the pupil, the title and counts, position marks, and one panel per section side by side, the next one cut at the edge. Each panel has its section colour on its top edge and a list with the number in a narrow column. | Panel in focus, neighbour, empty section. On a phone one panel fills the width and the marks and dragging change it. |
+| Notebook | A centered modal: a still of the pupil, the title and counts, position marks, and one panel per section side by side, the next one cut at the edge. Each panel has its section colour on its top edge and a list with the number in a narrow column. Under the print button, "Abrir o caderno completo" goes to the notebook page. | Panel in focus, neighbour, empty section. On a phone one panel fills the width and the marks and dragging change it. |
 | Exam | Six progress steps, a verdict, the score. | Step: pending, now, right, wrong. Verdict: right, wrong. |
 | Notice | Something went wrong and the user can act on it. | Error. |
 
@@ -279,6 +279,15 @@ Each page is a `Page` (`components/shell/`): under 900px a top row with the bran
 | `/settings/voice` | "Voz": the pupil's voice and, where the browser can listen, teaching by speaking or writing, in the same form. | `VoiceSettings` (`components/preferences/`) |
 | `/settings/privacy` | "Privacidade e dados": four sections of plain text. | Its `prose` class, in the page's own module |
 | `/settings/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
+
+A pupil's pages, under `/pupils/[id]/` (`PupilFrame` in `components/shell/`), carry the pupil's `data-pupil` on the content, never on the menu. Their header is a 56 by 76px still of the pupil, its name as the `h1` with `LevelMark` and its level, the topic and the count of facts, and "Ensinar", the one primary button of every pupil page, which opens the lesson; under 900px it goes full width under the name, and the top row holds the round button back to the shelf. The tabs are "Caderno" and "Diploma". An unknown id shows "Esse pupilo não mora neste navegador." and a way to the shelf.
+
+| Route | What it is | Built from |
+| --- | --- | --- |
+| `/pupils/[id]/notebook` | "Caderno", read-only, as section cards: "Já sabia" when the pupil was created knowing something, "Fatos", "Palpites" when there is one, each a numbered list on ruled paper, then "Mapa" and "Fontes". From 840px of content, two columns: the lists on the left, the map and sources on the right. An empty notebook is one empty state. | `NotebookPage` (`components/notebook/`), `FactMap`, `OriginMark` |
+| `/pupils/[id]/diploma` | The diploma at the top level; below it, an empty state with the pupil's `LevelMark`. | `DiplomaPage` (`components/diploma/`) |
+
+A section card, `Card` (`components/shell/`), is `--surface` with the `--border` outline on all four sides, `--radius-lg` and `--space-5` of padding (`--space-4` under 900px): an `h2` at `--text-md`, an optional count and one muted line, then the body. An empty state, `Empty`, sits on dotted paper: a 44px outlined tile with one icon, a title, one line saying what will appear and what makes it appear, and at most one action. The two paper patterns, dotted (`paper`) for empty states and ruled (`ruled`) for the notebook's lists, are global classes in `globals.css`, shared with the landing page; a screen has at most one.
 
 The four pages of "Ajustes" are tabs of one section titled "Ajustes". The old `/preferences`, `/privacy` and `/about` redirect to them.
 

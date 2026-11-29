@@ -163,37 +163,6 @@
 }
 
 /* Dotted paper behind a panel: the dots take a token colour through a mask, so no colour is written here. */
-.paper,
-.ruled {
-  position: relative;
-  isolation: isolate;
-}
-
-.paper::before,
-.ruled::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--shelf-edge);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='1'/%3E%3C/svg%3E");
-}
-
-.ruled::before {
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='32'%3E%3Crect y='31' width='8' height='1'/%3E%3C/svg%3E");
-}
-
-.ruled::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: clamp(var(--space-5), 7vw, 72px);
-  z-index: -1;
-  width: 1px;
-  background: var(--shelf-edge);
-}
-
 .stage {
   width: 100%;
   display: grid;
@@ -762,6 +731,7 @@
 }
 
 .launch {
+  --rule-margin: clamp(var(--space-5), 7vw, 72px);
   display: grid;
   justify-items: center;
   gap: var(--space-4);

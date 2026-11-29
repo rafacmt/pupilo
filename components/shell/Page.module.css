@@ -22,6 +22,7 @@
   display: none;
 }
 
+.toprow a,
 .brand {
   color: inherit;
   font-size: var(--text-lg);
@@ -54,6 +55,19 @@
 .page:focus,
 .page h1:focus {
   outline: none;
+}
+
+.still {
+  flex: none;
+  width: 56px;
+  height: 76px;
+  object-fit: contain;
+}
+
+.head h1 > span {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
 }
 
 .head p {

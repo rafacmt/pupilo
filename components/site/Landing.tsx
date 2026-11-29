@@ -219,7 +219,7 @@ export function Landing() {
           <p className="muted small" style={nth(4)}>
             {t.note}
           </p>
-          <div className={`${styles.stage} ${styles.paper}`} style={nth(5)}>
+          <div className={`${styles.stage} paper`} style={nth(5)}>
             <Piece label={t.lesson.label}>
               <p className={styles.bubble} style={nth(8)}>
                 {t.lesson.you}
@@ -246,7 +246,7 @@ export function Landing() {
           <ol className={styles.steps}>
             {t.steps.map((step, i) => (
               <li key={step.title} data-reveal style={nth(i)}>
-                <div className={`${styles.well} ${styles.paper}`}>{PIECES[i]}</div>
+                <div className={`${styles.well} paper`}>{PIECES[i]}</div>
                 <span className={styles.number} aria-hidden="true">
                   {i + 1}
                 </span>
@@ -273,7 +273,7 @@ export function Landing() {
                 ))}
               </ul>
             </div>
-            <div className={`${styles.well} ${styles.paper}`} data-reveal>
+            <div className={`${styles.well} paper`} data-reveal>
               <Piece label={t.notebook.label}>
                 <div className={styles.page}>
                   <p className={styles.question}>{t.notebook.title}</p>
@@ -333,7 +333,7 @@ export function Landing() {
           <ul className={styles.moments}>
             {t.moments.map((moment, i) => (
               <li key={moment.title} data-reveal style={nth(i % 2)}>
-                <div className={`${styles.well} ${styles.paper}`}>{MOMENTS[i]}</div>
+                <div className={`${styles.well} paper`}>{MOMENTS[i]}</div>
                 <h3>{moment.title}</h3>
                 <p className="muted">{moment.text}</p>
               </li>
@@ -359,7 +359,7 @@ export function Landing() {
           <p className={`muted small ${styles.caption}`}>{t.who.shelf}</p>
         </section>
 
-        <section className={`${styles.launch} ${styles.ruled}`} aria-labelledby="soon-title" data-reveal>
+        <section className={`${styles.launch} ruled`} aria-labelledby="soon-title" data-reveal>
           <h2 id="soon-title">{t.soon}</h2>
           <p className={styles.lead}>{t.launch.text}</p>
           <Link className="primary" href="/">
