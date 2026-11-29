@@ -1,7 +1,7 @@
 .dialog {
   width: min(760px, calc(100% - 32px));
   max-width: 100%;
-  height: min(640px, calc(100% - 32px));
+  height: min(760px, calc(100% - 32px));
   max-height: 100%;
   padding: var(--space-5) 0 var(--space-5);
   border-radius: var(--radius-lg);
@@ -136,6 +136,25 @@
   opacity: 0.5;
   transition: opacity var(--duration-base) var(--ease-out);
   cursor: pointer;
+}
+
+.panel[data-map] {
+  container-type: size;
+}
+
+.panel[data-map] figure > div:first-child {
+  width: min(100%, 480px, max(160px, 100cqh - 2 * var(--space-7) - var(--space-6)));
+}
+
+.panel[data-map]::after {
+  content: "";
+  position: sticky;
+  bottom: calc(-1 * var(--space-5));
+  display: block;
+  height: var(--space-6);
+  margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+  background: linear-gradient(transparent, var(--surface));
+  pointer-events: none;
 }
 
 .panel[data-current] {

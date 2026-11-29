@@ -260,6 +260,7 @@ export function Notebook({
             className={styles.panel}
             data-current={i === at || undefined}
             data-unprinted={s.key === 'guesses' || s.key === 'doubts' || s.key === 'map' || undefined}
+            data-map={s.key === 'map' || undefined}
             style={{ '--section': s.color } as CSSProperties}
             onClick={() => i !== at && goTo(i)}
           >
