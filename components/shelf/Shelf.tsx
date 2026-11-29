@@ -100,7 +100,11 @@ export function Shelf() {
                 <LevelMark level={levelOf(p)} label={LEVELS[levelOf(p) - 1].name} /> {p.name}
               </b>
               <span className={`muted ${styles.topic}`}>{p.topic}</span>
-              {p.doubts.length > 0 && <span className={styles.doubt}>{doubtLabel(p.doubts.length)}</span>}
+              {p.doubts.length > 0 && (
+                <span className={styles.doubt} title={doubtLabel(p.doubts.length)}>
+                  {p.doubts.length === 1 ? '1 dúvida' : `${p.doubts.length} dúvidas`}
+                </span>
+              )}
             </div>
           ))}
           <div className={`${styles.label} small muted`}>Novo pupilo</div>

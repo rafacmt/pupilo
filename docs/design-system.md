@@ -179,7 +179,7 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 | Field | A single-line input with a label above it. | Empty, filled, focus. |
 | Chip | A suggestion that fills a field. | Hover, pressed, focus. |
 | Colour swatch | Picks the cover colour. A button with `aria-pressed`, named by its colour. | Default, selected (an ink ring), focus. |
-| Shelf | A row of slots on a board, with a two-line label under each. | Slot with a notebook (rises 4px on hover), empty slot (dashed). With no pupil the shelf is not shown: the first run takes its place. |
+| Shelf | A row of slots on a board, with a label under each: the level mark and the name on one line, the topic on up to two, and, when the pupil has open doubts, a pill with their count ("2 dúvidas") on its own row, never wider than the slot. | Slot with a notebook (rises 4px on hover), empty slot (dashed). With no pupil the shelf is not shown: the first run takes its place. |
 | Overlay | A surface above the screen, always the native `dialog` element: the create dialog, and the notebook as a centered modal over the blurred room. | Closed, open. Closes with its X, Esc and a click outside. |
 | Conversation | The pupil's speech as plain text, the user's bubble, and the chip that says a fact was noted. | Speech, bubble, note chip. |
 | Composer | The field for teaching, with the send button inside. | Empty (send disabled), one line, several lines. It grows upward and the button stays on the last line. With "Falando" and a browser that can listen, the microphone is always there and larger (`--control` plus `--space-3`), the send button appears beside it once there is text, and the corners grow to stay concentric. |
