@@ -24,7 +24,8 @@ export function EraseAll() {
   return (
     <div className={styles.confirm} role="alert">
       <p>
-        <b>Apagar {n === 1 ? '1 pupilo' : `${n} pupilos`}, as conversas e as provas deste navegador?</b> As preferências também voltam ao padrão. Não tem volta.
+        <b>Apagar {n === 1 ? '1 pupilo' : `${n} pupilos`}, as conversas, as provas e as conquistas deste navegador?</b> As preferências também voltam ao padrão.
+        Não tem volta.
       </p>
       <button type="button" className="quiet" onClick={() => setAsking(false)}>
         Cancelar

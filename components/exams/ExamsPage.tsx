@@ -104,7 +104,7 @@ export function ExamsPage({ id }: { id: string }) {
       {(family.length > 1 || canAgain) && (
         <Card
           title="Ensinar de novo, de cabeça"
-          line="Um pupilo novo, com o caderno em branco, o mesmo assunto e as mesmas 6 perguntas da rodada 1. Você ensina sem olhar e compara as duas primeiras rodadas."
+          line="Cria outro pupilo com o caderno em branco, o mesmo assunto e a mesma prova da 1ª rodada. As duas notas aparecem lado a lado."
         >
           {family.length > 1 && (
             <ul className={styles.list}>

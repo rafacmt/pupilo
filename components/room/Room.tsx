@@ -805,8 +805,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           aria-pressed={Boolean(pupil.headOnly)}
           onClick={() => save({ ...pupil, headOnly: !pupil.headOnly || undefined })}
         >
-          Aula de cabeça: {pupil.headOnly ? 'ligada' : 'desligada'}
+          Aula de cabeça
         </button>
+        {pupil.headOnly && ' O caderno e as fontes ficam fechados enquanto você escreve. Abrem de novo depois de enviar.'}
       </p>
 
       {reading && (
