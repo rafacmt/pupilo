@@ -116,7 +116,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
         ...(review ? { review: true as const } : {}),
         score,
         day: localDay(),
-        author: authorOf(pupil.topic, round),
+        author: round === 1 && pupil.author ? pupil.author : authorOf(pupil.topic, round),
         ...(predicted === undefined ? {} : { predicted }),
       }
       record = {

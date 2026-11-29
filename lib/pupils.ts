@@ -143,6 +143,8 @@ export type PupilRecord = {
   headOnly?: true
   /** The pupil this one re-teaches from a blank notebook, with the same round-1 exam. */
   from?: string
+  /** Set when a teacher's class link created the pupil: its round-1 exam is the class's. */
+  author?: 'teacher'
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({

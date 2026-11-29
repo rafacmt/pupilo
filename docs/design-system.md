@@ -297,7 +297,11 @@ The shelf (`/`, wide) is "Prateleira" with "Novo pupilo" as a quiet action, then
 
 A section card, `Card` (`components/shell/`), is `--surface` with the `--border` outline on all four sides, `--radius-lg` and `--space-5` of padding (`--space-4` under 900px): an `h2` at `--text-md`, an optional count and one muted line, then the body. An empty state, `Empty`, sits on dotted paper: a 44px outlined tile with one icon, a title, one line saying what will appear and what makes it appear, and at most one action. The two paper patterns, dotted (`paper`) for empty states and ruled (`ruled`) for the notebook's lists, are global classes in `globals.css`, shared with the landing page; a screen has at most one.
 
-The four pages of "Ajustes" are tabs of one section titled "Ajustes". The old `/preferences`, `/privacy` and `/about` redirect to them.
+### A class exam by link
+
+"Prova para a turma" (`/settings/class`, `ClassExam` in `components/teacher/`) is for a teacher: a topic field and "Criar a prova", which seals one exam through the answer-key route, then the link in a read-only field with "Copiar o link" and its length. The page says that everyone who opens the link gets the same round 1 and that nobody sees the expected answers; it never shows the questions. The link opens `/turma` (`ClassJoin`), outside the menu and with no first run: the topic as the title, "Prova da turma: as mesmas 6 perguntas para todos que abriram o link.", a name field and "Começar", which creates the pupil with that exam and opens its lesson. A fragment that is not a class link gets "Este link não traz uma prova" and a way to the shelf. The links of the three hand-written round-1 exams measured 1,485 to 1,887 characters, too long for a QR code.
+
+The pages of "Ajustes" are tabs of one section titled "Ajustes". The old `/preferences`, `/privacy` and `/about` redirect to them.
 
 "Progresso" is three tabs: "Visão geral" at `/progress`, "Conquistas" at `/progress/achievements` and "Níveis e título" at `/progress/levels`. `/me` redirects to `/progress`. "Visão geral" is the user as a teacher, as section cards:
 
