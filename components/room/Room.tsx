@@ -182,7 +182,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     if (!pupil || !message || busy) return
     const pastedPart = Math.min(pasted, message.length)
     const how = originOf(pastedPart, spokenDraft)
-    const asked: PupilRecord = { ...pupil, chat: [...pupil.chat, { from: 'me', text: message }] }
+    const asked: PupilRecord = { ...pupil, chat: [...pupil.chat, { from: 'me', text: message }], ...(pupil.known === 'starting' && { offered: true }) }
     setDraft('')
     setPasted(0)
     setSpokenDraft(false)
@@ -502,6 +502,29 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           onToggle={() => setFolded(!folded)}
           onClose={() => setDoubt(null)}
         />
+      )}
+      {!open && search && pupil.known === 'starting' && !pupil.offered && !pupil.sources?.length && (
+        <section className={styles.invite} aria-label="Fontes">
+          <div>
+            <p>Quer procurar uma fonte sobre {pupil.topic} antes de ensinar?</p>
+            <p className="muted small">Você lê e depois explica com as suas palavras.</p>
+          </div>
+          <div className={styles.actions}>
+            <button type="button" className="quiet" onClick={() => save({ ...pupil, offered: true })}>
+              Agora não
+            </button>
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                save({ ...pupil, offered: true })
+                findSource(pupil.topic)
+              }}
+            >
+              Procurar
+            </button>
+          </div>
+        </section>
       )}
       {!open && pupil.invited && !exam.running && (
         <section className={styles.invite} aria-label="Rodada nova">

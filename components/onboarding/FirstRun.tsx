@@ -7,7 +7,7 @@ import { DIDNT_GET, OWN_WORDS } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
 import { firstLesson, notedLine } from '../../lib/firstRun'
 import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
-import { COLORS, newPupil, type PupilColor, type PupilRecord, TOPICS } from '../../lib/pupils'
+import { COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, TOPICS } from '../../lib/pupils'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { useVoice } from '../room/useVoice'
@@ -30,6 +30,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
   const [color, setColor] = useState<PupilColor>(COLORS[0].name)
   const [cover, setCover] = useState('')
   const [topic, setTopic] = useState('')
+  const [known, setKnown] = useState<Known | null>(null)
   const [draft, setDraft] = useState('')
   const [pasted, setPasted] = useState(0)
   const [spoken, setSpoken] = useState(false)
@@ -110,7 +111,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     if (step === 4) return void teach()
     if (step === 5) return go(6)
     if (step === 6) {
-      const fresh = newPupil(crypto.randomUUID(), pupilName, subject, color)
+      const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
       start(taught ? firstLesson(fresh, taught.message, taught.facts, taught.how) : fresh)
     }
   }
@@ -212,6 +213,26 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
               />
               <p className="muted small">Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.</p>
             </div>
+            {subject && (
+              <fieldset className={create.field}>
+                <legend>
+                  Quanto você já sabe sobre {subject}? <span className="muted">Opcional</span>
+                </legend>
+                <div className={styles.options}>
+                  {KNOWN.map((k) => (
+                    <button
+                      key={k.value}
+                      type="button"
+                      data-option
+                      aria-pressed={known === k.value}
+                      onClick={() => setKnown(known === k.value ? null : k.value)}
+                    >
+                      {k.label}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
           </div>
         )}
 
@@ -317,7 +338,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
         </button>
         {step === 1 && (
           <>
-            <p className="muted small">Sem cadastro. Fica neste navegador.</p>
+            <p className="muted small">O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador.</p>
             <nav className={`small ${styles.links}`}>
               <Link href="/about">Como funciona</Link>
               <Link href="/privacy">Privacidade</Link>

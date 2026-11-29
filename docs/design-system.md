@@ -230,14 +230,14 @@ With no pupil in the browser, the home screen is `FirstRun` (`components/onboard
 
 | Step | What it shows |
 | --- | --- |
-| 1 | A large pupil in the default colour with a blank notebook, the title "Este é um pupilo.", one line, "Começar" in ink, and the links to "Como funciona" and "Privacidade". |
+| 1 | A large pupil in the default colour with a blank notebook, the title "Este é um pupilo.", one line, "Começar" in ink, the line "O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador.", and the links to "Como funciona" and "Privacidade". |
 | 2 | The pupil's bubble, the name field and the colour swatches of the create dialog. |
-| 3 | The three prepared topics as full-width options, and the free field with its hint. |
+| 3 | The three prepared topics as full-width options, and the free field with its hint. Once a topic is set, the optional question "Quanto você já sabe sobre {topic}?" with three options, none chosen; pressing the chosen one again clears it. |
 | 4 | "Me conta a primeira coisa sobre {topic}.", a text field with the microphone button, and "Ensinar". No placeholder or example says anything about the topic. |
 | 5 | The pupil with its facts tab, "Anotei. Agora eu sei N coisas.", and the notebook page with the facts as noted. |
 | 6 | The three examiner dots and what the exam will do, then "Continuar a aula", which creates the pupil and opens its room. |
 
-From step 2 the screen takes the pupil's colour: a four-segment progress bar and a back button sit above steps 2 to 5. Step 4 sends one request to the `notes` route. While it waits, the pupil thinks, the bubble says "Anotando…" and the notebook page shows an empty numbered line that grows and shrinks, and stays still under reduced motion. The reaction on step 5 is the same whatever the fact says. When nothing was noted, the pupil says it did not understand and the step stays; when the route fails, the error offers "Começar do zero", which goes on with a blank notebook. The facts are stored as taught, with how they were taught, and the exchange opens the room's conversation.
+From step 2 the screen takes the pupil's colour: a four-segment progress bar and a back button sit above steps 2 to 5. Step 4 sends one request to the `notes` route. While it waits, the pupil thinks, the bubble says "Anotando…" and the notebook page shows an empty numbered line that grows and shrinks, and stays still under reduced motion. The reaction on step 5 is the same whatever the fact says. When nothing was noted, the pupil says it did not understand and the step stays; when the route fails, the error offers "Começar do zero", which goes on with a blank notebook. The facts are stored as taught, with how they were taught, and the exchange opens the room's conversation. The answer to "Quanto você já sabe?" is kept on the pupil record and has one effect: with "Estou começando", and only when the source search is on, the room shows a card above the composer, "Quer procurar uma fonte sobre {topic} antes de ensinar?", with "Agora não" and "Procurar". It goes away after either button or the first message, and it is never sent to a route or a prompt.
 
 Checked headless at 375px and 1100px with the route faked, and with the real route on two topics: no horizontal overflow, no console error, focus on each step's field or button.
 
