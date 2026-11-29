@@ -35,7 +35,7 @@ export function LivePupil() {
 
   return (
     <div className={styles.live}>
-      {!settled && <Image src="/site/pupil-hero.webp" alt="" width={800} height={1016} sizes="(max-width: 700px) 45vw, 300px" preload />}
+      {!settled && <Image src="/site/pupil-hero.webp" alt="" width={800} height={1016} sizes="(max-width: 900px) 200px, 260px" preload />}
       {live && <live.Pupil color={live.color} sections={SECTIONS} className={styles.canvas} />}
     </div>
   )

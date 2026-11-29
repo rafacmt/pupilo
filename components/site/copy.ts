@@ -1,31 +1,56 @@
-/** The landing page's text. The page is in English; the captures of the app it shows are in Portuguese, as the product is. */
+/**
+ * The landing page's text. The page is in English; the small pieces of interface it draws are translations of the
+ * product's Portuguese screens, not captures.
+ */
 export const COPY = {
-  nav: { label: 'Main', how: 'How it works', privacy: 'Privacy', try: 'Try it' },
+  nav: { label: 'Main', how: 'How it works', privacy: 'Privacy', try: 'Try the demo' },
   soon: 'Coming soon',
   title: 'A student that only knows what you taught it.',
-  lead: 'In Pupilo, you are the teacher. You create a virtual student, the pupil, pick a topic and explain it in your own words. It starts knowing nothing and writes every fact in a notebook. That notebook is everything it knows.',
-  demo: 'Try the demo',
+  lead: 'In Pupilo, you are the teacher. You explain a topic in your own words to a virtual student, the pupil. It starts knowing nothing and writes every fact in a notebook. That notebook is everything it knows.',
   seeHow: 'See how it works',
   note: 'The pupil is an artificial intelligence. No sign-up: your pupils stay in your browser. The demo is in Brazilian Portuguese.',
-  bubble: 'I know nothing yet. Will you teach me?',
-  shelf: 'Each pupil is a notebook: one colour, one topic. The tabs on the side show what is already inside.',
+  lesson: {
+    label: 'A lesson, as an example',
+    you: 'The Moon has no light of its own. It reflects the light of the Sun.',
+    noted: 'Noted in the notebook · fact 1, fact 2',
+    pupil: ['Oh, got it!', 'Why does that happen?'],
+  },
   steps: [
     {
       title: 'You teach',
       text: 'Explain the topic in your own words, typing or speaking. The pupil writes each fact in a numbered notebook and asks why and how.',
-      alt: 'The lesson screen, in Portuguese: the pupil asks why that happens, you write that the Moon goes around the Earth in about 29 days, and a chip says it was noted as fact 3.',
     },
     {
       title: 'The specialists test',
       text: 'Three specialists ask six questions about the topic. The pupil answers only with what is in the notebook, and you see right or wrong.',
-      alt: 'The exam screen, in Portuguese: a specialist asks what comes after the full Moon, and the pupil ticks fact 7 of its own notebook out of three facts.',
     },
     {
       title: 'The doubts come back',
       text: 'What it could not answer comes back to you as a doubt. That is how you see what is still left to teach.',
-      alt: 'The result screen, in Portuguese: 4 of 6, one green or red mark per question, and the list of what the pupil already knows.',
     },
   ],
+  teach: {
+    label: 'A lesson turn, as an example',
+    you: 'The Moon goes around the Earth in about 29 days.',
+    noted: 'Noted in the notebook · fact 3',
+    pupil: 'One more for the notebook.',
+  },
+  exam: {
+    label: 'An exam question, as an example',
+    count: '2/6',
+    examiner: 'Seu Porquê asks',
+    question: 'What comes after the full Moon?',
+    rows: ['After the full Moon comes the last quarter', 'Between the new and the full Moon comes the first quarter', 'I don’t know'],
+    marked: 'ticked',
+    verdict: 'Right',
+  },
+  result: {
+    label: 'An exam result, as an example',
+    score: '4 of 6',
+    marks: ['right', 'right', 'wrong', 'wrong', 'right', 'right'],
+    title: 'What Bolota did not know',
+    doubts: ['What happens to the tides at full Moon?', 'Why does the Moon always show the same face?'],
+  },
   rulesTitle: 'What the pupil knows is written down',
   rules: [
     { title: 'The notebook is everything it knows', text: 'Each fact is numbered, in your own words, and shows whether you spoke, typed or pasted it.' },
@@ -39,8 +64,19 @@ export const COPY = {
       text: 'The notebook opens at any time: the facts, the guesses with the facts they came from, the doubts and a map.',
     },
   ],
-  notebookAlt:
-    'The open notebook, in Portuguese: 7 facts and 1 guess. Each fact has a number and says whether it was typed or spoken; beside them, the guess shows the facts it came from.',
+  notebook: {
+    label: 'A notebook page, as an example',
+    title: 'Bolota’s notebook',
+    counts: '4 facts · 1 guess',
+    facts: [
+      { text: 'The Moon has no light of its own', how: 'typed' },
+      { text: 'The Moon reflects the light of the Sun', how: 'typed' },
+      { text: 'The Moon goes around the Earth in about 29 days', how: 'spoken' },
+      { text: 'After the full Moon comes the last quarter', how: 'spoken' },
+    ],
+    guess: 'I think the light of the Moon comes from the Sun.',
+    because: 'because of 1 and 2',
+  },
   measured: {
     title: 'What we measured',
     number: '0 of 40',
@@ -53,28 +89,32 @@ export const COPY = {
     {
       title: 'A map of what you taught',
       text: 'Each fact becomes a point. Two facts are joined when they share a term you taught. Open questions sit apart, with no line, so they give no hint of the answer.',
-      alt: 'The notebook’s map: seven numbered facts joined by lines, one guess in purple and two open questions, dashed, with no line. Below, the text of fact 3.',
     },
     {
       title: 'Teach by speaking',
       text: 'Where the browser allows it, you dictate the explanation through the microphone. When your device has a Portuguese voice, the pupil answers aloud, and you can mute it.',
-      alt: 'The lesson with the microphone on: the message field says it is listening and the orange button stops it.',
     },
     {
       title: 'It starts blank',
       text: 'The first time, you get a blank notebook with no face. When it gets a name and a colour, it opens its eyes.',
-      alt: 'Pupilo’s first screen, in Portuguese: a grey notebook with no face, under the title “This is a blank notebook”.',
     },
   ],
+  map: 'A knowledge map, as an example: five numbered facts joined by lines, one guess joined to the two facts it came from, and two open questions with no line.',
+  listening: 'Listening…',
+  speaking: 'The message field while the microphone listens, as an example.',
+  blank: 'A grey notebook with no face.',
   who: {
     title: 'For people who study',
     lead: 'Pupilo was designed for Brazilian students, from school to university. It works for any topic you can explain: it suggests topics in Languages, Mathematics, Natural Sciences and Humanities, and you can write your own.',
     belief: 'We believe the best proof that you understood a topic is being able to teach it.',
-    teaching: 'Illustration: a teenage girl with curly hair, sitting on the floor, explains something with her hands to a pupil with a purple cover.',
-    people: [
-      'Illustration: a boy speaks close to his phone, as if dictating an explanation.',
-      'Illustration: two students share a laptop; she points at the screen and he follows.',
-      'Illustration: a university student with braids, in a wheelchair, with a laptop on her lap, raises a finger as she gets an idea.',
+    shelf: 'Each pupil is a notebook: one colour, one topic. The tabs on the side show what is already inside.',
+    pupils: [
+      { color: 'orange', name: 'Bolota', topic: 'Phases of the Moon' },
+      { color: 'blue', name: 'Tatu', topic: 'Compound interest' },
+      { color: 'pink', name: 'Pipoca', topic: 'The Vargas Era' },
+      { color: 'cyan', name: 'Faísca', topic: 'Photosynthesis' },
+      { color: 'purple', name: 'Jabuti', topic: 'Newton’s laws' },
+      { color: 'yellow', name: 'Lume', topic: 'Figures of speech' },
     ],
   },
   launch: {
