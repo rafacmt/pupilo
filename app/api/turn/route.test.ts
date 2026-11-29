@@ -54,3 +54,11 @@ it('ends the stream with the fixed message when the turn fails', async () => {
 })
 
 it('still rejects invalid input before streaming', async () => expect((await POST(post({ topic: 'x' }))).status).toBe(400))
+
+it('passes whether an exam doubt is open to the turn, off unless the room says so', async () => {
+  taught.mockResolvedValue(turn)
+  await lines(await POST(post(body)))
+  expect(taught.mock.calls[0].at(-1)).toBe(false)
+  await lines(await POST(post({ ...body, doubt: true })))
+  expect(taught.mock.calls[1].at(-1)).toBe(true)
+})

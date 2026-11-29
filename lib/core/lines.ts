@@ -65,6 +65,9 @@ export const wrongGuess = (from: number[]) =>
     .join(', ')
     .replace(/, (?=[^,]*$)/, ' e ')}. ${from.length === 2 ? 'Qual dos dois' : 'Qual deles'} eu entendi errado?`
 
+/** The pupil's reply to a fact taught while an exam doubt is open: it notes and offers to try the question again. */
+export const RETRY = 'Anotei. Posso tentar responder de novo?'
+
 /** Replies when the user taught nothing new: confirmed, commented, laughed or praised. */
 export const CHAT = {
   confirmed: ['Oba! Então fica assim no caderno.', 'Boa. Deixo anotado desse jeito.', 'Tá bom, não mexo nisso.', 'Fechado. O que vem depois?'],

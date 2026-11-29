@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { KEPT_GUESS, wrongGuess } from './lines'
+import { KEPT_GUESS, RETRY, wrongGuess } from './lines'
 import { note } from './note'
 import { answer, explain, respond } from './reply'
 import { teach, verdict } from './turn'
@@ -95,5 +95,20 @@ describe('teach', () => {
     const turn = await teach('Juros', facts, 'Não.', '', 1, 'curious', { text: 'ela tem 1.100 reais', from: [1, 2] })
     expect(turn.lines).toEqual([{ text: 'Ih, então não é isso. Eu juntei o 1 e o 2. Qual dos dois eu entendi errado?', fact: null }])
     expect(wrongGuess([1, 2, 5])).toBe('Ih, então não é isso. Eu juntei o 1, o 2 e o 5. Qual deles eu entendi errado?')
+  })
+
+  it('while an exam doubt is open, notes a new fact and offers to try again, with no move and no reply call', async () => {
+    noted.mockResolvedValue({ ...unchanged('lesson'), notebook: [...facts, { n: 3, text: 'Juros são o preço do dinheiro.' }], added: [3] })
+    const turn = await teach('Juros', facts, 'Juros são o preço do dinheiro.', '', 1, 'curious', null, ['O que são juros?'], true)
+    expect(turn.lines).toEqual([{ text: RETRY, fact: null }])
+    expect(turn.added).toEqual([3])
+    expect(responded).not.toHaveBeenCalled()
+  })
+
+  it('without an open doubt, the same fact gets the usual move', async () => {
+    noted.mockResolvedValue({ ...unchanged('lesson'), notebook: [...facts, { n: 3, text: 'Juros são o preço do dinheiro.' }], added: [3] })
+    responded.mockResolvedValue([{ text: 'Por quê?', fact: null }])
+    await teach('Juros', facts, 'Juros são o preço do dinheiro.', '', 1, 'curious', null, ['O que são juros?'])
+    expect(responded).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.any(String), 'Juros são o preço do dinheiro.', '', 1)
   })
 })
