@@ -8,7 +8,7 @@ import type { Fact } from '../../lib/core/notebook'
 import { firstLesson, notedLine } from '../../lib/firstRun'
 import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
-import { AREAS, COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, suggestedTopics } from '../../lib/pupils'
+import { AREAS, type Area, COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, suggestedTopics, TOPICS } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
@@ -18,15 +18,23 @@ import create from '../shelf/CreatePupil.module.css'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './FirstRun.module.css'
 
-const STEPS = ['welcome', 'areas', 'teach', 'speech', 'name', 'topic', 'fact', 'noted', 'next'] as const
+const STEPS = ['welcome', 'name', 'topic', 'fact', 'noted', 'next'] as const
 type Step = (typeof STEPS)[number]
-const ABOUT: Step[] = ['areas', 'teach', 'speech']
+
+const SHORT: Record<Area, string> = { languages: 'Linguagens', math: 'Matemática', nature: 'Natureza', humanities: 'Humanas' }
+
+/** Which exam a topic gets. A topic has the hand-written one in its first round by the rule the answer-key route uses. */
+const examLine = (topic: string) =>
+  TOPICS.some((t) => t.toLowerCase() === topic.toLowerCase().replace(/[?.!\s]+$/, ''))
+    ? 'Prova fixa na 1ª rodada: as mesmas 6 perguntas para todo mundo, escritas pela equipe do Pupilo. Da 2ª rodada em diante, as perguntas são escritas pelo modelo.'
+    : 'A prova deste assunto é escrita pelo modelo na hora. Ela muda de uma pessoa para outra.'
+
+const MIC = 'M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3'
 
 /**
- * The first run, shown in place of the empty shelf: a welcome; three steps about the user (study areas, teaching by
- * speaking or writing where the browser can listen, the pupil's voice and the text size), kept as preferences; the
- * pupil's name and colour, its topic, the first fact taught, the notebook with that fact, and what the examiners
- * will do. The pupil is created at the end.
+ * The first run, shown in place of the empty shelf: a welcome that says what the user will do, the pupil's name and
+ * colour, its topic (with the study areas as filters), the first fact taught, the notebook with that fact, and what
+ * the examiners will do. Three screens come before the fact. The pupil is created at the end.
  */
 export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
   const root = useRef<HTMLFormElement>(null)
@@ -54,11 +62,8 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     setSpoken(true)
   })
 
-  const order = STEPS.filter((s) => s !== 'teach' || voice.canListen)
-  const at = order.indexOf(step)
-  const about = ABOUT.includes(step)
+  const at = STEPS.indexOf(step)
   const topics = suggestedTopics(preferences.areas)
-  const speaking = preferences.teach === 'speaking' && voice.canListen
 
   useEffect(() => setCover(awake ? coverColor(color) : getComputedStyle(document.documentElement).getPropertyValue('--pupil-blank').trim()), [awake, color])
 
@@ -73,7 +78,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
   }, [step])
   // biome-ignore lint/correctness/useExhaustiveDependencies: each new step puts the cursor in its field, or on its button
   useEffect(() => {
-    root.current?.querySelector<HTMLElement>('[data-waiting], [data-about] [data-option], input:not([data-option]), textarea, button[type=submit]')?.focus()
+    root.current?.querySelector<HTMLElement>('[data-waiting], input, textarea, button[type=submit]')?.focus()
   }, [step, noting])
 
   const facts = taught?.facts ?? []
@@ -131,41 +136,42 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     if (step === 'topic' && !subject) return
     if (step === 'fact') return void teach()
     if (step === 'name') pupil.current?.play(['question.asked'])
-    if (step !== 'next') return go(order[at + 1])
+    if (step !== 'next') return go(STEPS[at + 1])
+    if (!taught) return
     const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
-    start(taught ? { ...firstLesson(fresh, taught.message, taught.facts, taught.how), ...(taught.reexplained && { ownWords: 1 }) } : fresh)
+    start({ ...firstLesson(fresh, taught.message, taught.facts, taught.how), ...(taught.reexplained && { ownWords: 1 }) })
   }
 
   const ready = step === 'name' ? pupilName : step === 'topic' ? subject : step === 'fact' ? draft.trim() && !noting : true
-  const action = step === 'welcome' ? 'Começar' : step === 'fact' ? (noting ? 'Anotando…' : 'Ensinar') : step === 'next' ? 'Continuar a aula' : 'Continuar'
+  const teachLabel = noting ? 'Anotando…' : failed ? 'Tentar de novo' : 'Ensinar'
+  const action = { welcome: 'Começar', fact: teachLabel, next: 'Continuar a aula' }[step as string] ?? 'Continuar'
 
   return (
     <form
       ref={root}
       className={styles.run}
       data-step={step}
-      data-about={about || undefined}
       data-pupil={awake ? color : undefined}
       onSubmit={submit}
       aria-labelledby={step === 'name' || step === 'topic' || (step === 'fact' && !noting) ? 'run-bubble' : 'run-title'}
     >
       {step !== 'welcome' && (
         <div className={styles.top}>
-          <button type="button" className={`round ${styles.back}`} aria-label="Voltar" disabled={noting} onClick={() => go(order[at - 1])}>
+          <button type="button" className={`round ${styles.back}`} aria-label="Voltar" disabled={noting} onClick={() => go(STEPS[at - 1])}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 6l-6 6 6 6" />
             </svg>
           </button>
           <div
             className={styles.progress}
-            style={{ gridTemplateColumns: `repeat(${order.length - 1}, 1fr)` }}
+            style={{ gridTemplateColumns: `repeat(${STEPS.length - 1}, 1fr)` }}
             role="progressbar"
             aria-valuemin={1}
-            aria-valuemax={order.length - 1}
+            aria-valuemax={STEPS.length - 1}
             aria-valuenow={at}
-            aria-label={`Passo ${at} de ${order.length - 1}`}
+            aria-label={`Passo ${at} de ${STEPS.length - 1}`}
           >
-            {order.slice(1).map((s, i) => (
+            {STEPS.slice(1).map((s, i) => (
               <i key={s} data-done={i < at || undefined} />
             ))}
           </div>
@@ -193,100 +199,9 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
         {step === 'welcome' && (
           <div className={styles.copy}>
             <h1 id="run-title">Este é um caderno em branco.</h1>
-            <p className="muted">Quando você cria um pupilo, o caderno abre os olhos. Tudo o que ele souber, vai ter aprendido com você.</p>
-          </div>
-        )}
-
-        {step === 'areas' && (
-          <fieldset className={styles.question} data-about>
-            <legend id="run-title">O que você quer estudar?</legend>
-            <p className="muted small">Os assuntos sugeridos ao criar um pupilo vêm das áreas escolhidas. Pode ser mais de uma, ou nenhuma.</p>
-            <div className={styles.options}>
-              {AREAS.map((a) => (
-                <button
-                  key={a.value}
-                  type="button"
-                  data-option
-                  aria-pressed={preferences.areas.includes(a.value)}
-                  onClick={() =>
-                    set({ areas: preferences.areas.includes(a.value) ? preferences.areas.filter((x) => x !== a.value) : [...preferences.areas, a.value] })
-                  }
-                >
-                  {a.label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        )}
-
-        {step === 'teach' && (
-          <fieldset className={styles.question} data-about>
-            <legend id="run-title">Como você prefere ensinar?</legend>
-            <p className="muted small">Com Falando, o microfone é o botão principal quando você ensina. O campo de texto continua lá.</p>
-            <div className={styles.options}>
-              {(
-                [
-                  ['speaking', 'Falando'],
-                  ['writing', 'Escrevendo'],
-                ] as const
-              ).map(([value, label]) => (
-                <button key={value} type="button" data-option aria-pressed={preferences.teach === value} onClick={() => set({ teach: value })}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-        )}
-
-        {step === 'speech' && (
-          <div className={styles.fields} data-about>
-            <h1 id="run-title" className={styles.title}>
-              Como o pupilo fala com você?
-            </h1>
-            <fieldset className={styles.question}>
-              <legend>Voz do pupilo</legend>
-              {voice.canSpeak ? (
-                <>
-                  <p className="muted small">Lê em voz alta o que o pupilo diz na aula, com uma voz instalada neste aparelho.</p>
-                  <div className={styles.options}>
-                    {(
-                      [
-                        [false, 'Voz ligada'],
-                        [true, 'Só texto'],
-                      ] as const
-                    ).map(([muted, label]) => (
-                      <button
-                        key={label}
-                        type="button"
-                        data-option
-                        aria-pressed={voice.muted === muted}
-                        onClick={() => voice.muted !== muted && voice.toggleMute()}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <p className="muted small">Este navegador não tem uma voz em português do Brasil neste aparelho, então o pupilo não fala.</p>
-              )}
-            </fieldset>
-            <fieldset className={styles.question}>
-              <legend>Tamanho do texto</legend>
-              <p className="muted small">Maior aumenta o texto de todas as telas neste navegador.</p>
-              <div className={styles.options}>
-                {(
-                  [
-                    ['normal', 'Texto normal'],
-                    ['larger', 'Texto maior'],
-                  ] as const
-                ).map(([value, label]) => (
-                  <button key={value} type="button" data-option aria-pressed={preferences.text === value} onClick={() => set({ text: value })}>
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            <p>Você ensina um assunto com as suas palavras. O pupilo anota e só sabe o que você explicou.</p>
+            <p>Depois, três especialistas fazem 6 perguntas a ele. O que ele não souber volta para você.</p>
+            <p className="muted">Ele não corrige você: se você ensinar algo errado, ele anota do mesmo jeito.</p>
           </div>
         )}
 
@@ -322,10 +237,27 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
           <div className={styles.fields}>
             <div className={create.field}>
               <label htmlFor="topic">Assunto</label>
+              <fieldset className={styles.areas}>
+                <legend className={styles.hidden}>Áreas dos assuntos sugeridos</legend>
+                {AREAS.map((a) => (
+                  <button
+                    key={a.value}
+                    type="button"
+                    aria-label={a.label}
+                    aria-pressed={preferences.areas.includes(a.value)}
+                    onClick={() =>
+                      set({ areas: preferences.areas.includes(a.value) ? preferences.areas.filter((x) => x !== a.value) : [...preferences.areas, a.value] })
+                    }
+                  >
+                    {SHORT[a.value]}
+                  </button>
+                ))}
+              </fieldset>
               <div className={styles.options}>
                 {topics.map((t) => (
-                  <button key={t} type="button" data-option aria-pressed={topic === t} onClick={() => setTopic(t)}>
+                  <button key={t} type="button" aria-pressed={topic === t} onClick={() => setTopic(t)}>
                     {t}
+                    {topic === t && <span className="muted small">{examLine(t)}</span>}
                   </button>
                 ))}
               </div>
@@ -337,7 +269,11 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
                 autoComplete="off"
                 placeholder="Um assunto que você estuda"
               />
-              <p className="muted small">Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.</p>
+              <p className="muted small" aria-live="polite">
+                {subject && !topics.includes(topic)
+                  ? examLine(subject)
+                  : 'Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.'}
+              </p>
             </div>
             {subject && (
               <fieldset className={create.field}>
@@ -346,13 +282,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
                 </legend>
                 <div className={styles.options}>
                   {KNOWN.map((k) => (
-                    <button
-                      key={k.value}
-                      type="button"
-                      data-option
-                      aria-pressed={known === k.value}
-                      onClick={() => setKnown(known === k.value ? null : k.value)}
-                    >
+                    <button key={k.value} type="button" aria-pressed={known === k.value} onClick={() => setKnown(known === k.value ? null : k.value)}>
                       {k.label}
                     </button>
                   ))}
@@ -364,27 +294,6 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
         {step === 'fact' && !noting && (
           <div className={styles.fields}>
-            {speaking && (
-              <button
-                type="button"
-                className={`round ${styles.speak}`}
-                data-listening={voice.listening || undefined}
-                onClick={() => {
-                  before.current = draft.trim()
-                  voice.listen()
-                }}
-                aria-pressed={voice.listening}
-                aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  {voice.listening ? (
-                    <rect x="7" y="7" width="10" height="10" rx="2" />
-                  ) : (
-                    <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
-                  )}
-                </svg>
-              </button>
-            )}
             <div className={styles.say}>
               <textarea
                 value={draft}
@@ -407,38 +316,31 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
                 aria-label={`O que ${pupilName} vai aprender primeiro`}
                 aria-describedby="say-hint"
               />
-              {voice.canListen && !speaking && (
-                <button
-                  type="button"
-                  className={`round ${styles.mic}`}
-                  data-listening={voice.listening || undefined}
-                  onClick={() => {
-                    before.current = draft.trim()
-                    voice.listen()
-                  }}
-                  aria-pressed={voice.listening}
-                  aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    {voice.listening ? (
-                      <rect x="7" y="7" width="10" height="10" rx="2" />
-                    ) : (
-                      <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
-                    )}
-                  </svg>
-                </button>
-              )}
             </div>
             <p id="say-hint" className="muted small">
               Com as suas palavras. Uma frase basta.
             </p>
+            {voice.canListen && (
+              <button
+                type="button"
+                className={`quiet ${styles.speak}`}
+                data-listening={voice.listening || undefined}
+                onClick={() => {
+                  before.current = draft.trim()
+                  voice.listen()
+                }}
+                aria-pressed={voice.listening}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {voice.listening ? <rect x="7" y="7" width="10" height="10" rx="2" /> : <path d={MIC} />}
+                </svg>
+                {voice.listening ? 'Parar de ouvir' : 'Toque e fale'}
+              </button>
+            )}
             {failed && (
-              <div className={styles.failed} role="alert">
-                <p>Não deu para anotar agora. Tente de novo ou comece do zero.</p>
-                <button type="button" className="quiet" onClick={() => go('next')}>
-                  Começar do zero
-                </button>
-              </div>
+              <p className={styles.failed} role="alert">
+                Não deu para anotar agora. O seu texto continua aqui.
+              </p>
             )}
           </div>
         )}

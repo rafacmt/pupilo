@@ -62,16 +62,15 @@
   height: 200px;
 }
 
-.run[data-step="welcome"] .scene,
-.run[data-about] .scene {
+.run[data-step="welcome"] .scene {
   grid-template-columns: minmax(0, 1fr);
 }
 
 .run[data-step="welcome"] .view {
-  height: min(320px, 40dvh);
+  height: min(240px, 30dvh);
 }
 
-.run[data-about] .view {
+.run[data-step="topic"] .view {
   height: 140px;
 }
 
@@ -92,6 +91,10 @@
   display: grid;
   gap: var(--space-3);
   text-align: center;
+}
+
+.run[data-step="welcome"] .copy {
+  text-align: start;
 }
 
 .copy h1 {
@@ -119,32 +122,36 @@
   gap: var(--space-2);
 }
 
-.question {
-  display: grid;
+.areas {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
-  margin: 0;
+  margin: 0 0 var(--space-2);
   padding: 0;
   border: 0;
 }
 
-.question legend {
-  padding: 0;
-  margin-bottom: var(--space-1);
-  font-weight: var(--weight-semibold);
+.areas button {
+  min-height: var(--control);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
 }
 
-.question .options {
-  margin-top: var(--space-2);
+.areas button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
 }
 
-.title,
-.question legend[id] {
-  font-size: var(--text-xl);
-  line-height: var(--leading-tight);
-}
-
-.title {
-  font-weight: var(--weight-semibold);
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .options button {
@@ -156,6 +163,12 @@
   text-align: left;
 }
 
+.options button span {
+  display: block;
+  margin-top: var(--space-1);
+  font-weight: var(--weight-regular);
+}
+
 .options button[aria-pressed="true"] {
   border-color: var(--pupil);
   background: var(--pupil-tint);
@@ -163,56 +176,51 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .options button:hover:not([aria-pressed="true"]) {
+  .options button:hover:not([aria-pressed="true"]),
+  .areas button:hover:not([aria-pressed="true"]) {
     background: var(--subtle);
   }
-}
-
-.say {
-  position: relative;
 }
 
 .say textarea {
   display: block;
   width: 100%;
   min-height: calc(3 * var(--space-6));
-  padding: var(--space-3) calc(var(--control) + var(--space-4)) var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
   resize: vertical;
 }
 
-/* With "Falando" the microphone leads the step: large, centred above the field. */
+/* Where the browser can listen, speaking is offered beside writing, with its own label. */
 .speak {
-  justify-self: center;
-  width: calc(var(--control) + var(--space-5));
-  height: calc(var(--control) + var(--space-5));
-  background: var(--primary);
-  color: var(--on-primary);
-  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.speak svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .speak[data-listening] {
-  box-shadow: 0 0 0 6px var(--pupil-tint);
-}
-
-.mic {
-  position: absolute;
-  right: var(--space-2);
-  bottom: var(--space-2);
-}
-
-.mic[data-listening] {
   background: var(--primary);
   color: var(--on-primary);
-  box-shadow: none;
+}
+
+.speak[data-listening] svg {
+  fill: currentColor;
 }
 
 .failed {
-  display: grid;
-  gap: var(--space-3);
-  justify-items: start;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--danger-soft);
@@ -321,6 +329,10 @@
   align-items: center;
   min-height: var(--control);
   color: var(--muted);
+}
+
+.options button:has(span) {
+  padding-block: var(--space-3);
 }
 
 @media (min-width: 720px) {
