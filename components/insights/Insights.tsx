@@ -10,7 +10,8 @@ import { usePreferences, usePupils } from '../../lib/storage'
 import { AchievementsPanel } from '../achievements/AchievementsPanel'
 import type { Tier } from '../achievements/seal'
 import { TeacherTitle } from '../achievements/TeacherTitle'
-import { PageShell } from '../onboarding/PageShell'
+import { Icon } from '../icons'
+import { Card, Empty } from '../shell/Card'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './Insights.module.css'
 import { type Insights as Summary, summarise } from './summary'
@@ -37,11 +38,8 @@ function You({ summary, earned, total }: { summary: Summary; earned: number; tot
   const inStrip = days.weeks.flat().filter((d) => d.taught)
 
   return (
-    <section className={styles.you} aria-labelledby="you-title">
-      <div className={styles.youHead}>
-        <h2 id="you-title">Você como professor</h2>
-        <p className="muted small">Contado a partir do que está guardado neste navegador, somando todos os seus pupilos.</p>
-      </div>
+    <>
+      <p className="muted small">Contado a partir do que está guardado neste navegador, somando todos os seus pupilos.</p>
 
       <TeacherTitle
         title={`Você é ${title.name}`}
@@ -49,137 +47,140 @@ function You({ summary, earned, total }: { summary: Summary; earned: number; tot
         progress={next ? { value: earned, next: next.from, label: `${earned} de ${next.from} conquistas para ${next.name}` } : undefined}
       />
 
-      <div className={styles.feature}>
-        <h3>Perguntas que viraram fato</h3>
-        {teaching.asked ? (
-          <>
-            <p className={styles.big}>
-              <b>{teaching.answered}</b> de {teaching.asked}
-            </p>
-            <span className={styles.bar} style={{ '--score': teaching.answered / teaching.asked } as CSSProperties} />
-          </>
-        ) : (
-          <p className={styles.big}>Ainda nenhuma</p>
-        )}
-        <p className="muted small">Quantas vezes, depois de o pupilo perguntar “por quê” ou “como”, a sua resposta entrou no caderno como um fato novo.</p>
-      </div>
+      <div className={styles.two}>
+        <Card
+          title="Perguntas que viraram fato"
+          line="Quantas vezes, depois de o pupilo perguntar “por quê” ou “como”, a sua resposta entrou no caderno como um fato novo."
+        >
+          {teaching.asked ? (
+            <>
+              <p className={styles.big}>
+                <b>{teaching.answered}</b> de {teaching.asked}
+              </p>
+              <span className={styles.bar} style={{ '--score': teaching.answered / teaching.asked } as CSSProperties} />
+            </>
+          ) : (
+            <p className={styles.big}>Ainda nenhuma</p>
+          )}
+        </Card>
 
-      <dl className={styles.totals}>
-        {tiles.map(([value, one, many, line]) => (
-          <div key={many}>
-            <dt>
-              {value === 1 ? one : many}
-              <span>{line}</span>
-            </dt>
-            <dd>{value}</dd>
+        <Card title="Dias com aula" line="Dias em que você ensinou pelo menos um fato novo a algum pupilo.">
+          <p className={styles.big}>
+            <b>{days.taught}</b> {days.taught === 1 ? 'dia' : 'dias'}
+          </p>
+          <div className={styles.strip} aria-hidden="true">
+            {WEEKDAYS.map((w, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: two weekdays share a letter, and the order never changes
+              <span key={i} className={styles.weekday}>
+                {w}
+              </span>
+            ))}
+            {days.weeks.flat().map((d) => (
+              <i key={d.day} data-taught={d.taught || undefined} data-later={d.later || undefined} />
+            ))}
           </div>
-        ))}
-      </dl>
-
-      <div className={styles.block}>
-        <h3>Como os fatos chegaram ao caderno</h3>
-        <p className="muted small">Cada fato ensinado, pelo jeito como você o deu.</p>
-        <ul className={styles.how}>
-          {ORIGINS.map((how) => (
-            <li key={how}>
-              <OriginMark how={how} label />
-              <span className={styles.bar} style={{ '--score': teaching.facts ? teaching.how[how] / teaching.facts : 0 } as CSSProperties} />
-              <b>{teaching.how[how]}</b>
-            </li>
-          ))}
-        </ul>
+          <p className="muted small">Últimas quatro semanas.</p>
+          <ul className={styles.hidden}>
+            {inStrip.length ? inStrip.map((d) => <li key={d.day}>Aula em {dayName(d.day)}</li>) : <li>Nenhum dia com aula nas últimas quatro semanas.</li>}
+          </ul>
+          {days.undated && <p className="muted small">Pupilos criados antes desta versão não guardaram os dias de aula, por isso não entram nesta conta.</p>}
+        </Card>
       </div>
 
-      {areas && (
-        <div className={styles.block}>
-          <h3>Por área</h3>
-          <p className="muted small">Pelos assuntos sugeridos de cada área. Um assunto que você escreveu conta em Outros assuntos.</p>
-          <table className={styles.areas}>
-            <thead>
-              <tr>
-                <th scope="col">Área</th>
-                <th scope="col">Fatos</th>
-                <th scope="col">Provas</th>
-              </tr>
-            </thead>
-            <tbody>
-              {areas.map((row) => (
-                <tr key={row.area ?? 'other'}>
-                  <th scope="row">{AREAS.find((a) => a.value === row.area)?.label ?? 'Outros assuntos'}</th>
-                  <td>{row.facts}</td>
-                  <td>{row.exams}</td>
+      <Card title="Em números">
+        <dl className={styles.totals}>
+          {tiles.map(([value, one, many, line]) => (
+            <div key={many}>
+              <dt>
+                {value === 1 ? one : many}
+                <span>{line}</span>
+              </dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+
+      <div className={styles.two}>
+        <Card title="Como os fatos chegaram ao caderno" line="Cada fato ensinado, pelo jeito como você o deu.">
+          <ul className={styles.how}>
+            {ORIGINS.map((how) => (
+              <li key={how}>
+                <OriginMark how={how} label />
+                <span className={styles.bar} style={{ '--score': teaching.facts ? teaching.how[how] / teaching.facts : 0 } as CSSProperties} />
+                <b>{teaching.how[how]}</b>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        {areas && (
+          <Card title="Por área" line="Pelos assuntos sugeridos de cada área. Um assunto que você escreveu conta em Outros assuntos.">
+            <table className={styles.areas}>
+              <thead>
+                <tr>
+                  <th scope="col">Área</th>
+                  <th scope="col">Fatos</th>
+                  <th scope="col">Provas</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <div className={styles.block}>
-        <h3>Dias com aula</h3>
-        <p className={styles.big}>
-          <b>{days.taught}</b> {days.taught === 1 ? 'dia' : 'dias'}
-        </p>
-        <p className="muted small">Dias em que você ensinou pelo menos um fato novo a algum pupilo.</p>
-        <div className={styles.strip} aria-hidden="true">
-          {WEEKDAYS.map((w, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: two weekdays share a letter, and the order never changes
-            <span key={i} className={styles.weekday}>
-              {w}
-            </span>
-          ))}
-          {days.weeks.flat().map((d) => (
-            <i key={d.day} data-taught={d.taught || undefined} data-later={d.later || undefined} />
-          ))}
-        </div>
-        <p className="muted small">Últimas quatro semanas.</p>
-        <ul className={styles.hidden}>
-          {inStrip.length ? inStrip.map((d) => <li key={d.day}>Aula em {dayName(d.day)}</li>) : <li>Nenhum dia com aula nas últimas quatro semanas.</li>}
-        </ul>
-        {days.undated && <p className="muted small">Pupilos criados antes desta versão não guardaram os dias de aula, por isso não entram nesta conta.</p>}
+              </thead>
+              <tbody>
+                {areas.map((row) => (
+                  <tr key={row.area ?? 'other'}>
+                    <th scope="row">{AREAS.find((a) => a.value === row.area)?.label ?? 'Outros assuntos'}</th>
+                    <td>{row.facts}</td>
+                    <td>{row.exams}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Card>
+        )}
       </div>
-    </section>
+    </>
   )
 }
 
-/** "Meu conhecimento": what the records in this browser say about what the user taught and what is still open. */
-export function Insights() {
+const NONE = (
+  <Empty
+    icon={<Icon name="progress" />}
+    title="Ainda não há nada para mostrar"
+    text="Crie um pupilo e ensine um assunto. O que você ensinou aparece aqui."
+    action={
+      <Link className="primary" href="/">
+        Criar um pupilo
+      </Link>
+    }
+  />
+)
+
+/** "Visão geral" of Progresso: the user as a teacher, from what the records in this browser say. */
+export function Overview() {
   const [pupils] = usePupils()
   const [preferences] = usePreferences()
   if (!pupils) return null
-  const summary = summarise(pupils, preferences.areas)
+  if (!pupils.length) return NONE
   const achievements = progressOf(pupils)
+  return <You summary={summarise(pupils, preferences.areas)} earned={achievements.filter((a) => a.tier > 0).length} total={achievements.length} />
+}
 
-  if (pupils.length === 0)
-    return (
-      <PageShell title="Meu conhecimento">
-        <div className={styles.empty}>
-          <h2>Ainda não há nada para mostrar</h2>
-          <p className="muted">Crie um pupilo, ensine um assunto e faça uma prova. O que você ensinou e o que ficou em aberto aparece aqui.</p>
-          <Link className="primary" href="/">
-            Criar pupilo
-          </Link>
-        </div>
-      </PageShell>
-    )
-
+/** "Conquistas" of Progresso: every achievement as a badge, with what is left for the next tier. */
+export function Achievements() {
+  const [pupils] = usePupils()
+  if (!pupils) return null
+  const achievements = progressOf(pupils)
   return (
-    <PageShell title="Meu conhecimento">
-      <You summary={summary} earned={achievements.filter((a) => a.tier > 0).length} total={achievements.length} />
-      <div id="conquistas">
-        <AchievementsPanel
-          heading="Conquistas"
-          count={`${achievements.filter((a) => a.tier > 0).length} de ${achievements.length} conquistas`}
-          badges={achievements.map((a) => ({
-            id: a.id,
-            label: titleOf(a),
-            description: a.ask ?? a.description,
-            tier: a.tier as Tier,
-            progress: a.next !== null && a.next > 1 ? { value: Math.min(a.value, a.next), next: a.next } : undefined,
-          }))}
-          empty={{ title: 'Nenhuma conquista ainda', text: 'A primeira chega quando você ensinar o primeiro fato a um pupilo.' }}
-        />
-      </div>
-    </PageShell>
+    <AchievementsPanel
+      heading="Conquistas"
+      count={`${achievements.filter((a) => a.tier > 0).length} de ${achievements.length} conquistas`}
+      badges={achievements.map((a) => ({
+        id: a.id,
+        label: titleOf(a),
+        description: a.ask ?? a.description,
+        tier: a.tier as Tier,
+        progress: a.next !== null && a.next > 1 ? { value: Math.min(a.value, a.next), next: a.next } : undefined,
+      }))}
+      empty={{ title: 'Nenhuma conquista ainda', text: 'A primeira chega quando você ensinar o primeiro fato a um pupilo.' }}
+    />
   )
 }

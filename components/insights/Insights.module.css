@@ -1,30 +1,14 @@
-.you {
+.two {
+  min-width: 0;
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-4);
 }
 
-.youHead {
-  display: grid;
-  gap: var(--space-1);
-}
-
-.feature,
-.block {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.feature {
-  padding: var(--space-5);
-  border-radius: var(--radius-lg);
-  background: var(--subtle);
-}
-
-.feature h3,
-.block h3 {
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
+@container (min-width: 840px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
 }
 
 .big {
@@ -166,14 +150,6 @@
   height: var(--space-2);
   border-radius: var(--radius-full);
   background: linear-gradient(to right, var(--primary) calc(var(--score) * 100%), var(--subtle) 0);
-}
-
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  padding-block: var(--space-7);
-  text-align: center;
 }
 
 @media (max-width: 560px) {

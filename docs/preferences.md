@@ -37,7 +37,7 @@ The four areas are those the BNCC uses for Ensino Médio. "Ciências Humanas" is
 
 ## What "Você como professor" shows
 
-The top of "Meu conhecimento" counts what the user did across every pupil:
+"Visão geral", in Progresso, counts what the user did across every pupil:
 
 - how many of the pupils' "por quê" and "como" questions the user answered with a new fact;
 - facts taught, topics, exams taken, open doubts, facts corrected, and exam questions a pupil missed and later answered right;

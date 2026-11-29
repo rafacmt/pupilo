@@ -11,7 +11,7 @@ import styles from './AppShell.module.css'
 type Section = { href: string; label: string; icon: keyof typeof ICONS }
 
 const SHELF: Section = { href: '/', label: 'Prateleira', icon: 'shelf' }
-const PROGRESS: Section = { href: '/me', label: 'Progresso', icon: 'progress' }
+const PROGRESS: Section = { href: '/progress', label: 'Progresso', icon: 'progress' }
 const SETTINGS: Section = { href: '/settings', label: 'Ajustes', icon: 'settings' }
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)

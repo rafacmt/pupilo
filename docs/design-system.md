@@ -251,12 +251,12 @@ Checked headless at 375px and 1100px with the route faked, and with the real rou
 
 The components are in `components/achievements/`: `SealMark`, `Badge`, `AchievementsPanel`, `AchievementMoment`, and the seal drawing in `seal.ts`.
 
-- **Cover.** `pressSeals` presses up to `COVER_SEALS` (3) seals into the cover's bump map, in one centred row under the face. They are the pupil's highest tiers first, then in list order, since the record keeps no date per achievement. They take the cover colour, in the room's live pupil and in every still (shelf, notebook, "Meu conhecimento"). The back cover has its own map with only the grain and the groove, so the seals do not show there mirrored.
+- **Cover.** `pressSeals` presses up to `COVER_SEALS` (3) seals into the cover's bump map, in one centred row under the face. They are the pupil's highest tiers first, then in list order, since the record keeps no date per achievement. They take the cover colour, in the room's live pupil and in every still (shelf, notebook, a pupil's header). The back cover has its own map with only the grain and the groove, so the seals do not show there mirrored.
 - **Moment.** `AchievementMoment` fills the room's pupil area (the hero is positioned for it) and takes no clicks. It shows one earned achievement at a time, once, after the pupil's reply has finished and never while an exam or its verdict is on screen.
-- **Panel.** `AchievementsPanel` opens "Meu conhecimento" after "Você como professor", at `#conquistas`, with every achievement as a `Badge`. A badge being worked towards shows the next tier's text and "N de M".
-- **Room.** The line under the pupil's name is one line: "Aprendendo {topic} · {level}", the level linking to the panel, and "· Diploma" at the top level. The topic truncates first.
-- **Level.** `LevelMark` shows a pupil's level, a ring of four parts: before its name on the shelf, on the name's line (the level's name hidden for screen readers), with its name in the room, and beside the name in each pupil block on "Meu conhecimento". That block also has a row of the pupil's earned seals as compact `Badge`s, and a link to the diploma at the top level. Levels: Calouro (created), Aprendiz (took an exam), Veterano (at least 4 of 6 in a round), Especialista (6 of 6).
-- **Title.** `TeacherTitle` opens "Você como professor": "Você é {title}", its line, the count of achievements, and a bar towards the next title. It starts at 0, 3, 8 and 14 achievements.
+- **Panel.** `AchievementsPanel` is the whole of `/progress/achievements`, with every achievement as a `Badge`. A badge being worked towards shows the next tier's text and "N de M".
+- **Room.** The line under the pupil's name is one line: "Aprendendo {topic} · {level}", the level linking to `/progress/achievements`, and "· Diploma" at the top level. The topic truncates first.
+- **Level.** `LevelMark` shows a pupil's level, a ring of four parts: before its name on the shelf, on the name's line (the level's name hidden for screen readers), with its name in the room and in a pupil's header, and on `/progress/levels` beside each level, with the pupils at that level. Levels: Calouro (created), Aprendiz (took an exam), Veterano (at least 4 of 6 in a round), Especialista (6 of 6).
+- **Title.** `TeacherTitle` opens `/progress` and the card "Seu título" on `/progress/levels`: "Você é {title}", its line, the count of achievements, and a bar towards the next title. It starts at 0, 3, 8 and 14 achievements.
 - **Blank notebook.** Before it wakes it stands still: no breathing and no lean toward the pointer, so its first movement is the waking.
 - **Mission.** `MissionCard` sits above the room's composer with the pupil's next step and one action, only when no doubt card, invite, source offer, exam or achievement is on screen. It blocks nothing.
 - **Diploma.** `/pupils/[id]/diploma` shows the design system's `Diploma` canvas with an optional name field, "Imprimir" and "Salvar imagem". Printing hides everything but the sheet.
@@ -270,11 +270,10 @@ Every page but the classroom, the first run and `/site` sits inside the app shel
 
 A link to the current URL has `aria-current="page"`, the menu row of its section `"true"`. A skip link, "Pular para o conteúdo", is the first focusable element and goes to `<main id="content">`. Entering another section moves focus to its `h1`; changing tab inside one does not. The shell draws nothing until the records are read, is left out on `/` while there is no pupil, so the first run keeps the whole screen, and is hidden in print.
 
-Each page is a `Page` (`components/shell/`): under 900px a top row with the brand and the page's action, then the header (`h1` at `--text-xl`, one optional muted line, the action at the right end from 900px up), the section's tabs, and the content, in a 720px column (960px on wide pages). Header, tabs and content rise once, 8px and `--duration-base`, 40ms apart, when the section is entered; the section's layout keeps them mounted between its tabs, so the entrance does not replay. The tabs, `Tabs`, are links in one pill: `--surface` with the outline, links `--control` tall, the current one on `--subtle`; under 900px the pill scrolls sideways and the current link is scrolled into view on load. `PageShell` (`components/onboarding/`) is a `Page` with no tabs. Icons come from one set, `components/icons.tsx`, stroke-only on a 24 grid, used by the landing page and the shell. None of these pages calls a model.
+Each page is a `Page` (`components/shell/`): under 900px a top row with the brand and the page's action, then the header (`h1` at `--text-xl`, one optional muted line, the action at the right end from 900px up), the section's tabs, and the content, in a 720px column (960px on wide pages). Header, tabs and content rise once, 8px and `--duration-base`, 40ms apart, when the section is entered; the section's layout keeps them mounted between its tabs, so the entrance does not replay. The tabs, `Tabs`, are links in one pill: `--surface` with the outline, links `--control` tall, the current one on `--subtle`; under 900px the pill scrolls sideways and the current link is scrolled into view on load. Icons come from one set, `components/icons.tsx`, stroke-only on a 24 grid, used by the landing page and the shell. None of these pages calls a model.
 
 | Route | What it is | Built from |
 | --- | --- | --- |
-| `/me` | "Meu conhecimento": what the records in the browser say about what the user taught and what is still open. | `Insights` and the pure function `summarise` (`components/insights/`) |
 | `/settings` | "Preferências": motion, text size and the study areas (checkboxes, any number). Each is a set of round choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
 | `/settings/voice` | "Voz": the pupil's voice and, where the browser can listen, teaching by speaking or writing, in the same form. | `VoiceSettings` (`components/preferences/`) |
 | `/settings/privacy` | "Privacidade e dados": four sections of plain text. | Its `prose` class, in the page's own module |
@@ -295,20 +294,19 @@ A section card, `Card` (`components/shell/`), is `--surface` with the `--border`
 
 The four pages of "Ajustes" are tabs of one section titled "Ajustes". The old `/preferences`, `/privacy` and `/about` redirect to them.
 
-`/me` has two parts: "Você como professor", then the achievements panel.
+"Progresso" is three tabs: "Visão geral" at `/progress`, "Conquistas" at `/progress/achievements` and "Níveis e título" at `/progress/levels`. `/me` redirects to `/progress`. "Visão geral" is the user as a teacher, as section cards:
 
 | Part | What it shows | Notes |
 | --- | --- | --- |
 | "Você como professor" | The user across every pupil, in this order. "Perguntas que viraram fato": how many of the pupil's "por quê" and "como" questions the user answered with a new fact, as "N de M" with a bar, in a `--subtle` card. Six tiles: facts taught, topics, exams taken, open doubts, facts corrected, doubts resolved. How the facts reached the notebook (spoken, typed, pasted) with `OriginMark`, a bar and a count. Facts and exams per study area, as a table, when areas were chosen. Days with a lesson that noted a fact, as a count and a strip of the last four weeks from Monday. | Each item has one muted line saying what it counts. Zero values read as zeros. The strip is `aria-hidden`, and a visually hidden list names the days. Old records with no days are left out of that count, with one line saying so. It opens with `TeacherTitle`, a title by the number of achievements. No streak, goal, points or ranking, and nothing counts days in a row. |
 
-The review card, the next step of each pupil, and each pupil's rounds, questions, rename and delete have moved: the first two to the shelf, the rest to the pupil's own pages.
+The cards are, in order: `TeacherTitle`; "Perguntas que viraram fato" and "Dias com aula", side by side from 840px of content; the six tiles in a card "Em números"; "Como os fatos chegaram ao caderno" and "Por área", side by side. "Níveis e título" lists the four titles with the current one marked (`aria-current="step"`, on `--subtle`), and the four levels, each with the pupils at it as links to their notebook pages, or "Nenhum pupilo aqui.". With no pupil, each tab is an empty state with "Criar um pupilo".
 
 Rules:
 
-- `/me` never shows an answer or an exam criterion. It shows questions and counts.
-- Everything on `/me` is computed by `summarise` from what is already stored: the conversation, the notebook and the open doubts. It needs one field the record does not have yet, `corrected`, and counts it as zero until it exists.
+- No page of Progresso or of a pupil shows an answer or an exam criterion. They show questions and counts.
+- Everything on these pages is computed by `summarise` from what is already stored: the conversation, the notebook and the open doubts. It needs one field the record does not have yet, `corrected`, and counts it as zero until it exists.
 - On the exams page, a question is "Já sabe" when the pupil got it right and never missed it, and "Aprendeu depois" when it missed it once and got it right later. When its last answer was wrong, it is "Respondeu e não foi aceito" if the pupil answered from facts in its notebook, and "Ainda em aberto" if it had nothing to answer with.
-- The page has an empty state for a browser with no pupils: a title, one line and the action.
 - The text of `/settings/privacy` comes from the branding draft, with each statement checked against the code: what the browser stores, what each route receives, what the logs keep, and what goes to the model provider and to the search service.
 
 Checked on the development server with a headless browser, at 1280px and 390px, with invented pupils: no horizontal overflow and no console error on the three routes, the empty state, and the delete confirmation.

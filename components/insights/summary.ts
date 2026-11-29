@@ -108,7 +108,7 @@ function answersOf(pupil: PupilRecord) {
 }
 
 /**
- * Everything the "Meu conhecimento" page shows, computed from the records in the browser and the study areas
+ * Everything the Progresso pages and a pupil's exams page show, computed from the records in the browser and the study areas
  * chosen in it. It reads questions, counts and days only: never an answer key, and never a criterion.
  */
 export function summarise(pupils: PupilRecord[], chosen: Area[] = [], today = localDay()): Insights {
