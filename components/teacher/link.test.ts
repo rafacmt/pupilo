@@ -5,7 +5,7 @@ const sealed = 'a'.repeat(40)
 
 it('carries the sealed exam and the topic in the fragment, and reads them back', () => {
   const link = classLink('https://pupilo.app', sealed, 'Juros compostos')
-  expect(link).toBe(`https://pupilo.app/turma#prova=${sealed}&assunto=Juros%20compostos`)
+  expect(link).toBe(`https://pupilo.app/class#prova=${sealed}&assunto=Juros%20compostos`)
   expect(readClassLink(new URL(link).hash)).toEqual({ sealed, topic: 'Juros compostos' })
 })
 

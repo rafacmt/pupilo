@@ -69,6 +69,7 @@ export function ClassExam() {
           <div className={styles.notes}>
             <p>Todos que abrirem este link fazem a mesma prova na 1ª rodada. Da 2ª rodada em diante, cada pessoa recebe perguntas diferentes.</p>
             <p>As respostas esperadas ficam lacradas. Nem você nem os alunos veem.</p>
+            <p>O link só abre neste endereço do Pupilo, que lacrou a prova.</p>
             <p>As perguntas não aparecem aqui. Para ver, abra o link e faça a prova.</p>
             <p>
               Nada volta para você por este link. O Pupilo não guarda quem abriu nem as notas. Para ver o resultado de um aluno, peça a folha para o professor.

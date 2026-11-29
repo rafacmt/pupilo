@@ -1,5 +1,5 @@
 /** The page a class link opens. Its fragment is never sent to the server when the page loads. */
-export const CLASS_PATH = '/turma'
+export const CLASS_PATH = '/class'
 
 /** A link that carries a sealed exam and its topic in the URL fragment, for every student of a class. */
 export const classLink = (origin: string, sealed: string, topic: string) => `${origin}${CLASS_PATH}#prova=${sealed}&assunto=${encodeURIComponent(topic)}`
