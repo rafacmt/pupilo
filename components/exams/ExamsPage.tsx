@@ -95,6 +95,11 @@ export function ExamsPage({ id }: { id: string }) {
             </li>
           ))}
         </ol>
+        <div>
+          <Link className="quiet" href={`/pupils/${id}/sheet`}>
+            Folha para o professor
+          </Link>
+        </div>
       </Card>
       {(family.length > 1 || canAgain) && (
         <Card
