@@ -1,0 +1,79 @@
+.rounds,
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rounds li {
+  display: grid;
+  grid-template-columns: 5.5em 1fr auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.bar {
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: linear-gradient(to right, var(--primary) calc(var(--score) * 100%), var(--subtle) 0);
+}
+
+.score {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--subtle);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.groups {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.group h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.group h3 span {
+  font-weight: var(--weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.group h3::before {
+  content: "";
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--mark);
+}
+
+.group[data-status="known"] {
+  --mark: var(--success);
+}
+
+.group[data-status="learned"] {
+  --mark: var(--section-facts);
+}
+
+.group[data-status="rejected"] {
+  --mark: var(--danger);
+}
+
+.group[data-status="open"] {
+  --mark: var(--section-doubts);
+}

@@ -56,6 +56,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
           label: pupil.name,
           items: [
             { href: `${base}/notebook`, label: 'Caderno' },
+            { href: `${base}/exams`, label: 'Provas' },
             { href: `${base}/diploma`, label: 'Diploma' },
           ],
         }}

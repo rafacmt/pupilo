@@ -1,0 +1,107 @@
+'use client'
+
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import type { CSSProperties } from 'react'
+import { taught } from '../../lib/core/notebook'
+import { MISSIONS, missionOf } from '../../lib/levels'
+import { usePupils } from '../../lib/storage'
+import { MissionCard } from '../achievements/MissionCard'
+import { Icon } from '../icons'
+import { type QuestionStatus, summarise } from '../insights/summary'
+import { QUESTIONS } from '../room/useExam'
+import { Card, Empty } from '../shell/Card'
+import styles from './ExamsPage.module.css'
+
+const GROUPS: { status: QuestionStatus; title: string }[] = [
+  { status: 'known', title: 'Já sabe' },
+  { status: 'learned', title: 'Aprendeu depois' },
+  { status: 'rejected', title: 'Respondeu e não foi aceito' },
+  { status: 'open', title: 'Ainda em aberto' },
+]
+
+/**
+ * A pupil's exams, from what the record keeps: the score of each round, the open doubts and the examiners'
+ * questions by what happened to them. Questions only: never an answer, an alternative or a criterion.
+ */
+export function ExamsPage({ id }: { id: string }) {
+  const [pupils] = usePupils()
+  const router = useRouter()
+  const pupil = pupils?.find((p) => p.id === id)
+  if (!pupil) return null
+  const insight = summarise([pupil]).pupils[0]
+  const mission = missionOf(pupil)
+  const lesson = `/pupils/${id}`
+
+  if (!insight.history.length)
+    return (
+      <Empty
+        icon={<Icon name="notebook" />}
+        title="Ainda sem prova."
+        text={
+          taught(pupil.notebook).length
+            ? `Na prova, os especialistas fazem 6 perguntas e ${pupil.name} responde só com o que está no caderno.`
+            : `O caderno de ${pupil.name} está em branco. Numa prova agora, ${pupil.name} não teria o que responder.`
+        }
+      />
+    )
+
+  return (
+    <>
+      {(mission === 'solve-doubt' || mission === 'new-round') && (
+        <MissionCard label="Próximo passo" line={MISSIONS[mission](pupil.name)} action={{ label: 'Ir para a aula', onSelect: () => router.push(lesson) }} />
+      )}
+      <Card title="Rodadas" count={insight.history.length} line="A nota de cada rodada, da primeira à mais recente.">
+        <ol className={styles.rounds}>
+          {insight.history.map(({ round, score }, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the exams never reorder
+            <li key={i}>
+              <span className="muted small">{round ? `Rodada ${round}` : `Prova ${i + 1}`}</span>
+              <span className={styles.bar} style={{ '--score': score / QUESTIONS } as CSSProperties} />
+              <b className={styles.score}>
+                {score} de {QUESTIONS}
+              </b>
+            </li>
+          ))}
+        </ol>
+      </Card>
+      <Card title="Dúvidas abertas" mark="var(--section-doubts)" count={pupil.doubts.length} line="Perguntas de prova que ainda esperam uma explicação.">
+        {pupil.doubts.length ? (
+          <>
+            <ul className={styles.list}>
+              {pupil.doubts.map((q) => (
+                <li key={q}>{q}</li>
+              ))}
+            </ul>
+            <div>
+              <Link className="quiet" href={lesson}>
+                Explicar na aula
+              </Link>
+            </div>
+          </>
+        ) : (
+          <p className="muted">Nenhuma dúvida aberta. Uma rodada nova traz 6 perguntas diferentes sobre o mesmo assunto.</p>
+        )}
+      </Card>
+      <Card title="Perguntas dos especialistas" mark="var(--section-exam)">
+        <div className={styles.groups}>
+          {GROUPS.map(
+            ({ status, title }) =>
+              insight.questions[status].length > 0 && (
+                <div key={status} className={styles.group} data-status={status}>
+                  <h3>
+                    {title} <span>{insight.questions[status].length}</span>
+                  </h3>
+                  <ul className={styles.list}>
+                    {insight.questions[status].map((q) => (
+                      <li key={q}>{q}</li>
+                    ))}
+                  </ul>
+                </div>
+              ),
+          )}
+        </div>
+      </Card>
+    </>
+  )
+}

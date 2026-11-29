@@ -18,6 +18,10 @@
   text-decoration: none;
 }
 
+.page :global(a.quiet) {
+  color: var(--ink);
+}
+
 .toprow {
   display: none;
 }
