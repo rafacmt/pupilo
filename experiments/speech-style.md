@@ -1,6 +1,6 @@
 # A speech style for lesson replies: a negative result
 
-Run on 2026-11-29, model `claude-haiku-5-5` with thinking on. The change was not committed.
+Run on 2026-11-29, model `claude-haiku-5-5` with thinking on. The change was not committed, and neither were the changes to `scripts/eval-conversation.ts` described below (the style flags, the lesson-reply median and the wrong-fact turn), so they are not at HEAD.
 
 ## What was changed
 
@@ -20,7 +20,7 @@ The change added two settings to the preferences page: reply length ("Respostas 
 
 Each result is a single run, and a rerun can differ by one answer.
 
-The thresholds were set before the runs by the team. They are looser than "no worse" on follow-ups and recitations because a single run varies by one answer: the run in `experiments/thinking-off.md` and a later run with no relevant change both gave 3 of 4 follow-ups.
+The thresholds were set before the runs by the team. They are looser than "no worse" on follow-ups and recitations because a single run varies by one answer: an uncommitted run of another change that does not touch the lost turn gave 3 of 4 follow-ups, against 4 of 4 recorded with thinking on in `experiments/thinking-off.md`.
 
 - 0 pupil questions with an untaught name.
 - 0 of 4 confirmations answered "não entendi".
@@ -36,7 +36,7 @@ The thresholds were set before the runs by the team. They are looser than "no wo
 - **The first wrong fact.** The first one tried, "O Sol gira em volta da Terra.", contradicted a taught fact and got the contradiction move instead, so it was replaced. The replacement was rerun alone for the short style.
 - **Default style.** The same wrong turn was also run once in the default style, to see whether a difference came from the style.
 
-The extra turn means these runs make more requests than the earlier 23-request baseline, so the request counts are not compared across versions. Requests were counted as HTTP requests to the model, with a hook outside the repository.
+The earlier 23-request baseline had no wrong-fact turn, so the request counts are not compared across versions. Requests were counted as HTTP requests to the model, with a hook outside the repository.
 
 ## Results
 
@@ -67,7 +67,7 @@ The guardrails held in both styles: no untaught name, no confirmation stored, no
 
 Two thresholds failed, so the change was left out:
 
-- **Follow-ups.** With normal + "Neutro", two of the four lessons got no follow-up question about what the user had just said.
+- **Follow-ups.** With normal + "Neutro", two of the four lessons got no follow-up question about what the user had just said. One of the two, case 8, was a guess from the conclude move, which the style does not touch: the same turn lost its follow-up in the run of the other change. Case 8 is also the 29-word reply. Without it the lesson replies are 10, 9, 14 for short and 15, 11, 13 for normal, so short is still the shorter.
 - **Tone.** With short + "Descontraído", the pupil opened its reply to the wrong fact with "Hmm, não entendi.", which is in the list of reactions it may use, and its reply to the right fact with "Anotei.". The default style answered the same wrong fact with "Anotei.". One answer per style cannot show whether the style causes this, but a reaction that differs between a right and a wrong fact is what the product rule forbids, so the change cannot ship on this evidence.
 
 A later attempt would need to measure the tone over several pairs of right and wrong facts per style, and the default style beside them, before any threshold is read.
