@@ -7,6 +7,8 @@
   --surface: #fff;
   --subtle: #f1f2f4;
   --border: rgb(29 31 39 / 0.08);
+  /* The fill of a menu row under the mouse, on any background. */
+  --hover: rgb(29 31 39 / 0.05);
   /* Room background while an exam runs inside the conversation. */
   --page-dim: #eef0f3;
   --scrim: rgb(29 31 39 / 0.32);
@@ -109,6 +111,7 @@
   --muted: #a9adb8;
   --disabled: #6f7480;
   --border: rgb(255 255 255 / 0.1);
+  --hover: rgb(255 255 255 / 0.08);
   --primary: #fff;
   --on-primary: #1d1f27;
   --success: #9ed48a;

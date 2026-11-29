@@ -292,12 +292,12 @@
 }
 
 @media print {
-  :global(body *) {
+  :global(body):has(.dialog[open]) * {
     visibility: hidden;
   }
 
-  .dialog,
-  .dialog * {
+  :global(body):has(.dialog[open]) .dialog,
+  :global(body):has(.dialog[open]) .dialog * {
     visibility: visible;
   }
 

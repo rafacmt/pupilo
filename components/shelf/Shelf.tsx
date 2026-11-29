@@ -10,6 +10,7 @@ import { LevelMark } from '../achievements/LevelMark'
 import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
+import { Page } from '../shell/Page'
 import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
 
@@ -48,17 +49,16 @@ export function Shelf() {
     )
 
   return (
-    <main className={styles.page}>
-      <header className={styles.top}>
-        <div>
-          <h1>Prateleira</h1>
-          <p className="muted small">Cada caderno é um pupilo. Abra um para ensinar ou crie outro.</p>
-        </div>
-        <button type="button" className="primary" onClick={() => setCreating(true)}>
+    <Page
+      title="Prateleira"
+      line="Cada caderno é um pupilo. Abra um para ensinar ou crie outro."
+      action={
+        <button type="button" className="quiet" onClick={() => setCreating(true)}>
           Novo pupilo
         </button>
-      </header>
-
+      }
+      wide
+    >
       <div className={styles.shelf}>
         <div className={styles.books}>
           {pupils.map((p) => (
@@ -93,6 +93,6 @@ export function Shelf() {
           }}
         />
       )}
-    </main>
+    </Page>
   )
 }

@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { CSSProperties, ReactNode } from 'react'
-import { GLYPHS } from '../achievements/glyphs'
 import { SealMark } from '../achievements/SealMark'
+import { type ICONS, Icon as SharedIcon } from '../icons'
 import { COPY as t } from './copy'
 import styles from './Landing.module.css'
 import { LivePupil } from './LivePupil'
@@ -10,27 +10,8 @@ import { Reveal } from './Reveal'
 
 const REPOSITORY = 'https://github.com/rafacmt/pupilo'
 
-/** One set: stroke-only paths on a 24 grid with round caps. The first four are the product's own glyphs. */
-const ICONS = {
-  notebook: GLYPHS.facts,
-  book: GLYPHS['source-read'],
-  spoken: GLYPHS.spoken,
-  linked: GLYPHS.connected,
-  typed: 'M5 7h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM8 11h.01M12 11h.01M16 11h.01M9 14h6',
-  shield: 'M12 3l7 3v5.5c0 4.2-2.8 7.6-7 9.5-4.2-1.9-7-5.3-7-9.5V6z',
-  pencil: 'M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3',
-  check: 'M6 12.5l4 4 8-9',
-  stop: 'M8 8h8v8H8z',
-  out: 'M8 16l8-8M9.5 8H16v6.5',
-  down: 'M12 5v14M6 13l6 6 6-6',
-}
-
 function Icon({ name }: { name: keyof typeof ICONS }) {
-  return (
-    <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden="true">
-      <path d={ICONS[name]} />
-    </svg>
-  )
+  return <SharedIcon name={name} className={styles.icon} />
 }
 
 /** The position of an item in its group, for a staggered entrance. */

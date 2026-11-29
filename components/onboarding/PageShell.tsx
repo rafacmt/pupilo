@@ -1,14 +1,12 @@
 import type { ReactNode } from 'react'
+import { Page } from '../shell/Page'
 import styles from './PageShell.module.css'
 
-/** The frame of a page inside the app shell: a title and one column. */
+/** A page inside the app shell with no tabs: a title and one column of blocks. */
 export function PageShell({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main className={styles.page}>
-      <header className={styles.top}>
-        <h1>{title}</h1>
-      </header>
-      {children}
-    </main>
+    <Page title={title}>
+      <div className={styles.page}>{children}</div>
+    </Page>
   )
 }

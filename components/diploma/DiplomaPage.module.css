@@ -28,7 +28,7 @@
 }
 
 @media print {
-  :global(main) > :not(.sheet) {
+  :global(main) :has(> .sheet) > :not(.sheet) {
     display: none;
   }
 }

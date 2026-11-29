@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Tabs } from '../../../components/shell/Tabs'
+import { Page } from '../../../components/shell/Page'
 
 const PAGES = [
   { href: '/settings', label: 'Preferências' },
@@ -10,9 +10,8 @@ const PAGES = [
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <>
-      <Tabs label="Ajustes" items={PAGES} />
+    <Page title="Ajustes" tabs={{ label: 'Ajustes', items: PAGES }}>
       {children}
-    </>
+    </Page>
   )
 }

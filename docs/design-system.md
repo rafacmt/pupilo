@@ -29,7 +29,8 @@ The application's screens are in `components/`, built from the flow prototype wi
 | `--disabled` | `#9a9fac` | Text and icons of a disabled control. |
 | `--page` | `#fafafb` | Screen background. |
 | `--surface` | `#fff` | Dialogs, the drawer, fields, the user's bubble, round and pill buttons. |
-| `--subtle` | `#f1f2f4` | The quiet button, the preview stage, hover fills, disabled fills. |
+| `--subtle` | `#f1f2f4` | The quiet button, the preview stage, hover fills, disabled fills, the sidebar. |
+| `--hover` | `rgb(29 31 39 / 0.05)` | The fill of a menu row under the mouse, on any background. |
 | `--border` | `rgb(29 31 39 / 0.08)` | The one outline: fields, chips, the user's bubble, round and pill buttons, the composer. |
 | `--page-dim` | `#eef0f3` | Room background while an exam runs inside the conversation. |
 | `--scrim` | `rgb(29 31 39 / 0.32)` | Behind a dialog. |
@@ -97,6 +98,7 @@ The order is the order of `EXAMINERS` in `lib/core/exam.ts`. Each value is used 
 | `--ink` | `#fff` |
 | `--muted` | `#a9adb8` |
 | `--border` | `rgb(255 255 255 / 0.1)` |
+| `--hover` | `rgb(255 255 255 / 0.08)` |
 | `--primary`, `--on-primary` | `#fff`, `#1d1f27` |
 | `--success`, `--danger` | `#9ed48a`, `#f29c7e` |
 
@@ -167,7 +169,7 @@ Rules:
 
 ## Components
 
-Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px offset, and scales to 0.96 while pressed.
+Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px offset, and scales to 0.96 while pressed; a sidebar row, wider than any button, scales to 0.98.
 
 | Component | What it is | Variants and states |
 | --- | --- | --- |
@@ -261,19 +263,24 @@ The components are in `components/achievements/`: `SealMark`, `Badge`, `Achievem
 
 ## Pages outside the classroom
 
-Every page but the classroom, the first run and `/site` sits inside the app shell, `AppShell` (`components/shell/`). From 900px up it is a 232px side menu with a border on its right: the brand, "Prateleira" with each pupil under it (a dot in the pupil's colour and its name), "Progresso" and "Ajustes". The current item has a `--subtle` background. Below 900px it is a bar fixed at the bottom with the same three sections, an icon over each label. The shell is hidden in print, and on `/` it is left out while there is no pupil, so the first run keeps the whole screen.
+Every page but the classroom, the first run and `/site` sits inside the app shell, `AppShell` (`components/shell/`): one `<nav aria-label="Principal">`, drawn by CSS as two things.
 
-The pages of "Progresso" and "Ajustes" share one frame inside the shell, `PageShell` (`components/onboarding/`): a title and one 680px column. The way back is the menu. None of them calls a model.
+- **From 900px up, a 256px sidebar** on `--subtle`, sticky and full height, with no line against the content: the brand (a link to `/`), "Prateleira" and "Progresso", the group "Pupilos" (a small muted label, then one row per pupil in shelf order and the row "Novo pupilo", which opens the create dialog), and "Ajustes" pinned to the bottom. Only the pupils group scrolls. A row is `--control` tall with a 20px icon; a pupil's row has a 20 by 26px cover mark in its colour in place of the icon, its name truncated (full name in `title`), and the count of open doubts at the right end with a hidden label. Rest `--muted`; hover `--hover`; current `--surface` with the `--border` outline; pressed 0.98, since 0.96 moves a row this wide by almost 5px.
+- **Under 900px, a floating bar** of the three sections: `--space-4` from each side, 64px tall, `--radius-full`, `--surface` with the outline and `--shadow`. An item is an icon over its label in `--text-xs`; the current one sits on a `--subtle` pill. Pressed 0.96. On a pupil's pages Prateleira is the current item.
+
+A link to the current URL has `aria-current="page"`, the menu row of its section `"true"`. A skip link, "Pular para o conteúdo", is the first focusable element and goes to `<main id="content">`. Entering another section moves focus to its `h1`; changing tab inside one does not. The shell draws nothing until the records are read, is left out on `/` while there is no pupil, so the first run keeps the whole screen, and is hidden in print.
+
+Each page is a `Page` (`components/shell/`): under 900px a top row with the brand and the page's action, then the header (`h1` at `--text-xl`, one optional muted line, the action at the right end from 900px up), the section's tabs, and the content, in a 720px column (960px on wide pages). Header, tabs and content rise once, 8px and `--duration-base`, 40ms apart, when the section is entered; the section's layout keeps them mounted between its tabs, so the entrance does not replay. The tabs, `Tabs`, are links in one pill: `--surface` with the outline, links `--control` tall, the current one on `--subtle`; under 900px the pill scrolls sideways and the current link is scrolled into view on load. `PageShell` (`components/onboarding/`) is a `Page` with no tabs. Icons come from one set, `components/icons.tsx`, stroke-only on a 24 grid, used by the landing page and the shell. None of these pages calls a model.
 
 | Route | What it is | Built from |
 | --- | --- | --- |
 | `/me` | "Meu conhecimento": what the records in the browser say about what the user taught and what is still open. | `Insights` and the pure function `summarise` (`components/insights/`) |
 | `/settings` | "Preferências": motion, text size and the study areas (checkboxes, any number). Each is a set of round choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
 | `/settings/voice` | "Voz": the pupil's voice and, where the browser can listen, teaching by speaking or writing, in the same form. | `VoiceSettings` (`components/preferences/`) |
-| `/settings/privacy` | "Privacidade e dados": four sections of plain text. | `PageShell` and its `prose` class |
+| `/settings/privacy` | "Privacidade e dados": four sections of plain text. | Its `prose` class, in the page's own module |
 | `/settings/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
 
-The four pages of "Ajustes" share a row of tabs above the title, `Tabs` (`components/shell/`): pill links in `--text-xs`, the current one on `--subtle`. The old `/preferences`, `/privacy` and `/about` redirect to them.
+The four pages of "Ajustes" are tabs of one section titled "Ajustes". The old `/preferences`, `/privacy` and `/about` redirect to them.
 
 `/me` has five parts, in this order:
 
@@ -391,5 +398,5 @@ The prototype defines the structure of the screens, and that structure does not 
 
 - A dark theme for the whole application.
 - A second layer of primitive tokens under the semantic ones. With five screens, it would add names without adding choices.
-- Components no screen uses: toggles, segmented controls, tooltips.
+- Components no screen uses: toggles, segmented controls, tooltips. The menu has no icon-only rail, which would need tooltips and would tell pupils apart by colour alone.
 - Utility classes, CSS-in-JS and a component library.
