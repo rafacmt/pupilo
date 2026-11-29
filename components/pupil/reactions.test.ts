@@ -42,3 +42,12 @@ it('eases the face toward an expression, or jumps at rate 1', () => {
   easeFace(shown, 'proud', 1)
   expect(shown.mouthWidth).toBe(34)
 })
+
+it('wakes a blank notebook only through pupil.awoke, curious, and holds before it rests', () => {
+  expect(
+    Object.entries(REACTIONS)
+      .filter(([, r]) => r.wake)
+      .map(([event]) => event),
+  ).toEqual(['pupil.awoke'])
+  expect(REACTIONS['pupil.awoke']).toMatchObject({ expression: 'curious', hold: 1800 })
+})

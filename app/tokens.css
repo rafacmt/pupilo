@@ -29,6 +29,8 @@
   --pupil-purple: #8a4dff;
   --pupil-blue: #2f5bff;
   --pupil-cyan: #1cb4f5;
+  /* The blank notebook of the first run, before it becomes a pupil. */
+  --pupil-blank: #cfd2da;
 
   --section-facts: #7cc6f0;
   --section-guesses: #a892f5;

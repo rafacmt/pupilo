@@ -8,6 +8,12 @@
   gap: var(--space-5);
 }
 
+/* Before the notebook becomes a pupil it has no colour of its own, so the controls use ink. */
+.run:not([data-pupil]) {
+  --pupil: var(--ink);
+  --pupil-tint: var(--subtle);
+}
+
 .top {
   display: flex;
   align-items: center;

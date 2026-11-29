@@ -10,12 +10,27 @@ export type PupilHandle = {
   play(events: PupilEvent[]): void
 }
 
-/** The live 3D pupil. The canvas is decorative: the screen states the pupil's state in text beside it. */
-export function Pupil({ color, sections, ref, className }: { color: string; sections: Sections; ref?: Ref<PupilHandle>; className?: string }) {
+/**
+ * The live 3D pupil. The canvas is decorative: the screen states the pupil's state in text beside it.
+ * `asleep` starts it as a blank notebook with no face; playing `pupil.awoke` gives it one.
+ */
+export function Pupil({
+  color,
+  sections,
+  ref,
+  className,
+  asleep,
+}: {
+  color: string
+  sections: Sections
+  ref?: Ref<PupilHandle>
+  className?: string
+  asleep?: boolean
+}) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<PupilScene | null>(null)
   const queue = useRef<ReturnType<typeof setTimeout>[]>([])
-  const first = useRef({ color, sections })
+  const first = useRef({ color, sections, asleep })
 
   useEffect(() => {
     if (!host.current) return

@@ -7,10 +7,12 @@ import { DIDNT_GET, OWN_WORDS } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
 import { firstLesson, notedLine } from '../../lib/firstRun'
 import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
+import { reducedMotion } from '../../lib/preferences'
 import { AREAS, COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, suggestedTopics } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import { WAKE_SECONDS } from '../pupil/reactions'
 import { useVoice } from '../room/useVoice'
 import create from '../shelf/CreatePupil.module.css'
 import { OriginMark } from '../voice/OriginMark'
@@ -35,6 +37,8 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
   const [name, setName] = useState('')
   const [color, setColor] = useState<PupilColor>(COLORS[0].name)
   const [cover, setCover] = useState('')
+  const [awake, setAwake] = useState(false)
+  const [spoke, setSpoke] = useState(false)
   const [topic, setTopic] = useState('')
   const [known, setKnown] = useState<Known | null>(null)
   const [draft, setDraft] = useState('')
@@ -56,7 +60,17 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
   const topics = suggestedTopics(preferences.areas)
   const speaking = preferences.teach === 'speaking' && voice.canListen
 
-  useEffect(() => setCover(coverColor(color)), [color])
+  useEffect(() => setCover(awake ? coverColor(color) : getComputedStyle(document.documentElement).getPropertyValue('--pupil-blank').trim()), [awake, color])
+
+  // The blank notebook becomes the pupil at the naming step: the cover takes its colour, the eyes open, then it speaks.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the naming step is reached, and only once
+  useEffect(() => {
+    if (step !== 'name' || spoke) return
+    if (!awake) pupil.current?.play(['pupil.awoke'])
+    setAwake(true)
+    const timer = setTimeout(() => setSpoke(true), reducedMotion() ? 0 : WAKE_SECONDS * 1000)
+    return () => clearTimeout(timer)
+  }, [step])
   // biome-ignore lint/correctness/useExhaustiveDependencies: each new step puts the cursor in its field, or on its button
   useEffect(() => {
     root.current?.querySelector<HTMLElement>('[data-waiting], [data-about] [data-option], input:not([data-option]), textarea, button[type=submit]')?.focus()
@@ -66,12 +80,12 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
   const pupilName = name.trim()
   const subject = topic.trim()
   const bubbles: Partial<Record<Step, string>> = {
-    name: 'Oi! Eu ainda não tenho nome. Como você quer me chamar?',
+    name: 'Oi! Acabei de abrir os olhos e ainda não tenho nome. Como você quer me chamar?',
     topic: `Prazer, eu sou ${pupilName}. O que você vai me ensinar?`,
     fact: noting ? 'Anotando…' : ownWords ? OWN_WORDS : lost ? DIDNT_GET[0] : `Me conta a primeira coisa sobre ${subject}.`,
     noted: notedLine(facts.length),
   }
-  const bubble = bubbles[step]
+  const bubble = step === 'name' && !spoke ? undefined : bubbles[step]
 
   function go(next: Step) {
     setStep(next)
@@ -130,7 +144,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
       className={styles.run}
       data-step={step}
       data-about={about || undefined}
-      data-pupil={step !== 'welcome' ? color : undefined}
+      data-pupil={awake ? color : undefined}
       onSubmit={submit}
       aria-labelledby={step === 'name' || step === 'topic' || (step === 'fact' && !noting) ? 'run-bubble' : 'run-title'}
     >
@@ -163,6 +177,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             <Pupil
               ref={pupil}
               color={cover}
+              asleep
               sections={{ facts: step === 'noted' ? facts.length : 0, guesses: 0, doubts: 0, exam: null }}
               className={styles.view}
             />
@@ -176,8 +191,8 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
         {step === 'welcome' && (
           <div className={styles.copy}>
-            <h1 id="run-title">Este é um pupilo.</h1>
-            <p className="muted">Ele ainda não sabe nada. Tudo o que ele souber, vai ter aprendido com você.</p>
+            <h1 id="run-title">Este é um caderno em branco.</h1>
+            <p className="muted">Quando você cria um pupilo, o caderno abre os olhos. Tudo o que ele souber, vai ter aprendido com você.</p>
           </div>
         )}
 

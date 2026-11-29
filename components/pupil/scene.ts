@@ -1,7 +1,19 @@
 import * as THREE from 'three'
 import type { PupilEvent } from '../../lib/core/events'
 import { reducedMotion } from '../../lib/preferences'
-import { ARRIVAL_SECONDS, arrival, type Expression, easeFace, NEUTRAL, pageThickness, REACTIONS, SECTIONS, type Sections, tabLength } from './reactions'
+import {
+  ARRIVAL_SECONDS,
+  arrival,
+  type Expression,
+  easeFace,
+  NEUTRAL,
+  pageThickness,
+  REACTIONS,
+  SECTIONS,
+  type Sections,
+  tabLength,
+  WAKE_SECONDS,
+} from './reactions'
 
 const INK = '#1b1c24'
 const WIDTH = 1.86
@@ -23,7 +35,8 @@ export type PupilScene = {
   dispose(): void
 }
 
-type Options = { color: string; sections?: Partial<Sections>; animate?: boolean; size?: { width: number; height: number } }
+/** `asleep`: a blank notebook with no face, until `react('pupil.awoke')` gives it one. */
+type Options = { color: string; sections?: Partial<Sections>; animate?: boolean; size?: { width: number; height: number }; asleep?: boolean }
 
 const canvas = (width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] => {
   const c = document.createElement('canvas')
@@ -164,6 +177,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
 
   let expression: Expression = 'attentive'
   let eyelid = 1
+  let awake = !options.asleep
+  let wokeAt = -1
   const shown = { ...NEUTRAL }
   const [eyeCanvas, ec] = canvas(220, 220)
 
@@ -224,6 +239,10 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   function drawFace() {
     easeFace(shown, expression, still ? 1 : 0.22)
     ink.clearRect(0, 0, 512, 512)
+    if (!awake) {
+      faceTexture.needsUpdate = true
+      return
+    }
     // A faint light copy below the ink reads as the edge of a pressed shape.
     for (const [color, drop] of [
       ['rgba(255,255,255,.32)', 2.5],
@@ -334,7 +353,15 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     shadowMaterial.opacity *= Math.max(0, 1 + rise / 0.6)
     notebook.rotation.set(tilt + lean.y * 0.06, -0.4 + spin + turn + lean.x * 0.3, 0)
     ground.rotation.y = notebook.rotation.y
-    if (!still && t > nextBlink) {
+    if (wokeAt >= 0) {
+      const p = (t - wokeAt) / WAKE_SECONDS
+      eyelid = p < 1 ? 1 - (1 - p) ** 3 : 1
+      if (p >= 1) {
+        wokeAt = -1
+        hop = 1
+        nextBlink = t + 2.4
+      }
+    } else if (!still && t > nextBlink) {
       const phase = (t - nextBlink) / 0.16
       eyelid = phase < 1 ? Math.abs(1 - phase * 2) : 1
       if (phase >= 1) nextBlink = t + 2.4 + Math.random() * 2.6
@@ -368,6 +395,13 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       eyelid = 1
       if (reaction.hop && !still) hop = 1
       if (reaction.entrance && !still) arrivedAt = performance.now() / 1000
+      if (reaction.wake) {
+        awake = true
+        if (!still) {
+          eyelid = 0
+          wokeAt = performance.now() / 1000
+        }
+      }
       if (reaction.hold)
         restTimer = setTimeout(() => {
           expression = 'attentive'

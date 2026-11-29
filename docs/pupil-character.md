@@ -38,6 +38,18 @@ A tab exists only when its section has content. Its length grows with the amount
 
 A newly created pupil is a plain notebook with no tabs.
 
+## The blank notebook
+
+Before a pupil exists, the first run shows a blank notebook: a closed notebook in the neutral `--pupil-blank` colour with no face. It is not a pupil yet, so it does not speak and has no expression. It means only that there is a notebook waiting to be written in.
+
+The scene starts in this state with `asleep: true` (the `asleep` prop of `Pupil`). The event `pupil.awoke` ends it. It is emitted once, when the first run reaches the step where the pupil is named:
+
+- the cover takes the chosen colour;
+- the eyes open over 0.7 s and the face settles on `curious`;
+- the notebook hops once.
+
+Only after that does the pupil speak for the first time. With reduced motion the face appears at once and the bubble follows immediately. A notebook never goes back to sleep.
+
 `exam: 0` and `exam: null` are different states: a pupil that scored zero has a short green tab, a pupil that never took an exam has none.
 
 The tab colours are the same for every pupil, so a shelf of notebooks can be read at a glance.
@@ -93,6 +105,7 @@ The app does not choose expressions. It reports what happened, and the table ins
 | Event | Emitted when | Expression | Hop | Holds |
 | --- | --- | --- | --- | --- |
 | `pupil.arrived` | the user opens a new pupil's room for the first time | curious, then attentive with a hop | yes | 1.8 s |
+| `pupil.awoke` | the first run reaches the naming step: the blank notebook gets its face | curious, eyes opening over 0.7 s | yes, when the eyes are open | 1.8 s |
 | `turn.waiting` | a request is in flight | thinking | | until the next event |
 | `fact.added` | the note step stored a new fact | understood | yes | 1.6 s |
 | `fact.removed` | the user asked to drop or replace a fact | attentive | yes | 0.8 s |

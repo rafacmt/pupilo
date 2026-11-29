@@ -35,8 +35,10 @@ export type Expression = keyof typeof EXPRESSIONS
 
 /** What the pupil does when the app reports an event. `hold` is how long the expression stays before it rests. */
 /** `entrance` plays the arrival: the notebook rises, turns to the front and settles, then hops when the hold ends. */
-export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boolean; hold?: number; entrance?: boolean }> = {
+/** `wake` gives a blank notebook its face: the eyes open over `WAKE_SECONDS`, then it hops. */
+export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boolean; hold?: number; entrance?: boolean; wake?: boolean }> = {
   'pupil.arrived': { expression: 'curious', entrance: true, hold: 1800 },
+  'pupil.awoke': { expression: 'curious', wake: true, hold: 1800 },
   'turn.waiting': { expression: 'thinking' },
   'fact.added': { expression: 'understood', hop: true, hold: 1600 },
   'fact.removed': { expression: 'attentive', hop: true, hold: 800 },
@@ -81,6 +83,7 @@ export function tabLength(key: keyof Sections, counts: Sections): number {
 export const pageThickness = (counts: Sections) => 0.12 + (Math.min(50, counts.facts + counts.guesses) / 50) * 0.36
 
 export const ARRIVAL_SECONDS = 1.2
+export const WAKE_SECONDS = 0.7
 
 /** Where the notebook is during its arrival, from 0 (below the floor, turned away) to 1 (in place, with a small overshoot on the way). */
 export function arrival(progress: number) {
