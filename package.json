@@ -20,7 +20,8 @@
     "eval:leakage": "tsx --env-file=.env.local scripts/eval-leakage.ts",
     "eval:red-team": "tsx --env-file=.env.local scripts/eval-red-team.ts",
     "eval:explain": "tsx --env-file=.env.local scripts/eval-explain.ts",
-    "eval:conversation": "tsx --env-file=.env.local scripts/eval-conversation.ts"
+    "eval:conversation": "tsx --env-file=.env.local scripts/eval-conversation.ts",
+    "eval:tone": "tsx --env-file=.env.local scripts/eval-tone.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.111",
