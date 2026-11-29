@@ -21,9 +21,10 @@ Every visible part carries one piece of state. Nothing is decoration.
 | Four side tabs | Which sections of the notebook have content, and how much | `setSections` |
 | Face | What the pupil is feeling right now | `react`, `setExpression` |
 | Magnifier and flying pages | The pupil is looking something up | `react`, `setActivity` |
+| Seals pressed into the cover | Achievements this pupil's record earns on its own, three at most, each with one ring per tier | `setSeals` |
 | Grain, groove on the cover, page lines | Nothing. They make it read as a real notebook. | fixed |
 
-The grain and the pressed groove are one bump map on the cover material, so they take the cover colour by themselves. Any future pressed or embossed detail should be added to that map, not drawn in a fixed colour.
+The grain and the pressed groove are one bump map on the cover material, so they take the cover colour by themselves. Any future pressed or embossed detail should be added to that map, not drawn in a fixed colour. The achievement seals are: `pressSeals` (`components/achievements/seal.ts`) draws them into the same map, in one row under the face.
 
 ## The four tabs
 

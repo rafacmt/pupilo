@@ -14,8 +14,8 @@ export default function Privacy() {
         <section>
           <h2>O que fica no seu navegador</h2>
           <p>
-            Os seus pupilos, os cadernos, as conversas, as provas e os dias em que você ensinou ficam guardados só neste navegador, neste aparelho, no
-            armazenamento local do site. Eles não aparecem em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
+            Os seus pupilos, os cadernos, as conversas, as provas, os dias em que você ensinou e as contagens das conquistas ficam guardados só neste navegador,
+            neste aparelho, no armazenamento local do site. Eles não aparecem em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
           </p>
           <p>
             As suas preferências (a voz do pupilo, o movimento, o tamanho do texto, as áreas que você quer estudar e se prefere ensinar falando ou escrevendo) e

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { sealsOf } from '../../lib/achievements'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { FirstRun } from '../onboarding/FirstRun'
@@ -22,7 +23,7 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
       aria-label={`Abrir ${pupil.name}, ${pupil.topic}${pupil.doubts.length ? `, ${doubtLabel(pupil.doubts.length)}` : ''}`}
     >
       {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
-      <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil))} alt="" />
+      <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil), sealsOf(pupil))} alt="" />
     </button>
   )
 }

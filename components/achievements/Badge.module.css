@@ -1,0 +1,53 @@
+.badge {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.disc {
+  width: 64px;
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+}
+
+.badge:not([data-state="earned"]) .disc {
+  background: var(--subtle);
+  color: var(--disabled);
+}
+
+.badge[data-state="progress"] .disc {
+  color: var(--muted);
+}
+
+.badge[data-compact] .disc {
+  width: 36px;
+  padding: 2px;
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-xs);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.text b {
+  font-weight: var(--weight-semibold);
+}
+
+.badge:not([data-state="earned"]) .text b {
+  color: var(--muted);
+}
+
+.description {
+  color: var(--muted);
+}
+
+.count {
+  color: var(--muted);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,6 +1,8 @@
 import * as THREE from 'three'
+import type { AchievementId } from '../../lib/achievements'
 import type { PupilEvent } from '../../lib/core/events'
 import { reducedMotion } from '../../lib/preferences'
+import { pressSeals, type Tier } from '../achievements/seal'
 import {
   ARRIVAL_SECONDS,
   arrival,
@@ -26,8 +28,13 @@ const LEFT_EYE = [162, 220] as const
 const RIGHT_EYE = [350, 220] as const
 const MOUTH = [256, 346] as const
 
+/** An earned achievement pressed into a cover. */
+export type Seal = { id: AchievementId; tier: Tier }
+
 export type PupilScene = {
   setColor(color: string): void
+  /** The achievement seals pressed into the cover; `pressSeals` shows the first `COVER_SEALS`. */
+  setSeals(seals: Seal[]): void
   setSections(next: Partial<Sections>): void
   react(event: PupilEvent): void
   /** Renders one frame and returns it as an image. Only for scenes created with `animate: false`. */
@@ -36,7 +43,14 @@ export type PupilScene = {
 }
 
 /** `asleep`: a blank notebook with no face, until `react('pupil.awoke')` gives it one. */
-type Options = { color: string; sections?: Partial<Sections>; animate?: boolean; size?: { width: number; height: number }; asleep?: boolean }
+type Options = {
+  color: string
+  sections?: Partial<Sections>
+  animate?: boolean
+  size?: { width: number; height: number }
+  asleep?: boolean
+  seals?: Seal[]
+}
 
 const canvas = (width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] => {
   const c = document.createElement('canvas')
@@ -97,7 +111,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const notebook = new THREE.Group()
   scene.add(notebook)
 
-  // The grain and the pressed groove are one bump map, so both follow the cover colour.
+  // The grain, the pressed groove and the seals are one bump map, so all of them follow the cover colour.
   const [relief, rc] = canvas(512, 720)
   const grain = rc.createImageData(512, 720)
   for (let i = 0; i < grain.data.length; i += 4) {
@@ -105,7 +119,6 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     grain.data[i] = grain.data[i + 1] = grain.data[i + 2] = v
     grain.data[i + 3] = 255
   }
-  rc.putImageData(grain, 0, 0)
   const groove = rc.createLinearGradient(40, 0, 76, 0)
   for (const [at, v] of [
     [0, 128],
@@ -115,9 +128,16 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     [1, 128],
   ])
     groove.addColorStop(at, `rgb(${v},${v},${v})`)
-  rc.fillStyle = groove
-  rc.fillRect(40, 0, 36, 720)
-  const coverMaterial = new THREE.MeshStandardMaterial({ roughness: 0.66, bumpMap: new THREE.CanvasTexture(relief), bumpScale: 0.32 })
+  const bumpMap = new THREE.CanvasTexture(relief)
+  function press(seals: Seal[]) {
+    rc.putImageData(grain, 0, 0)
+    rc.fillStyle = groove
+    rc.fillRect(40, 0, 36, 720)
+    pressSeals(rc, seals, 512, 720)
+    bumpMap.needsUpdate = true
+  }
+  press(options.seals ?? [])
+  const coverMaterial = new THREE.MeshStandardMaterial({ roughness: 0.66, bumpMap, bumpScale: 0.32 })
   const wrap = (geometry: THREE.ExtrudeGeometry) => {
     const position = geometry.attributes.position
     const uv = geometry.attributes.uv
@@ -387,6 +407,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     setSections(next) {
       Object.assign(counts, next)
       layOut()
+    },
+    setSeals(seals) {
+      press(seals)
     },
     react(event) {
       const reaction = REACTIONS[event]

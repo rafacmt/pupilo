@@ -2,10 +2,13 @@
 
 import Link from 'next/link'
 import { type CSSProperties, useState } from 'react'
+import { progressOf, sealsOf, titleOf } from '../../lib/achievements'
 import { knowledgeMap } from '../../lib/map'
 import type { Origin } from '../../lib/origin'
 import { AREAS, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
+import { AchievementsPanel } from '../achievements/AchievementsPanel'
+import type { Tier } from '../achievements/seal'
 import { FactMap } from '../map/FactMap'
 import { PageShell } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
@@ -144,7 +147,7 @@ function You({ summary }: { summary: Summary }) {
 
 function Still({ pupil }: { pupil: PupilRecord }) {
   // biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise
-  return <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil))} alt="" />
+  return <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil), sealsOf(pupil))} alt="" />
 }
 
 function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; insight: PupilInsight; rename: (name: string) => void; remove: () => void }) {
@@ -262,6 +265,7 @@ export function Insights() {
   const [preferences] = usePreferences()
   if (!pupils) return null
   const summary = summarise(pupils, preferences.areas)
+  const achievements = progressOf(pupils)
   const { review, pupils: each } = summary
   const reviewed = review && pupils.find((p) => p.id === review.id)
 
@@ -281,6 +285,20 @@ export function Insights() {
   return (
     <PageShell title="Meu conhecimento">
       <You summary={summary} />
+      <div id="conquistas">
+        <AchievementsPanel
+          heading="Conquistas"
+          count={`${achievements.filter((a) => a.tier > 0).length} de ${achievements.length} conquistas`}
+          badges={achievements.map((a) => ({
+            id: a.id,
+            label: titleOf(a),
+            description: a.ask ?? a.description,
+            tier: a.tier as Tier,
+            progress: a.next !== null && a.next > 1 ? { value: Math.min(a.value, a.next), next: a.next } : undefined,
+          }))}
+          empty={{ title: 'Nenhuma conquista ainda', text: 'A primeira chega quando você ensinar o primeiro fato a um pupilo.' }}
+        />
+      </div>
 
       {review && reviewed && (
         <section className={styles.review} data-pupil={review.color} aria-label="Hora de revisar">

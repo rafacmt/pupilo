@@ -1,0 +1,48 @@
+.seal {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  user-select: none;
+}
+
+.seal [data-ring="dashed"] {
+  stroke-dasharray: 3 5;
+}
+
+.seal [data-ring="track"] {
+  stroke: var(--border);
+}
+
+.seal [data-ring="progress"] {
+  rotate: -90deg;
+  transform-origin: center;
+}
+
+/* A seal pressed into a cover: darker than the cover, with a faint light edge below, as the face is drawn. */
+.pressed {
+  --cover: var(--pupil, var(--pupil-blank));
+
+  border-radius: var(--radius-full);
+  background: var(--cover);
+  color: color-mix(in oklch, var(--cover) 54%, var(--ink));
+  box-shadow: inset 0 1px 2px color-mix(in oklch, var(--cover) 72%, var(--ink));
+}
+
+.pressed svg {
+  filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--surface) 36%, transparent));
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

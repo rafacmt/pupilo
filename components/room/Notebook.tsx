@@ -1,6 +1,7 @@
 'use client'
 
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
+import { sealsOf } from '../../lib/achievements'
 import { because } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
 import { knowledgeMap } from '../../lib/map'
@@ -57,11 +58,15 @@ export function Notebook({
   fresh,
   close,
   openDoubt,
+  opened,
+  printed,
 }: {
   pupil: PupilRecord
   fresh: number[]
   close: () => void
   openDoubt: (question: string) => void
+  opened: () => void
+  printed: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
@@ -74,7 +79,7 @@ export function Notebook({
   useEffect(() => {
     dialog.current?.showModal()
     title.current?.focus()
-    setCover(stillOf(coverColor(pupil.color), sectionsOf(pupil)))
+    setCover(stillOf(coverColor(pupil.color), sectionsOf(pupil), sealsOf(pupil)))
   }, [pupil])
 
   const facts = pupil.notebook.filter((f) => !f.from)
@@ -140,7 +145,7 @@ export function Notebook({
         n: i + 1,
         body: (
           <>
-            <a href={s.url} target="_blank" rel="noopener noreferrer">
+            <a href={s.url} target="_blank" rel="noopener noreferrer" onClick={opened}>
               {s.title}
             </a>
             <small>{s.snippet}</small>
@@ -214,7 +219,14 @@ export function Notebook({
         <p className="muted small">
           {facts.length} {facts.length === 1 ? 'fato' : 'fatos'} · {guesses.length} {guesses.length === 1 ? 'palpite' : 'palpites'}
         </p>
-        <button type="button" className={`quiet ${styles.print}`} onClick={() => print()}>
+        <button
+          type="button"
+          className={`quiet ${styles.print}`}
+          onClick={() => {
+            printed()
+            print()
+          }}
+        >
           Imprimir folha de estudo
         </button>
         <button type="button" className={styles.close} aria-label="Fechar" onClick={() => dialog.current?.close()}>

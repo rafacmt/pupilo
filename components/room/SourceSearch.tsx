@@ -16,11 +16,13 @@ export function SourceSearch({
   query: start,
   save,
   close,
+  opened,
 }: {
   pupil: PupilRecord
   query?: string
   save: (sources: Source[]) => void
   close: () => void
+  opened: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState(start ?? pupil.topic)
@@ -74,7 +76,7 @@ export function SourceSearch({
               const kept = saved.some((k) => k.url === s.url)
               return (
                 <article key={s.url}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer">
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" onClick={opened}>
                     {s.title}
                   </a>
                   <p className="muted small">{s.snippet}</p>

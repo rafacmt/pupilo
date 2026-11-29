@@ -245,6 +245,15 @@ Steps 1 to 4 show the notebook blank and faceless, and their controls use ink. F
 
 Checked headless at 375px and 1100px with the route faked, and with the real route on two topics: no horizontal overflow, no console error, focus on each step's field or button.
 
+## Achievements
+
+The components are in `components/achievements/`: `SealMark`, `Badge`, `AchievementsPanel`, `AchievementMoment`, and the seal drawing in `seal.ts`.
+
+- **Cover.** `pressSeals` presses up to `COVER_SEALS` (3) seals into the cover's bump map, in one centred row under the face. They take the cover colour: in the room's live pupil and in every still (shelf, notebook, "Meu conhecimento").
+- **Moment.** `AchievementMoment` fills the room's pupil area (the hero is positioned for it) and takes no clicks. It shows one earned achievement at a time, once, after the pupil's reply has finished and never while an exam or its verdict is on screen.
+- **Panel.** `AchievementsPanel` opens "Meu conhecimento" after "Você como professor", at `#conquistas`, with every achievement as a `Badge`. A badge being worked towards shows the next tier's text and "N de M".
+- **Room.** The line under the pupil's name links to the panel: "Aprendendo {topic} · Conquistas".
+
 ## Pages outside the classroom
 
 Four pages share one frame, `PageShell` (`components/onboarding/`): a round button back to the shelf, a title, and one 680px column. None of them calls a model.
