@@ -156,7 +156,7 @@ it('counts only the first attempt of each round, and every attempt as an exam ta
   const attempts = [
     { round: 1, score: 2, day: '2026-11-12', author: 'team' as const },
     { round: 1, score: 6, review: true as const, day: '2026-11-13', author: 'team' as const },
-    { round: 2, score: 4, day: '2026-11-14', author: 'model' as const },
+    { round: 2, score: 4, day: '2026-11-14', author: 'model' as const, predicted: 5 },
   ]
   const insight = summarise([pupil('Nina', { attempts })])
   expect(insight.pupils[0].scores).toEqual([2, 4])

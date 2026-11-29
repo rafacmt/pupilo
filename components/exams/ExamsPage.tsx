@@ -63,7 +63,7 @@ export function ExamsPage({ id }: { id: string }) {
         line="A nota de cada prova, da primeira à mais recente. Uma revisão repete as perguntas da rodada e não conta para o nível."
       >
         <ol className={styles.rounds}>
-          {insight.history.map(({ round, score, review, day, author }, i) => (
+          {insight.history.map(({ round, score, review, day, author, predicted }, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: the exams never reorder
             <li key={i}>
               <span className="small">{round ? (review ? `Revisão da rodada ${round}` : `Rodada ${round}`) : `Prova ${i + 1}`}</span>
@@ -72,7 +72,14 @@ export function ExamsPage({ id }: { id: string }) {
                 {score} de {QUESTIONS}
               </b>
               <span className={`muted small ${styles.about}`}>
-                {[day && dayLabel(day), author && AUTHORS[author], review && 'mesmas perguntas, não conta para o nível'].filter(Boolean).join(' · ')}
+                {[
+                  day && dayLabel(day),
+                  author && AUTHORS[author],
+                  review && 'mesmas perguntas, não conta para o nível',
+                  predicted !== undefined && `você disse ${predicted}`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </span>
             </li>
           ))}

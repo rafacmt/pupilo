@@ -83,8 +83,11 @@ export type ExamQuestion = {
 /** Who wrote an exam's questions: the team (the hand-written first round of three topics), the model, or a teacher. */
 export type Author = 'team' | 'model' | 'teacher'
 
-/** One exam taken. A round is six new questions; a review asks the same six again and counts for no level, achievement or diploma. */
-export type Attempt = { round: number; review?: true; score: number; day?: string; author?: Author }
+/**
+ * One exam taken. A round is six new questions; a review asks the same six again and counts for no level,
+ * achievement or diploma. `predicted` is the score the user guessed before it started, when they gave one.
+ */
+export type Attempt = { round: number; review?: true; score: number; day?: string; author?: Author; predicted?: number }
 
 /** Who wrote the questions of `round` for `topic`: the team only for round 1 of a topic with a hand-written exam. */
 export function authorOf(topic: string, round: number): Author {

@@ -49,6 +49,10 @@ Everything is computed in the browser from the records, and nothing is sent to a
 
 It has no streak, no "days in a row", no goal, points or ranking, and no notification. Decreto 12.880/2026 art. 9 lists rewards for time of use among the incentives to compulsive use, so the page counts days and never rewards coming back. No number on it says or implies that the user's facts are right or wrong: the only scores are the pupil's exam scores per round, as before. The "por quê" and "como" count is what the design rests on, from the teachable-agent studies in [sources.md](sources.md); the page does not claim it improves learning.
 
+## Before each exam
+
+When "Testar" starts an exam, the room asks once: "Antes de começar: quantas das 6 você acha que {name} acerta?", with the numbers 0 to 6 and "Pular". The answer is kept on that exam in this browser and shown beside the score ("Você disse 4. Nina acertou 2 de 6.", and "você disse 4" on the exams page). It asks about the pupil's score, never about a fact. It changes no score, earns nothing, and the gap is not commented on. This is a judgment of learning, a prediction of how well something was learned; comparing it with the result is called calibration. The studies on it are not yet in [sources.md](sources.md).
+
 ## What the product infers
 
 Only the form of a message, never anything about the person:

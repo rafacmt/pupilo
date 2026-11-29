@@ -94,6 +94,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [spokenDraft, setSpokenDraft] = useState(false)
   const [ownWords, setOwnWords] = useState<string | null>(null)
   const [choosing, setChoosing] = useState(false)
+  const [starting, setStarting] = useState<PupilRecord | null>(null)
   const before = useRef('')
   const voice = useVoice((text) => {
     setDraft(before.current ? `${before.current} ${text}` : text)
@@ -320,9 +321,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     } catch {}
   }
 
-  async function testPupil(next: PupilRecord) {
+  async function testPupil(next: PupilRecord, predicted?: number) {
     setDoubt(null)
-    if (await exam.run(next)) {
+    if (await exam.run(next, predicted)) {
       setFolded(false)
       setDoubt(0)
     }
@@ -365,7 +366,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     'first-fact': { label: 'Ensinar', onSelect: () => input.current?.focus() },
     'five-facts': { label: 'Ensinar', onSelect: () => input.current?.focus() },
     'answer-why': { label: 'Responder', onSelect: () => input.current?.focus() },
-    'first-exam': { label: 'Testar', onSelect: () => testPupil(pupil) },
+    'first-exam': { label: 'Testar', onSelect: () => setStarting(pupil) },
     'solve-doubt': {
       label: 'Ver dúvida',
       onSelect: () => {
@@ -404,7 +405,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           <button type="button" className={styles.pill} onClick={() => setReading(true)}>
             Caderno <b>{counts.facts + counts.guesses}</b>
           </button>
-          <button type="button" className="primary" onClick={() => (isReview(pupil) ? setChoosing(true) : testPupil(pupil))} disabled={busy || exam.running}>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => (isReview(pupil) ? setChoosing(true) : setStarting(pupil))}
+            disabled={busy || exam.running || Boolean(starting)}
+          >
             Testar
           </button>
         </div>
@@ -602,7 +608,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       {action && !open && !offering && !pupil.invited && settled && introduced && !welcome && (
         <MissionCard label="Próximo passo" line={MISSIONS[mission](pupil.name)} action={action} />
       )}
-      {!open && (pupil.invited || choosing) && !exam.running && (
+      {!open && (pupil.invited || choosing) && !exam.running && !starting && (
         <section className={styles.invite} aria-label="Próxima prova">
           <div>
             <p>Os especialistas têm perguntas novas para {pupil.name}.</p>
@@ -625,7 +631,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 className="quiet"
                 onClick={() => {
                   setChoosing(false)
-                  testPupil({ ...pupil, invited: false })
+                  setStarting({ ...pupil, invited: false })
                 }}
               >
                 Revisar a rodada {pupil.round ?? 1}
@@ -636,7 +642,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               className="primary"
               onClick={() => {
                 setChoosing(false)
-                testPupil({
+                setStarting({
                   ...pupil,
                   invited: false,
                   sealed: null,
@@ -647,6 +653,36 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               }}
             >
               Rodada nova
+            </button>
+          </div>
+        </section>
+      )}
+      {starting && !exam.running && (
+        <section className={styles.predict} aria-labelledby="predict-title">
+          <p id="predict-title">Antes de começar: quantas das 6 você acha que {pupil.name} acerta?</p>
+          <div className={styles.actions}>
+            {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className="quiet"
+                onClick={() => {
+                  setStarting(null)
+                  testPupil(starting, n)
+                }}
+              >
+                {n}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                setStarting(null)
+                testPupil(starting)
+              }}
+            >
+              Pular
             </button>
           </div>
         </section>

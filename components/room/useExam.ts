@@ -59,7 +59,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
   const onward = useRef<() => void>(() => {})
   const advance = () => onward.current()
 
-  async function run(pupil: PupilRecord) {
+  async function run(pupil: PupilRecord, predicted?: number) {
     setRunning(true)
     character.current?.play(['exam.started'])
     const round = pupil.round ?? 1
@@ -117,6 +117,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
         score,
         day: localDay(),
         author: authorOf(pupil.topic, round),
+        ...(predicted === undefined ? {} : { predicted }),
       }
       record = {
         ...record,
@@ -135,6 +136,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
             unknown: failed.filter((q) => !q.marked.length).map((q) => q.question),
           },
           { from: 'system', text: `${score} de ${QUESTIONS} · ${factCount(new Set(asked.flatMap((q) => q.marked)).size)} · ${doubtCount(failed.length)}` },
+          ...(predicted === undefined ? [] : [{ from: 'system' as const, text: `Você disse ${predicted}. ${pupil.name} acertou ${score} de ${QUESTIONS}.` }]),
           { from: 'pupil', text: endLine(failed.length) },
         ],
       }

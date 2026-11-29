@@ -219,6 +219,7 @@ Notes:
 - A `QuestionCard` never shows the right answer. Its footer holds what the pupil said and the verdict.
 - A `ResultCard` shows questions only. It has no answers and no criteria.
 - The counter in the corner (`2/6`) takes the pupil's colour. Outside a `data-pupil` scope it is ink.
+- Before the first question, a card in the conversation asks how many of the 6 the user thinks the pupil will get right, with the quiet chips 0 to 6 and "Pular". It is a system card, not the pupil's speech. After the result, a system line repeats the guess beside the score, with no comment.
 - After a round, "Testar" offers a choice in the conversation: "Rodada nova" (6 different questions), "Revisar a rodada {n}" (the same six, labelled as a review, which counts for no level) or "Agora não". The same choice appears after every finished exam.
 - A marked row is shown three ways: the pupil's tint, a filled box with a check, and the text "(marcada)" for screen readers.
 - The footer of a card is one step darker than the card (`--subtle`), with no line between them.
