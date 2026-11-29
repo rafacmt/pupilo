@@ -77,13 +77,14 @@ it('takes the scores from the record history when it has one', () => {
   expect(summarise([{ ...pupil('Nina', {}), scores: [4, 6] }]).pupils[0].scores).toEqual([4, 6])
 })
 
-it('pairs each exam with its round, and leaves the round out for older records', () => {
+it('pairs each exam with its round, reads a repeated round of an older record as a review, and leaves the round out when unknown', () => {
   const nina = { ...pupil('Nina', {}), scores: [3, 5, 6], examRounds: [1, 1, 2] }
   expect(summarise([nina]).pupils[0].history).toEqual([
     { round: 1, score: 3 },
-    { round: 1, score: 5 },
+    { round: 1, score: 5, review: true },
     { round: 2, score: 6 },
   ])
+  expect(summarise([nina]).pupils[0].scores).toEqual([3, 6])
   expect(summarise([{ ...pupil('Gema', {}), scores: [4] }]).pupils[0].history).toEqual([{ round: null, score: 4 }])
 })
 
@@ -149,4 +150,16 @@ it('leaves records without days out of the count and says so, but not a pupil th
   expect(summarise([old]).days).toMatchObject({ taught: 0, undated: true })
   expect(summarise([prior]).days.undated).toBe(false)
   expect(summarise([pupil('Leo', {})]).days).toMatchObject({ taught: 0, undated: false })
+})
+
+it('counts only the first attempt of each round, and every attempt as an exam taken', () => {
+  const attempts = [
+    { round: 1, score: 2, day: '2026-11-12', author: 'team' as const },
+    { round: 1, score: 6, review: true as const, day: '2026-11-13', author: 'team' as const },
+    { round: 2, score: 4, day: '2026-11-14', author: 'model' as const },
+  ]
+  const insight = summarise([pupil('Nina', { attempts })])
+  expect(insight.pupils[0].scores).toEqual([2, 4])
+  expect(insight.pupils[0].history).toEqual(attempts)
+  expect(insight.totals.exams).toBe(3)
 })

@@ -31,7 +31,7 @@ import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { Notebook } from './Notebook'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
-import { askOne, examAnswer, QUESTIONS, useExam } from './useExam'
+import { askOne, examAnswer, isReview, QUESTIONS, useExam } from './useExam'
 import { useVoice } from './useVoice'
 
 type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[] }
@@ -93,6 +93,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [pasted, setPasted] = useState(0)
   const [spokenDraft, setSpokenDraft] = useState(false)
   const [ownWords, setOwnWords] = useState<string | null>(null)
+  const [choosing, setChoosing] = useState(false)
   const before = useRef('')
   const voice = useVoice((text) => {
     setDraft(before.current ? `${before.current} ${text}` : text)
@@ -319,8 +320,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     } catch {}
   }
 
-  async function testPupil(next = pupil) {
-    if (!next) return
+  async function testPupil(next: PupilRecord) {
     setDoubt(null)
     if (await exam.run(next)) {
       setFolded(false)
@@ -365,7 +365,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     'first-fact': { label: 'Ensinar', onSelect: () => input.current?.focus() },
     'five-facts': { label: 'Ensinar', onSelect: () => input.current?.focus() },
     'answer-why': { label: 'Responder', onSelect: () => input.current?.focus() },
-    'first-exam': { label: 'Testar', onSelect: () => testPupil() },
+    'first-exam': { label: 'Testar', onSelect: () => testPupil(pupil) },
     'solve-doubt': {
       label: 'Ver dúvida',
       onSelect: () => {
@@ -404,7 +404,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           <button type="button" className={styles.pill} onClick={() => setReading(true)}>
             Caderno <b>{counts.facts + counts.guesses}</b>
           </button>
-          <button type="button" className="primary" onClick={() => testPupil()} disabled={busy || exam.running}>
+          <button type="button" className="primary" onClick={() => (isReview(pupil) ? setChoosing(true) : testPupil(pupil))} disabled={busy || exam.running}>
             Testar
           </button>
         </div>
@@ -602,20 +602,40 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       {action && !open && !offering && !pupil.invited && settled && introduced && !welcome && (
         <MissionCard label="Próximo passo" line={MISSIONS[mission](pupil.name)} action={action} />
       )}
-      {!open && pupil.invited && !exam.running && (
-        <section className={styles.invite} aria-label="Rodada nova">
+      {!open && (pupil.invited || choosing) && !exam.running && (
+        <section className={styles.invite} aria-label="Próxima prova">
           <div>
             <p>Os especialistas têm perguntas novas para {pupil.name}.</p>
-            <p className="muted small">São 6 perguntas diferentes sobre o mesmo assunto.</p>
+            <p className="muted small">A rodada nova traz 6 perguntas diferentes. A revisão repete as mesmas e não conta para o nível.</p>
           </div>
           <div className={styles.actions}>
-            <button type="button" className="quiet" onClick={() => save({ ...pupil, invited: false })}>
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                setChoosing(false)
+                save({ ...pupil, invited: false })
+              }}
+            >
               Agora não
             </button>
+            {pupil.sealed && (
+              <button
+                type="button"
+                className="quiet"
+                onClick={() => {
+                  setChoosing(false)
+                  testPupil({ ...pupil, invited: false })
+                }}
+              >
+                Revisar a rodada {pupil.round ?? 1}
+              </button>
+            )}
             <button
               type="button"
               className="primary"
-              onClick={() =>
+              onClick={() => {
+                setChoosing(false)
                 testPupil({
                   ...pupil,
                   invited: false,
@@ -624,9 +644,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                   visited: [],
                   round: (pupil.round ?? 1) + 1,
                 })
-              }
+              }}
             >
-              Fazer a rodada nova
+              Rodada nova
             </button>
           </div>
         </section>

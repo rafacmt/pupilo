@@ -95,7 +95,7 @@ Some have three tiers ("Lápis", "Caneta", "Nanquim") at fixed counts.
 
 What they never do:
 
-- **Truth.** None depends on whether a taught fact is true. Each fires on a count or an action that is the same for a right fact and a wrong one. The exam-based ones (first exam, a second round, a higher score, 6 of 6, no open doubt, a doubt resolved) read exam results that are already shown.
+- **Truth.** None depends on whether a taught fact is true. Each fires on a count or an action that is the same for a right fact and a wrong one. The exam-based ones (first exam, a second round, a higher score, 6 of 6, no open doubt, a doubt resolved) read exam results that are already shown. A second round, a higher score and 6 of 6 read only the first attempt of each round: a review ("Revisar a rodada") asks the same six questions again and counts for none of them.
 - **Frequency.** None depends on days, time of use or anything in a row, and none sends a notification. Decreto 12.880/2026 art. 9 lists rewards for time of use among the incentives to compulsive use; "Dias com aula" stays a plain count.
 
 Four achievements need a small counter on the pupil record, set only by the action it names:
@@ -109,7 +109,7 @@ The achievements a pupil's record earns on its own are pressed into its cover, t
 
 Around the achievements:
 
-- **Level.** Each pupil has a level from its exam scores, which the room already shows: Calouro, Aprendiz, Veterano (at least 4 of 6 in a round), Especialista (6 of 6).
+- **Level.** Each pupil has a level from its exam scores, which the room already shows: Calouro, Aprendiz, Veterano (at least 4 of 6 on the first attempt of a round), Especialista (6 of 6 on a first attempt). A review never raises the level or opens the diploma, and 4 of 6 is the only pass mark: a new round is offered after every finished exam, whatever the score.
 - **Title.** The user has a title by the number of achievements earned: Monitor, Professor, Mestre, Catedrático.
 - **Next step.** Each pupil has one next step, derived from its state in a fixed order: the first fact, 5 facts, a pending "por quê" or "como", the first exam, an open doubt, a new round. It is a suggestion and blocks nothing.
 - **Diploma.** A pupil at the top level has a diploma page, drawn in the browser. The name the user may type on it is kept only while the page is open. It is never stored or sent, and printing or saving the image makes no request.

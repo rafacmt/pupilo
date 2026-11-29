@@ -13,6 +13,12 @@ import { QUESTIONS } from '../room/useExam'
 import { Card, Empty } from '../shell/Card'
 import styles from './ExamsPage.module.css'
 
+const AUTHORS = { team: 'perguntas da equipe', model: 'perguntas do modelo', teacher: 'perguntas do professor' }
+const dayLabel = (day: string) => {
+  const [y, m, d] = day.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })
+}
+
 const GROUPS: { status: QuestionStatus; title: string }[] = [
   { status: 'known', title: 'Já sabe' },
   { status: 'learned', title: 'Aprendeu depois' },
@@ -51,16 +57,23 @@ export function ExamsPage({ id }: { id: string }) {
       {(mission === 'solve-doubt' || mission === 'new-round') && (
         <MissionCard label="Próximo passo" line={MISSIONS[mission](pupil.name)} action={{ label: 'Ir para a aula', onSelect: () => router.push(lesson) }} />
       )}
-      <Card title="Rodadas" count={insight.history.length} line="A nota de cada rodada, da primeira à mais recente.">
+      <Card
+        title="Rodadas"
+        count={insight.history.length}
+        line="A nota de cada prova, da primeira à mais recente. Uma revisão repete as perguntas da rodada e não conta para o nível."
+      >
         <ol className={styles.rounds}>
-          {insight.history.map(({ round, score }, i) => (
+          {insight.history.map(({ round, score, review, day, author }, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: the exams never reorder
             <li key={i}>
-              <span className="muted small">{round ? `Rodada ${round}` : `Prova ${i + 1}`}</span>
+              <span className="small">{round ? (review ? `Revisão da rodada ${round}` : `Rodada ${round}`) : `Prova ${i + 1}`}</span>
               <span className={styles.bar} style={{ '--score': score / QUESTIONS } as CSSProperties} />
               <b className={styles.score}>
                 {score} de {QUESTIONS}
               </b>
+              <span className={`muted small ${styles.about}`}>
+                {[day && dayLabel(day), author && AUTHORS[author], review && 'mesmas perguntas, não conta para o nível'].filter(Boolean).join(' · ')}
+              </span>
             </li>
           ))}
         </ol>

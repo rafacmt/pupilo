@@ -101,6 +101,45 @@ describe('achievements', () => {
     expect(tier([pupil({ scores: [3, 2, 4] })], 'score-up')).toBe(1)
     expect(tier([pupil({ scores: [5] })], 'perfect')).toBe(0)
     expect(tier([pupil({ scores: [6] })], 'perfect')).toBe(1)
+    expect(
+      tier(
+        [
+          pupil({
+            attempts: [
+              { round: 1, score: 3 },
+              { round: 1, score: 6, review: true },
+            ],
+          }),
+        ],
+        'perfect',
+      ),
+    ).toBe(0)
+    expect(
+      tier(
+        [
+          pupil({
+            attempts: [
+              { round: 1, score: 3 },
+              { round: 1, score: 5, review: true },
+            ],
+          }),
+        ],
+        'score-up',
+      ),
+    ).toBe(0)
+    expect(
+      tier(
+        [
+          pupil({
+            attempts: [
+              { round: 1, score: 3 },
+              { round: 1, score: 5, review: true },
+            ],
+          }),
+        ],
+        'second-round',
+      ),
+    ).toBe(0)
   })
 
   it('tried-to-trick, source-read, sheet-printed from their counters', () => {

@@ -80,6 +80,18 @@ export type ExamQuestion = {
   ungraded?: true
 }
 
+/** Who wrote an exam's questions: the team (the hand-written first round of three topics), the model, or a teacher. */
+export type Author = 'team' | 'model' | 'teacher'
+
+/** One exam taken. A round is six new questions; a review asks the same six again and counts for no level, achievement or diploma. */
+export type Attempt = { round: number; review?: true; score: number; day?: string; author?: Author }
+
+/** Who wrote the questions of `round` for `topic`: the team only for round 1 of a topic with a hand-written exam. */
+export function authorOf(topic: string, round: number): Author {
+  const plain = (t: string) => t.toLowerCase().replace(/[?.!\s]+$/, '')
+  return round === 1 && TOPICS.some((t) => plain(t) === plain(topic)) ? 'team' : 'model'
+}
+
 /** Everything about one pupil. It lives in the browser; the server keeps nothing. */
 export type PupilRecord = {
   id: string
@@ -96,11 +108,13 @@ export type PupilRecord = {
   /** The exam round the sealed key belongs to, from 1, and the score of every exam taken. */
   round?: number
   scores?: number[]
-  /** The round of each exam in `scores`, for the score per round. */
+  /** The round of each exam in `scores`, for the score per round. Records from before `attempts` was kept. */
   examRounds?: number[]
+  /** Every exam taken, oldest first. Newer records keep this instead of `scores` and `examRounds`. */
+  attempts?: Attempt[]
   /** The sealed exams of earlier rounds, sent back so a new round repeats none of their questions. */
   previous?: string[]
-  /** Whether the examiners are offering a new round, after an exam the pupil passed. */
+  /** Whether the examiners are offering a new round, after any finished exam. */
   invited?: boolean
   /** How many times the user replaced a fact they had taught, for the Progresso pages. */
   corrected?: number

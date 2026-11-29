@@ -9,9 +9,17 @@
 
 .rounds li {
   display: grid;
-  grid-template-columns: 5.5em 1fr auto;
+  grid-template-columns: minmax(5.5em, 10em) 1fr auto;
   align-items: center;
   gap: var(--space-3);
+}
+
+.about {
+  grid-column: 1 / -1;
+}
+
+.about:empty {
+  display: none;
 }
 
 .bar {

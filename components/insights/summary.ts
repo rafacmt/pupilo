@@ -1,6 +1,6 @@
 import { taught } from '../../lib/core/notebook'
 import type { Origin } from '../../lib/origin'
-import { AREAS, type Area, areaOf, localDay, type PupilColor, type PupilRecord } from '../../lib/pupils'
+import { AREAS, type Area, type Attempt, areaOf, localDay, type PupilColor, type PupilRecord } from '../../lib/pupils'
 
 /** `rejected`: the pupil answered from its notebook and the answer was not accepted. `open`: it had nothing to answer with. */
 export type QuestionStatus = 'known' | 'learned' | 'rejected' | 'open'
@@ -12,10 +12,10 @@ export type PupilInsight = {
   color: PupilColor
   facts: number
   doubts: number
-  /** The score of each exam, oldest first: the record's history, or the result cards in the conversation for older records. */
+  /** The score of the first attempt of each round, oldest first: the only scores that count for levels and achievements. */
   scores: number[]
-  /** Each exam with its round, oldest first. The round is `null` for exams saved before rounds were kept. */
-  history: { round: number | null; score: number }[]
+  /** Every exam taken, reviews included, oldest first. The round is `null` for exams saved before rounds were kept. */
+  history: (Omit<Attempt, 'round'> & { round: number | null })[]
   questions: Record<QuestionStatus, string[]>
 }
 
@@ -60,6 +60,18 @@ function strip(taught: Set<string>, today: string): Day[][] {
 
 export const WHY_OR_HOW = /\b(por qu[eê]|como)\b[^?]*\?/i
 
+/**
+ * Every exam of `pupil`, oldest first. Older records kept only scores and rounds, or only the result cards in the
+ * conversation; there, an exam of a round already taken is a review.
+ */
+function attemptsOf(pupil: PupilRecord, fromChat: number[]): PupilInsight['history'] {
+  if (pupil.attempts) return pupil.attempts
+  return (pupil.scores ?? fromChat).map((score, i) => {
+    const round = pupil.examRounds?.[i] ?? null
+    return round !== null && pupil.examRounds?.slice(0, i).includes(round) ? { round, score, review: true as const } : { round, score }
+  })
+}
+
 function insightOf(pupil: PupilRecord): PupilInsight {
   const missed = new Set<string>()
   const last = new Map<string, QuestionStatus>()
@@ -75,7 +87,7 @@ function insightOf(pupil: PupilRecord): PupilInsight {
 
   const questions: PupilInsight['questions'] = { known: [], learned: [], rejected: [], open: [] }
   for (const [question, status] of last) questions[status].push(question)
-  const taken = pupil.scores ?? scores
+  const history = attemptsOf(pupil, scores)
 
   return {
     id: pupil.id,
@@ -84,8 +96,8 @@ function insightOf(pupil: PupilRecord): PupilInsight {
     color: pupil.color,
     facts: taught(pupil.notebook).length,
     doubts: pupil.doubts.length,
-    scores: taken,
-    history: taken.map((score, i) => ({ round: pupil.examRounds?.[i] ?? null, score })),
+    scores: history.filter((a) => !a.review).map((a) => a.score),
+    history,
     questions,
   }
 }
@@ -120,7 +132,7 @@ export function summarise(pupils: PupilRecord[], chosen: Area[] = [], today = lo
   const rows = [...AREAS.map((a) => a.value), null].flatMap((area) => {
     const inArea = each.filter((p) => areaOf(p.topic) === area)
     if (!inArea.length && (area === null || !chosen.includes(area))) return []
-    return [{ area, facts: sum(inArea.map((p) => p.facts)), exams: sum(inArea.map((p) => p.scores.length)) }]
+    return [{ area, facts: sum(inArea.map((p) => p.facts)), exams: sum(inArea.map((p) => p.history.length)) }]
   })
 
   return {
@@ -128,7 +140,7 @@ export function summarise(pupils: PupilRecord[], chosen: Area[] = [], today = lo
     totals: {
       topics: new Set(pupils.map((p) => p.topic)).size,
       facts: sum(each.map((p) => p.facts)),
-      exams: sum(each.map((p) => p.scores.length)),
+      exams: sum(each.map((p) => p.history.length)),
       doubts: sum(each.map((p) => p.doubts)),
     },
     pupils: each,

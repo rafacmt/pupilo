@@ -11,7 +11,8 @@ export const LEVELS = [
   { name: 'Especialista', line: 'Respondeu as 6 perguntas de uma rodada.' },
 ]
 
-const PASSED = 4
+/** The one pass mark: at least 4 of 6 on the first attempt of a round makes a pupil Veterano. */
+export const PASSED = 4
 
 export function levelOf(pupil: PupilRecord): 1 | 2 | 3 | 4 {
   const scores = summarise([pupil]).pupils[0].scores

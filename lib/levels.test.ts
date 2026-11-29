@@ -36,3 +36,10 @@ it('suggests the next step in a fixed order', () => {
   expect(missionOf(pupil({ notebook: facts(5), scores: [5], invited: true }))).toBe('new-round')
   expect(missionOf(pupil({ notebook: facts(5), scores: [5] }))).toBe('none')
 })
+
+it('reads only the first attempt of a round: a review of the same questions earns no level', () => {
+  const review = { round: 1, score: 6, review: true as const }
+  expect(levelOf(pupil({ attempts: [{ round: 1, score: 2 }, review] }))).toBe(2)
+  expect(levelOf(pupil({ attempts: [{ round: 1, score: 2 }, review, { round: 2, score: 6 }] }))).toBe(4)
+  expect(levelOf(pupil({ attempts: [{ round: 1, score: 4 }] }))).toBe(3)
+})
