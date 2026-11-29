@@ -196,6 +196,19 @@ Viewed as screenshots only by the design system work; nothing was copied and no 
 
 The object behind the cover relief is a notary's dry seal: a mark pressed into the material with no ink, which is why the seals have no colour of their own.
 
+### App shell: Google Classroom, Descript, SchoolAI, Spellbook, incident.io, Cal AI and Searchable, viewed on Mobbin and in the owner's uistash library, November 2026
+
+Viewed as screenshots only by the design system work on 2026-11-29; nothing was copied and no code was read. Used for the menu, the page frame, the tabs and the section cards in `components/shell/`.
+
+- Google Classroom, [class page with sidebar](https://mobbin.com/screens/bc901877-1e04-4510-a4c2-a7d2cee9d968). Taken: each class as a row in the menu with its own colour mark; a row of tabs for the class's pages. Left out: the hamburger, the top app bar, the underlined tabs, the banner.
+- Descript, ["Learn" with sidebar](https://mobbin.com/screens/d72579f2-f1af-4ce5-b6b5-88aa345f7286). Taken: a sidebar on a slightly darker fill with no line, groups under small muted labels, the current row as a filled rounded row. Left out: the search bar, the workspace switcher, the upgrade banner.
+- SchoolAI, [home with sidebar](https://mobbin.com/screens/8dc2ee59-a44a-47d0-a26a-6e00c3df8ed7). Taken: few top-level rows with one icon each. Left out: the account menu, the hero carousel.
+- Spellbook, [settings](https://mobbin.com/screens/0b128b78-18fc-4eb4-996f-c48557c1d602). Taken: settings as small titled groups, each a card outlined on all sides. Left out: toggles and chevron rows; ours keep the round choices.
+- incident.io, [settings overview](https://mobbin.com/screens/f12f3e02-0c13-47da-8369-65164d7c8bc6). Taken: a card with a small icon tile, a title and one line, as in the empty state. Left out: the long grouped settings menu.
+- Cal AI, [progress (iOS)](https://mobbin.com/screens/83228df6-1eb1-446f-beaa-f7fe9cc827f1). Taken: a floating pill as the bottom bar, with the current item on a filled pill. Left out: the round add button, the blur.
+- Searchable, [tutorials](https://mobbin.com/screens/98145430-e683-489f-8a74-2761fe173a2a). Taken: pill links as a second level of navigation. Left out: the modal frame.
+- From the owner's uistash library: "Gaming platform sidebar navigation menu", for the current row as a white row with a hairline on a grey sidebar and the settings row pinned to the bottom (left out: the plan badge and the renewal card); and "Sidebar", for a small labelled group of the user's own items under the main rows (left out: the icon rail and its tooltip).
+
 ### Landing page: Superr, Craft, Firecrawl, Attio, Neura and Medusa, from the owner's uistash library, November 2026
 
 Used for the public page in `components/site/`. Read as captures of the sites, with their design notes, their style sheets and a record of their animations (property, duration, easing). No code, text or image was copied.
