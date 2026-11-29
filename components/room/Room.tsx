@@ -94,6 +94,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [spokenDraft, setSpokenDraft] = useState(false)
   const [ownWords, setOwnWords] = useState<string | null>(null)
   const [choosing, setChoosing] = useState(false)
+  const [writing, setWriting] = useState(false)
   const [starting, setStarting] = useState<PupilRecord | null>(null)
   const before = useRef('')
   const voice = useVoice((text) => {
@@ -391,6 +392,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       data-offer={offering || undefined}
       data-exam={exam.running || undefined}
       data-doubt={open ? true : undefined}
+      data-compact={writing || pupil.chat.length > 3 || undefined}
     >
       <header className={styles.top}>
         <Link className="round" href="/" aria-label="Voltar para a prateleira">
@@ -718,6 +720,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       >
         <input
           ref={input}
+          onFocus={() => setWriting(true)}
+          onBlur={() => setWriting(false)}
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value)

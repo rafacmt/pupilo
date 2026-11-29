@@ -363,6 +363,19 @@
     height: 120px;
   }
 
+  .room[data-compact]:not([data-welcome]) .hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+
+  .room[data-compact]:not([data-welcome]) .view {
+    grid-row: span 2;
+    width: 96px;
+    height: 96px;
+  }
+
   .room[data-doubt] .hero > span {
     display: none;
   }
