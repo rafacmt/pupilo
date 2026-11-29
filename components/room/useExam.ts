@@ -144,7 +144,13 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
       character.current?.play([score >= PASSED ? 'exam.passed' : 'exam.failed'])
       return failed.length > 0
     } catch {
-      save({ ...record, chat: [...record.chat, { from: 'system', text: 'Os especialistas se atrasaram. Tente de novo daqui a pouco.' }] })
+      save({
+        ...record,
+        chat: [
+          ...record.chat,
+          { from: 'system', text: 'Os especialistas se atrasaram. Tente de novo daqui a pouco. As respostas que já saíram continuam salvas.' },
+        ],
+      })
       character.current?.play(['rest'])
       return false
     } finally {

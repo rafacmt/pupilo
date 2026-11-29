@@ -78,7 +78,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [preferences] = usePreferences()
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<'turn' | 'retry' | null>(null)
   const [reading, setReading] = useState(false)
   const [searching, setSearching] = useState(false)
   const [fresh, setFresh] = useState<number[]>([])
@@ -230,7 +230,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     const reexplained = ownWords !== null && message !== ownWords && how !== 'pasted'
     setOwnWords(null)
     save(asked)
-    setFailed(false)
+    setFailed(null)
     setBusy(true)
     character.current?.play(['turn.waiting'])
     setTrail([])
@@ -290,7 +290,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       setDraft(message)
       setPasted(pastedPart)
       setSpokenDraft(how === 'spoken')
-      setFailed(true)
+      setFailed('turn')
       character.current?.play(['rest'])
     } finally {
       setBusy(false)
@@ -358,7 +358,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       if (learned) next()
       else setExplained(undefined)
     } catch {
-      setFailed(true)
+      setFailed('retry')
     } finally {
       setBusy(false)
     }
@@ -565,9 +565,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
         )}
         {failed && (
-          <p className={styles.failed} role="alert">
-            {pupil.name} se distraiu e não ouviu. Manda de novo?
-          </p>
+          <div className={styles.failed} role="alert">
+            <p>
+              {pupil.name} se distraiu e não ouviu. {failed === 'turn' ? 'Sua mensagem voltou para o campo.' : 'Manda de novo?'}
+            </p>
+            {failed === 'turn' && (
+              <button type="submit" form="composer" className="primary" disabled={busy || !draft.trim()}>
+                Mandar de novo
+              </button>
+            )}
+          </div>
         )}
       </div>
 
@@ -702,6 +709,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </div>
       )}
       <form
+        id="composer"
         className={styles.composer}
         onSubmit={send}
         data-hidden={!introduced || undefined}
