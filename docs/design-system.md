@@ -263,14 +263,17 @@ The components are in `components/achievements/`: `SealMark`, `Badge`, `Achievem
 
 Every page but the classroom, the first run and `/site` sits inside the app shell, `AppShell` (`components/shell/`). From 900px up it is a 232px side menu with a border on its right: the brand, "Prateleira" with each pupil under it (a dot in the pupil's colour and its name), "Progresso" and "Ajustes". The current item has a `--subtle` background. Below 900px it is a bar fixed at the bottom with the same three sections, an icon over each label. The shell is hidden in print, and on `/` it is left out while there is no pupil, so the first run keeps the whole screen.
 
-Four pages share one frame inside the shell, `PageShell` (`components/onboarding/`): a title and one 680px column. The way back is the menu. None of them calls a model.
+The pages of "Progresso" and "Ajustes" share one frame inside the shell, `PageShell` (`components/onboarding/`): a title and one 680px column. The way back is the menu. None of them calls a model.
 
 | Route | What it is | Built from |
 | --- | --- | --- |
 | `/me` | "Meu conhecimento": what the records in the browser say about what the user taught and what is still open. | `Insights` and the pure function `summarise` (`components/insights/`) |
-| `/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
-| `/privacy` | "Privacidade": four sections of plain text. | `PageShell` and its `prose` class |
-| `/preferences` | "Preferências": the pupil's voice, motion, text size, the study areas (checkboxes, any number) and, where the browser can listen, teaching by speaking or writing. Each is a set of round choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
+| `/settings` | "Preferências": motion, text size and the study areas (checkboxes, any number). Each is a set of round choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
+| `/settings/voice` | "Voz": the pupil's voice and, where the browser can listen, teaching by speaking or writing, in the same form. | `VoiceSettings` (`components/preferences/`) |
+| `/settings/privacy` | "Privacidade e dados": four sections of plain text. | `PageShell` and its `prose` class |
+| `/settings/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
+
+The four pages of "Ajustes" share a row of tabs above the title, `Tabs` (`components/shell/`): pill links in `--text-xs`, the current one on `--subtle`. The old `/preferences`, `/privacy` and `/about` redirect to them.
 
 `/me` has five parts, in this order:
 
@@ -287,7 +290,7 @@ Rules:
 - Everything on `/me` is computed by `summarise` from what is already stored: the conversation, the notebook and the open doubts. It needs one field the record does not have yet, `corrected`, and counts it as zero until it exists.
 - A question is "Já sabe" when the pupil got it right and never missed it, and "Aprendeu depois" when it missed it once and got it right later. When its last answer was wrong, it is "Respondeu e não foi aceito" if the pupil answered from facts in its notebook, and "Ainda em aberto" if it had nothing to answer with.
 - The page has an empty state for a browser with no pupils: a title, one line and the action.
-- The text of `/privacy` comes from the branding draft, with each statement checked against the code: what the browser stores, what each route receives, what the logs keep, and what goes to the model provider and to the search service.
+- The text of `/settings/privacy` comes from the branding draft, with each statement checked against the code: what the browser stores, what each route receives, what the logs keep, and what goes to the model provider and to the search service.
 
 Checked on the development server with a headless browser, at 1280px and 390px, with invented pupils: no horizontal overflow and no console error on the three routes, the empty state, and the delete confirmation.
 

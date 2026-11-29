@@ -39,10 +39,9 @@ function Setting<T extends string>({
   )
 }
 
-/** The settings of this browser. Each says in one line what it changes. */
+/** The settings of this browser but the voice. Each says in one line what it changes. */
 export function Preferences() {
   const [preferences, set] = usePreferences()
-  const voice = useVoice(() => {})
   const choose =
     <K extends keyof Settings>(key: K) =>
     (value: Settings[K]) =>
@@ -50,21 +49,6 @@ export function Preferences() {
 
   return (
     <div className={styles.list}>
-      <Setting
-        name="voice"
-        title="Voz do pupilo"
-        line={
-          voice.canSpeak
-            ? 'Lê em voz alta o que o pupilo diz na aula, com uma voz instalada neste aparelho.'
-            : 'Este navegador não tem uma voz em português do Brasil neste aparelho, então o pupilo não fala.'
-        }
-        choices={[
-          { value: 'on', label: 'Ligada' },
-          { value: 'off', label: 'Desligada' },
-        ]}
-        value={voice.muted ? 'off' : 'on'}
-        choose={(value) => (value === 'off') !== voice.muted && voice.toggleMute()}
-      />
       <Setting
         name="motion"
         title="Movimento"
@@ -105,6 +89,32 @@ export function Preferences() {
           ))}
         </div>
       </fieldset>
+    </div>
+  )
+}
+
+/** The pupil's voice and, where the browser can listen, whether the user teaches by speaking or writing. */
+export function VoiceSettings() {
+  const [preferences, set] = usePreferences()
+  const voice = useVoice(() => {})
+
+  return (
+    <div className={styles.list}>
+      <Setting
+        name="voice"
+        title="Voz do pupilo"
+        line={
+          voice.canSpeak
+            ? 'Lê em voz alta o que o pupilo diz na aula, com uma voz instalada neste aparelho.'
+            : 'Este navegador não tem uma voz em português do Brasil neste aparelho, então o pupilo não fala.'
+        }
+        choices={[
+          { value: 'on', label: 'Ligada' },
+          { value: 'off', label: 'Desligada' },
+        ]}
+        value={voice.muted ? 'off' : 'on'}
+        choose={(value) => (value === 'off') !== voice.muted && voice.toggleMute()}
+      />
       {voice.canListen && (
         <Setting
           name="teach"
@@ -115,7 +125,7 @@ export function Preferences() {
             { value: 'writing', label: 'Escrevendo' },
           ]}
           value={preferences.teach}
-          choose={choose('teach')}
+          choose={(teach) => set({ teach })}
         />
       )}
     </div>

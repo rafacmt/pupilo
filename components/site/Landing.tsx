@@ -206,7 +206,7 @@ export function Landing() {
         </Link>
         <nav className={styles.nav} aria-label={t.nav.label}>
           <a href="#how">{t.nav.how}</a>
-          <Link href="/privacy">{t.nav.privacy}</Link>
+          <Link href="/settings/privacy">{t.nav.privacy}</Link>
           <a href={REPOSITORY}>
             GitHub
             <Icon name="out" />
@@ -385,7 +385,7 @@ export function Landing() {
             {t.nav.try}
           </Link>
           <p className="muted small">
-            {t.launch.fine} <Link href="/privacy">{t.launch.privacy}</Link>
+            {t.launch.fine} <Link href="/settings/privacy">{t.launch.privacy}</Link>
           </p>
         </section>
 
@@ -401,8 +401,8 @@ export function Landing() {
         <span className={styles.brand}>Pupilo</span>
         <nav aria-label={t.foot.label}>
           <Link href="/">{t.foot.demo}</Link>
-          <Link href="/about">{t.nav.how}</Link>
-          <Link href="/privacy">{t.nav.privacy}</Link>
+          <Link href="/settings/about">{t.nav.how}</Link>
+          <Link href="/settings/privacy">{t.nav.privacy}</Link>
           <a href={REPOSITORY}>
             GitHub
             <Icon name="out" />

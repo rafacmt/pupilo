@@ -1,12 +1,12 @@
-import { PageShell } from '../../../components/onboarding/PageShell'
-import styles from '../../../components/onboarding/PageShell.module.css'
+import { PageShell } from '../../../../components/onboarding/PageShell'
+import styles from '../../../../components/onboarding/PageShell.module.css'
 
-export const metadata = { title: 'Privacidade · Pupilo' }
+export const metadata = { title: 'Privacidade e dados · Pupilo' }
 
 /** Every statement here was checked against the code: storage in lib/storage.ts, preferences in lib/preferences.ts, the room's turn request in components/room/Room.tsx, the diploma in components/diploma/DiplomaPage.tsx, speech in components/room/useVoice.ts (recognition where the browser runs it, per MDN's SpeechRecognition notes; local voices only), what each route receives in app/api, and the logs in app/api/input.ts. */
 export default function Privacy() {
   return (
-    <PageShell title="Privacidade">
+    <PageShell title="Privacidade e dados">
       <div className={styles.prose}>
         <section>
           <p>O Pupilo não tem conta. Você não informa nome, e-mail nem senha.</p>

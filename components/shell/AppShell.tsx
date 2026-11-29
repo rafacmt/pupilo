@@ -9,7 +9,7 @@ import styles from './AppShell.module.css'
 const SECTIONS = [
   { href: '/', label: 'Prateleira', icon: 'M5 4h3v13H5zM10 4h3v13h-3zM15.5 5.5l2.9-.8 3.3 12.6-2.9.8zM3 20h18' },
   { href: '/me', label: 'Progresso', icon: 'M4 20V10M10 20V4M16 20v-7M3 20h18' },
-  { href: '/preferences', label: 'Ajustes', icon: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4' },
+  { href: '/settings', label: 'Ajustes', icon: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4' },
 ]
 
 const within = (path: string, href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`))
