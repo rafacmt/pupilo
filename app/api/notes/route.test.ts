@@ -8,7 +8,7 @@ const noted = vi.mocked(note)
 const post = (body: unknown) => new Request('http://test/api/notes', { method: 'POST', headers: { 'x-forwarded-for': '10.5.0.1' }, body: JSON.stringify(body) })
 
 it('notes what the pupil already knows as prior facts', async () => {
-  noted.mockResolvedValue({ notebook: [{ n: 1, text: 'Juros são o preço do dinheiro.' }], added: [1], removed: false, conflict: null, kind: 'lesson' })
+  noted.mockResolvedValue({ notebook: [{ n: 1, text: 'Juros são o preço do dinheiro.' }], added: [1], removed: false, kind: 'lesson' })
   expect(await (await POST(post({ topic: 'Juros', text: 'Juros são o preço do dinheiro.' }))).json()).toEqual({
     notebook: [{ n: 1, text: 'Juros são o preço do dinheiro.', prior: true }],
   })

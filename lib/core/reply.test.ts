@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CHAT, DONT_KNOW, INSIST, NOTED, REACTIONS } from './lines'
 import { ask } from './model'
-import { aboutMe, answer, contradiction, echoOf, explain, reaction, respond } from './reply'
+import { aboutMe, answer, echoOf, explain, reaction, respond } from './reply'
 
 vi.mock('./model', () => ({ ask: vi.fn() }))
 const model = vi.mocked(ask)
 beforeEach(() => model.mockReset())
 
 const facts = [{ n: 1, text: 'A Lua reflete a luz do Sol.' }]
-const lesson = { notebook: facts, added: [1], removed: false, conflict: null, kind: 'lesson' as const }
+const lesson = { notebook: facts, added: [1], removed: false, kind: 'lesson' as const }
 
 describe('respond', () => {
   it('answers chat with a fixed line for what the user did, different from the last one, and no model call', async () => {
@@ -266,47 +266,5 @@ describe('the opening on a turn that noted nothing', () => {
     model.mockResolvedValue({ frases: [] })
     const cut = await respond(facts, nothing, 'why', 'A Lua reflete a luz do Sol.')
     expect(cut.some((l) => NOTED.includes(l.text))).toBe(false)
-    const plant = [
-      { n: 1, text: 'A planta faz alimento.' },
-      { n: 2, text: 'A planta não faz alimento.' },
-    ]
-    const clash = await respond(plant, { notebook: plant, added: [], removed: false, conflict: [1, 2], kind: 'lesson' }, 'contradiction', 'x')
-    expect(clash.some((l) => NOTED.includes(l.text))).toBe(false)
-  })
-})
-
-describe('contradiction', () => {
-  const plant = [
-    { n: 2, text: 'A fotossíntese acontece nas raízes da planta.' },
-    { n: 4, text: 'A fotossíntese acontece nos cloroplastos.' },
-  ]
-  it('quotes both facts whole by number and asks which one holds', () => {
-    expect(contradiction(plant, [2, 4]).map((l) => l.text)).toEqual([
-      'No caderno tem o 2: “A fotossíntese acontece nas raízes da planta.”',
-      'E o 4: “A fotossíntese acontece nos cloroplastos.” Qual dos dois vale?',
-    ])
-  })
-  it('puts the lower number first and closes a fact with a full stop when it has none', () => {
-    const open = [
-      { n: 2, text: 'A fotossíntese acontece nas raízes da planta' },
-      { n: 4, text: 'A fotossíntese acontece nos cloroplastos.' },
-    ]
-    expect(contradiction(open, [4, 2]).map((l) => l.text)).toEqual([
-      'No caderno tem o 2: “A fotossíntese acontece nas raízes da planta.”',
-      'E o 4: “A fotossíntese acontece nos cloroplastos.” Qual dos dois vale?',
-    ])
-  })
-  it('is built in code in a lesson reply, with no model call', async () => {
-    const lines = await respond(
-      plant,
-      { notebook: plant, added: [4], removed: false, conflict: [2, 4], kind: 'lesson' },
-      'contradiction',
-      'Nos cloroplastos.',
-      '',
-      2,
-    )
-    expect(lines[0]).toEqual(reaction('', 2))
-    expect(lines.slice(1)).toEqual(contradiction(plant, [2, 4]))
-    expect(model).not.toHaveBeenCalled()
   })
 })

@@ -258,7 +258,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       const reply = await stream<TurnReply>('turn', body, (step) => {
         steps = withStep(steps, step)
         setTrail(steps)
-        if (step.kind === 'noted' && step.added.length && !step.conflict) {
+        if (step.kind === 'noted' && step.added.length) {
           shownNote = true
           save({ ...asked, notebook: marked(pupil.notebook, step.notebook, step.added, how) })
           setFresh(step.added)

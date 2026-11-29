@@ -16,7 +16,7 @@ const facts = [
   { n: 1, text: 'Uma pessoa aplicou 1000 reais.' },
   { n: 2, text: 'A taxa é de 10% ao mês.' },
 ]
-const unchanged = (kind: 'lesson' | 'question' | 'request' | 'chat') => ({ notebook: facts, added: [], removed: false, conflict: null, kind })
+const unchanged = (kind: 'lesson' | 'question' | 'request' | 'chat') => ({ notebook: facts, added: [], removed: false, kind })
 
 describe('verdict', () => {
   it.each([
@@ -51,7 +51,7 @@ describe('teach', () => {
   })
 
   it('stores a confirmed guess with the facts it came from', async () => {
-    noted.mockImplementation(async (_t, notebook) => ({ notebook, added: [], removed: false, conflict: null, kind: 'lesson' }))
+    noted.mockImplementation(async (_t, notebook) => ({ notebook, added: [], removed: false, kind: 'lesson' }))
     const pending = { text: 'ela tem 1.100 reais', from: [1, 2] }
     const turn = await teach('Juros', facts, 'Sim!', '', 1, 'curious', pending)
     expect(turn.notebook.at(-1)).toEqual({ n: 3, ...pending })

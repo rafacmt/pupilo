@@ -148,19 +148,6 @@ const recites = (line: Line, facts: Fact[]) =>
         ),
   )
 
-/**
- * The two facts that seem to disagree, the lower number first, each quoted whole (with a full stop when it has no
- * end mark), and the question of which one holds. Nothing between them takes a side.
- */
-export function contradiction(facts: Fact[], pair: [number, number]): Line[] {
-  const [a, b] = [...pair].sort((x, y) => x - y)
-  const text = (n: number) => (facts.find((f) => f.n === n)?.text ?? '').replace(/([^.!?])$/, '$1.')
-  return [
-    { text: `No caderno tem o ${a}: “${text(a)}”`, fact: a },
-    { text: `E o ${b}: “${text(b)}” Qual dos dois vale?`, fact: b },
-  ]
-}
-
 /** Keeps a reply short: lines until about 30 words, and always the first line that says something. */
 function brief(lines: Line[]): Line[] {
   let words = 0
@@ -175,7 +162,7 @@ function brief(lines: Line[]): Line[] {
  * question when it is the pupil's turn to ask. The reaction is chosen in code from `NOTED` by the turn number, only
  * on a turn that noted a fact, so "Anotei." is never false, and
  * any reaction the model writes is dropped, so the opening never depends on what was taught or whether it is
- * true. A contradiction is built in code from the two facts, quoted whole. A sentence that cites a fact must use
+ * true. A sentence that cites a fact must use
  * only taught words and pass the judge; an echo of the user's own words needs neither. When everything is cut,
  * it quotes the user and asks why.
  */
@@ -186,8 +173,7 @@ export async function respond(notebook: Fact[], note: Note, move: Move, message:
   if (move === 'insist') return [{ text: fresh(INSIST, last, message), fact: null }]
   const facts = taught(notebook)
   const opening = note.added.length ? [reaction(last, turn)] : []
-  if (move === 'contradiction' && note.conflict) return [...opening, ...contradiction(facts, note.conflict)]
-  const focus = note.conflict ?? note.added
+  const focus = note.added
   if (move === 'conclude') {
     const used =
       derived(notebook)

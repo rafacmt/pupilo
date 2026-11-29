@@ -7,7 +7,7 @@ import type { Fact } from './notebook'
  */
 export type Step =
   | { kind: 'asked'; examiner: string; question: string }
-  | { kind: 'noted'; added: number[]; removed: boolean; conflict: boolean; notebook: Fact[] }
+  | { kind: 'noted'; added: number[]; removed: boolean; notebook: Fact[] }
   | { kind: 'looked'; facts: number[] }
   | { kind: 'premises'; facts: number[] }
   | { kind: 'concluded'; found: boolean }

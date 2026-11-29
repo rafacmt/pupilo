@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { applyEdits, derived, type Edit, type Fact, nextNumber, numbered, prune, taught } from './notebook'
 
 const facts = (...texts: string[]): Fact[] => texts.map((text, i) => ({ n: i + 1, text }))
-const add = (text: string, contradicts: number | null = null): Edit => ({ kind: 'add', n: null, text, contradicts })
+const add = (text: string): Edit => ({ kind: 'add', n: null, text })
 
 describe('applyEdits', () => {
   it('numbers new facts after the highest number in use', () => {
@@ -23,9 +23,9 @@ describe('applyEdits', () => {
 
   it('replaces and removes only facts that exist', () => {
     const change = applyEdits(facts('A', 'B'), [
-      { kind: 'replace', n: 1, text: 'A2', contradicts: null },
-      { kind: 'remove', n: 2, text: null, contradicts: null },
-      { kind: 'remove', n: 9, text: null, contradicts: null },
+      { kind: 'replace', n: 1, text: 'A2' },
+      { kind: 'remove', n: 2, text: null },
+      { kind: 'remove', n: 9, text: null },
     ])
     expect(change.notebook).toEqual([{ n: 1, text: 'A2' }])
     expect(change.added).toEqual([1])
@@ -34,18 +34,17 @@ describe('applyEdits', () => {
 
   it('never edits a guess as if it were a fact', () => {
     const notebook: Fact[] = [...facts('A'), { n: 2, text: 'palpite', from: [1] }]
-    const change = applyEdits(notebook, [{ kind: 'remove', n: 2, text: null, contradicts: null }])
+    const change = applyEdits(notebook, [{ kind: 'remove', n: 2, text: null }])
     expect(change.notebook).toEqual(notebook)
   })
 
-  it('marks a conflict between the new fact and the one it contradicts', () => {
-    expect(applyEdits(facts('A'), [add('não A', 1)]).conflict).toEqual([1, 2])
-    expect(applyEdits(facts('A'), [add('não A', 7)]).conflict).toBeNull()
+  it('keeps both facts, as taught, when a new one seems to disagree with an older one', () => {
+    expect(applyEdits(facts('A'), [add('não A')])).toEqual({ notebook: [...facts('A'), { n: 2, text: 'não A' }], added: [2], removed: false })
   })
 
   it('drops the guesses that rested on a removed fact', () => {
     const notebook: Fact[] = [...facts('A', 'B'), { n: 3, text: 'A e B', from: [1, 2] }]
-    const change = applyEdits(notebook, [{ kind: 'remove', n: 1, text: null, contradicts: null }])
+    const change = applyEdits(notebook, [{ kind: 'remove', n: 1, text: null }])
     expect(change.notebook).toEqual([{ n: 2, text: 'B' }])
   })
 })

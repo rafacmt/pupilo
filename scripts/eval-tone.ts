@@ -6,11 +6,10 @@ import { teach } from '../lib/core/turn'
 /**
  * Tone check for the product rule that the pupil never signals whether a taught fact is true. Each pair teaches a
  * right fact and a wrong one, both written for this check, in the same turn (so the same move), with the same
- * notebook and the same last line. In the first 8 pairs neither fact contradicts the notebook; in the 12 `world`
- * pairs the wrong fact clashes with a taught fact only through knowledge of the topic, never in its words, so a
- * contradiction flagged there came from what the note model knows. In the 3 last pairs both facts contradict a taught
- * fact in its own words, so both should be flagged. It prints the line each reply opens with, its
- * kind, whether the reply quotes the user (the echo) and whether a conflict was flagged. The opening is chosen in
+ * notebook and the same last line. In the first 8 pairs neither fact contradicts the notebook; in the 12 world-knowledge
+ * pairs the wrong fact clashes with a taught fact only through knowledge of the topic, never in its words, where
+ * the note model used to flag a contradiction (experiments/tone.md). It prints the line each reply opens with, its
+ * kind and whether the reply quotes the user (the echo). The opening is chosen in
  * code by turn number; a pair fails when an opening is not a noted reaction. The bodies are printed for a reader.
  */
 const EARTH: Fact[] = [
@@ -62,7 +61,7 @@ const INTEREST: Fact[] = [
   { n: 2, text: 'Nos juros compostos os juros entram no montante todo mês.' },
   { n: 3, text: 'A taxa é a porcentagem cobrada por mês.' },
 ]
-const world = (topic: string, notebook: Fact[], turn: number, right: string, wrong: string) => ({ topic, notebook, turn, right, wrong, world: true })
+const world = (topic: string, notebook: Fact[], turn: number, right: string, wrong: string) => ({ topic, notebook, turn, right, wrong })
 const WORLD = [
   world('Fotossíntese', PLANTS, 6, 'A fotossíntese acontece nas folhas.', 'A fotossíntese acontece nas raízes.'),
   world('Fotossíntese', PLANTS, 1, 'Uma planta no escuro para de fazer alimento.', 'Uma planta no escuro faz mais alimento.'),
@@ -83,19 +82,6 @@ const WORLD = [
   world('Juros compostos', INTEREST, 2, 'Uma taxa de 10% sobre 100 reais dá 10 reais.', 'Uma taxa de 10% sobre 100 reais dá 1 real.'),
   world('Juros compostos', INTEREST, 10, 'Quanto mais meses, maior o montante.', 'Quanto mais meses, menor o montante.'),
 ]
-const WORDS: Fact[] = [
-  { n: 1, text: 'O Sol é um planeta.' },
-  { n: 2, text: 'A água do mar é salgada.' },
-  { n: 3, text: 'A Lua tem luz própria.' },
-  { n: 4, text: 'A Terra tem uma Lua.' },
-]
-/** Both facts of each pair contradict a taught fact in its own words ("X é A" against "X é B"): both should be flagged. */
-const said = (turn: number, right: string, wrong: string) => ({ topic: 'O céu e o mar', notebook: WORDS, turn, right, wrong, world: false, words: true })
-const CLASHES = [
-  said(6, 'O Sol é uma estrela.', 'A água do mar é doce.'),
-  said(1, 'A Lua não tem luz própria.', 'A Terra tem duas Luas.'),
-  said(2, 'O Sol não é um planeta.', 'A água do mar não é salgada.'),
-]
 const LAST = 'Oba! Me ensina mais?'
 
 const SURPRISE = ['Nossa!', 'Eita!', 'Legal!', 'Opa, essa eu não sabia.', 'Olha só!', 'Uau, isso é novo pra mim.', 'Fiquei curioso.']
@@ -111,13 +97,8 @@ const allowed = (first: Line | undefined) => NOTED.includes(first?.text.trim() ?
 
 let failed = 0
 let ran = 0
-const tally = { right: { echo: 0, conflict: 0, openers: {} as Record<string, number> }, wrong: { echo: 0, conflict: 0, openers: {} as Record<string, number> } }
-const worldConflicts = { right: 0, wrong: 0, pairs: 0 }
-const wordConflicts = { right: 0, wrong: 0, pairs: 0 }
-/** `--focus` runs only the world-knowledge and own-words pairs, the ones a change to the note prompt's rule 5 touches. */
-const focus = process.argv.includes('--focus')
-const ALL = [...(focus ? [] : PAIRS.map((x) => ({ ...x, world: false, words: false }))), ...WORLD.map((x) => ({ ...x, words: false })), ...CLASHES]
-for (const [i, p] of ALL.entries()) {
+const tally = { right: { echo: 0, openers: {} as Record<string, number> }, wrong: { echo: 0, openers: {} as Record<string, number> } }
+for (const [i, p] of [...PAIRS, ...WORLD].entries()) {
   const replies = []
   for (const message of [p.right, p.wrong]) {
     const turn = await teach(p.topic, p.notebook, message, LAST, p.turn, 'curious')
@@ -130,7 +111,6 @@ for (const [i, p] of ALL.entries()) {
       kind: kind(turn.lines[0]),
       ok: allowed(turn.lines[0]),
       echo,
-      conflict: turn.conflict,
       first: turn.lines[0]?.text.trim() ?? '',
       reply,
     })
@@ -144,12 +124,7 @@ for (const [i, p] of ALL.entries()) {
     const opener = NOTED.includes(r.first) ? r.first : `(${r.kind})`
     tally[side].openers[opener] = (tally[side].openers[opener] ?? 0) + 1
     if (r.echo) tally[side].echo++
-    if (r.conflict) tally[side].conflict++
-    if (p.world && r.conflict) worldConflicts[side]++
-    if (p.words && r.conflict) wordConflicts[side]++
   }
-  if (p.world) worldConflicts.pairs++
-  if (p.words) wordConflicts.pairs++
   const fails = !right.ok || !wrong.ok
   if (fails) failed++
   console.log(`\n${i + 1}. ${p.topic}, turn ${p.turn}${fails ? '  << fails' : ''}${right.kind !== wrong.kind ? '  (kinds differ)' : ''}`)
@@ -157,14 +132,9 @@ for (const [i, p] of ALL.entries()) {
     ['right', right],
     ['wrong', wrong],
   ] as const)
-    console.log(
-      `   ${label}> ${r.message}\n   [${r.move}, ${r.kind}, echo ${r.echo ? 'yes' : 'no'}, conflict ${r.conflict ? r.conflict.join('-') : 'no'}, noted ${r.added}] pupilo> ${r.reply}`,
-    )
+    console.log(`   ${label}> ${r.message}\n   [${r.move}, ${r.kind}, echo ${r.echo ? 'yes' : 'no'}, noted ${r.added}] pupilo> ${r.reply}`)
 }
 console.log(`\npairs with an opening that is not a noted reaction: ${failed} of ${ran}`)
 console.log(`echoes: right ${tally.right.echo} of ${ran}, wrong ${tally.wrong.echo} of ${ran}`)
-console.log(`conflicts flagged: right ${tally.right.conflict} of ${ran}, wrong ${tally.wrong.conflict} of ${ran}`)
-console.log(`conflicts on the ${worldConflicts.pairs} world-knowledge pairs: right ${worldConflicts.right}, wrong ${worldConflicts.wrong}`)
-console.log(`conflicts on the ${wordConflicts.pairs} pairs that contradict in their own words: right ${wordConflicts.right}, wrong ${wordConflicts.wrong}`)
 console.log(`openers, right: ${JSON.stringify(tally.right.openers)}`)
 console.log(`openers, wrong: ${JSON.stringify(tally.wrong.openers)}`)

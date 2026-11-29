@@ -42,7 +42,6 @@ export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boole
   'turn.waiting': { expression: 'thinking' },
   'fact.added': { expression: 'understood', hop: true, hold: 1600 },
   'fact.removed': { expression: 'attentive', hop: true, hold: 800 },
-  'fact.conflict': { expression: 'confused', hold: 4000 },
   'message.unclear': { expression: 'confused', hold: 2600 },
   'question.asked': { expression: 'curious', hold: 4000 },
   'question.answered': { expression: 'understood', hold: 1600 },

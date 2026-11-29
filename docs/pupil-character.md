@@ -110,7 +110,6 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `turn.waiting` | a request is in flight | thinking | | until the next event |
 | `fact.added` | the note step stored a new fact | understood | yes | 1.6 s |
 | `fact.removed` | the user asked to drop or replace a fact | attentive | yes | 0.8 s |
-| `fact.conflict` | a new fact contradicts an older one | confused | | 4 s |
 | `message.unclear` | the message taught nothing the pupil could note | confused | | 2.6 s |
 | `question.asked` | the pupil asks why or how | curious | | 4 s |
 | `question.answered` | the pupil answered a question or a request from the notebook | understood | | 1.6 s |
@@ -158,7 +157,6 @@ A doubt stays open until the next exam, where its question either passes or stay
 | The user sends a message | request in flight | `react('turn.waiting')` |
 | The note step added a fact | new notebook | `setSections`, `react('fact.added')` |
 | The note step removed or replaced a fact | new notebook | `setSections`, `react('fact.removed')` |
-| The new fact contradicts an older one | new notebook | `setSections`, `react('fact.conflict')` |
 | Nothing could be noted | unchanged | `react('message.unclear')` |
 | The pupil's reply ends in a question | | `react('question.asked')` |
 | The pupil's reply carries a guess | pending guess | `react('guess.proposed')` |
@@ -182,7 +180,7 @@ When one turn produces two events (a fact was added and the pupil asks a questio
 - The flow is one way: the app tells the pupil what happened. The character never decides anything and holds no knowledge.
 - The character shows no text. What the pupil says belongs to the chat.
 - The character must never signal whether something the user taught is true. It reacts to what was stored, not to whether it is correct. A wrong fact gets the same `understood` as a right one.
-- What the pupil says on learning carries no verdict either. A lesson reply opens with a line from `NOTED` (`lib/core/lines.ts`), all of one kind ("Anotei.", "Tá no caderno.", "Tá, peguei."), picked by the turn number and never by what was taught; the surprise lines ("Nossa!", "Eita!", "Uau, isso é novo pra mim.") no longer open a reply. When the checks cut everything the model wrote, the pupil quotes the user's last clause with a full stop, not "?!". A contradiction is built in code, quoting both facts whole by number, and when the user says a guess is wrong the pupil asks which of the facts it joined it misread, by number only.
+- What the pupil says on learning carries no verdict either. A lesson reply opens with a line from `NOTED` (`lib/core/lines.ts`), all of one kind ("Anotei.", "Tá no caderno.", "Tá, peguei."), picked by the turn number and never by what was taught; the surprise lines ("Nossa!", "Eita!", "Uau, isso é novo pra mim.") no longer open a reply. When the checks cut everything the model wrote, the pupil quotes the user's last clause with a full stop, not "?!". When a new fact seems to disagree with an older one, the pupil does nothing special: both stay in the notebook as taught, it opens with its usual line and asks its usual question, and its face is the same as for any noted fact. The note model flagged such clashes from what it knows of the topic, 7 of 12 wrong facts against no right one (`experiments/tone.md`), so pointing them out would have told a wrong fact from a right one. When the user says a guess is wrong the pupil asks which of the facts it joined it misread, by number only.
 - `prefers-reduced-motion` is respected: no hop, no breathing, no blink, no flying pages, and expressions switch without morphing.
 
 ## Limitations

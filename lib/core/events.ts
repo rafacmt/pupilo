@@ -7,7 +7,6 @@ export type PupilEvent =
   | 'turn.waiting'
   | 'fact.added'
   | 'fact.removed'
-  | 'fact.conflict'
   | 'message.unclear'
   | 'question.asked'
   | 'question.answered'
@@ -25,8 +24,7 @@ export type PupilEvent =
 /** The events for one turn, in the order the character should show them: what happened to the notebook first, then the reply. */
 export function turnEvents(turn: Turn): PupilEvent[] {
   const events: PupilEvent[] = []
-  if (turn.conflict) events.push('fact.conflict')
-  else if (turn.verdict === 'yes') events.push('guess.confirmed')
+  if (turn.verdict === 'yes') events.push('guess.confirmed')
   else if (turn.verdict === 'no') events.push('guess.rejected')
   else if (turn.added.length) events.push('fact.added')
   else if (turn.removed) events.push('fact.removed')

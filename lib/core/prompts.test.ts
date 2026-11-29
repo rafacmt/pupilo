@@ -10,7 +10,7 @@ const notebook = [
   { n: 1, text: 'A Lua reflete a luz do Sol.' },
   { n: 2, text: 'A Lua gira em volta da Terra.' },
 ]
-const lesson = { notebook, added: [2], removed: false, conflict: null, kind: 'lesson' as const }
+const lesson = { notebook, added: [2], removed: false, kind: 'lesson' as const }
 
 it('sends the persona, lesson and exam prompts unchanged, byte for byte', async () => {
   model.mockResolvedValue({ frases: [], fatos: [], palpite: null })

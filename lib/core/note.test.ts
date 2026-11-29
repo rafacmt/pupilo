@@ -37,3 +37,17 @@ it('sends only taught facts to the model, never guesses', async () => {
   expect(prompt).toContain('1. Fato.')
   expect(prompt).not.toContain('palpite')
 })
+
+it('gives the same result whether or not the model flags a contradiction, so nothing downstream can tell', async () => {
+  const notebook = [{ n: 1, text: 'As plantas usam a luz do sol para fazer o próprio alimento.' }]
+  const said = (contradiz: number | null) => ({
+    fala: 'aula',
+    operacoes: [{ tipo: 'acrescentar', n: null, texto: 'A fotossíntese acontece nas raízes.', contradiz }],
+  })
+  model.mockResolvedValueOnce(said(1))
+  const flagged = await note('Fotossíntese', notebook, 'A fotossíntese acontece nas raízes.')
+  model.mockResolvedValueOnce(said(null))
+  const plain = await note('Fotossíntese', notebook, 'A fotossíntese acontece nas raízes.')
+  expect(flagged).toEqual(plain)
+  expect(flagged.notebook).toEqual([...notebook, { n: 2, text: 'A fotossíntese acontece nas raízes.' }])
+})

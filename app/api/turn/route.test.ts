@@ -19,7 +19,6 @@ const turn = {
   notebook: [fact],
   added: [1],
   removed: false,
-  conflict: null,
   move: 'repeat' as const,
   verdict: null,
   lines: [{ text: 'Ah, entendi!', fact: null }],
@@ -27,12 +26,12 @@ const turn = {
 
 it('streams each finished step, then the turn with the character events', async () => {
   taught.mockImplementation(async () => {
-    report({ kind: 'noted', added: [1], removed: false, conflict: false, notebook: [fact] })
+    report({ kind: 'noted', added: [1], removed: false, notebook: [fact] })
     report({ kind: 'wrote', asking: false })
     return turn
   })
   expect(await lines(await POST(post(body)))).toEqual([
-    { step: { kind: 'noted', added: [1], removed: false, conflict: false, notebook: [fact] } },
+    { step: { kind: 'noted', added: [1], removed: false, notebook: [fact] } },
     { step: { kind: 'wrote', asking: false } },
     { done: { notebook: [fact], added: [1], move: 'repeat', lines: turn.lines, events: ['fact.added'] } },
   ])

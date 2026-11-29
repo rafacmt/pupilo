@@ -13,7 +13,6 @@ export type Turn = {
   notebook: Fact[]
   added: number[]
   removed: boolean
-  conflict: [number, number] | null
   move: Move | null
   verdict: Verdict | null
   lines: Line[]
@@ -53,8 +52,8 @@ export async function teach(
   const said = valid ? verdict(message) : null
   const kept = said === 'yes' && valid && !notebook.some((f) => f.text === valid.text) ? { n: nextNumber(notebook), ...valid } : null
   const noted = await note(topic, kept ? [...notebook, kept] : notebook, message)
-  report({ kind: 'noted', added: noted.added, removed: noted.removed, conflict: !!noted.conflict, notebook: noted.notebook })
-  const base = { notebook: noted.notebook, added: noted.added, removed: noted.removed, conflict: noted.conflict, verdict: said }
+  report({ kind: 'noted', added: noted.added, removed: noted.removed, notebook: noted.notebook })
+  const base = { notebook: noted.notebook, added: noted.added, removed: noted.removed, verdict: said }
   if (noted.kind === 'question') return { ...base, move: null, lines: await answer(noted.notebook, message) }
   if (noted.kind === 'request') return { ...base, move: null, lines: await explain(noted.notebook, message) }
   if (noted.kind === 'self') return { ...base, move: 'self', lines: aboutMe(noted.notebook, topic, doubts, lastPupilLine) }
@@ -65,7 +64,7 @@ export async function teach(
       move: said === 'yes' ? 'repeat' : 'unclear',
       lines: [{ text: said === 'yes' ? KEPT_GUESS : wrongGuess(valid?.from ?? []), fact: null }],
     }
-  if (doubt && noted.kind === 'lesson' && noted.added.length && !noted.conflict) return { ...base, move: 'repeat', lines: [{ text: RETRY, fact: null }] }
+  if (doubt && noted.kind === 'lesson' && noted.added.length) return { ...base, move: 'repeat', lines: [{ text: RETRY, fact: null }] }
   const confirmed = !valid && noted.kind === 'lesson' && !noted.added.length && !noted.removed && verdict(message) === 'yes'
   const insist = lastPupilLine.trim().endsWith('?') && !INSIST.some((i) => lastPupilLine.includes(i))
   const move = chooseMove(turn, confirmed ? { ...noted, kind: 'chat' } : noted, temperament, insist)
