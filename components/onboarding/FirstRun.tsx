@@ -163,7 +163,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             aria-valuemin={1}
             aria-valuemax={order.length - 1}
             aria-valuenow={at}
-            aria-label="Progresso"
+            aria-label={`Passo ${at} de ${order.length - 1}`}
           >
             {order.slice(1).map((s, i) => (
               <i key={s} data-done={i < at || undefined} />

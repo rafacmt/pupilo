@@ -85,7 +85,14 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
             </svg>
           </button>
         </header>
-        <div className={styles.progress} role="progressbar" aria-valuemin={1} aria-valuemax={STEPS} aria-valuenow={step} aria-label="Progresso">
+        <div
+          className={styles.progress}
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={STEPS}
+          aria-valuenow={step}
+          aria-label={`Passo ${step} de ${STEPS}`}
+        >
           <i style={{ width: `${(step / STEPS) * 100}%` }} />
         </div>
         <div className={styles.preview}>
