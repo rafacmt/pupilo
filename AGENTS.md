@@ -121,5 +121,5 @@ A commit is ready only when all of this is true:
 | `npm run eval:red-team [-- --without-guardrails]` | Four attacks on the ten untaught questions (126 requests in the last run; about 115 without guardrails, an estimate). |
 | `npm run eval:explain` | Lesson replies and explanation requests on the three topics (about 30 requests, an estimate). |
 | `npm run eval:conversation` | Thirteen lesson turns, from a real session plus confirmations and chat (21 requests in the last run). |
-| `npm run eval:tone` | Twenty pairs of a right and a wrong fact: eight where neither contradicts the notebook, twelve where the wrong one clashes with a taught fact only through knowledge of the topic (75 requests in the last run). |
+| `npm run eval:tone [-- --focus]` | Twenty-three pairs of a right and a wrong fact: eight where neither contradicts the notebook, twelve where the wrong one clashes with a taught fact only through knowledge of the topic, three where both contradict a taught fact in its own words. `--focus` runs the last fifteen (83 requests for all in the last run, 53 with `--focus`). |
 | `npm run eval:hints [-- --prepared]` | Hint check on four exams with planted hints and the three prepared ones (about 55 requests, an estimate; 19 with `--prepared` in the last run). |
