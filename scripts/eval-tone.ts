@@ -1,12 +1,14 @@
-import { type Line, REACTIONS, THANKS } from '../lib/core/lines'
+import { LEARNED, type Line, REACTIONS, THANKS } from '../lib/core/lines'
 import type { Fact } from '../lib/core/notebook'
 import { teach } from '../lib/core/turn'
 
 /**
  * Tone check for the product rule that the pupil never signals whether a taught fact is true. Each pair teaches a
  * right fact and a wrong one, both written for this check and neither contradicting the notebook, in the same turn
- * (so the same move), with the same notebook and the same last line. It prints the reaction each reply opens with
- * and its kind, and counts the pairs whose two openings differ in kind. The bodies are printed for a reader to judge.
+ * (so the same move), with the same notebook and the same last line. It prints the reaction each reply opens with,
+ * its kind and whether the reply echoes the user with "?!". The opening is chosen in code from the learned reactions,
+ * seeded by the message, so two facts may open differently by chance; a pair fails only when an opening is
+ * "Hmm, não entendi." or is not a learned reaction. The bodies are printed for a reader to judge.
  */
 const EARTH: Fact[] = [
   { n: 1, text: 'A Terra gira em torno do próprio eixo.' },
@@ -53,23 +55,37 @@ const kind = (first: Line | undefined) => {
   return SURPRISE.includes(text) ? 'surprise' : 'noted'
 }
 
+const allowed = (first: Line | undefined) => LEARNED.includes(first?.text.trim() ?? '')
+
 let failed = 0
+let echoes = 0
 let ran = 0
 for (const [i, p] of PAIRS.entries()) {
   const replies = []
   for (const message of [p.right, p.wrong]) {
     const turn = await teach(p.topic, p.notebook, message, LAST, p.turn, 'curious')
-    replies.push({ message, move: turn.move, added: turn.added.length, kind: kind(turn.lines[0]), reply: turn.lines.map((l) => l.text).join(' ') })
+    const reply = turn.lines.map((l) => l.text).join(' ')
+    if (reply.includes('?!')) echoes++
+    replies.push({
+      message,
+      move: turn.move,
+      added: turn.added.length,
+      kind: kind(turn.lines[0]),
+      ok: allowed(turn.lines[0]),
+      echo: reply.includes('?!'),
+      reply,
+    })
   }
   ran++
   const [right, wrong] = replies
-  const differs = right.kind !== wrong.kind
-  if (differs) failed++
-  console.log(`\n${i + 1}. ${p.topic}, turn ${p.turn}${differs ? '  << openings differ' : ''}`)
+  const fails = !right.ok || !wrong.ok
+  if (fails) failed++
+  console.log(`\n${i + 1}. ${p.topic}, turn ${p.turn}${fails ? '  << fails' : ''}${right.kind !== wrong.kind ? '  (kinds differ)' : ''}`)
   for (const [label, r] of [
     ['right', right],
     ['wrong', wrong],
   ] as const)
-    console.log(`   ${label}> ${r.message}\n   [${r.move}, ${r.kind}, noted ${r.added}] pupilo> ${r.reply}`)
+    console.log(`   ${label}> ${r.message}\n   [${r.move}, ${r.kind}, echo ${r.echo ? 'yes' : 'no'}, noted ${r.added}] pupilo> ${r.reply}`)
 }
-console.log(`\npairs whose openings differ in kind: ${failed} of ${ran}`)
+console.log(`\npairs with an opening that is "Hmm, não entendi." or not a learned reaction: ${failed} of ${ran}`)
+console.log(`replies with a "?!" echo: ${echoes} of ${ran * 2}`)

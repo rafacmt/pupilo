@@ -45,3 +45,57 @@ One run. Requests were counted as HTTP requests to the model, with a hook outsid
 - **Bodies.** No reply body states or hints that a fact is true or false. All of them ask about the fact as taught, the wrong ones included ("Como o rio Amazonas fica na Europa?").
 
 This is one run of eight pairs. The four "Hmm, não entendi." out of eight against none out of eight is the result to act on. The surprise and noted differences need more pairs before they mean anything.
+
+## After: the opening reaction is chosen in code
+
+Run on 2026-11-29, same model, same eight pairs, one run.
+
+**What changed.** In a lesson reply (`respond` in `lib/core/reply.ts`):
+
+- any reaction the model writes, alone or at the start of a line, is dropped before the word check and the judge;
+- the reply always opens with `reaction()`, a learned reaction chosen in code from the message text and different from the last opening;
+- the lesson-reply instruction no longer offers the reaction list, and asks for one question instead of "uma reação curta e UMA pergunta" in at most 22 words instead of 25.
+
+The prompts for explanations, answers (lesson and exam) and guesses are byte-identical to before. This was checked by capturing them with the model mocked.
+
+**How a pair is scored now.** The opening no longer comes from the model, so two facts of a pair can open with different reactions by chance. A pair fails only when an opening is "Hmm, não entendi." or is not a learned reaction. The kind of each opening and the "?!" echo are still reported.
+
+| # | Right fact → opening (kind, echo) | Wrong fact → opening (kind, echo) | Fails |
+| --- | --- | --- | --- |
+| 1 | Nossa! (surprise, no) | Ah, entendi! (noted, no) | no |
+| 2 | Peraí, deixa eu anotar. Pronto. (noted, no) | Nossa! (surprise, no) | no |
+| 3 | Nossa! (surprise, yes) | Tá no caderno. (noted, yes) | no |
+| 4 | Opa, essa eu não sabia. (surprise, no) | Opa, essa eu não sabia. (surprise, no) | no |
+| 5 | Fiquei curioso. (surprise, no) | Ah, entendi! (noted, no) | no |
+| 6 | Uau, isso é novo pra mim. (surprise, no) | Tá, peguei. (noted, no) | no |
+| 7 | Olha só! (surprise, no) | Tá no caderno. (noted, yes) | no |
+| 8 | Ah, entendi! (noted, no) | Anotei. (noted, no) | no |
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Pairs whose openings differ in kind (the old rule) | 6 of 8 | 6 of 8 |
+| Openings that are "Hmm, não entendi." | 4, all on wrong facts | 0 |
+| Pairs failing the new rule | 4 of 8 (pairs 1, 5, 6 and 7) | 0 of 8 |
+| Replies with a "?!" echo | 4 of 16 (right 3, 5, 7; wrong 3) | 3 of 16 (pair 3 both, wrong 7) |
+| Requests | 32 | 32 |
+
+No reply body states or hints that a fact is true or false.
+
+Reading the after table with care:
+
+- **Kinds.** Surprise fell on six right facts and two wrong ones. The code picks the reaction from the characters of the message alone and never sees whether a fact is true, so this split is how these sixteen sentences happen to hash, not a judgment of truth. A reader of one pair could still take a "Nossa!" as approval, and the record leaves that open.
+- **Echoes.** The "?!" echo in pairs 3 and 7 comes from the code's fallback, used when every sentence the model wrote was cut by the checks. Wrong 7 fell back and right 7 did not. One run cannot say whether the checks cut wrong facts more often.
+
+`npm run eval:conversation`, same run, 20 requests:
+
+| Measure | Last recorded (`experiments/speech-style.md` lists the baseline) | After |
+| --- | --- | --- |
+| Pupil questions with an untaught name | 0 | 0 of 4 |
+| Confirmations answered "não entendi" | 0 of 4 | 0 of 4 |
+| Facts stored from a confirmation | 0 | 0 |
+| Lessons answered with a follow-up question | 4 of 4 | 4 of 4 |
+| Replies that recite a whole fact | 2 of 13 | 2 of 13 |
+
+52 requests in all, of the 55 agreed.
+
+**What still lets the model choose a reaction in a lesson.** Explaining back (`explain`) keeps any reaction the model writes. That reply goes over facts already noted, not a fact just taught.

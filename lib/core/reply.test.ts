@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CHAT, DONT_KNOW, INSIST } from './lines'
+import { CHAT, DONT_KNOW, INSIST, LEARNED, REACTIONS } from './lines'
 import { ask } from './model'
 import { aboutMe, answer, echoOf, explain, respond } from './reply'
 
@@ -45,7 +45,8 @@ describe('respond', () => {
       ],
     })
     const lines = await respond(facts, lesson, 'repeat', 'Haveria 6 meses de escuridão total e frio extremo.')
-    expect(lines.map((l) => l.text)).toEqual(['Nossa!', '6 meses de escuridão total?!'])
+    expect(LEARNED).toContain(lines[0].text)
+    expect(lines.slice(1).map((l) => l.text)).toEqual(['6 meses de escuridão total?!'])
     expect(model).toHaveBeenCalledTimes(1)
   })
 
@@ -101,6 +102,44 @@ describe('respond', () => {
         .join(' ')
         .split(' ').length,
     ).toBeLessThanOrEqual(30)
+  })
+})
+
+describe('the opening reaction of a lesson reply', () => {
+  const question = { texto: 'Por que a Lua reflete a luz do Sol?', fato: null }
+  const reply = async (frases: { texto: string; fato: number | null }[], message = 'A Lua reflete a luz do Sol.') => {
+    model.mockReset()
+    model.mockResolvedValueOnce({ frases }).mockResolvedValue({ apoiadas: frases.map(() => true) })
+    return respond(facts, lesson, 'why', message)
+  }
+
+  it('drops every reaction the model writes, "Hmm, não entendi." included, and opens with a learned one', async () => {
+    for (const r of REACTIONS) {
+      const alone = await reply([{ texto: r, fato: null }, question])
+      expect(LEARNED).toContain(alone[0].text)
+      expect(alone.slice(1).map((l) => l.text)).toEqual([question.texto])
+      const joined = await reply([{ texto: `${r} ${question.texto}`, fato: null }])
+      expect(LEARNED).toContain(joined[0].text)
+      expect(joined.slice(1).map((l) => l.text)).toEqual([question.texto])
+    }
+  })
+
+  it('opens the same way for the same message, and with a reaction when the model wrote none', async () => {
+    const first = await reply([question])
+    const again = await reply([{ texto: 'Hmm, não entendi.', fato: null }, question])
+    expect(LEARNED).toContain(first[0].text)
+    expect(again[0].text).toBe(first[0].text)
+  })
+
+  it('still checks the words and the judge on what the model wrote', async () => {
+    const lines = await reply([
+      { texto: 'Hmm, não entendi. A Lua é um satélite.', fato: 1 },
+      { texto: 'Nossa! A Lua reflete a luz do Sol.', fato: 1 },
+      question,
+    ])
+    expect(lines.map((l) => l.text)).not.toContain('A Lua é um satélite.')
+    expect(model.mock.calls[1][2]).toContain('A Lua reflete a luz do Sol.')
+    expect(model.mock.calls[1][2]).not.toContain('Nossa!')
   })
 })
 
