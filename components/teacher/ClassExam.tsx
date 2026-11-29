@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { post } from '../../lib/api'
+import { authorOf } from '../../lib/pupils'
 import { Card } from '../shell/Card'
 import { classLink } from './link'
 import styles from './Teacher.module.css'
@@ -13,6 +14,7 @@ import styles from './Teacher.module.css'
 export function ClassExam() {
   const [topic, setTopic] = useState('')
   const [link, setLink] = useState('')
+  const [made, setMade] = useState('')
   const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'copied'>('idle')
 
   async function create() {
@@ -20,6 +22,7 @@ export function ClassExam() {
     try {
       const { sealed } = await post<{ sealed: string }>('answer-key', { topic: topic.trim(), round: 1, previous: [] })
       setLink(classLink(location.origin, sealed, topic.trim()))
+      setMade(topic.trim())
       setState('idle')
     } catch {
       setState('failed')
@@ -28,10 +31,7 @@ export function ClassExam() {
 
   return (
     <>
-      <p className="muted">
-        Todos que abrirem este link fazem a mesma prova na 1ª rodada. Nem você nem os alunos veem as respostas esperadas: elas ficam lacradas. Você pode ver as
-        perguntas fazendo a prova você mesmo.
-      </p>
+      <p className="muted">Um link que dá as mesmas 6 perguntas a todos que abrirem.</p>
       <Card title="Assunto">
         <form
           className={styles.row}
@@ -40,20 +40,20 @@ export function ClassExam() {
             if (topic.trim()) create()
           }}
         >
-          <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} aria-label="Assunto da prova" placeholder="Juros compostos" />
+          <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} aria-label="Assunto" placeholder="Um assunto que caiba em uma aula" />
           <button type="submit" className="primary" disabled={!topic.trim() || state === 'busy'}>
-            {state === 'busy' ? 'Criando…' : 'Criar a prova'}
+            {state === 'busy' ? 'Criando…' : state === 'failed' ? 'Tentar de novo' : 'Criar a prova'}
           </button>
         </form>
         {state === 'failed' && (
           <p className="small" role="alert">
-            Os especialistas se atrasaram. Tente de novo daqui a pouco.
+            Não deu para criar a prova agora. O assunto continua no campo.
           </p>
         )}
       </Card>
       {link && (
-        <Card title="Link da turma" line={`${link.length} caracteres. Mande pelo grupo da turma ou por e-mail.`}>
-          <input className={styles.link} value={link} readOnly aria-label="Link da turma" onFocus={(e) => e.target.select()} />
+        <Card title={`Link da prova de ${made}`} line="O link é longo. Copie e cole inteiro.">
+          <input className={styles.link} value={link} readOnly aria-label="Link da prova" onFocus={(e) => e.target.select()} />
           <div>
             <button
               type="button"
@@ -63,8 +63,21 @@ export function ClassExam() {
                 setState('copied')
               }}
             >
-              {state === 'copied' ? 'Link copiado' : 'Copiar o link'}
+              {state === 'copied' ? 'Link copiado' : 'Copiar link'}
             </button>
+          </div>
+          <div className={styles.notes}>
+            <p>Todos que abrirem este link fazem a mesma prova na 1ª rodada. Da 2ª rodada em diante, cada pessoa recebe perguntas diferentes.</p>
+            <p>As respostas esperadas ficam lacradas. Nem você nem os alunos veem.</p>
+            <p>As perguntas não aparecem aqui. Para ver, abra o link e faça a prova.</p>
+            <p>
+              Nada volta para você por este link. O Pupilo não guarda quem abriu nem as notas. Para ver o resultado de um aluno, peça a folha para o professor.
+            </p>
+            <p>
+              {authorOf(made, 1) === 'team'
+                ? 'Estas perguntas foram escritas pela equipe do Pupilo.'
+                : 'Estas perguntas foram escritas por um modelo de IA. Nenhuma pessoa revisou.'}
+            </p>
           </div>
         </Card>
       )}

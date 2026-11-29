@@ -26,9 +26,13 @@ export function ResultSheet({ id }: { id: string }) {
   if (!pupil) return null
   const sheet = sheetOf(pupil)
   const name = person.trim()
+  const lastRound = sheet.attempts.at(-1)?.round
 
   return (
     <div className={styles.page}>
+      <p className={`muted ${styles.intro}`}>
+        O caderno e as provas de {sheet.name} numa folha. Ela só sai deste navegador se você imprimir ou salvar e entregar.
+      </p>
       <div className={styles.controls}>
         <label className={styles.field}>
           <span>Seu nome na folha (opcional)</span>
@@ -44,12 +48,12 @@ export function ResultSheet({ id }: { id: string }) {
 
       <article className={styles.sheet}>
         <header>
+          <p className="muted small">Folha para o professor</p>
           <h2>
-            {sheet.name} · {sheet.topic}
+            Pupilo: {sheet.name} · Assunto: {sheet.topic}
           </h2>
-          <p className="muted">
-            {name ? `Ensinado por ${name} · ` : ''}folha feita em {dayLabel(localDay(), true)}
-          </p>
+          {name && <p>Aluno: {name}</p>}
+          <p className="muted">Folha feita em {dayLabel(localDay(), true)}</p>
         </header>
         <p className={styles.note}>O pupilo guarda o que foi ensinado, certo ou errado. Ninguém corrigiu este caderno. Leia os fatos com o aluno.</p>
 
@@ -82,19 +86,19 @@ export function ResultSheet({ id }: { id: string }) {
               </tbody>
             </table>
           ) : (
-            <p className="muted">Ainda sem prova.</p>
+            <p className="muted">Ainda não há prova para mostrar. A folha sai só com o caderno.</p>
           )}
         </section>
 
         {sheet.questions.length > 0 && (
           <section>
-            <h3>Última prova, pergunta por pergunta</h3>
+            <h3>Perguntas da {lastRound ? `rodada ${lastRound}` : 'última prova'}</h3>
             <table>
               <thead>
                 <tr>
                   <th scope="col">Pergunta</th>
                   <th scope="col">Resultado</th>
-                  <th scope="col">Fatos usados</th>
+                  <th scope="col">Fatos</th>
                 </tr>
               </thead>
               <tbody>
@@ -103,7 +107,7 @@ export function ResultSheet({ id }: { id: string }) {
                   <tr key={i}>
                     <td>{q.question}</td>
                     <td data-right={q.right || undefined}>{q.right ? 'Certo' : 'Errado'}</td>
-                    <td>{q.facts.length ? q.facts.join(', ') : 'nenhum'}</td>
+                    <td>{q.facts.length ? `fatos usados: ${q.facts.join(', ')}` : 'nenhum fato usado'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -113,7 +117,7 @@ export function ResultSheet({ id }: { id: string }) {
 
         <section>
           <h3>
-            Caderno · {sheet.facts.length} {sheet.facts.length === 1 ? 'fato' : 'fatos'}
+            Caderno · {sheet.facts.length} {sheet.facts.length === 1 ? 'fato' : 'fatos'}, com as palavras do aluno
           </h3>
           <ol>
             {sheet.facts.map((f) => (
@@ -136,7 +140,7 @@ export function ResultSheet({ id }: { id: string }) {
           </section>
         )}
 
-        <p className="muted small">Folha montada neste navegador. Não é verificada: mostra o que este navegador guarda. Nada foi enviado.</p>
+        <p className="muted small">Folha montada no navegador do aluno. O Pupilo não verifica esta folha.</p>
       </article>
     </div>
   )
