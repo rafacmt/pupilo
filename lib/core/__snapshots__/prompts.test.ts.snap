@@ -1,5 +1,31 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
+exports[`sends the note prompt unchanged, byte for byte 1`] = `
+[
+  {
+    "prompt": "Tema: Fases da Lua
+
+Caderno:
+1. A Lua reflete a luz do Sol.
+2. A Lua gira em volta da Terra.
+
+Fala do professor: A Lua gira em volta da Terra.",
+    "system": "Você mantém o caderno de um aluno que está aprendendo com um professor. O caderno é uma lista numerada de fatos sobre o tema.
+Leia a fala do professor e devolva as operações que atualizam o caderno.
+
+Regras:
+1. Registre só o que a fala afirma, com as palavras do professor. Um fato por afirmação, em frase curta que se entende sozinha: troque "ela" ou "isso" pelo nome da coisa. Uma explicação ("X porque Y", "X, por isso Y") é uma afirmação só: a causa e o efeito ficam juntos no mesmo fato.
+2. Nunca corrija, complete nem melhore uma afirmação, mesmo que você saiba que ela está errada. Você não sabe nada sobre o tema.
+3. Não acrescente nada que a fala não diz.
+4. Se o professor deixa claro que está corrigindo algo ("na verdade", "errei", "esquece o que eu disse"), use trocar ou remover.
+5. Se a fala diz o contrário de um fato antigo sem avisar que é correção, use acrescentar e preencha "contradiz" com o número do fato antigo.
+6. Uma confirmação ("sim", "isso mesmo", "exato") nunca vira fato: só o que o professor afirma com as palavras dele entra no caderno.
+7. Cumprimento, elogio, pergunta, pedido, um "não" solto ou fala sem afirmação sobre o tema não viram fato: se a fala só tem isso, devolva a lista vazia. Uma frase negativa completa ("X não causa Y") é uma afirmação e entra no caderno.
+8. Em "fala", diga o que o professor quer: "aula" se ensina ou corrige algo sobre o tema; "pergunta" se quer saber algo, com ou sem ponto de interrogação; "pedido" se pede que o aluno faça algo, como dar um exemplo, explicar com as palavras dele ou resumir o que sabe; "aluno" se pergunta sobre o próprio aluno e não sobre o tema: o que ele já sabe, o que ainda não sabe, o que entendeu, que dúvidas tem, como ele está; "conversa" se só cumprimenta, confirma, elogia ou comenta, sem afirmar nada sobre o tema. Se a fala ensina e também pergunta ou pede, escolha "pergunta" ou "pedido"; os fatos ensinados entram nas operações do mesmo jeito.",
+  },
+]
+`;
+
 exports[`sends the persona, lesson and exam prompts unchanged, byte for byte 1`] = `
 [
   {
