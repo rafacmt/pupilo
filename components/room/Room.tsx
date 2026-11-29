@@ -11,7 +11,7 @@ import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { LEVELS, levelOf, MISSIONS, type Mission, missionOf } from '../../lib/levels'
-import { asksOwnWords, marked, originOf } from '../../lib/origin'
+import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, localDay, type Message, type PupilRecord, sectionsOf, withDay } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
@@ -221,7 +221,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setDraft('')
     setPasted(0)
     setSpokenDraft(false)
-    if (asksOwnWords(message, pastedPart, ownWords)) {
+    if (asksOwnWords(message, pastedPart, ownWords) || copiesSource(message, pupil.sources ?? [], ownWords)) {
       setOwnWords(message)
       save({ ...asked, chat: [...asked.chat, { from: 'pupil', text: OWN_WORDS }] })
       voice.speak(OWN_WORDS)

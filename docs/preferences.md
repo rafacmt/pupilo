@@ -63,6 +63,7 @@ Only the form of a message, never anything about the person:
 
 - How each fact was taught: spoken, typed or pasted (`lib/origin.ts`). It is shown beside the fact in the notebook.
 - When a message is mostly pasted and long, the pupil asks once for the user's own words. It decides by length only, never by content.
+- When more than 60% of the words of a message (six words or more) appear in one source the user saved, the pupil asks the same question once: the text was typed out from the source. It compares words with the saved snippet only, never whether the text is right (`copiesSource` in `lib/origin.ts`).
 
 Pupilo does not infer age, gender, region or ability from the text or the voice.
 

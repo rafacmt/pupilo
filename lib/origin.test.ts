@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asksOwnWords, marked, originOf } from './origin'
+import { asksOwnWords, copiesSource, marked, originOf } from './origin'
 
 const long = 'A fotossíntese acontece nos cloroplastos das folhas, onde a clorofila absorve a luz do Sol para produzir glicose.'
 
@@ -52,5 +52,21 @@ describe('marked', () => {
 
   it('leaves guesses unmarked', () => {
     expect(marked([], [{ n: 3, text: 'x', from: [1] }], [3], 'typed')[0]).toEqual({ n: 3, text: 'x', from: [1] })
+  })
+})
+
+describe('copiesSource', () => {
+  const source = { title: 'Fotossíntese', snippet: long }
+  it('asks when most of a message is the words of a saved source, typed out', () => {
+    expect(copiesSource('A clorofila absorve a luz do Sol para produzir glicose.', [source], null)).toBe(true)
+  })
+  it('lets the user explain in their own words, and a short message, through', () => {
+    expect(copiesSource('A planta usa a luz para fazer o próprio alimento dela.', [source], null)).toBe(false)
+    expect(copiesSource('Produz glicose.', [source], null)).toBe(false)
+  })
+  it('asks only once for the same text, and never without a saved source', () => {
+    const copied = 'A clorofila absorve a luz do Sol para produzir glicose.'
+    expect(copiesSource(copied, [source], copied)).toBe(false)
+    expect(copiesSource(copied, [], null)).toBe(false)
   })
 })
