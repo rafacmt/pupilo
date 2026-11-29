@@ -12,12 +12,25 @@ it('levels a pupil by its exams: created, tested, 4 of 6, 6 of 6', () => {
   expect(levelOf(pupil({ scores: [6, 2] }))).toBe(4)
 })
 
-it('gives the user a title by achievements earned, with the next one', () => {
-  expect(titleFor(0)).toMatchObject({ title: { name: 'Monitor' }, next: { name: 'Professor', from: 3 } })
-  expect(titleFor(2).title.name).toBe('Monitor')
-  expect(titleFor(3).title.name).toBe('Professor')
-  expect(titleFor(8).title.name).toBe('Mestre')
-  expect(titleFor(14)).toMatchObject({ title: { name: 'Catedrático' }, next: null })
+it('gives the user a title from the levels of different topics, each topic at its best pupil', () => {
+  const at = (topic: string, score: number) => pupil({ topic, attempts: [{ round: 1, score }] })
+  expect(titleFor([])).toMatchObject({ title: { name: 'Monitor' }, next: { name: 'Professor' } })
+  expect(titleFor([at('Lua', 3)]).title.name).toBe('Monitor')
+  expect(titleFor([at('Lua', 4)]).title.name).toBe('Professor')
+  expect(titleFor([at('Lua', 4), at('lua', 5)]).title.name).toBe('Professor')
+  expect(titleFor([at('Lua', 4), at('Juros', 5)]).title.name).toBe('Mestre')
+  expect(titleFor([at('Lua', 6)]).title.name).toBe('Mestre')
+  expect(titleFor([at('Lua', 6), at('Juros', 6), at('Vargas', 6)])).toMatchObject({ title: { name: 'Catedrático' }, next: null })
+  expect(
+    titleFor([
+      pupil({
+        attempts: [
+          { round: 1, score: 2 },
+          { round: 1, score: 6, review: true },
+        ],
+      }),
+    ]).title.name,
+  ).toBe('Monitor')
 })
 
 it('suggests the next step in a fixed order', () => {

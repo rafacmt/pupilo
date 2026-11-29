@@ -114,7 +114,7 @@ The achievements a pupil's record earns on its own are pressed into its cover, t
 Around the achievements:
 
 - **Level.** Each pupil has a level from its exam scores, which the room already shows: Calouro, Aprendiz, Veterano (at least 4 of 6 on the first attempt of a round), Especialista (6 of 6 on a first attempt). A review never raises the level or opens the diploma, and 4 of 6 is the only pass mark: a new round is offered after every finished exam, whatever the score.
-- **Title.** The user has a title by the number of achievements earned: Monitor, Professor, Mestre, Catedrático.
+- **Title.** The user has a title from what their pupils showed in exams, each topic counted once at its best pupil and only first attempts read: Monitor (any), Professor (a pupil at Veterano), Mestre (two topics at Veterano, or one at Especialista), Catedrático (three topics at Especialista). It used to count achievements, so eight achievements made a "Mestre" who had never passed an exam.
 - **Next step.** Each pupil has one next step, derived from its state in a fixed order: the first fact, 5 facts, a pending "por quê" or "como", the first exam, an open doubt, a new round. It is a suggestion and blocks nothing.
 - **Diploma.** A pupil at the top level has a diploma page, drawn in the browser. The name the user may type on it is kept only while the page is open. It is never stored or sent, and printing or saving the image makes no request.
 

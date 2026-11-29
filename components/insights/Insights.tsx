@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react'
 import { progressOf, titleOf } from '../../lib/achievements'
 import { titleFor } from '../../lib/levels'
 import type { Origin } from '../../lib/origin'
-import { AREAS } from '../../lib/pupils'
+import { AREAS, type PupilRecord } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { AchievementsPanel } from '../achievements/AchievementsPanel'
 import type { Tier } from '../achievements/seal'
@@ -24,8 +24,8 @@ const dayName = (day: string) => {
 }
 
 /** The user as a teacher, across every pupil: counts only, with no goal, streak or score of their own. */
-function You({ summary, earned, total }: { summary: Summary; earned: number; total: number }) {
-  const { title, next } = titleFor(earned)
+function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
+  const { title, next } = titleFor(pupils)
   const { totals, teaching, learned, areas, days } = summary
   const tiles: [number, string, string, string][] = [
     [totals.facts, 'fato ensinado', 'fatos ensinados', 'Frases suas no caderno, sem os palpites do pupilo.'],
@@ -41,11 +41,7 @@ function You({ summary, earned, total }: { summary: Summary; earned: number; tot
     <>
       <p className="muted small">Contado a partir do que está guardado neste navegador, somando todos os seus pupilos.</p>
 
-      <TeacherTitle
-        title={`Você é ${title.name}`}
-        caption={`${title.line} ${earned} de ${total} conquistas.`}
-        progress={next ? { value: earned, next: next.from, label: `${earned} de ${next.from} conquistas para ${next.name}` } : undefined}
-      />
+      <TeacherTitle title={`Você é ${title.name}`} caption={`${title.line}${next ? ` Próximo título: ${next.name}. ${next.line}` : ''}`} />
 
       <div className={styles.two}>
         <Card
@@ -160,8 +156,7 @@ export function Overview() {
   const [preferences] = usePreferences()
   if (!pupils) return null
   if (!pupils.length) return NONE
-  const achievements = progressOf(pupils)
-  return <You summary={summarise(pupils, preferences.areas)} earned={achievements.filter((a) => a.tier > 0).length} total={achievements.length} />
+  return <You summary={summarise(pupils, preferences.areas)} pupils={pupils} />
 }
 
 /** "Conquistas" of Progresso: every achievement as a badge, with what is left for the next tier. */
