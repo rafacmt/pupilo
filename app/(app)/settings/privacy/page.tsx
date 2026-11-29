@@ -1,8 +1,9 @@
+import { EraseAll } from '../../../../components/manage/EraseAll'
 import styles from './page.module.css'
 
 export const metadata = { title: 'Privacidade e dados · Pupilo' }
 
-/** Every statement here was checked against the code: storage in lib/storage.ts, preferences in lib/preferences.ts, the room's turn request in components/room/Room.tsx, the diploma in components/diploma/DiplomaPage.tsx, speech in components/room/useVoice.ts (recognition where the browser runs it, per MDN's SpeechRecognition notes; local voices only), what each route receives in app/api, and the logs in app/api/input.ts. */
+/** Every statement here was checked against the code: storage and erasing everything in lib/storage.ts, preferences in lib/preferences.ts, the room's turn request in components/room/Room.tsx, the diploma in components/diploma/DiplomaPage.tsx, speech in components/room/useVoice.ts (recognition where the browser runs it, per MDN's SpeechRecognition notes; local voices only), what each route receives in app/api, and the logs in app/api/input.ts. */
 export default function Privacy() {
   return (
     <div className={styles.prose}>
@@ -53,10 +54,11 @@ export default function Privacy() {
       <section>
         <h2>Como apagar</h2>
         <p>
-          Em Gerenciar, nas páginas de cada pupilo, você apaga um pupilo por vez: o caderno, a conversa, as provas e o diploma dele somem deste navegador.
-          Apagar os dados deste site nas configurações do navegador apaga tudo de uma vez. Como nada fica guardado no servidor do Pupilo, não há cópia para
-          recuperar.
+          Em Gerenciar, nas páginas de cada pupilo, você apaga um pupilo por vez: o caderno, a conversa, as provas e o diploma dele somem deste navegador. O
+          botão abaixo apaga tudo de uma vez: os pupilos, as conversas, as provas e as preferências deste navegador. Apagar os dados deste site nas
+          configurações do navegador faz o mesmo. Como nada fica guardado no servidor do Pupilo, não há cópia para recuperar.
         </p>
+        <EraseAll />
       </section>
       <section>
         <h2>Um pedido</h2>
