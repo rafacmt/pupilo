@@ -74,6 +74,10 @@ export default function Privacy() {
         </p>
         <p>O Pupilo não tem sequência de dias, ranking, pontos por tempo de uso nem notificações.</p>
         <p>Peça ao estudante que não escreva dados pessoais, dele ou de outras pessoas.</p>
+        <p>
+          Esta página descreve o que o Pupilo faz. Ela não é orientação jurídica e não afirma que o Pupilo cumpre alguma lei. O Pupilo não pede autorização de
+          responsável.
+        </p>
       </section>
       <section>
         <h2>Como apagar</h2>
