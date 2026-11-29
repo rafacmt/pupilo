@@ -131,14 +131,6 @@
   color: var(--on-pupil);
 }
 
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  text-align: center;
-  padding-block: var(--space-5);
-}
-
 @media (max-width: 720px) {
   .page {
     --slot: 96px;

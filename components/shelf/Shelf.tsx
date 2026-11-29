@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
-import { HowItWorks } from '../onboarding/HowItWorks'
+import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
 import { CreatePupil } from './CreatePupil'
@@ -33,6 +33,17 @@ export function Shelf() {
   const [creating, setCreating] = useState(false)
   const router = useRouter()
   if (!pupils) return null
+  if (!pupils.length)
+    return (
+      <main>
+        <FirstRun
+          start={(pupil) => {
+            update((all) => [...all, pupil])
+            router.push(`/pupils/${pupil.id}`)
+          }}
+        />
+      </main>
+    )
 
   return (
     <main className={styles.page}>
@@ -41,11 +52,9 @@ export function Shelf() {
         <nav className={styles.nav}>
           <Link href="/me">Meu conhecimento</Link>
           <Link href="/about">Como funciona</Link>
-          {pupils.length > 0 && (
-            <button type="button" className="primary" onClick={() => setCreating(true)}>
-              Novo pupilo
-            </button>
-          )}
+          <button type="button" className="primary" onClick={() => setCreating(true)}>
+            Novo pupilo
+          </button>
         </nav>
       </header>
 
@@ -71,18 +80,6 @@ export function Shelf() {
           <div className={`${styles.label} small muted`}>Novo pupilo</div>
         </div>
       </div>
-
-      {pupils.length === 0 && (
-        <div className={styles.empty}>
-          <h1>Sua prateleira está vazia</h1>
-          <p className="muted">Um pupilo começa sem saber nada. Você escolhe o assunto, ensina, e os especialistas testam o que ele aprendeu.</p>
-          <button type="button" className="primary" onClick={() => setCreating(true)}>
-            Criar pupilo
-          </button>
-        </div>
-      )}
-
-      {pupils.length === 0 && <HowItWorks />}
 
       <footer className={`${styles.foot} small`}>
         <Link href="/privacy">Privacidade</Link>

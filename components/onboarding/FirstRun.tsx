@@ -1,0 +1,330 @@
+'use client'
+
+import Link from 'next/link'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { post } from '../../lib/api'
+import { DIDNT_GET, OWN_WORDS } from '../../lib/core/lines'
+import type { Fact } from '../../lib/core/notebook'
+import { firstLesson, notedLine } from '../../lib/firstRun'
+import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
+import { COLORS, newPupil, type PupilColor, type PupilRecord, TOPICS } from '../../lib/pupils'
+import { coverColor } from '../pupil/color'
+import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import { useVoice } from '../room/useVoice'
+import create from '../shelf/CreatePupil.module.css'
+import { OriginMark } from '../voice/OriginMark'
+import styles from './FirstRun.module.css'
+
+const BARS = 4
+
+/**
+ * The first run, shown in place of the empty shelf: a welcome, the pupil's name and colour, its topic, the first
+ * fact taught, the notebook with that fact, and what the examiners will do. The pupil is created at the end.
+ */
+export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
+  const root = useRef<HTMLFormElement>(null)
+  const pupil = useRef<PupilHandle>(null)
+  const before = useRef('')
+  const [step, setStep] = useState(1)
+  const [name, setName] = useState('')
+  const [color, setColor] = useState<PupilColor>(COLORS[0].name)
+  const [cover, setCover] = useState('')
+  const [topic, setTopic] = useState('')
+  const [draft, setDraft] = useState('')
+  const [pasted, setPasted] = useState(0)
+  const [spoken, setSpoken] = useState(false)
+  const [ownWords, setOwnWords] = useState<string | null>(null)
+  const [lost, setLost] = useState(false)
+  const [noting, setNoting] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [taught, setTaught] = useState<{ message: string; facts: Fact[]; how: Origin } | null>(null)
+  const voice = useVoice((text) => {
+    setDraft(before.current ? `${before.current} ${text}` : text)
+    setSpoken(true)
+  })
+
+  useEffect(() => setCover(coverColor(color)), [color])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each new step puts the cursor in its field, or on its button
+  useEffect(() => {
+    root.current?.querySelector<HTMLElement>('[data-waiting], input:not([data-option]), textarea, button[type=submit]')?.focus()
+  }, [step, noting])
+
+  const facts = taught?.facts ?? []
+  const pupilName = name.trim()
+  const subject = topic.trim()
+  const bubble = noting
+    ? 'Anotando…'
+    : [
+        '',
+        'Oi! Eu ainda não tenho nome. Como você quer me chamar?',
+        `Prazer, eu sou ${pupilName}. O que você vai me ensinar?`,
+        ownWords ? OWN_WORDS : lost ? DIDNT_GET[0] : `Me conta a primeira coisa sobre ${subject}.`,
+        notedLine(facts.length),
+      ][step - 1]
+
+  function go(next: number) {
+    setStep(next)
+    setFailed(false)
+  }
+
+  async function teach() {
+    const message = draft.trim().replace(/\s+/g, ' ')
+    if (!message || noting) return
+    const pastedPart = Math.min(pasted, message.length)
+    const how = originOf(pastedPart, spoken)
+    setLost(false)
+    setFailed(false)
+    if (asksOwnWords(message, pastedPart, ownWords)) return setOwnWords(message)
+    setOwnWords(null)
+    setTaught(null)
+    setNoting(true)
+    if (voice.listening) voice.listen()
+    pupil.current?.play(['turn.waiting'])
+    try {
+      const { notebook } = await post<{ notebook: Fact[] }>('notes', { topic: subject, text: message })
+      if (!notebook.length) {
+        setLost(true)
+        pupil.current?.play(['message.unclear'])
+        return
+      }
+      setTaught({ message, facts: notebook, how })
+      setStep(5)
+      pupil.current?.play(['fact.added'])
+      voice.speak(notedLine(notebook.length))
+    } catch {
+      setFailed(true)
+      pupil.current?.play(['rest'])
+    } finally {
+      setNoting(false)
+    }
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    if (step === 1) return go(2)
+    if (step === 2 && pupilName) {
+      pupil.current?.play(['question.asked'])
+      return go(3)
+    }
+    if (step === 3 && subject) return go(4)
+    if (step === 4) return void teach()
+    if (step === 5) return go(6)
+    if (step === 6) {
+      const fresh = newPupil(crypto.randomUUID(), pupilName, subject, color)
+      start(taught ? firstLesson(fresh, taught.message, taught.facts, taught.how) : fresh)
+    }
+  }
+
+  const ready = [true, pupilName, subject, draft.trim() && !noting, true, true][step - 1]
+  const asking = step === 2 || step === 3 || (step === 4 && !noting)
+  const action = ['Começar', 'Continuar', 'Continuar', noting ? 'Anotando…' : 'Ensinar', 'Continuar', 'Continuar a aula'][step - 1]
+
+  return (
+    <form
+      ref={root}
+      className={styles.run}
+      data-step={step}
+      data-pupil={step > 1 ? color : undefined}
+      onSubmit={submit}
+      aria-labelledby={asking ? 'run-bubble' : 'run-title'}
+    >
+      {step > 1 && step < 6 && (
+        <div className={styles.top}>
+          <button type="button" className={`round ${styles.back}`} aria-label="Voltar" disabled={noting} onClick={() => go(step - 1)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 6l-6 6 6 6" />
+            </svg>
+          </button>
+          <div className={styles.progress} role="progressbar" aria-valuemin={1} aria-valuemax={BARS} aria-valuenow={step - 1} aria-label="Progresso">
+            {Array.from({ length: BARS }, (_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: the segments are fixed and never reorder
+              <i key={i} data-done={i < step - 1 || undefined} />
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className={styles.body}>
+        <div className={styles.scene}>
+          {cover && (
+            <Pupil ref={pupil} color={cover} sections={{ facts: step === 5 ? facts.length : 0, guesses: 0, doubts: 0, exam: null }} className={styles.view} />
+          )}
+          {step > 1 && step < 6 && (
+            <p id="run-bubble" className={styles.bubble} aria-live="polite">
+              {bubble}
+            </p>
+          )}
+        </div>
+
+        {step === 1 && (
+          <div className={styles.copy}>
+            <h1 id="run-title">Este é um pupilo.</h1>
+            <p className="muted">Ele ainda não sabe nada. Tudo o que ele souber, vai ter aprendido com você.</p>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className={styles.fields}>
+            <label className={create.field}>
+              <span>Nome do pupilo</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} autoComplete="off" placeholder="Um nome curto" />
+            </label>
+            <fieldset className={create.field}>
+              <legend>Cor</legend>
+              <div className={create.swatches}>
+                {COLORS.map((c) => (
+                  <button
+                    key={c.name}
+                    type="button"
+                    className={create.swatch}
+                    style={{ background: `var(--pupil-${c.name})` }}
+                    aria-label={c.label}
+                    aria-pressed={color === c.name}
+                    onClick={() => {
+                      setColor(c.name)
+                      pupil.current?.play(['fact.added'])
+                    }}
+                  />
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className={styles.fields}>
+            <div className={create.field}>
+              <label htmlFor="topic">Assunto</label>
+              <div className={styles.options}>
+                {TOPICS.map((t) => (
+                  <button key={t} type="button" data-option aria-pressed={topic === t} onClick={() => setTopic(t)}>
+                    {t}
+                  </button>
+                ))}
+              </div>
+              <input
+                id="topic"
+                value={TOPICS.includes(topic) ? '' : topic}
+                onChange={(e) => setTopic(e.target.value)}
+                maxLength={80}
+                autoComplete="off"
+                placeholder="Um assunto que você estuda"
+              />
+              <p className="muted small">Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.</p>
+            </div>
+          </div>
+        )}
+
+        {step === 4 && !noting && (
+          <div className={styles.fields}>
+            <div className={styles.say}>
+              <textarea
+                value={draft}
+                onChange={(e) => {
+                  setDraft(e.target.value)
+                  if (!e.target.value) {
+                    setPasted(0)
+                    setSpoken(false)
+                  }
+                }}
+                onPaste={(e) => setPasted(pasted + e.clipboardData.getData('text').length)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    e.currentTarget.form?.requestSubmit()
+                  }
+                }}
+                rows={3}
+                maxLength={500}
+                aria-label={`O que ${pupilName} vai aprender primeiro`}
+                aria-describedby="say-hint"
+              />
+              {voice.canListen && (
+                <button
+                  type="button"
+                  className={`round ${styles.mic}`}
+                  data-listening={voice.listening || undefined}
+                  onClick={() => {
+                    before.current = draft.trim()
+                    voice.listen()
+                  }}
+                  aria-pressed={voice.listening}
+                  aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    {voice.listening ? (
+                      <rect x="7" y="7" width="10" height="10" rx="2" />
+                    ) : (
+                      <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
+                    )}
+                  </svg>
+                </button>
+              )}
+            </div>
+            <p id="say-hint" className="muted small">
+              Com as suas palavras. Uma frase basta.
+            </p>
+            {failed && (
+              <div className={styles.failed} role="alert">
+                <p>Não deu para anotar agora. Tente de novo ou comece do zero.</p>
+                <button type="button" className="quiet" onClick={() => go(6)}>
+                  Começar do zero
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {((step === 4 && noting) || step === 5) && (
+          <section className={styles.page} aria-labelledby="run-title" data-waiting={noting || undefined} tabIndex={noting ? -1 : undefined}>
+            <h1 id="run-title">Caderno de {pupilName} · Fatos</h1>
+            <ol>
+              {noting ? (
+                <li data-empty>
+                  <span>1</span>
+                  <i />
+                </li>
+              ) : (
+                facts.map((f) => (
+                  <li key={f.n}>
+                    <span>{f.n}</span>
+                    <p>
+                      {f.text} {taught && <OriginMark how={taught.how} />}
+                    </p>
+                  </li>
+                ))
+              )}
+            </ol>
+          </section>
+        )}
+
+        {step === 6 && (
+          <div className={styles.copy}>
+            <div className={styles.dots} aria-hidden="true">
+              <span className={styles.dot} data-tone="1" />
+              <span className={styles.dot} data-tone="2" />
+              <span className={styles.dot} data-tone="3" />
+            </div>
+            <h1 id="run-title">Três especialistas vão testar {pupilName}.</h1>
+            <p className="muted">Ele responde só com o que está no caderno. O que ele não souber volta para você como dúvida.</p>
+          </div>
+        )}
+      </div>
+
+      <footer className={styles.foot}>
+        <button type="submit" className="primary" disabled={!ready}>
+          {action}
+        </button>
+        {step === 1 && (
+          <>
+            <p className="muted small">Sem cadastro. Fica neste navegador.</p>
+            <nav className={`small ${styles.links}`}>
+              <Link href="/about">Como funciona</Link>
+              <Link href="/privacy">Privacidade</Link>
+            </nav>
+          </>
+        )}
+      </footer>
+    </form>
+  )
+}

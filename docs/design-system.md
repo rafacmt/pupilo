@@ -176,7 +176,7 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 | Field | A single-line input with a label above it. | Empty, filled, focus. |
 | Chip | A suggestion that fills a field. | Hover, pressed, focus. |
 | Colour swatch | Picks the cover colour. A button with `aria-pressed`, named by its colour. | Default, selected (an ink ring), focus. |
-| Shelf | A row of slots on a board, with a two-line label under each. | Slot with a notebook (rises 4px on hover), empty slot (dashed), empty shelf (title, one line, action). |
+| Shelf | A row of slots on a board, with a two-line label under each. | Slot with a notebook (rises 4px on hover), empty slot (dashed). With no pupil the shelf is not shown: the first run takes its place. |
 | Overlay | A surface above the screen, always the native `dialog` element: the create dialog, and the notebook as a centered modal over the blurred room. | Closed, open. Closes with its X, Esc and a click outside. |
 | Conversation | The pupil's speech as plain text, the user's bubble, and the chip that says a fact was noted. | Speech, bubble, note chip. |
 | Composer | The field for teaching, with the send button inside. | Empty (send disabled), one line, several lines. It grows upward and the button stays on the last line. |
@@ -187,7 +187,7 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 Notes that are easy to get wrong:
 
 - There is one primary button per screen.
-- The pupil has no bubble. Only the user does. The pupil's speech is larger than body text (`--text-speech`).
+- In the conversation the pupil has no bubble. Only the user does. The pupil's speech is larger than body text (`--text-speech`). The create dialog and the first run are the exception: there the pupil asks in a bubble beside it.
 - A verdict always carries its word ("Certo", "Errado"), not only its colour. The current exam step is shown by brightness, not by hue.
 - A swatch is 36px and its touch area is extended to 44px. A chip is 32px tall, under the 44px target on purpose: it is a shortcut for typing and never the only way to do something.
 - Notebook entries are 12px apart and have no dividers.
@@ -224,6 +224,23 @@ Motion: the scanning highlight and the check change over `--duration-fast`. The 
 
 Checked with a static page outside the repository, at 680px and 390px: no horizontal overflow, and every state above captured. The type check and the linter pass. The classroom uses them for the exam in the conversation and for the doubt cards; that flow was checked headless with the routes faked.
 
+## The first run
+
+With no pupil in the browser, the home screen is `FirstRun` (`components/onboarding/`) instead of the shelf: six full-screen steps in one 480px column, one primary button at the bottom. Once a pupil exists, "Novo pupilo" opens the short create dialog as before.
+
+| Step | What it shows |
+| --- | --- |
+| 1 | A large pupil in the default colour with a blank notebook, the title "Este é um pupilo.", one line, "Começar" in ink, and the links to "Como funciona" and "Privacidade". |
+| 2 | The pupil's bubble, the name field and the colour swatches of the create dialog. |
+| 3 | The three prepared topics as full-width options, and the free field with its hint. |
+| 4 | "Me conta a primeira coisa sobre {topic}.", a text field with the microphone button, and "Ensinar". No placeholder or example says anything about the topic. |
+| 5 | The pupil with its facts tab, "Anotei. Agora eu sei N coisas.", and the notebook page with the facts as noted. |
+| 6 | The three examiner dots and what the exam will do, then "Continuar a aula", which creates the pupil and opens its room. |
+
+From step 2 the screen takes the pupil's colour: a four-segment progress bar and a back button sit above steps 2 to 5. Step 4 sends one request to the `notes` route. While it waits, the pupil thinks, the bubble says "Anotando…" and the notebook page shows an empty numbered line that grows and shrinks, and stays still under reduced motion. The reaction on step 5 is the same whatever the fact says. When nothing was noted, the pupil says it did not understand and the step stays; when the route fails, the error offers "Começar do zero", which goes on with a blank notebook. The facts are stored as taught, with how they were taught, and the exchange opens the room's conversation.
+
+Checked headless at 375px and 1100px with the route faked, and with the real route on two topics: no horizontal overflow, no console error, focus on each step's field or button.
+
 ## Pages outside the classroom
 
 Three pages share one frame, `PageShell` (`components/onboarding/`): a round button back to the shelf, a title, and one 680px column. None of them calls a model.
@@ -231,7 +248,7 @@ Three pages share one frame, `PageShell` (`components/onboarding/`): a round but
 | Route | What it is | Built from |
 | --- | --- | --- |
 | `/me` | "Meu conhecimento": what the records in the browser say about what the user taught and what is still open. | `Insights` and the pure function `summarise` (`components/insights/`) |
-| `/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`), which the empty shelf can also use |
+| `/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
 | `/privacy` | "Privacidade": four sections of plain text. | `PageShell` and its `prose` class |
 
 `/me` has five parts, in this order:

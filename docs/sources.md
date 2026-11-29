@@ -82,6 +82,16 @@ Used for: the "and without X?" probe.
 
 Products looked at for interaction patterns. These are design references, not evidence of learning.
 
+### First run: Brilliant, Duolingo and Quizlet (iOS), flows viewed on Mobbin, November 2026
+
+Viewed as screenshots only.
+
+- Brilliant, [onboarding](https://mobbin.com/flows/30231b26-5284-4891-b613-193a16c55b2e). Taken: one question per screen asked by the character in a bubble, a segmented progress bar, one button at the bottom.
+- Duolingo, [adding the math course](https://mobbin.com/flows/590c9eaf-9037-40c1-acf7-7c0cfcbcefe9). Taken: the user does the product's main action before any explanation.
+- Quizlet, [onboarding](https://mobbin.com/flows/2327db2e-02f8-41d5-9ce3-4d19bf2a8816). Left out: the sign-up wall, the paid plan screen, and the questions about the user (age, goal).
+
+Left out of all three: streaks, points and praise for a right answer, because the pupil never signals whether a fact is true.
+
 ### Duolingo (iOS), screens and flows viewed on Mobbin, November 2026
 
 Flows: [onboarding](https://mobbin.com/flows/b0b4f93f-5637-46ec-9d77-49ecda6b991d), [completing a lesson](https://mobbin.com/flows/40841c36-1296-4b96-95a1-1e1c60c64b83). Viewed as screenshots only.
