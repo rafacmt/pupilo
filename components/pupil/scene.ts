@@ -1,6 +1,8 @@
 import * as THREE from 'three'
+import type { AchievementId } from '../../lib/achievements'
 import type { PupilEvent } from '../../lib/core/events'
 import { reducedMotion } from '../../lib/preferences'
+import { pressSeals, type Tier } from '../achievements/seal'
 import {
   ARRIVAL_SECONDS,
   arrival,
@@ -26,8 +28,13 @@ const LEFT_EYE = [162, 220] as const
 const RIGHT_EYE = [350, 220] as const
 const MOUTH = [256, 346] as const
 
+/** An earned achievement pressed into a cover. */
+export type Seal = { id: AchievementId; tier: Tier }
+
 export type PupilScene = {
   setColor(color: string): void
+  /** The achievement seals pressed into the cover; `pressSeals` shows the first `COVER_SEALS`. */
+  setSeals(seals: Seal[]): void
   setSections(next: Partial<Sections>): void
   react(event: PupilEvent): void
   /** Renders one frame and returns it as an image. Only for scenes created with `animate: false`. */
@@ -36,7 +43,14 @@ export type PupilScene = {
 }
 
 /** `asleep`: a blank notebook with no face, until `react('pupil.awoke')` gives it one. */
-type Options = { color: string; sections?: Partial<Sections>; animate?: boolean; size?: { width: number; height: number }; asleep?: boolean }
+type Options = {
+  color: string
+  sections?: Partial<Sections>
+  animate?: boolean
+  size?: { width: number; height: number }
+  asleep?: boolean
+  seals?: Seal[]
+}
 
 const canvas = (width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] => {
   const c = document.createElement('canvas')
@@ -97,7 +111,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const notebook = new THREE.Group()
   scene.add(notebook)
 
-  // The grain and the pressed groove are one bump map, so both follow the cover colour.
+  // The grain, the pressed groove and the seals are one bump map, so all of them follow the cover colour.
   const [relief, rc] = canvas(512, 720)
   const grain = rc.createImageData(512, 720)
   for (let i = 0; i < grain.data.length; i += 4) {
@@ -105,7 +119,6 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     grain.data[i] = grain.data[i + 1] = grain.data[i + 2] = v
     grain.data[i + 3] = 255
   }
-  rc.putImageData(grain, 0, 0)
   const groove = rc.createLinearGradient(40, 0, 76, 0)
   for (const [at, v] of [
     [0, 128],
@@ -115,9 +128,21 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     [1, 128],
   ])
     groove.addColorStop(at, `rgb(${v},${v},${v})`)
-  rc.fillStyle = groove
-  rc.fillRect(40, 0, 36, 720)
-  const coverMaterial = new THREE.MeshStandardMaterial({ roughness: 0.66, bumpMap: new THREE.CanvasTexture(relief), bumpScale: 0.32 })
+  const bumpMap = new THREE.CanvasTexture(relief)
+  function press(seals: Seal[]) {
+    rc.putImageData(grain, 0, 0)
+    rc.fillStyle = groove
+    rc.fillRect(40, 0, 36, 720)
+    pressSeals(rc, seals, 512, 720)
+    bumpMap.needsUpdate = true
+  }
+  // The back cover has the grain and the groove but no seals, which would show there mirrored.
+  press([])
+  const [plain, pc] = canvas(512, 720)
+  pc.drawImage(relief, 0, 0)
+  press(options.seals ?? [])
+  const coverMaterial = new THREE.MeshStandardMaterial({ roughness: 0.66, bumpMap, bumpScale: 0.32 })
+  const backMaterial = new THREE.MeshStandardMaterial({ roughness: 0.66, bumpMap: new THREE.CanvasTexture(plain), bumpScale: 0.32 })
   const wrap = (geometry: THREE.ExtrudeGeometry) => {
     const position = geometry.attributes.position
     const uv = geometry.attributes.uv
@@ -125,7 +150,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     return geometry
   }
   const front = new THREE.Mesh(wrap(slab(WIDTH, HEIGHT, COVER, 0.1, 0.012)), coverMaterial)
-  const back = new THREE.Mesh(wrap(slab(WIDTH, HEIGHT, COVER, 0.1, 0.012)), coverMaterial)
+  const back = new THREE.Mesh(wrap(slab(WIDTH, HEIGHT, COVER, 0.1, 0.012)), backMaterial)
 
   const [stripes, sc] = canvas(4, 16)
   sc.fillStyle = '#f6f6f9'
@@ -335,11 +360,12 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let frame = 0
   let restTimer: ReturnType<typeof setTimeout> | undefined
   function draw(t: number) {
-    lean.x += (pointer.x - lean.x) * 0.08
-    lean.y += (pointer.y - lean.y) * 0.08
+    // A blank notebook is not a pupil yet: it stands still until it wakes, so its first movement is the waking.
+    lean.x += ((awake ? pointer.x : 0) - lean.x) * 0.08
+    lean.y += ((awake ? pointer.y : 0) - lean.y) * 0.08
     hop *= 0.9
     const jump = Math.sin(hop * Math.PI) * 0.3
-    const breath = still ? 0 : Math.sin(t * 1.6) * 0.004
+    const breath = still || !awake ? 0 : Math.sin(t * 1.6) * 0.004
     shadowMaterial.opacity = 1 - jump * 1.6
     ground.scale.setScalar(1 + jump * 0.5)
     notebook.scale.set(SIZE * (1 - breath), SIZE * (1 + breath - jump * 0.06), SIZE)
@@ -382,11 +408,15 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const pupil: PupilScene = {
     setColor(color) {
       coverMaterial.color.set(color).convertSRGBToLinear()
+      backMaterial.color.copy(coverMaterial.color)
       spineMaterial.color.copy(coverMaterial.color)
     },
     setSections(next) {
       Object.assign(counts, next)
       layOut()
+    },
+    setSeals(seals) {
+      press(seals)
     },
     react(event) {
       const reaction = REACTIONS[event]

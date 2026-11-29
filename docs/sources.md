@@ -184,6 +184,18 @@ Viewed as screenshots only.
 
 Left out of all three: streaks, points and praise for a right answer, because the pupil never signals whether a fact is true.
 
+### Achievements: AllTrails, Reddit, stoic., Cal AI and ClassPass, viewed on Mobbin and in the owner's uistash library, November 2026
+
+Viewed as screenshots only by the design system work; nothing was copied and no code was read. Used for the seals, the badges and the moment in `components/achievements/`.
+
+- AllTrails, "National park stamps". Taken: achievements as collectible stamps; locked ones in the same shape, drained of colour; a plain count. Left out: illustrated full-colour stamps, the share button.
+- Reddit, streak badges (an image in uistash). Taken: locked badges as grey-on-grey relief. Left out: the streak itself and its day counters.
+- stoic., "You've unlocked a new badge". Taken: one object, one short line, no confetti. Left out: the sheet that blocks the screen, the share button, the unlock date as a reward.
+- Cal AI, badge grid. Taken: one neutral treatment for every locked badge. Left out: metallic gradients, shields, numbers of days in a row.
+- ClassPass, achievements list. Taken: the description stays visible on a locked item, so the list says what to do. Left out: the list layout.
+
+The object behind the cover relief is a notary's dry seal: a mark pressed into the material with no ink, which is why the seals have no colour of their own.
+
 ### Duolingo (iOS), screens and flows viewed on Mobbin, November 2026
 
 Flows: [onboarding](https://mobbin.com/flows/b0b4f93f-5637-46ec-9d77-49ecda6b991d), [completing a lesson](https://mobbin.com/flows/40841c36-1296-4b96-95a1-1e1c60c64b83). Viewed as screenshots only.

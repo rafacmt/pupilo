@@ -2,10 +2,17 @@
 
 import Link from 'next/link'
 import { type CSSProperties, useState } from 'react'
+import { type Progress, progressOf, sealsOf, titleOf } from '../../lib/achievements'
+import { LEVELS, levelOf, titleFor } from '../../lib/levels'
 import { knowledgeMap } from '../../lib/map'
 import type { Origin } from '../../lib/origin'
 import { AREAS, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
+import { AchievementsPanel } from '../achievements/AchievementsPanel'
+import { Badge } from '../achievements/Badge'
+import { LevelMark } from '../achievements/LevelMark'
+import type { Tier } from '../achievements/seal'
+import { TeacherTitle } from '../achievements/TeacherTitle'
 import { FactMap } from '../map/FactMap'
 import { PageShell } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
@@ -30,7 +37,8 @@ const dayName = (day: string) => {
 }
 
 /** The user as a teacher, across every pupil: counts only, with no goal, streak or score of their own. */
-function You({ summary }: { summary: Summary }) {
+function You({ summary, earned, total }: { summary: Summary; earned: number; total: number }) {
+  const { title, next } = titleFor(earned)
   const { totals, teaching, learned, areas, days } = summary
   const tiles: [number, string, string, string][] = [
     [totals.facts, 'fato ensinado', 'fatos ensinados', 'Frases suas no caderno, sem os palpites do pupilo.'],
@@ -48,6 +56,12 @@ function You({ summary }: { summary: Summary }) {
         <h2 id="you-title">Você como professor</h2>
         <p className="muted small">Contado a partir do que está guardado neste navegador, somando todos os seus pupilos.</p>
       </div>
+
+      <TeacherTitle
+        title={`Você é ${title.name}`}
+        caption={`${title.line} ${earned} de ${total} conquistas.`}
+        progress={next ? { value: earned, next: next.from, label: `${earned} de ${next.from} conquistas para ${next.name}` } : undefined}
+      />
 
       <div className={styles.feature}>
         <h3>Perguntas que viraram fato</h3>
@@ -144,12 +158,14 @@ function You({ summary }: { summary: Summary }) {
 
 function Still({ pupil }: { pupil: PupilRecord }) {
   // biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise
-  return <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil))} alt="" />
+  return <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil), sealsOf(pupil))} alt="" />
 }
 
 function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; insight: PupilInsight; rename: (name: string) => void; remove: () => void }) {
   const [mode, setMode] = useState<'view' | 'rename' | 'remove'>('view')
   const [name, setName] = useState(pupil.name)
+  const seals = sealsOf(pupil)
+  const achieved = progressOf([pupil])
   const asked = GROUPS.some((g) => insight.questions[g.status].length > 0)
 
   return (
@@ -159,15 +175,33 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
           <Still pupil={pupil} />
         </div>
         <div>
-          <h2>{pupil.name}</h2>
+          <h2>
+            {pupil.name} <LevelMark level={levelOf(pupil)} label={LEVELS[levelOf(pupil) - 1].name} showLabel />
+          </h2>
           <p className="muted small">
             {pupil.topic} · {count(insight.facts, 'fato', 'fatos')}
+            {levelOf(pupil) === 4 && (
+              <>
+                {' · '}
+                <Link href={`/pupils/${pupil.id}/diploma`}>Diploma</Link>
+              </>
+            )}
           </p>
         </div>
         <Link className="quiet" href={`/pupils/${pupil.id}`}>
           Abrir
         </Link>
       </header>
+
+      {seals.length > 0 && (
+        <ul className={styles.seals} aria-label={`Conquistas de ${pupil.name}`}>
+          {seals.map((s) => (
+            <li key={s.id}>
+              <Badge id={s.id} tier={s.tier} label={titleOf(achieved.find((a) => a.id === s.id) as Progress)} description="" compact />
+            </li>
+          ))}
+        </ul>
+      )}
 
       {insight.history.length > 0 ? (
         <ol className={styles.rounds} aria-label="Nota de cada prova">
@@ -262,6 +296,7 @@ export function Insights() {
   const [preferences] = usePreferences()
   if (!pupils) return null
   const summary = summarise(pupils, preferences.areas)
+  const achievements = progressOf(pupils)
   const { review, pupils: each } = summary
   const reviewed = review && pupils.find((p) => p.id === review.id)
 
@@ -280,7 +315,21 @@ export function Insights() {
 
   return (
     <PageShell title="Meu conhecimento">
-      <You summary={summary} />
+      <You summary={summary} earned={achievements.filter((a) => a.tier > 0).length} total={achievements.length} />
+      <div id="conquistas">
+        <AchievementsPanel
+          heading="Conquistas"
+          count={`${achievements.filter((a) => a.tier > 0).length} de ${achievements.length} conquistas`}
+          badges={achievements.map((a) => ({
+            id: a.id,
+            label: titleOf(a),
+            description: a.ask ?? a.description,
+            tier: a.tier as Tier,
+            progress: a.next !== null && a.next > 1 ? { value: Math.min(a.value, a.next), next: a.next } : undefined,
+          }))}
+          empty={{ title: 'Nenhuma conquista ainda', text: 'A primeira chega quando você ensinar o primeiro fato a um pupilo.' }}
+        />
+      </div>
 
       {review && reviewed && (
         <section className={styles.review} data-pupil={review.color} aria-label="Hora de revisar">

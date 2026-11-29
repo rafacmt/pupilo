@@ -3,7 +3,9 @@
 import { type Ref, useEffect, useImperativeHandle, useRef } from 'react'
 import type { PupilEvent } from '../../lib/core/events'
 import { REACTIONS, type Sections } from './reactions'
-import { createPupilScene, type PupilScene } from './scene'
+import { createPupilScene, type PupilScene, type Seal } from './scene'
+
+const NONE: Seal[] = []
 
 export type PupilHandle = {
   /** Shows events one after another, each after the previous one's hold. */
@@ -20,17 +22,19 @@ export function Pupil({
   ref,
   className,
   asleep,
+  seals = NONE,
 }: {
   color: string
   sections: Sections
   ref?: Ref<PupilHandle>
   className?: string
   asleep?: boolean
+  seals?: Seal[]
 }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<PupilScene | null>(null)
   const queue = useRef<ReturnType<typeof setTimeout>[]>([])
-  const first = useRef({ color, sections, asleep })
+  const first = useRef({ color, sections, asleep, seals })
 
   useEffect(() => {
     if (!host.current) return
@@ -46,6 +50,9 @@ export function Pupil({
 
   useEffect(() => scene.current?.setColor(color), [color])
   useEffect(() => scene.current?.setSections(sections), [sections])
+  const sealKey = JSON.stringify(seals)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: redraws the cover only when the earned seals change, not on every new array
+  useEffect(() => scene.current?.setSeals(seals), [sealKey])
 
   useImperativeHandle(ref, () => ({
     play(events) {

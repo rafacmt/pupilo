@@ -48,7 +48,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
   const [lost, setLost] = useState(false)
   const [noting, setNoting] = useState(false)
   const [failed, setFailed] = useState(false)
-  const [taught, setTaught] = useState<{ message: string; facts: Fact[]; how: Origin } | null>(null)
+  const [taught, setTaught] = useState<{ message: string; facts: Fact[]; how: Origin; reexplained: boolean } | null>(null)
   const voice = useVoice((text) => {
     setDraft(before.current ? `${before.current} ${text}` : text)
     setSpoken(true)
@@ -100,6 +100,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     setLost(false)
     setFailed(false)
     if (asksOwnWords(message, pastedPart, ownWords)) return setOwnWords(message)
+    const reexplained = ownWords !== null && message !== ownWords && how !== 'pasted'
     setOwnWords(null)
     setTaught(null)
     setNoting(true)
@@ -112,7 +113,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
         pupil.current?.play(['message.unclear'])
         return
       }
-      setTaught({ message, facts: notebook, how })
+      setTaught({ message, facts: notebook, how, reexplained })
       setStep('noted')
       pupil.current?.play(['fact.added'])
       voice.speak(notedLine(notebook.length))
@@ -132,7 +133,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     if (step === 'name') pupil.current?.play(['question.asked'])
     if (step !== 'next') return go(order[at + 1])
     const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
-    start(taught ? firstLesson(fresh, taught.message, taught.facts, taught.how) : fresh)
+    start(taught ? { ...firstLesson(fresh, taught.message, taught.facts, taught.how), ...(taught.reexplained && { ownWords: 1 }) } : fresh)
   }
 
   const ready = step === 'name' ? pupilName : step === 'topic' ? subject : step === 'fact' ? draft.trim() && !noting : true

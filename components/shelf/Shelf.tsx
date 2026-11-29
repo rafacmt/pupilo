@@ -3,8 +3,11 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { sealsOf } from '../../lib/achievements'
+import { LEVELS, levelOf } from '../../lib/levels'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
+import { LevelMark } from '../achievements/LevelMark'
 import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
@@ -22,7 +25,7 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
       aria-label={`Abrir ${pupil.name}, ${pupil.topic}${pupil.doubts.length ? `, ${doubtLabel(pupil.doubts.length)}` : ''}`}
     >
       {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
-      <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil))} alt="" />
+      <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil), sealsOf(pupil))} alt="" />
     </button>
   )
 }
@@ -72,7 +75,9 @@ export function Shelf() {
         <div className={styles.labels}>
           {pupils.map((p) => (
             <div key={p.id} className={`${styles.label} small`}>
-              <b>{p.name}</b>
+              <b>
+                <LevelMark level={levelOf(p)} label={LEVELS[levelOf(p) - 1].name} /> {p.name}
+              </b>
               <span className={`muted ${styles.topic}`}>{p.topic}</span>
               {p.doubts.length > 0 && <span className={styles.doubt}>{doubtLabel(p.doubts.length)}</span>}
             </div>

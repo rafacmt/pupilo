@@ -1,20 +1,26 @@
 'use client'
 
 import Link from 'next/link'
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { newlyEarned, type Progress, progressOf, sealsOf, titleOf } from '../../lib/achievements'
 import { stream } from '../../lib/api'
 import type { PupilEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
-import { type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
+import { DONT_KNOW, type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
 import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
+import { LEVELS, levelOf, MISSIONS, type Mission, missionOf } from '../../lib/levels'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, localDay, type Message, type PupilRecord, sectionsOf, withDay } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
+import { AchievementMoment } from '../achievements/AchievementMoment'
+import { LevelMark } from '../achievements/LevelMark'
+import { MissionCard } from '../achievements/MissionCard'
+import type { Tier } from '../achievements/seal'
 import { DoubtCard } from '../exam/DoubtCard'
 import { ExaminerLine } from '../exam/ExaminerLine'
 import { QuestionCard, type Verdict } from '../exam/QuestionCard'
@@ -143,6 +149,21 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     log.current?.scrollTo(0, log.current.scrollHeight)
   }, [messages, busy, offering, introduced])
 
+  // An achievement is shown once, after the pupil's reply has finished and never during an exam.
+  const seen = useRef<Progress[] | null>(null)
+  const [moment, setMoment] = useState<Progress[]>([])
+  const settled = !busy && !exam.running && !exam.verdict
+  useEffect(() => {
+    if (!pupils) return
+    const now = progressOf(pupils)
+    if (!seen.current) seen.current = now
+    if (!settled) return
+    const fresh = newlyEarned(seen.current, now)
+    seen.current = now
+    if (fresh.length) setMoment(fresh)
+  }, [pupils, settled])
+  const nextMoment = useCallback(() => setMoment((shown) => shown.slice(1)), [])
+
   const firstDoubt = pupil?.failed?.findIndex((q) => !q.learned) ?? -1
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the room opens, so a skipped doubt stays closed
   useEffect(() => {
@@ -199,6 +220,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       voice.speak(OWN_WORDS)
       return
     }
+    setMoment([])
+    const reexplained = ownWords !== null && message !== ownWords && how !== 'pasted'
+    setOwnWords(null)
     save(asked)
     setFailed(false)
     setBusy(true)
@@ -242,6 +266,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         corrected: (pupil.corrected ?? 0) + reply.added.filter((n) => pupil.notebook.some((f) => f.n === n && !f.from)).length,
         taughtTurns: (pupil.taughtTurns ?? 0) + (taughtFact ? 1 : 0),
         days: taughtFact ? withDay(pupil.days, localDay()) : pupil.days,
+        ownWords: (pupil.ownWords ?? 0) + (reexplained && taughtFact ? 1 : 0),
+        untaught: (pupil.untaught ?? 0) + (reply.move === null && reply.lines.length === 1 && reply.lines[0].text === DONT_KNOW ? 1 : 0),
+        sourceRead: pupil.sourceRead === 'opened' && taughtFact ? 'taught' : pupil.sourceRead,
         chat: [...asked.chat, ...noted(reply), ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000))],
       }
       save(replied)
@@ -332,6 +359,22 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
 
   const counts = sectionsOf(pupil)
+  const level = levelOf(pupil)
+  const mission = missionOf(pupil)
+  const missionAction: Partial<Record<Mission, { label: string; onSelect: () => void }>> = {
+    'first-fact': { label: 'Ensinar', onSelect: () => input.current?.focus() },
+    'five-facts': { label: 'Ensinar', onSelect: () => input.current?.focus() },
+    'answer-why': { label: 'Responder', onSelect: () => input.current?.focus() },
+    'first-exam': { label: 'Testar', onSelect: () => testPupil() },
+    'solve-doubt': {
+      label: 'Ver dúvida',
+      onSelect: () => {
+        setFolded(false)
+        setDoubt(Math.max(0, firstDoubt))
+      },
+    },
+  }
+  const action = missionAction[mission]
   const speaking = preferences.teach === 'speaking' && voice.canListen
 
   return (
@@ -368,7 +411,17 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       </header>
 
       <div className={styles.hero}>
-        <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} className={styles.view} />
+        <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} seals={sealsOf(pupil)} className={styles.view} />
+        {moment[0] && settled && (
+          <AchievementMoment
+            key={moment[0].id}
+            id={moment[0].id}
+            tier={moment[0].tier as Tier}
+            title={titleOf(moment[0])}
+            detail={moment[0].description}
+            onDone={nextMoment}
+          />
+        )}
         {welcome ? (
           <div className={styles.hello} aria-live="polite">
             {greeting(pupil).map((line, i) => (
@@ -396,7 +449,17 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 </button>
               )}
             </div>
-            <span className="muted small">Aprendendo {pupil.topic}</span>
+            <span className={`muted small ${styles.about}`}>
+              <span>Aprendendo {pupil.topic}</span>·
+              <Link href="/me#conquistas" aria-label={`Conquistas · nível ${level} de 4: ${LEVELS[level - 1].name}`}>
+                <LevelMark level={level} label={LEVELS[level - 1].name} showLabel />
+              </Link>
+              {level === 4 && (
+                <>
+                  ·<Link href={`/pupils/${pupil.id}/diploma`}>Diploma</Link>
+                </>
+              )}
+            </span>
           </>
         )}
       </div>
@@ -536,6 +599,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
         </section>
       )}
+      {action && !open && !offering && !pupil.invited && settled && introduced && !welcome && (
+        <MissionCard label="Próximo passo" line={MISSIONS[mission](pupil.name)} action={action} />
+      )}
       {!open && pupil.invited && !exam.running && (
         <section className={styles.invite} aria-label="Rodada nova">
           <div>
@@ -660,9 +726,19 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             }
             setReading(false)
           }}
+          opened={() => save({ ...pupil, sourceRead: pupil.sourceRead ?? 'opened' })}
+          printed={() => save({ ...pupil, printed: (pupil.printed ?? 0) + 1 })}
         />
       )}
-      {searching && <SourceSearch pupil={pupil} query={query} save={(sources) => save({ ...pupil, sources })} close={() => setSearching(false)} />}
+      {searching && (
+        <SourceSearch
+          pupil={pupil}
+          query={query}
+          save={(sources) => save({ ...pupil, sources })}
+          close={() => setSearching(false)}
+          opened={() => save({ ...pupil, sourceRead: pupil.sourceRead ?? 'opened' })}
+        />
+      )}
     </main>
   )
 }

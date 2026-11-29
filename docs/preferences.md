@@ -47,7 +47,7 @@ The top of "Meu conhecimento" counts what the user did across every pupil:
 
 Everything is computed in the browser from the records, and nothing is sent to a route. For the days, each record keeps the local date (YYYY-MM-DD, no time) of every lesson turn that noted a fact. Records from before this was kept have no dates and are left out of that count, and the page says so.
 
-It has no streak, no "days in a row", no goal, points, level, badge or ranking, and no notification. Decreto 12.880/2026 art. 9 lists rewards for time of use among the incentives to compulsive use, so the page counts days and never rewards coming back. No number on it says or implies that the user's facts are right or wrong: the only scores are the pupil's exam scores per round, as before. The "por quê" and "como" count is what the design rests on, from the teachable-agent studies in [sources.md](sources.md); the page does not claim it improves learning.
+It has no streak, no "days in a row", no goal, points or ranking, and no notification. Decreto 12.880/2026 art. 9 lists rewards for time of use among the incentives to compulsive use, so the page counts days and never rewards coming back. No number on it says or implies that the user's facts are right or wrong: the only scores are the pupil's exam scores per round, as before. The "por quê" and "como" count is what the design rests on, from the teachable-agent studies in [sources.md](sources.md); the page does not claim it improves learning.
 
 ## What the product infers
 
@@ -78,4 +78,41 @@ The change is not in the app. The numbers and the method are in [experiments/spe
 | School, city, email | Not needed, and there is no account. | LGPD art. 6, III |
 | Health or learning difficulties | Not needed. Health data is sensitive personal data under LGPD art. 5, II. | LGPD |
 | Interests beyond the study areas | The study areas are asked, and their only effect is which topic names are suggested. They never reach a route or a prompt, and they add no example, context or knowledge to the pupil: interests used that way would bring knowledge from outside the notebook. A list of personal interests is not asked. Khan Academy reported that adding students' interests to Khanmigo's instructions did not improve engagement, math solving or conversation length. That result is a search excerpt: the page returned 404 on 2026-11-29 and its date is unverified. | Khan Academy (search excerpt only) |
-| A daily goal | Pupilo has no reminders, streaks or plan, so a goal would change nothing on the next screen. Decreto 12.880/2026 art. 9 lists rewards for time of use and excessive notifications among the incentives to compulsive use. | Decreto 12.880/2026 |
+| A daily goal | Pupilo has no reminders, streak, plan or daily goal. Its achievements reward what the user did while teaching (see below), never how often or how long they used it, so a goal would change nothing on the next screen. Decreto 12.880/2026 art. 9 lists rewards for time of use and excessive notifications among the incentives to compulsive use. | Decreto 12.880/2026 |
+
+## Achievements
+
+There are 18 achievements, defined as data in `lib/achievements.ts` and computed in the browser from the records. Each one is for something the user did while teaching:
+
+- teaching facts, and answering the pupil's "por quê" and "como" with a new fact;
+- explaining again in their own words when the pupil asked;
+- teaching by voice, linking every fact in the map, changing a fact, and resolving a doubt;
+- taking exams and rounds, asking the pupil something the notebook did not have;
+- studying in several areas, opening a source and then teaching, asking to print the study sheet;
+- having the pupil keep a conclusion.
+
+Some have three tiers ("Lápis", "Caneta", "Nanquim") at fixed counts.
+
+What they never do:
+
+- **Truth.** None depends on whether a taught fact is true. Each fires on a count or an action that is the same for a right fact and a wrong one. The exam-based ones (first exam, a second round, a higher score, 6 of 6, no open doubt, a doubt resolved) read exam results that are already shown.
+- **Frequency.** None depends on days, time of use or anything in a row, and none sends a notification. Decreto 12.880/2026 art. 9 lists rewards for time of use among the incentives to compulsive use; "Dias com aula" stays a plain count.
+
+Four achievements need a small counter on the pupil record, set only by the action it names:
+
+- explaining again after the pupil asked for the user's own words, with a message that is neither the same text nor pasted;
+- a question the pupil answered with "Isso eu ainda não sei";
+- a source link opened, and a fact taught after it;
+- a press of "Imprimir folha de estudo". Whether the page was actually printed cannot be known, so the description says the user asked to print.
+
+The achievements a pupil's record earns on its own are pressed into its cover, three at most. When a lesson turn or an exam earns one, the room shows it once, over the pupil, after the reply has finished and never during an exam.
+
+Around the achievements:
+
+- **Level.** Each pupil has a level from its exam scores, which the room already shows: Calouro, Aprendiz, Veterano (at least 4 of 6 in a round), Especialista (6 of 6).
+- **Title.** The user has a title by the number of achievements earned: Monitor, Professor, Mestre, Catedrático.
+- **Next step.** Each pupil has one next step, derived from its state in a fixed order: the first fact, 5 facts, a pending "por quê" or "como", the first exam, an open doubt, a new round. It is a suggestion and blocks nothing.
+- **Diploma.** A pupil at the top level has a diploma page, drawn in the browser. The name the user may type on it is kept only while the page is open. It is never stored or sent, and printing or saving the image makes no request.
+
+None of these depends on days or time of use.
+

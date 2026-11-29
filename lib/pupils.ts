@@ -116,6 +116,12 @@ export type PupilRecord = {
   offered?: true
   /** The local days, YYYY-MM-DD, on which a lesson turn noted a fact. Records from before it was kept have none. */
   days?: string[]
+  /** Counters for achievements: lessons taught again in the user's own words after the pupil asked, questions the
+   * pupil said it did not know, whether a source was opened and then a fact taught, and print requests. */
+  ownWords?: number
+  untaught?: number
+  sourceRead?: 'opened' | 'taught'
+  printed?: number
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({
