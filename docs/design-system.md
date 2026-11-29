@@ -274,8 +274,8 @@ Each page is a `Page` (`components/shell/`): under 900px a top row with the bran
 
 | Route | What it is | Built from |
 | --- | --- | --- |
-| `/settings` | "Preferências": motion, text size and the study areas (checkboxes, any number). Each is a set of round choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
-| `/settings/voice` | "Voz": the pupil's voice and, where the browser can listen, teaching by speaking or writing, in the same form. | `VoiceSettings` (`components/preferences/`) |
+| `/settings` | "Preferências", two section cards: "Leitura" (motion, text size) and "Estudo" (the study areas, checkboxes, any number). Each setting is a set of round choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
+| `/settings/voice` | "Voz", one card: the pupil's voice and, where the browser can listen, teaching by speaking or writing, in the same form. | `VoiceSettings` (`components/preferences/`) |
 | `/settings/privacy` | "Privacidade e dados": four sections of plain text. | Its `prose` class, in the page's own module |
 | `/settings/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
 

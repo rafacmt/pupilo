@@ -14,7 +14,7 @@
 .setting legend {
   padding: 0;
   margin-bottom: var(--space-1);
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
 }
