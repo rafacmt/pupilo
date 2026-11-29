@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { PupilEvent } from '../../lib/core/events'
+import { reducedMotion } from '../../lib/preferences'
 import { ARRIVAL_SECONDS, arrival, type Expression, easeFace, NEUTRAL, pageThickness, REACTIONS, SECTIONS, type Sections, tabLength } from './reactions'
 
 const INK = '#1b1c24'
@@ -65,7 +66,7 @@ function slab(width: number, height: number, depth: number, radius: number, beve
  */
 export function createPupilScene(container: HTMLElement, options: Options): PupilScene {
   const animate = options.animate ?? true
-  const still = !animate || matchMedia('(prefers-reduced-motion: reduce)').matches
+  const still = !animate || reducedMotion()
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !animate })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.outputEncoding = THREE.sRGBEncoding

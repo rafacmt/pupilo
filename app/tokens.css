@@ -76,6 +76,15 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* "Maior" on the preferences page: every text size about 15% larger. */
+:root[data-text="larger"] {
+  --text-xs: 15px;
+  --text-md: 18px;
+  --text-speech: 21px;
+  --text-lg: 23px;
+  --text-xl: 28px;
+}
+
 [data-pupil] {
   --on-pupil: #1d1f27;
   --pupil-tint: color-mix(in oklch, var(--pupil) 16%, var(--page));

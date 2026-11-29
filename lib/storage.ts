@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useSyncExternalStore } from 'react'
+import { DEFAULTS, PREFERENCES_KEY, type Preferences, parsePreferences } from './preferences'
 import type { PupilRecord } from './pupils'
 
 const KEY = 'pupilo.pupils'
@@ -30,4 +31,43 @@ export function usePupils(): [PupilRecord[] | null, (change: (pupils: PupilRecor
     for (const listener of listeners) listener()
   }, [])
   return [pupils, update]
+}
+
+function apply(p: Preferences) {
+  const root = document.documentElement
+  if (p.motion === 'reduce') root.dataset.motion = 'reduce'
+  else delete root.dataset.motion
+  if (p.text === 'larger') root.dataset.text = 'larger'
+  else delete root.dataset.text
+}
+
+const preferenceListeners = new Set<() => void>()
+let cachedPreferences: { raw: string | null; preferences: Preferences } = { raw: null, preferences: DEFAULTS }
+
+function readPreferences(): Preferences {
+  let raw: string | null = null
+  try {
+    raw = localStorage.getItem(PREFERENCES_KEY)
+  } catch {}
+  if (raw !== cachedPreferences.raw) cachedPreferences = { raw, preferences: parsePreferences(raw) }
+  return cachedPreferences.preferences
+}
+
+const subscribePreferences = (listener: () => void) => {
+  preferenceListeners.add(listener)
+  return () => preferenceListeners.delete(listener)
+}
+
+/** The preferences of this browser and a setter that stores one change and applies it at once. */
+export function usePreferences(): [Preferences, (change: Partial<Preferences>) => void] {
+  const preferences = useSyncExternalStore(subscribePreferences, readPreferences, () => DEFAULTS)
+  const set = useCallback((change: Partial<Preferences>) => {
+    const next = { ...readPreferences(), ...change }
+    try {
+      localStorage.setItem(PREFERENCES_KEY, JSON.stringify(next))
+    } catch {}
+    apply(next)
+    for (const listener of preferenceListeners) listener()
+  }, [])
+  return [preferences, set]
 }

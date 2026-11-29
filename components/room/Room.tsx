@@ -10,6 +10,7 @@ import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
+import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
@@ -105,7 +106,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   useEffect(() => {
     if (!hasPupil) return
-    if (!welcome || matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(INTRO.length)
+    if (!welcome || reducedMotion()) return setShown(INTRO.length)
     character.current?.play(['pupil.arrived'])
     const timers = INTRO.map((at, i) => setTimeout(() => setShown(i + 1), at))
     const skip = () => {

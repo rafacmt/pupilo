@@ -82,6 +82,7 @@ export function Shelf() {
       </div>
 
       <footer className={`${styles.foot} small`}>
+        <Link href="/preferences">Preferências</Link>
         <Link href="/privacy">Privacidade</Link>
       </footer>
 

@@ -138,7 +138,7 @@ One family, six sizes, three weights, two line heights. Five sizes form a scale;
 | `--weight-regular`, `--weight-medium`, `--weight-semibold` | 400, 500, 600 | Text; buttons and labels; headings. |
 | `--leading-tight`, `--leading` | 1.15, 1.5 | Headings; running text. |
 
-Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
+With "Maior" on the preferences page, `:root[data-text="larger"]` in `tokens.css` raises every size above except `--text-display` by about 15%: 15, 18, 21, 23 and 28px. Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
 
 ## Space, size and radius
 
@@ -230,7 +230,7 @@ With no pupil in the browser, the home screen is `FirstRun` (`components/onboard
 
 | Step | What it shows |
 | --- | --- |
-| 1 | A large pupil in the default colour with a blank notebook, the title "Este é um pupilo.", one line, "Começar" in ink, the line "O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador.", and the links to "Como funciona" and "Privacidade". |
+| 1 | A large pupil in the default colour with a blank notebook, the title "Este é um pupilo.", one line, "Começar" in ink, the line "O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador.", and the links to "Como funciona", "Preferências" and "Privacidade". |
 | 2 | The pupil's bubble, the name field and the colour swatches of the create dialog. |
 | 3 | The three prepared topics as full-width options, and the free field with its hint. Once a topic is set, the optional question "Quanto você já sabe sobre {topic}?" with three options, none chosen; pressing the chosen one again clears it. |
 | 4 | "Me conta a primeira coisa sobre {topic}.", a text field with the microphone button, and "Ensinar". No placeholder or example says anything about the topic. |
@@ -243,13 +243,14 @@ Checked headless at 375px and 1100px with the route faked, and with the real rou
 
 ## Pages outside the classroom
 
-Three pages share one frame, `PageShell` (`components/onboarding/`): a round button back to the shelf, a title, and one 680px column. None of them calls a model.
+Four pages share one frame, `PageShell` (`components/onboarding/`): a round button back to the shelf, a title, and one 680px column. None of them calls a model.
 
 | Route | What it is | Built from |
 | --- | --- | --- |
 | `/me` | "Meu conhecimento": what the records in the browser say about what the user taught and what is still open. | `Insights` and the pure function `summarise` (`components/insights/`) |
 | `/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
 | `/privacy` | "Privacidade": four sections of plain text. | `PageShell` and its `prose` class |
+| `/preferences` | "Preferências": the pupil's voice, motion and text size, each a set of round radio choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
 
 `/me` has five parts, in this order:
 
@@ -353,7 +354,7 @@ The prototype defines the structure of the screens, and that structure does not 
 | Swatch with a white border and a ring at rest | No ring at rest; touch area extended to 44px. |
 | `×` and `+` typed as text | Icons from the one stroke set. |
 | Hover styles on every device | Only where a mouse exists. |
-| Reduced motion removes every transition | Movement and scale are removed; colour changes stay. |
+| Reduced motion removes every transition | Movement and scale are removed; colour changes stay. "Reduzir" on the preferences page sets `data-motion="reduce"` on the root, which stops every CSS animation and transition, and the 3D pupil, the room's greeting and the notebook's scroll check it beside the system setting (`reducedMotion` in `lib/preferences.ts`). |
 | The composer is a one-line input | It grows upward with the text. |
 | No error state | Notice. |
 

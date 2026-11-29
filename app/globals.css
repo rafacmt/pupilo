@@ -142,3 +142,13 @@ dialog::backdrop {
     transition: none;
   }
 }
+
+/* "Reduzir" on the preferences page, for a system that does not ask for reduced motion itself. */
+:root[data-motion="reduce"] *,
+:root[data-motion="reduce"] ::before,
+:root[data-motion="reduce"] ::after {
+  /* biome-ignore lint/complexity/noImportantStyles: it has to win over every component's own animation */
+  animation: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: it has to win over every component's own transition */
+  transition: none !important;
+}
