@@ -1,0 +1,19 @@
+.sheet {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 210 / 297;
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+@media print {
+  .sheet {
+    width: 100%;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}

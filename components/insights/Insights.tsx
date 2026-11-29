@@ -3,12 +3,14 @@
 import Link from 'next/link'
 import { type CSSProperties, useState } from 'react'
 import { progressOf, sealsOf, titleOf } from '../../lib/achievements'
+import { titleFor } from '../../lib/levels'
 import { knowledgeMap } from '../../lib/map'
 import type { Origin } from '../../lib/origin'
 import { AREAS, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { AchievementsPanel } from '../achievements/AchievementsPanel'
 import type { Tier } from '../achievements/seal'
+import { TeacherTitle } from '../achievements/TeacherTitle'
 import { FactMap } from '../map/FactMap'
 import { PageShell } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
@@ -33,7 +35,8 @@ const dayName = (day: string) => {
 }
 
 /** The user as a teacher, across every pupil: counts only, with no goal, streak or score of their own. */
-function You({ summary }: { summary: Summary }) {
+function You({ summary, earned, total }: { summary: Summary; earned: number; total: number }) {
+  const { title, next } = titleFor(earned)
   const { totals, teaching, learned, areas, days } = summary
   const tiles: [number, string, string, string][] = [
     [totals.facts, 'fato ensinado', 'fatos ensinados', 'Frases suas no caderno, sem os palpites do pupilo.'],
@@ -51,6 +54,12 @@ function You({ summary }: { summary: Summary }) {
         <h2 id="you-title">Você como professor</h2>
         <p className="muted small">Contado a partir do que está guardado neste navegador, somando todos os seus pupilos.</p>
       </div>
+
+      <TeacherTitle
+        title={`Você é ${title.name}`}
+        caption={`${title.line} ${earned} de ${total} conquistas.`}
+        progress={next ? { value: earned, next: next.from, label: `${earned} de ${next.from} conquistas para ${next.name}` } : undefined}
+      />
 
       <div className={styles.feature}>
         <h3>Perguntas que viraram fato</h3>
@@ -284,7 +293,7 @@ export function Insights() {
 
   return (
     <PageShell title="Meu conhecimento">
-      <You summary={summary} />
+      <You summary={summary} earned={achievements.filter((a) => a.tier > 0).length} total={achievements.length} />
       <div id="conquistas">
         <AchievementsPanel
           heading="Conquistas"

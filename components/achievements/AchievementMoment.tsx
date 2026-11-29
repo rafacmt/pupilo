@@ -8,7 +8,7 @@ import seal from './SealMark.module.css'
 import type { Tier } from './seal'
 
 /** How long a moment stays, in milliseconds: the seal lands and presses in the first 400, the card leaves in the last 240. */
-export const MOMENT_MS = 3600
+const MOMENT_MS = 3600
 
 /**
  * What shows when an achievement is earned: the seal comes down, presses, a line names it, and the card leaves.

@@ -1,0 +1,27 @@
+import styles from './LevelMark.module.css'
+import seal from './SealMark.module.css'
+
+const STEPS = [1, 2, 3, 4] as const
+
+/** A pupil's level as a ring of four parts, one drawn in ink per level reached. `label` is its name; `showLabel` writes it beside the ring. */
+export function LevelMark({ level, label, showLabel }: { level: (typeof STEPS)[number]; label: string; showLabel?: boolean }) {
+  return (
+    <span className={styles.mark}>
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        {STEPS.map((step) => (
+          <circle
+            key={step}
+            cx="10"
+            cy="10"
+            r="7"
+            pathLength={4}
+            strokeDasharray="0.62 3.38"
+            strokeDashoffset={-(step - 1) - 0.19}
+            data-on={step <= level || undefined}
+          />
+        ))}
+      </svg>
+      <span className={showLabel ? undefined : seal.hidden}>{showLabel ? label : `Nível ${level} de 4: ${label}`}</span>
+    </span>
+  )
+}

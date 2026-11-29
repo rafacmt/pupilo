@@ -107,3 +107,12 @@ Four achievements need a small counter on the pupil record, set only by the acti
 
 The achievements a pupil's record earns on its own are pressed into its cover, three at most. When a lesson turn or an exam earns one, the room shows it once, over the pupil, after the reply has finished and never during an exam.
 
+Around the achievements:
+
+- **Level.** Each pupil has a level from its exam scores, which the room already shows: Calouro, Aprendiz, Veterano (at least 4 of 6 in a round), Especialista (6 of 6).
+- **Title.** The user has a title by the number of achievements earned: Monitor, Professor, Mestre, Catedrático.
+- **Next step.** Each pupil has one next step, derived from its state in a fixed order: the first fact, 5 facts, a pending "por quê" or "como", the first exam, an open doubt, a new round. It is a suggestion and blocks nothing.
+- **Diploma.** A pupil at the top level has a diploma page, drawn in the browser. The name the user may type on it is kept only while the page is open. It is never stored or sent, and printing or saving the image makes no request.
+
+None of these depends on days or time of use.
+

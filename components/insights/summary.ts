@@ -58,7 +58,7 @@ function strip(taught: Set<string>, today: string): Day[][] {
   )
 }
 
-const WHY_OR_HOW = /\b(por qu[eê]|como)\b[^?]*\?/i
+export const WHY_OR_HOW = /\b(por qu[eê]|como)\b[^?]*\?/i
 
 function insightOf(pupil: PupilRecord): PupilInsight {
   const missed = new Set<string>()

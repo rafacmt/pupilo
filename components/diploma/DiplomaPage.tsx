@@ -1,0 +1,85 @@
+'use client'
+
+import Link from 'next/link'
+import { useRef, useState } from 'react'
+import { progressOf, sealsOf, titleOf } from '../../lib/achievements'
+import { levelOf } from '../../lib/levels'
+import { sectionsOf } from '../../lib/pupils'
+import { usePupils } from '../../lib/storage'
+import { Diploma } from '../achievements/Diploma'
+import { PageShell } from '../onboarding/PageShell'
+import { coverColor } from '../pupil/color'
+import { stillOf } from '../pupil/stills'
+import styles from './DiplomaPage.module.css'
+
+/**
+ * The diploma of a pupil at the top level, drawn in this browser. The name the user types is kept only while the
+ * page is open: it is never stored and never sent, and printing or saving the image makes no request.
+ */
+export function DiplomaPage({ id }: { id: string }) {
+  const [pupils] = usePupils()
+  const [person, setPerson] = useState('')
+  const sheet = useRef<HTMLCanvasElement>(null)
+  if (!pupils) return null
+  const pupil = pupils.find((p) => p.id === id)
+
+  if (!pupil || levelOf(pupil) < 4)
+    return (
+      <PageShell title="Diploma">
+        <p className="muted">O diploma chega quando um pupilo responde as 6 perguntas de uma rodada.</p>
+        <div>
+          <Link className="primary" href={pupil ? `/pupils/${pupil.id}` : '/'}>
+            Voltar
+          </Link>
+        </div>
+      </PageShell>
+    )
+
+  const seals = sealsOf(pupil)
+  const labels = new Map(progressOf([pupil]).map((p) => [p.id, titleOf(p)]))
+  const name = person.trim()
+
+  function save() {
+    sheet.current?.toBlob((blob) => {
+      if (!blob) return
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `diploma-${pupil?.name ?? 'pupilo'}.png`
+      link.click()
+      URL.revokeObjectURL(url)
+    })
+  }
+
+  return (
+    <PageShell title="Diploma">
+      <div className={styles.controls}>
+        <label className={styles.field}>
+          <span>Seu nome no diploma (opcional)</span>
+          <input value={person} onChange={(e) => setPerson(e.target.value)} maxLength={40} autoComplete="off" />
+          <span className="muted small">Aparece só nesta folha. Não fica guardado.</span>
+        </label>
+        <div className={styles.actions}>
+          <button type="button" className="primary" onClick={() => print()}>
+            Imprimir
+          </button>
+          <button type="button" className="quiet" onClick={save}>
+            Salvar imagem
+          </button>
+        </div>
+        <p className="muted small">O diploma é montado neste navegador. Nada é enviado.</p>
+      </div>
+      <div className={styles.sheet}>
+        <Diploma
+          ref={sheet}
+          cover={stillOf(coverColor(pupil.color), sectionsOf(pupil), seals)}
+          title="Diploma"
+          body={`${pupil.name} é Especialista em ${pupil.topic}.`}
+          taught={name ? `Ensinado por ${name}.` : 'Ensinado por quem escreveu este caderno.'}
+          fact="Respondeu as 6 perguntas de uma rodada dos especialistas, usando só o que estava no caderno."
+          seals={seals.map((s) => ({ ...s, label: labels.get(s.id) ?? '' }))}
+        />
+      </div>
+    </PageShell>
+  )
+}

@@ -1,0 +1,38 @@
+import { expect, it } from 'vitest'
+import { levelOf, missionOf, titleFor } from './levels'
+import { newPupil, type PupilRecord } from './pupils'
+
+const pupil = (change: Partial<PupilRecord> = {}): PupilRecord => ({ ...newPupil('p', 'Nina', 'Fases da Lua', 'blue'), ...change })
+const facts = (n: number) => Array.from({ length: n }, (_, i) => ({ n: i + 1, text: `Fato ${i + 1}.` }))
+
+it('levels a pupil by its exams: created, tested, 4 of 6, 6 of 6', () => {
+  expect(levelOf(pupil())).toBe(1)
+  expect(levelOf(pupil({ scores: [3] }))).toBe(2)
+  expect(levelOf(pupil({ scores: [3, 4] }))).toBe(3)
+  expect(levelOf(pupil({ scores: [6, 2] }))).toBe(4)
+})
+
+it('gives the user a title by achievements earned, with the next one', () => {
+  expect(titleFor(0)).toMatchObject({ title: { name: 'Monitor' }, next: { name: 'Professor', from: 3 } })
+  expect(titleFor(2).title.name).toBe('Monitor')
+  expect(titleFor(3).title.name).toBe('Professor')
+  expect(titleFor(8).title.name).toBe('Mestre')
+  expect(titleFor(14)).toMatchObject({ title: { name: 'Catedrático' }, next: null })
+})
+
+it('suggests the next step in a fixed order', () => {
+  expect(missionOf(pupil())).toBe('first-fact')
+  expect(missionOf(pupil({ notebook: facts(4) }))).toBe('five-facts')
+  const asking = {
+    chat: [
+      { from: 'noted' as const, text: 'Anotado' },
+      { from: 'pupil' as const, text: 'Por que isso acontece?' },
+    ],
+  }
+  expect(missionOf(pupil({ notebook: facts(5), ...asking }))).toBe('answer-why')
+  const answered = { chat: [...asking.chat, { from: 'me' as const, text: 'Porque sim.' }, { from: 'noted' as const, text: 'Anotado' }] }
+  expect(missionOf(pupil({ notebook: facts(5), ...answered }))).toBe('first-exam')
+  expect(missionOf(pupil({ notebook: facts(5), scores: [3], doubts: ['Q'] }))).toBe('solve-doubt')
+  expect(missionOf(pupil({ notebook: facts(5), scores: [5], invited: true }))).toBe('new-round')
+  expect(missionOf(pupil({ notebook: facts(5), scores: [5] }))).toBe('none')
+})

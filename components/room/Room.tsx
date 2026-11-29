@@ -10,6 +10,7 @@ import { DONT_KNOW, type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
 import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
+import { LEVELS, levelOf, MISSIONS, type Mission, missionOf } from '../../lib/levels'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, localDay, type Message, type PupilRecord, sectionsOf, withDay } from '../../lib/pupils'
@@ -17,6 +18,8 @@ import { usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
 import { AchievementMoment } from '../achievements/AchievementMoment'
+import { LevelMark } from '../achievements/LevelMark'
+import { MissionCard } from '../achievements/MissionCard'
 import type { Tier } from '../achievements/seal'
 import { DoubtCard } from '../exam/DoubtCard'
 import { ExaminerLine } from '../exam/ExaminerLine'
@@ -356,6 +359,22 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
 
   const counts = sectionsOf(pupil)
+  const level = levelOf(pupil)
+  const mission = missionOf(pupil)
+  const missionAction: Partial<Record<Mission, { label: string; onSelect: () => void }>> = {
+    'first-fact': { label: 'Ensinar', onSelect: () => input.current?.focus() },
+    'five-facts': { label: 'Ensinar', onSelect: () => input.current?.focus() },
+    'answer-why': { label: 'Responder', onSelect: () => input.current?.focus() },
+    'first-exam': { label: 'Testar', onSelect: () => testPupil() },
+    'solve-doubt': {
+      label: 'Ver dúvida',
+      onSelect: () => {
+        setFolded(false)
+        setDoubt(Math.max(0, firstDoubt))
+      },
+    },
+  }
+  const action = missionAction[mission]
   const speaking = preferences.teach === 'speaking' && voice.canListen
 
   return (
@@ -431,7 +450,13 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               )}
             </div>
             <span className="muted small">
-              Aprendendo {pupil.topic} · <Link href="/me#conquistas">Conquistas</Link>
+              Aprendendo {pupil.topic} · <LevelMark level={level} label={LEVELS[level - 1].name} showLabel /> · <Link href="/me#conquistas">Conquistas</Link>
+              {level === 4 && (
+                <>
+                  {' · '}
+                  <Link href={`/pupils/${pupil.id}/diploma`}>Diploma</Link>
+                </>
+              )}
             </span>
           </>
         )}
@@ -571,6 +596,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             </button>
           </div>
         </section>
+      )}
+      {action && !open && !offering && !pupil.invited && settled && introduced && !welcome && (
+        <MissionCard label="Próximo passo" line={MISSIONS[mission](pupil.name)} action={action} />
       )}
       {!open && pupil.invited && !exam.running && (
         <section className={styles.invite} aria-label="Rodada nova">

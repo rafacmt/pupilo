@@ -3,7 +3,7 @@ import styles from '../../components/onboarding/PageShell.module.css'
 
 export const metadata = { title: 'Privacidade · Pupilo' }
 
-/** Every statement here was checked against the code: storage in lib/storage.ts, preferences in lib/preferences.ts and the room's turn request in components/room/Room.tsx, speech in components/room/useVoice.ts (recognition where the browser runs it, per MDN's SpeechRecognition notes; local voices only), what each route receives in app/api, and the logs in app/api/input.ts. */
+/** Every statement here was checked against the code: storage in lib/storage.ts, preferences in lib/preferences.ts, the room's turn request in components/room/Room.tsx, the diploma in components/diploma/DiplomaPage.tsx, speech in components/room/useVoice.ts (recognition where the browser runs it, per MDN's SpeechRecognition notes; local voices only), what each route receives in app/api, and the logs in app/api/input.ts. */
 export default function Privacy() {
   return (
     <PageShell title="Privacidade">
@@ -20,6 +20,10 @@ export default function Privacy() {
           <p>
             As suas preferências (a voz do pupilo, o movimento, o tamanho do texto, as áreas que você quer estudar e se prefere ensinar falando ou escrevendo) e
             a resposta a “Quanto você já sabe?” também ficam só aqui. Nenhuma delas vai para o servidor.
+          </p>
+          <p>
+            O nome que você escreve no diploma de um pupilo fica só na página aberta: não é guardado nem enviado, e imprimir ou salvar a imagem não faz nenhum
+            pedido.
           </p>
         </section>
         <section>

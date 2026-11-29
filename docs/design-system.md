@@ -252,7 +252,11 @@ The components are in `components/achievements/`: `SealMark`, `Badge`, `Achievem
 - **Cover.** `pressSeals` presses up to `COVER_SEALS` (3) seals into the cover's bump map, in one centred row under the face. They take the cover colour: in the room's live pupil and in every still (shelf, notebook, "Meu conhecimento").
 - **Moment.** `AchievementMoment` fills the room's pupil area (the hero is positioned for it) and takes no clicks. It shows one earned achievement at a time, once, after the pupil's reply has finished and never while an exam or its verdict is on screen.
 - **Panel.** `AchievementsPanel` opens "Meu conhecimento" after "Você como professor", at `#conquistas`, with every achievement as a `Badge`. A badge being worked towards shows the next tier's text and "N de M".
-- **Room.** The line under the pupil's name links to the panel: "Aprendendo {topic} · Conquistas".
+- **Room.** The line under the pupil's name links to the panel: "Aprendendo {topic} · {level} · Conquistas", and "· Diploma" at the top level.
+- **Level.** `LevelMark` shows a pupil's level, a ring of four parts, beside its name on the shelf (the name hidden for screen readers) and with its name in the room. Levels: Calouro (created), Aprendiz (took an exam), Veterano (at least 4 of 6 in a round), Especialista (6 of 6).
+- **Title.** `TeacherTitle` opens "Você como professor": "Você é {title}", its line, the count of achievements, and a bar towards the next title. It starts at 0, 3, 8 and 14 achievements.
+- **Mission.** `MissionCard` sits above the room's composer with the pupil's next step and one action, only when no doubt card, invite, source offer, exam or achievement is on screen. It blocks nothing.
+- **Diploma.** `/pupils/[id]/diploma` shows the design system's `Diploma` canvas with an optional name field, "Imprimir" and "Salvar imagem". Printing hides everything but the sheet.
 
 ## Pages outside the classroom
 

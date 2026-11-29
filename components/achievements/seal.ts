@@ -61,7 +61,7 @@ const grey = (value: number) => `rgb(${value},${value},${value})`
  * Presses a seal into a height map whose resting level is mid grey: a shallow round floor with a raised lip,
  * and the rings and the glyph standing on it. It adds no colour, so the seal takes the colour of the cover.
  */
-export function pressSeal(context: CanvasRenderingContext2D, id: AchievementId, tier: Tier, x: number, y: number, size: number) {
+function pressSeal(context: CanvasRenderingContext2D, id: AchievementId, tier: Tier, x: number, y: number, size: number) {
   context.save()
   context.translate(x, y)
   context.scale(size / SEAL, size / SEAL)
