@@ -208,5 +208,12 @@ export const newlyEarned = (before: Progress[], after: Progress[]) => after.filt
 /** The full name of an earned achievement, with its tier name when it has tiers: "Caderno grosso · Caneta". */
 export const titleOf = (p: Progress) => (p.tiers.length > 1 && p.tier > 0 ? `${p.name} · ${TIER_NAMES[p.tier - 1]}` : p.name)
 
-/** The achievements one pupil's record earns alone, with their tiers: the seals pressed into its cover. */
-export const sealsOf = (pupil: PupilRecord) => progressOf([pupil]).flatMap((p) => (p.tier > 0 ? [{ id: p.id, tier: p.tier as 1 | 2 | 3 }] : []))
+/**
+ * The achievements one pupil's record earns alone, highest tier first and then in list order: the seals pressed
+ * into its cover, which shows the first three. The record keeps no date for an achievement, so none comes first by
+ * being newer.
+ */
+export const sealsOf = (pupil: PupilRecord) =>
+  progressOf([pupil])
+    .flatMap((p) => (p.tier > 0 ? [{ id: p.id, tier: p.tier as 1 | 2 | 3 }] : []))
+    .sort((a, b) => b.tier - a.tier)

@@ -2,13 +2,15 @@
 
 import Link from 'next/link'
 import { type CSSProperties, useState } from 'react'
-import { progressOf, sealsOf, titleOf } from '../../lib/achievements'
-import { titleFor } from '../../lib/levels'
+import { type Progress, progressOf, sealsOf, titleOf } from '../../lib/achievements'
+import { LEVELS, levelOf, titleFor } from '../../lib/levels'
 import { knowledgeMap } from '../../lib/map'
 import type { Origin } from '../../lib/origin'
 import { AREAS, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { AchievementsPanel } from '../achievements/AchievementsPanel'
+import { Badge } from '../achievements/Badge'
+import { LevelMark } from '../achievements/LevelMark'
 import type { Tier } from '../achievements/seal'
 import { TeacherTitle } from '../achievements/TeacherTitle'
 import { FactMap } from '../map/FactMap'
@@ -162,6 +164,8 @@ function Still({ pupil }: { pupil: PupilRecord }) {
 function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; insight: PupilInsight; rename: (name: string) => void; remove: () => void }) {
   const [mode, setMode] = useState<'view' | 'rename' | 'remove'>('view')
   const [name, setName] = useState(pupil.name)
+  const seals = sealsOf(pupil)
+  const achieved = progressOf([pupil])
   const asked = GROUPS.some((g) => insight.questions[g.status].length > 0)
 
   return (
@@ -171,15 +175,33 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
           <Still pupil={pupil} />
         </div>
         <div>
-          <h2>{pupil.name}</h2>
+          <h2>
+            {pupil.name} <LevelMark level={levelOf(pupil)} label={LEVELS[levelOf(pupil) - 1].name} showLabel />
+          </h2>
           <p className="muted small">
             {pupil.topic} · {count(insight.facts, 'fato', 'fatos')}
+            {levelOf(pupil) === 4 && (
+              <>
+                {' · '}
+                <Link href={`/pupils/${pupil.id}/diploma`}>Diploma</Link>
+              </>
+            )}
           </p>
         </div>
         <Link className="quiet" href={`/pupils/${pupil.id}`}>
           Abrir
         </Link>
       </header>
+
+      {seals.length > 0 && (
+        <ul className={styles.seals} aria-label={`Conquistas de ${pupil.name}`}>
+          {seals.map((s) => (
+            <li key={s.id}>
+              <Badge id={s.id} tier={s.tier} label={titleOf(achieved.find((a) => a.id === s.id) as Progress)} description="" compact />
+            </li>
+          ))}
+        </ul>
+      )}
 
       {insight.history.length > 0 ? (
         <ol className={styles.rounds} aria-label="Nota de cada prova">

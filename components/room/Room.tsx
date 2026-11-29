@@ -449,12 +449,14 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 </button>
               )}
             </div>
-            <span className="muted small">
-              Aprendendo {pupil.topic} · <LevelMark level={level} label={LEVELS[level - 1].name} showLabel /> · <Link href="/me#conquistas">Conquistas</Link>
+            <span className={`muted small ${styles.about}`}>
+              <span>Aprendendo {pupil.topic}</span>·
+              <Link href="/me#conquistas" aria-label={`Conquistas · nível ${level} de 4: ${LEVELS[level - 1].name}`}>
+                <LevelMark level={level} label={LEVELS[level - 1].name} showLabel />
+              </Link>
               {level === 4 && (
                 <>
-                  {' · '}
-                  <Link href={`/pupils/${pupil.id}/diploma`}>Diploma</Link>
+                  ·<Link href={`/pupils/${pupil.id}/diploma`}>Diploma</Link>
                 </>
               )}
             </span>

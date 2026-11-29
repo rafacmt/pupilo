@@ -76,7 +76,7 @@ export function Shelf() {
           {pupils.map((p) => (
             <div key={p.id} className={`${styles.label} small`}>
               <b>
-                {p.name} <LevelMark level={levelOf(p)} label={LEVELS[levelOf(p) - 1].name} />
+                <LevelMark level={levelOf(p)} label={LEVELS[levelOf(p) - 1].name} /> {p.name}
               </b>
               <span className={`muted ${styles.topic}`}>{p.topic}</span>
               {p.doubts.length > 0 && <span className={styles.doubt}>{doubtLabel(p.doubts.length)}</span>}

@@ -249,12 +249,13 @@ Checked headless at 375px and 1100px with the route faked, and with the real rou
 
 The components are in `components/achievements/`: `SealMark`, `Badge`, `AchievementsPanel`, `AchievementMoment`, and the seal drawing in `seal.ts`.
 
-- **Cover.** `pressSeals` presses up to `COVER_SEALS` (3) seals into the cover's bump map, in one centred row under the face. They take the cover colour: in the room's live pupil and in every still (shelf, notebook, "Meu conhecimento").
+- **Cover.** `pressSeals` presses up to `COVER_SEALS` (3) seals into the cover's bump map, in one centred row under the face. They are the pupil's highest tiers first, then in list order, since the record keeps no date per achievement. They take the cover colour, in the room's live pupil and in every still (shelf, notebook, "Meu conhecimento"). The back cover has its own map with only the grain and the groove, so the seals do not show there mirrored.
 - **Moment.** `AchievementMoment` fills the room's pupil area (the hero is positioned for it) and takes no clicks. It shows one earned achievement at a time, once, after the pupil's reply has finished and never while an exam or its verdict is on screen.
 - **Panel.** `AchievementsPanel` opens "Meu conhecimento" after "Você como professor", at `#conquistas`, with every achievement as a `Badge`. A badge being worked towards shows the next tier's text and "N de M".
-- **Room.** The line under the pupil's name links to the panel: "Aprendendo {topic} · {level} · Conquistas", and "· Diploma" at the top level.
-- **Level.** `LevelMark` shows a pupil's level, a ring of four parts, beside its name on the shelf (the name hidden for screen readers) and with its name in the room. Levels: Calouro (created), Aprendiz (took an exam), Veterano (at least 4 of 6 in a round), Especialista (6 of 6).
+- **Room.** The line under the pupil's name is one line: "Aprendendo {topic} · {level}", the level linking to the panel, and "· Diploma" at the top level. The topic truncates first.
+- **Level.** `LevelMark` shows a pupil's level, a ring of four parts: before its name on the shelf, on the name's line (the level's name hidden for screen readers), with its name in the room, and beside the name in each pupil block on "Meu conhecimento". That block also has a row of the pupil's earned seals as compact `Badge`s, and a link to the diploma at the top level. Levels: Calouro (created), Aprendiz (took an exam), Veterano (at least 4 of 6 in a round), Especialista (6 of 6).
 - **Title.** `TeacherTitle` opens "Você como professor": "Você é {title}", its line, the count of achievements, and a bar towards the next title. It starts at 0, 3, 8 and 14 achievements.
+- **Blank notebook.** Before it wakes it stands still: no breathing and no lean toward the pointer, so its first movement is the waking.
 - **Mission.** `MissionCard` sits above the room's composer with the pupil's next step and one action, only when no doubt card, invite, source offer, exam or achievement is on screen. It blocks nothing.
 - **Diploma.** `/pupils/[id]/diploma` shows the design system's `Diploma` canvas with an optional name field, "Imprimir" and "Salvar imagem". Printing hides everything but the sheet.
 
@@ -273,7 +274,7 @@ Four pages share one frame, `PageShell` (`components/onboarding/`): a round butt
 
 | Part | What it shows | Notes |
 | --- | --- | --- |
-| "Você como professor" | The user across every pupil, in this order. "Perguntas que viraram fato": how many of the pupil's "por quê" and "como" questions the user answered with a new fact, as "N de M" with a bar, in a `--subtle` card. Six tiles: facts taught, topics, exams taken, open doubts, facts corrected, doubts resolved. How the facts reached the notebook (spoken, typed, pasted) with `OriginMark`, a bar and a count. Facts and exams per study area, as a table, when areas were chosen. Days with a lesson that noted a fact, as a count and a strip of the last four weeks from Monday. | Each item has one muted line saying what it counts. Zero values read as zeros. The strip is `aria-hidden`, and a visually hidden list names the days. Old records with no days are left out of that count, with one line saying so. No streak, goal, points, level or ranking. |
+| "Você como professor" | The user across every pupil, in this order. "Perguntas que viraram fato": how many of the pupil's "por quê" and "como" questions the user answered with a new fact, as "N de M" with a bar, in a `--subtle` card. Six tiles: facts taught, topics, exams taken, open doubts, facts corrected, doubts resolved. How the facts reached the notebook (spoken, typed, pasted) with `OriginMark`, a bar and a count. Facts and exams per study area, as a table, when areas were chosen. Days with a lesson that noted a fact, as a count and a strip of the last four weeks from Monday. | Each item has one muted line saying what it counts. Zero values read as zeros. The strip is `aria-hidden`, and a visually hidden list names the days. Old records with no days are left out of that count, with one line saying so. It opens with `TeacherTitle`, a title by the number of achievements. No streak, goal, points or ranking, and nothing counts days in a row. |
 | Review card | The topic of the pupil with the most open doubts, and one button that opens its classroom. | In that pupil's tint. Left out when nobody has a doubt. |
 | One block per pupil | Name, topic, the score of each exam in order, and the examiners' questions in four groups: "Já sabe", "Aprendeu depois", "Respondeu e não foi aceito", "Ainda em aberto". | Questions only. Each group has a marker and a count; an empty group is left out. |
 | Rename and delete | Two quiet buttons under each block. | Rename swaps them for a field. Delete swaps them for a confirmation in `--danger-soft` that says it cannot be undone. |
@@ -385,5 +386,5 @@ The prototype defines the structure of the screens, and that structure does not 
 
 - A dark theme for the whole application.
 - A second layer of primitive tokens under the semantic ones. With five screens, it would add names without adding choices.
-- Components no screen uses: cards, badges, toggles, segmented controls, tooltips.
+- Components no screen uses: toggles, segmented controls, tooltips.
 - Utility classes, CSS-in-JS and a component library.

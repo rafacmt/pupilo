@@ -111,6 +111,11 @@
   white-space: nowrap;
 }
 
+.label b > span {
+  display: inline-flex;
+  margin-right: var(--space-1);
+}
+
 .label span.topic {
   display: -webkit-box;
   -webkit-line-clamp: 2;

@@ -41,7 +41,7 @@ A newly created pupil is a plain notebook with no tabs.
 
 ## The blank notebook
 
-Before a pupil exists, the first run shows a blank notebook: a closed notebook in the neutral `--pupil-blank` colour with no face. It is not a pupil yet, so it does not speak and has no expression. It means only that there is a notebook waiting to be written in.
+Before a pupil exists, the first run shows a blank notebook: a closed notebook in the neutral `--pupil-blank` colour with no face. It is not a pupil yet, so it does not speak, has no expression and stands still: it does not breathe or lean toward the pointer. It means only that there is a notebook waiting to be written in.
 
 The scene starts in this state with `asleep: true` (the `asleep` prop of `Pupil`). The event `pupil.awoke` ends it. It is emitted once, when the first run reaches the step where the pupil is named:
 

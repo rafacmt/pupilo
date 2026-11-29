@@ -136,8 +136,13 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     pressSeals(rc, seals, 512, 720)
     bumpMap.needsUpdate = true
   }
+  // The back cover has the grain and the groove but no seals, which would show there mirrored.
+  press([])
+  const [plain, pc] = canvas(512, 720)
+  pc.drawImage(relief, 0, 0)
   press(options.seals ?? [])
   const coverMaterial = new THREE.MeshStandardMaterial({ roughness: 0.66, bumpMap, bumpScale: 0.32 })
+  const backMaterial = new THREE.MeshStandardMaterial({ roughness: 0.66, bumpMap: new THREE.CanvasTexture(plain), bumpScale: 0.32 })
   const wrap = (geometry: THREE.ExtrudeGeometry) => {
     const position = geometry.attributes.position
     const uv = geometry.attributes.uv
@@ -145,7 +150,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     return geometry
   }
   const front = new THREE.Mesh(wrap(slab(WIDTH, HEIGHT, COVER, 0.1, 0.012)), coverMaterial)
-  const back = new THREE.Mesh(wrap(slab(WIDTH, HEIGHT, COVER, 0.1, 0.012)), coverMaterial)
+  const back = new THREE.Mesh(wrap(slab(WIDTH, HEIGHT, COVER, 0.1, 0.012)), backMaterial)
 
   const [stripes, sc] = canvas(4, 16)
   sc.fillStyle = '#f6f6f9'
@@ -355,11 +360,12 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let frame = 0
   let restTimer: ReturnType<typeof setTimeout> | undefined
   function draw(t: number) {
-    lean.x += (pointer.x - lean.x) * 0.08
-    lean.y += (pointer.y - lean.y) * 0.08
+    // A blank notebook is not a pupil yet: it stands still until it wakes, so its first movement is the waking.
+    lean.x += ((awake ? pointer.x : 0) - lean.x) * 0.08
+    lean.y += ((awake ? pointer.y : 0) - lean.y) * 0.08
     hop *= 0.9
     const jump = Math.sin(hop * Math.PI) * 0.3
-    const breath = still ? 0 : Math.sin(t * 1.6) * 0.004
+    const breath = still || !awake ? 0 : Math.sin(t * 1.6) * 0.004
     shadowMaterial.opacity = 1 - jump * 1.6
     ground.scale.setScalar(1 + jump * 0.5)
     notebook.scale.set(SIZE * (1 - breath), SIZE * (1 + breath - jump * 0.06), SIZE)
@@ -402,6 +408,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const pupil: PupilScene = {
     setColor(color) {
       coverMaterial.color.set(color).convertSRGBToLinear()
+      backMaterial.color.copy(coverMaterial.color)
       spineMaterial.color.copy(coverMaterial.color)
     },
     setSections(next) {

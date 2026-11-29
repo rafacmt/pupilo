@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { type AchievementId, newlyEarned, progressOf, titleOf } from './achievements'
+import { type AchievementId, newlyEarned, progressOf, sealsOf, titleOf } from './achievements'
 import { type ExamQuestion, newPupil, type PupilRecord } from './pupils'
 
 const pupil = (change: Partial<PupilRecord> = {}, topic = 'Juros compostos'): PupilRecord => ({ ...newPupil('p', 'Nina', topic, 'blue'), ...change })
@@ -140,4 +140,15 @@ it('words a threshold of one in the singular', () => {
   const corrected = progressOf([pupil({ corrected: 1 })]).find((p) => p.id === 'corrected')
   expect(corrected?.description).toBe('Você mudou um fato que tinha ensinado.')
   expect(corrected?.ask).toBe('Você mudou 3 fatos que tinha ensinado.')
+})
+
+it('orders a pupil’s seals by tier, then by the list', () => {
+  const seals = sealsOf(pupil({ notebook: facts(25), corrected: 1, scores: [3] }))
+  expect(seals.map((s) => [s.id, s.tier])).toEqual([
+    ['facts', 2],
+    ['first-fact', 1],
+    ['corrected', 1],
+    ['no-doubts', 1],
+    ['first-exam', 1],
+  ])
 })
