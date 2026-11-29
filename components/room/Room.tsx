@@ -633,7 +633,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         <section className={styles.invite} aria-label="Próxima prova">
           <div>
             <p>Os especialistas têm perguntas novas para {pupil.name}.</p>
-            <p className="muted small">A rodada nova traz 6 perguntas diferentes. A revisão repete as mesmas e não conta para o nível.</p>
+            <p className="muted small">São 6 perguntas diferentes sobre o mesmo assunto.</p>
+            {pupil.sealed && <p className="muted small">Repetir: as mesmas 6 perguntas. Não conta para o nível nem para o diploma.</p>}
+            {pupil.doubts.length > 0 && (
+              <p className="muted small">As dúvidas da rodada {pupil.round ?? 1} continuam abertas. Você pode explicar antes ou depois.</p>
+            )}
           </div>
           <div className={styles.actions}>
             <button
@@ -655,7 +659,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                   setStarting({ ...pupil, invited: false })
                 }}
               >
-                Revisar a rodada {pupil.round ?? 1}
+                Repetir a rodada {pupil.round ?? 1}
               </button>
             )}
             <button
@@ -673,20 +677,24 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 })
               }}
             >
-              Rodada nova
+              Começar a rodada {(pupil.round ?? 1) + 1}
             </button>
           </div>
         </section>
       )}
       {starting && !exam.running && (
         <section className={styles.predict} aria-labelledby="predict-title">
-          <p id="predict-title">Antes de começar: quantas das 6 você acha que {pupil.name} acerta?</p>
+          <div>
+            <p className="muted small">Antes de começar</p>
+            <p id="predict-title">Quantas das 6 perguntas você acha que {pupil.name} vai acertar?</p>
+          </div>
           <div className={styles.actions}>
             {[0, 1, 2, 3, 4, 5, 6].map((n) => (
               <button
                 key={n}
                 type="button"
                 className="quiet"
+                aria-label={`${n} de 6`}
                 onClick={() => {
                   setStarting(null)
                   testPupil(starting, n)
@@ -746,7 +754,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               : voice.listening
                 ? 'Ouvindo…'
                 : open
-                  ? `Explique: ${open.question}`
+                  ? 'Explique com as suas palavras'
                   : `Ensine algo para ${pupil.name}…`
           }
           disabled={exam.running}

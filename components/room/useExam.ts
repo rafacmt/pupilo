@@ -71,7 +71,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
         {
           from: 'system',
           text: review
-            ? `Revisão da rodada ${round}: as mesmas 6 perguntas. Não conta para o nível.`
+            ? `Repetição da rodada ${round} · as mesmas 6 perguntas`
             : `A prova começou. Os especialistas perguntam e ${pupil.name} responde só com o que está no caderno.`,
         },
       ],
@@ -136,7 +136,10 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
             unknown: failed.filter((q) => !q.marked.length).map((q) => q.question),
           },
           { from: 'system', text: `${score} de ${QUESTIONS} · ${factCount(new Set(asked.flatMap((q) => q.marked)).size)} · ${doubtCount(failed.length)}` },
-          ...(predicted === undefined ? [] : [{ from: 'system' as const, text: `Você disse ${predicted}. ${pupil.name} acertou ${score} de ${QUESTIONS}.` }]),
+          {
+            from: 'system',
+            text: `${predicted === undefined ? '' : `Você disse ${predicted}. `}${pupil.name} acertou ${score} de ${QUESTIONS}.`,
+          },
           { from: 'pupil', text: endLine(failed.length) },
         ],
       }
@@ -146,10 +149,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
     } catch {
       save({
         ...record,
-        chat: [
-          ...record.chat,
-          { from: 'system', text: 'Os especialistas se atrasaram. Tente de novo daqui a pouco. As respostas que já saíram continuam salvas.' },
-        ],
+        chat: [...record.chat, { from: 'system', text: 'Os especialistas se atrasaram. As respostas que já saíram continuam salvas.' }],
       })
       character.current?.play(['rest'])
       return false

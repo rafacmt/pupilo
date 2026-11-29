@@ -8,7 +8,7 @@ import { QUESTIONS } from '../room/useExam'
 import styles from './ResultSheet.module.css'
 import { sheetOf } from './sheet'
 
-const AUTHORS = { team: 'da equipe do Pupilo', model: 'escritas pelo modelo', teacher: 'do professor' }
+const AUTHORS = { team: 'perguntas da equipe do Pupilo', model: 'perguntas escritas por IA', teacher: 'prova da turma' }
 const dayLabel = (day: string, year = false) => {
   const [y, m, d] = day.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', ...(year && { year: 'numeric' }) })
@@ -70,7 +70,7 @@ export function ResultSheet({ id }: { id: string }) {
                 {sheet.attempts.map((a, i) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: the exams never reorder
                   <tr key={i}>
-                    <td>{a.round ? (a.review ? `Revisão da rodada ${a.round}` : `Rodada ${a.round}`) : `Prova ${i + 1}`}</td>
+                    <td>{a.round ? (a.review ? `Repetição da rodada ${a.round}` : `Rodada ${a.round}`) : `Prova ${i + 1}`}</td>
                     <td>{a.day ? dayLabel(a.day) : '—'}</td>
                     <td>
                       {a.score} de {QUESTIONS}

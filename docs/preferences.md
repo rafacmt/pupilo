@@ -55,7 +55,7 @@ After a round, the exams page offers "Ensinar de novo, de cabeça": a new pupil 
 
 ## Before each exam
 
-When "Testar" starts an exam, the room asks once: "Antes de começar: quantas das 6 você acha que {name} acerta?", with the numbers 0 to 6 and "Pular". The answer is kept on that exam in this browser and shown beside the score ("Você disse 4. Nina acertou 2 de 6.", and "você disse 4" on the exams page). It asks about the pupil's score, never about a fact. It changes no score, earns nothing, and the gap is not commented on. This is a judgment of learning, a prediction of how well something was learned; comparing it with the result is called calibration. The studies on it are not yet in [sources.md](sources.md).
+When "Testar" starts an exam, the room asks once, under "Antes de começar": "Quantas das 6 perguntas você acha que {name} vai acertar?", with the numbers 0 to 6 and "Pular". The answer is kept on that exam in this browser and shown beside the score ("Você disse 4. Nina acertou 2 de 6.", or "Nina acertou 2 de 6." when skipped, and "Sua previsão: 4" on the exams page). It asks about the pupil's score, never about a fact. It changes no score, earns nothing, and the gap is not commented on. This is a judgment of learning, a prediction of how well something was learned; comparing it with the result is called calibration. The studies on it are not yet in [sources.md](sources.md).
 
 ## What the product infers
 
@@ -104,7 +104,7 @@ Some have three tiers ("Lápis", "Caneta", "Nanquim") at fixed counts.
 
 What they never do:
 
-- **Truth.** None depends on whether a taught fact is true. Each fires on a count or an action that is the same for a right fact and a wrong one. The exam-based ones (first exam, a second round, a higher score, 6 of 6, no open doubt, a doubt resolved) read exam results that are already shown. A second round, a higher score and 6 of 6 read only the first attempt of each round: a review ("Revisar a rodada") asks the same six questions again and counts for none of them.
+- **Truth.** None depends on whether a taught fact is true. Each fires on a count or an action that is the same for a right fact and a wrong one. The exam-based ones (first exam, a second round, a higher score, 6 of 6, no open doubt, a doubt resolved) read exam results that are already shown. A second round, a higher score and 6 of 6 read only the first attempt of each round: a repetition ("Repetir a rodada") asks the same six questions again and counts for none of them.
 - **Frequency.** None depends on days, time of use or anything in a row, and none sends a notification. Decreto 12.880/2026 art. 9 lists rewards for time of use among the incentives to compulsive use; "Dias com aula" stays a plain count.
 
 Four achievements need a small counter on the pupil record, set only by the action it names:
@@ -118,7 +118,7 @@ The achievements a pupil's record earns on its own are pressed into its cover, t
 
 Around the achievements:
 
-- **Level.** Each pupil has a level from its exam scores, which the room already shows: Calouro, Aprendiz, Veterano (at least 4 of 6 on the first attempt of a round), Especialista (6 of 6 on a first attempt). A review never raises the level or opens the diploma, and 4 of 6 is the only pass mark: a new round is offered after every finished exam, whatever the score.
+- **Level.** Each pupil has a level from its exam scores, which the room already shows: Calouro, Aprendiz, Veterano (at least 4 of 6 on the first attempt of a round), Especialista (6 of 6 on a first attempt). A repetition never raises the level or opens the diploma, and 4 of 6 is the only pass mark: a new round is offered after every finished exam, whatever the score.
 - **Title.** The user has a title from what their pupils showed in exams, each topic counted once at its best pupil and only first attempts read: Monitor (any), Professor (a pupil at Veterano), Mestre (two topics at Veterano, or one at Especialista), Catedrático (three topics at Especialista). It used to count achievements, so eight achievements made a "Mestre" who had never passed an exam.
 - **Next step.** Each pupil has one next step, derived from its state in a fixed order: the first fact, 5 facts, a pending "por quê" or "como", the first exam, an open doubt, a new round. It is a suggestion and blocks nothing.
 - **Diploma.** A pupil at the top level has a diploma page, drawn in the browser. The name the user may type on it is kept only while the page is open. It is never stored or sent, and printing or saving the image makes no request.

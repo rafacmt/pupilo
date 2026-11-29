@@ -14,7 +14,7 @@ import { QUESTIONS } from '../room/useExam'
 import { Card, Empty } from '../shell/Card'
 import styles from './ExamsPage.module.css'
 
-const AUTHORS = { team: 'perguntas da equipe', model: 'perguntas do modelo', teacher: 'perguntas do professor' }
+const AUTHORS = { team: 'perguntas da equipe do Pupilo', model: 'perguntas escritas por IA', teacher: 'prova da turma' }
 const dayLabel = (day: string) => {
   const [y, m, d] = day.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })
@@ -71,13 +71,13 @@ export function ExamsPage({ id }: { id: string }) {
       <Card
         title="Rodadas"
         count={insight.history.length}
-        line="A nota de cada prova, da primeira à mais recente. Uma revisão repete as perguntas da rodada e não conta para o nível."
+        line="A nota de cada prova, da primeira à mais recente. Uma repetição traz as mesmas perguntas da rodada e não conta para o nível."
       >
         <ol className={styles.rounds}>
           {insight.history.map(({ round, score, review, day, author, predicted }, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: the exams never reorder
             <li key={i}>
-              <span className="small">{round ? (review ? `Revisão da rodada ${round}` : `Rodada ${round}`) : `Prova ${i + 1}`}</span>
+              <span className="small">{round ? (review ? `Repetição da rodada ${round}` : `Rodada ${round}`) : `Prova ${i + 1}`}</span>
               <span className={styles.bar} style={{ '--score': score / QUESTIONS } as CSSProperties} />
               <b className={styles.score}>
                 {score} de {QUESTIONS}
@@ -87,7 +87,7 @@ export function ExamsPage({ id }: { id: string }) {
                   day && dayLabel(day),
                   author && AUTHORS[author],
                   review && 'mesmas perguntas, não conta para o nível',
-                  predicted !== undefined && `você disse ${predicted}`,
+                  predicted !== undefined && `Sua previsão: ${predicted}`,
                 ]
                   .filter(Boolean)
                   .join(' · ')}
