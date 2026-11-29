@@ -32,12 +32,12 @@ export const THANKS = 'Obrigado por me ensinar!'
 export const NOTED = [
   'Anotei.',
   'Tá no caderno.',
-  'Mais uma pro caderno.',
+  'Guardei aqui.',
   'Peraí, deixa eu anotar. Pronto.',
   'Tá, peguei.',
-  'Hm, guardei.',
-  'Ah, entendi!',
-  'Guardei aqui.',
+  'Pronto, anotado.',
+  'Escrevi no caderno.',
+  'Tá anotado.',
 ]
 
 /** The reactions the persona prompt names. Kept as they were so the prompt does not change. */

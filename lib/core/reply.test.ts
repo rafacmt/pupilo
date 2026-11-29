@@ -267,6 +267,16 @@ describe('contradiction', () => {
       'E o 4: “A fotossíntese acontece nos cloroplastos.” Qual dos dois vale?',
     ])
   })
+  it('puts the lower number first and closes a fact with a full stop when it has none', () => {
+    const open = [
+      { n: 2, text: 'A fotossíntese acontece nas raízes da planta' },
+      { n: 4, text: 'A fotossíntese acontece nos cloroplastos.' },
+    ]
+    expect(contradiction(open, [4, 2]).map((l) => l.text)).toEqual([
+      'No caderno tem o 2: “A fotossíntese acontece nas raízes da planta.”',
+      'E o 4: “A fotossíntese acontece nos cloroplastos.” Qual dos dois vale?',
+    ])
+  })
   it('is built in code in a lesson reply, with no model call', async () => {
     const lines = await respond(
       plant,

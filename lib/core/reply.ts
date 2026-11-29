@@ -148,9 +148,13 @@ const recites = (line: Line, facts: Fact[]) =>
         ),
   )
 
-/** The two facts that seem to disagree, each quoted whole by its number, and the question of which one holds. */
-export function contradiction(facts: Fact[], [a, b]: [number, number]): Line[] {
-  const text = (n: number) => facts.find((f) => f.n === n)?.text ?? ''
+/**
+ * The two facts that seem to disagree, the lower number first, each quoted whole (with a full stop when it has no
+ * end mark), and the question of which one holds. Nothing between them takes a side.
+ */
+export function contradiction(facts: Fact[], pair: [number, number]): Line[] {
+  const [a, b] = [...pair].sort((x, y) => x - y)
+  const text = (n: number) => (facts.find((f) => f.n === n)?.text ?? '').replace(/([^.!?])$/, '$1.')
   return [
     { text: `No caderno tem o ${a}: “${text(a)}”`, fact: a },
     { text: `E o ${b}: “${text(b)}” Qual dos dois vale?`, fact: b },
