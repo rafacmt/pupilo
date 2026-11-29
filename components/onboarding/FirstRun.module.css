@@ -171,9 +171,7 @@
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow:
-    0 0 0 1px var(--border),
-    inset 0 4px 0 var(--section-facts);
+  box-shadow: 0 0 0 1px var(--border);
 }
 
 .page h1 {
