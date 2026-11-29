@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { PREPARED } from './core/prepared'
-import { AREAS, newPupil, sectionsOf, suggestedTopics, TOPICS } from './pupils'
+import { AREAS, areaOf, localDay, newPupil, sectionsOf, suggestedTopics, TOPICS, withDay } from './pupils'
 
 it('offers exactly the topics that have a hand-written exam', () => expect([...TOPICS].sort()).toEqual(PREPARED.map((p) => p.topic).sort()))
 
@@ -39,4 +39,18 @@ it('suggests every prepared topic, each exactly once, when all areas are chosen'
   const all = suggestedTopics(AREAS.map((a) => a.value))
   expect(all.slice(0, 3).sort()).toEqual([...TOPICS].sort())
   expect(new Set(all).size).toBe(all.length)
+})
+
+it('finds the area of a suggested topic only, never of a free one', () => {
+  expect(areaOf('Fotossíntese')).toBe('nature')
+  expect(areaOf('Era Vargas')).toBe('humanities')
+  expect(areaOf('fotossíntese')).toBeNull()
+  expect(areaOf('Minha horta')).toBeNull()
+})
+
+it('writes a local day with no time, and adds each day once', () => {
+  expect(localDay(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
+  expect(withDay(undefined, '2026-01-05')).toEqual(['2026-01-05'])
+  expect(withDay(['2026-01-05'], '2026-01-05')).toEqual(['2026-01-05'])
+  expect(withDay(['2026-01-05'], '2026-01-06')).toEqual(['2026-01-05', '2026-01-06'])
 })

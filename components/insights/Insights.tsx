@@ -3,15 +3,17 @@
 import Link from 'next/link'
 import { type CSSProperties, useState } from 'react'
 import { knowledgeMap } from '../../lib/map'
-import { type PupilRecord, sectionsOf } from '../../lib/pupils'
-import { usePupils } from '../../lib/storage'
+import type { Origin } from '../../lib/origin'
+import { AREAS, type PupilRecord, sectionsOf } from '../../lib/pupils'
+import { usePreferences, usePupils } from '../../lib/storage'
 import { FactMap } from '../map/FactMap'
 import { PageShell } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
 import { QUESTIONS } from '../room/useExam'
+import { OriginMark } from '../voice/OriginMark'
 import styles from './Insights.module.css'
-import { type PupilInsight, type QuestionStatus, summarise } from './summary'
+import { type PupilInsight, type QuestionStatus, type Insights as Summary, summarise } from './summary'
 
 const GROUPS: { status: QuestionStatus; title: string }[] = [
   { status: 'known', title: 'Já sabe' },
@@ -20,6 +22,125 @@ const GROUPS: { status: QuestionStatus; title: string }[] = [
   { status: 'open', title: 'Ainda em aberto' },
 ]
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+const ORIGINS: Origin[] = ['spoken', 'typed', 'pasted']
+const WEEKDAYS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
+const dayName = (day: string) => {
+  const [y, m, d] = day.split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
+}
+
+/** The user as a teacher, across every pupil: counts only, with no goal, streak or score of their own. */
+function You({ summary }: { summary: Summary }) {
+  const { totals, teaching, learned, areas, days } = summary
+  const tiles: [number, string, string, string][] = [
+    [totals.facts, 'fato ensinado', 'fatos ensinados', 'Frases suas no caderno, sem os palpites do pupilo.'],
+    [totals.topics, 'tema', 'temas', 'Assuntos diferentes entre os seus pupilos.'],
+    [totals.exams, 'prova feita', 'provas feitas', 'Provas dos especialistas, de todas as rodadas.'],
+    [totals.doubts, 'dúvida aberta', 'dúvidas abertas', 'Perguntas de prova que ainda esperam uma explicação.'],
+    [teaching.corrected, 'fato corrigido', 'fatos corrigidos', 'Fatos que você trocou depois de ensinar.'],
+    [learned, 'dúvida resolvida', 'dúvidas resolvidas', 'Perguntas que o pupilo errou numa prova e acertou depois.'],
+  ]
+  const inStrip = days.weeks.flat().filter((d) => d.taught)
+
+  return (
+    <section className={styles.you} aria-labelledby="you-title">
+      <div className={styles.youHead}>
+        <h2 id="you-title">Você como professor</h2>
+        <p className="muted small">Contado a partir do que está guardado neste navegador, somando todos os seus pupilos.</p>
+      </div>
+
+      <div className={styles.feature}>
+        <h3>Perguntas que viraram fato</h3>
+        {teaching.asked ? (
+          <>
+            <p className={styles.big}>
+              <b>{teaching.answered}</b> de {teaching.asked}
+            </p>
+            <span className={styles.bar} style={{ '--score': teaching.answered / teaching.asked } as CSSProperties} />
+          </>
+        ) : (
+          <p className={styles.big}>Ainda nenhuma</p>
+        )}
+        <p className="muted small">Quantas vezes, depois de o pupilo perguntar “por quê” ou “como”, a sua resposta entrou no caderno como um fato novo.</p>
+      </div>
+
+      <dl className={styles.totals}>
+        {tiles.map(([value, one, many, line]) => (
+          <div key={many}>
+            <dt>
+              {value === 1 ? one : many}
+              <span>{line}</span>
+            </dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className={styles.block}>
+        <h3>Como os fatos chegaram ao caderno</h3>
+        <p className="muted small">Cada fato ensinado, pelo jeito como você o deu.</p>
+        <ul className={styles.how}>
+          {ORIGINS.map((how) => (
+            <li key={how}>
+              <OriginMark how={how} label />
+              <span className={styles.bar} style={{ '--score': teaching.facts ? teaching.how[how] / teaching.facts : 0 } as CSSProperties} />
+              <b>{teaching.how[how]}</b>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {areas && (
+        <div className={styles.block}>
+          <h3>Por área</h3>
+          <p className="muted small">Pelos assuntos sugeridos de cada área. Um assunto que você escreveu conta em Outros assuntos.</p>
+          <table className={styles.areas}>
+            <thead>
+              <tr>
+                <th scope="col">Área</th>
+                <th scope="col">Fatos</th>
+                <th scope="col">Provas</th>
+              </tr>
+            </thead>
+            <tbody>
+              {areas.map((row) => (
+                <tr key={row.area ?? 'other'}>
+                  <th scope="row">{AREAS.find((a) => a.value === row.area)?.label ?? 'Outros assuntos'}</th>
+                  <td>{row.facts}</td>
+                  <td>{row.exams}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div className={styles.block}>
+        <h3>Dias com aula</h3>
+        <p className={styles.big}>
+          <b>{days.taught}</b> {days.taught === 1 ? 'dia' : 'dias'}
+        </p>
+        <p className="muted small">Dias em que você ensinou pelo menos um fato novo a algum pupilo.</p>
+        <div className={styles.strip} aria-hidden="true">
+          {WEEKDAYS.map((w, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: two weekdays share a letter, and the order never changes
+            <span key={i} className={styles.weekday}>
+              {w}
+            </span>
+          ))}
+          {days.weeks.flat().map((d) => (
+            <i key={d.day} data-taught={d.taught || undefined} data-later={d.later || undefined} />
+          ))}
+        </div>
+        <p className="muted small">Últimas quatro semanas.</p>
+        <ul className={styles.hidden}>
+          {inStrip.length ? inStrip.map((d) => <li key={d.day}>Aula em {dayName(d.day)}</li>) : <li>Nenhum dia com aula nas últimas quatro semanas.</li>}
+        </ul>
+        {days.undated && <p className="muted small">Pupilos criados antes desta versão não guardaram os dias de aula, por isso não entram nesta conta.</p>}
+      </div>
+    </section>
+  )
+}
 
 function Still({ pupil }: { pupil: PupilRecord }) {
   // biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise
@@ -138,8 +259,10 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
 /** "Meu conhecimento": what the records in this browser say about what the user taught and what is still open. */
 export function Insights() {
   const [pupils, update] = usePupils()
+  const [preferences] = usePreferences()
   if (!pupils) return null
-  const { review, totals, pupils: each, teaching } = summarise(pupils)
+  const summary = summarise(pupils, preferences.areas)
+  const { review, pupils: each } = summary
   const reviewed = review && pupils.find((p) => p.id === review.id)
 
   if (pupils.length === 0)
@@ -157,6 +280,8 @@ export function Insights() {
 
   return (
     <PageShell title="Meu conhecimento">
+      <You summary={summary} />
+
       {review && reviewed && (
         <section className={styles.review} data-pupil={review.color} aria-label="Hora de revisar">
           <div className={styles.reviewText}>
@@ -175,20 +300,6 @@ export function Insights() {
         </section>
       )}
 
-      <dl className={styles.totals}>
-        {[
-          [totals.topics, totals.topics === 1 ? 'tema' : 'temas'],
-          [totals.facts, totals.facts === 1 ? 'fato ensinado' : 'fatos ensinados'],
-          [totals.exams, totals.exams === 1 ? 'prova feita' : 'provas feitas'],
-          [totals.doubts, totals.doubts === 1 ? 'dúvida aberta' : 'dúvidas abertas'],
-        ].map(([value, label]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-
       {each.map((insight) => {
         const pupil = pupils.find((p) => p.id === insight.id)
         return (
@@ -203,31 +314,6 @@ export function Insights() {
           )
         )
       })}
-
-      <section className={styles.teaching} aria-label="Como você ensina">
-        <h2>Como você ensina</h2>
-        <ul>
-          <li>
-            <b>{teaching.facts}</b> {teaching.facts === 1 ? 'fato ensinado' : 'fatos ensinados'}:
-          </li>
-          <li>
-            <b>{teaching.how.spoken}</b> {teaching.how.spoken === 1 ? 'falado' : 'falados'}, <b>{teaching.how.typed}</b>{' '}
-            {teaching.how.typed === 1 ? 'digitado' : 'digitados'} e <b>{teaching.how.pasted}</b> {teaching.how.pasted === 1 ? 'colado' : 'colados'}.
-          </li>
-          <li>
-            <b>{teaching.corrected}</b> {teaching.corrected === 1 ? 'fato corrigido' : 'fatos corrigidos'} depois de ensinar.
-          </li>
-          <li>
-            {teaching.asked === 0 ? (
-              'Seus pupilos ainda não perguntaram por quê nem como.'
-            ) : (
-              <>
-                Em <b>{teaching.answered}</b> de <b>{teaching.asked}</b> perguntas de “por quê” ou “como”, a sua resposta virou um fato novo.
-              </>
-            )}
-          </li>
-        </ul>
-      </section>
     </PageShell>
   )
 }

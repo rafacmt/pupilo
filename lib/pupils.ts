@@ -33,6 +33,18 @@ const SUGGESTED: Record<Area, string[]> = {
   humanities: ['Revolução Industrial', 'Era Vargas', 'Globalização'],
 }
 
+/** The area whose suggested topics include `topic`, or `null` for a topic the user wrote. Never guessed from the text. */
+export const areaOf = (topic: string): Area | null => AREAS.find((a) => SUGGESTED[a.value].includes(topic))?.value ?? null
+
+/** The local calendar day of `date`, as YYYY-MM-DD, with no time. */
+export function localDay(date = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+/** `days` with `day` added once. */
+export const withDay = (days: string[] | undefined, day: string) => (days?.includes(day) ? days : [...(days ?? []), day])
+
 /** The topics to suggest for the chosen areas, those with a prepared exam first; with no area, the prepared ones. */
 export function suggestedTopics(areas: Area[]): string[] {
   if (!areas.length) return TOPICS
@@ -102,6 +114,8 @@ export type PupilRecord = {
   /** The answer to "Quanto você já sabe?", and whether the room already offered a source search for it. */
   known?: Known
   offered?: true
+  /** The local days, YYYY-MM-DD, on which a lesson turn noted a fact. Records from before it was kept have none. */
+  days?: string[]
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({

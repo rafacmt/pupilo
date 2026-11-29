@@ -36,9 +36,136 @@
   object-position: bottom;
 }
 
+.you {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.youHead {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.feature,
+.block {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.feature {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--subtle);
+}
+
+.feature h3,
+.block h3 {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.big {
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.big b {
+  font-size: var(--text-display);
+  font-weight: var(--weight-semibold);
+}
+
+.how {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how li {
+  display: grid;
+  grid-template-columns: 7em 1fr 2.5em;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.how b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.areas {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.areas th,
+.areas td {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+
+.areas thead {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.areas th {
+  font-weight: var(--weight-medium);
+}
+
+.areas tbody th {
+  font-weight: var(--weight-regular);
+}
+
+.areas :is(th, td):first-child {
+  text-align: left;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(7, var(--space-5));
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.weekday {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.strip i {
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  background: var(--subtle);
+}
+
+.strip i[data-taught] {
+  background: var(--section-facts);
+}
+
+.strip i[data-later] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .totals {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
   margin: 0;
 }
@@ -53,8 +180,16 @@
 }
 
 .totals dt {
-  color: var(--muted);
+  display: grid;
+  gap: var(--space-1);
+  color: var(--ink);
   font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.totals dt span {
+  color: var(--muted);
+  font-weight: var(--weight-regular);
 }
 
 .totals dd {
@@ -167,8 +302,7 @@
   --mark: var(--section-doubts);
 }
 
-.group ul,
-.teaching ul {
+.group ul {
   display: grid;
   gap: var(--space-2);
   margin: 0;
@@ -230,21 +364,6 @@
 
 .danger:active {
   scale: 0.96;
-}
-
-.teaching {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.teaching li {
-  color: var(--muted);
-}
-
-.teaching b {
-  color: var(--ink);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
 }
 
 .empty {

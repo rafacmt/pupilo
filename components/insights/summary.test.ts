@@ -100,3 +100,53 @@ it('counts taught facts by how they were taught, leaving out guesses and unmarke
   ]
   expect(summarise([pupil('Nina', { notebook })]).teaching.how).toEqual({ spoken: 1, typed: 0, pasted: 1 })
 })
+
+it('counts the questions learned after a doubt, across pupils', () => {
+  const first = pupil('Nina', { chat: [asked('A', false), round(false), asked('A', true), round(true)] })
+  const second = pupil('Bia', { chat: [asked('B', false), round(false)], failed: [{ ...asked('B', false).question, learned: true }] })
+  const third = pupil('Leo', { chat: [asked('C', true), round(true)] })
+  expect(summarise([first, second, third]).learned).toBe(2)
+})
+
+it('groups facts and exams by the area of a suggested topic, and free topics under none', () => {
+  const facts = [
+    { n: 1, text: 'A' },
+    { n: 2, text: 'B' },
+  ]
+  const insights = summarise(
+    [
+      pupil('Nina', { topic: 'Juros compostos', notebook: facts, chat: [round(true)] }),
+      pupil('Bia', { topic: 'Fotossíntese', notebook: facts.slice(0, 1) }),
+      pupil('Leo', { topic: 'Minha horta', notebook: facts }),
+    ],
+    ['math', 'languages'],
+  )
+  expect(insights.areas).toEqual([
+    { area: 'languages', facts: 0, exams: 0 },
+    { area: 'math', facts: 2, exams: 1 },
+    { area: 'nature', facts: 1, exams: 0 },
+    { area: null, facts: 2, exams: 0 },
+  ])
+  expect(summarise([pupil('Nina', { notebook: facts })]).areas).toBeNull()
+})
+
+it('counts the days with a noted fact once, across pupils, in a four-week strip from Monday', () => {
+  const nina = pupil('Nina', { days: ['2026-10-30', '2026-11-27'] })
+  const bia = pupil('Bia', { days: ['2026-11-27', '2026-11-25'] })
+  const { days } = summarise([nina, bia], [], '2026-11-27')
+  expect(days.taught).toBe(3)
+  expect(days.weeks).toHaveLength(4)
+  expect(days.weeks[0][0].day).toBe('2026-11-02')
+  expect(days.weeks[3][6]).toEqual({ day: '2026-11-29', taught: false, later: true })
+  const inStrip = days.weeks.flat().filter((d) => d.taught)
+  expect(inStrip.map((d) => d.day)).toEqual(['2026-11-25', '2026-11-27'])
+  expect(days.undated).toBe(false)
+})
+
+it('leaves records without days out of the count and says so, but not a pupil that only knew facts already', () => {
+  const old = pupil('Nina', { notebook: [{ n: 1, text: 'A' }] })
+  const prior = pupil('Bia', { notebook: [{ n: 1, text: 'A', prior: true }] })
+  expect(summarise([old]).days).toMatchObject({ taught: 0, undated: true })
+  expect(summarise([prior]).days.undated).toBe(false)
+  expect(summarise([pupil('Leo', {})]).days).toMatchObject({ taught: 0, undated: false })
+})

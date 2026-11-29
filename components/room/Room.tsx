@@ -11,7 +11,7 @@ import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
-import { type ExamQuestion, type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
+import { type ExamQuestion, localDay, type Message, type PupilRecord, sectionsOf, withDay } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
@@ -241,6 +241,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         turn: reply.move === null || reply.move === 'chat' ? pupil.turn : pupil.turn + 1,
         corrected: (pupil.corrected ?? 0) + reply.added.filter((n) => pupil.notebook.some((f) => f.n === n && !f.from)).length,
         taughtTurns: (pupil.taughtTurns ?? 0) + (taughtFact ? 1 : 0),
+        days: taughtFact ? withDay(pupil.days, localDay()) : pupil.days,
         chat: [...asked.chat, ...noted(reply), ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000))],
       }
       save(replied)

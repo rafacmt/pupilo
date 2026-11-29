@@ -259,11 +259,10 @@ Four pages share one frame, `PageShell` (`components/onboarding/`): a round butt
 
 | Part | What it shows | Notes |
 | --- | --- | --- |
+| "Você como professor" | The user across every pupil, in this order. "Perguntas que viraram fato": how many of the pupil's "por quê" and "como" questions the user answered with a new fact, as "N de M" with a bar, in a `--subtle` card. Six tiles: facts taught, topics, exams taken, open doubts, facts corrected, doubts resolved. How the facts reached the notebook (spoken, typed, pasted) with `OriginMark`, a bar and a count. Facts and exams per study area, as a table, when areas were chosen. Days with a lesson that noted a fact, as a count and a strip of the last four weeks from Monday. | Each item has one muted line saying what it counts. Zero values read as zeros. The strip is `aria-hidden`, and a visually hidden list names the days. Old records with no days are left out of that count, with one line saying so. No streak, goal, points, level or ranking. |
 | Review card | The topic of the pupil with the most open doubts, and one button that opens its classroom. | In that pupil's tint. Left out when nobody has a doubt. |
-| Totals | Four numbers: topics, facts taught, exams taken, open doubts. | Tabular figures. Four columns, two on a phone. |
 | One block per pupil | Name, topic, the score of each exam in order, and the examiners' questions in four groups: "Já sabe", "Aprendeu depois", "Respondeu e não foi aceito", "Ainda em aberto". | Questions only. Each group has a marker and a count; an empty group is left out. |
 | Rename and delete | Two quiet buttons under each block. | Rename swaps them for a field. Delete swaps them for a confirmation in `--danger-soft` that says it cannot be undone. |
-| "Como você ensina" | Facts taught, facts corrected, and in how many of the pupil's "why" and "how" questions the user's reply added a fact. | |
 
 Rules:
 

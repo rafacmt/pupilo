@@ -13,7 +13,7 @@ it('keeps the first message as a lesson turn with taught facts marked by origin'
     { n: 1, text: 'A Lua não tem luz própria.', prior: true as const },
     { n: 2, text: 'Ela reflete a luz do Sol.', prior: true as const },
   ]
-  const record = firstLesson(pupil, 'A Lua não tem luz própria, ela reflete a luz do Sol.', facts, 'spoken')
+  const record = firstLesson(pupil, 'A Lua não tem luz própria, ela reflete a luz do Sol.', facts, 'spoken', '2026-11-29')
   expect(record.notebook).toEqual([
     { n: 1, text: 'A Lua não tem luz própria.', how: 'spoken' },
     { n: 2, text: 'Ela reflete a luz do Sol.', how: 'spoken' },
@@ -23,5 +23,5 @@ it('keeps the first message as a lesson turn with taught facts marked by origin'
     { from: 'noted', text: 'Anotado no caderno · fato 1, fato 2' },
     { from: 'pupil', text: 'Anotei. Agora eu sei 2 coisas.' },
   ])
-  expect(record).toMatchObject({ turn: 1, taughtTurns: 1, name: 'Bia', topic: 'Fases da Lua' })
+  expect(record).toMatchObject({ turn: 1, taughtTurns: 1, days: ['2026-11-29'], name: 'Bia', topic: 'Fases da Lua' })
 })

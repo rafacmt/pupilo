@@ -35,6 +35,20 @@ This page is not legal advice. Where it quotes a law it says only what the text 
 
 The four areas are those the BNCC uses for Ensino Médio. "Ciências Humanas" is short for "Ciências Humanas e Sociais Aplicadas". They were taken from a search excerpt of the BNCC document, not from the document read in full.
 
+## What "Você como professor" shows
+
+The top of "Meu conhecimento" counts what the user did across every pupil:
+
+- how many of the pupils' "por quê" and "como" questions the user answered with a new fact;
+- facts taught, topics, exams taken, open doubts, facts corrected, and exam questions a pupil missed and later answered right;
+- how the facts were taught (spoken, typed, pasted);
+- facts and exams per study area, by suggested topic, with topics the user wrote under "Outros assuntos";
+- the days on which a lesson turn noted a fact.
+
+Everything is computed in the browser from the records, and nothing is sent to a route. For the days, each record keeps the local date (YYYY-MM-DD, no time) of every lesson turn that noted a fact. Records from before this was kept have no dates and are left out of that count, and the page says so.
+
+It has no streak, no "days in a row", no goal, points, level, badge or ranking, and no notification. Decreto 12.880/2026 art. 9 lists rewards for time of use among the incentives to compulsive use, so the page counts days and never rewards coming back. No number on it says or implies that the user's facts are right or wrong: the only scores are the pupil's exam scores per round, as before. The "por quê" and "como" count is what the design rests on, from the teachable-agent studies in [sources.md](sources.md); the page does not claim it improves learning.
+
 ## What the product infers
 
 Only the form of a message, never anything about the person:
