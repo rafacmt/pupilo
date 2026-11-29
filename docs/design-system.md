@@ -367,6 +367,20 @@ A headless measurement pass was run on a static page that draws every component 
 
 The `.stage` scope was reviewed by eye and not measured. The flow prototype itself was not measured. The application's screens were checked with headless screenshots on desktop and at 390px wide, not measured; there is no automated regression check yet.
 
+On 2026-11-29, after five user evaluations, the first run, the shelf, a pupil's pages, the settings and the diploma page were walked headless at 360, 375, 390 and 1100px with invented pupils and every route call blocked or faked:
+
+| What | Result |
+| --- | --- |
+| Horizontal overflow of the page | None on any screen. |
+| A pupil's tabs | Nothing hidden at 360, 375 or 390px (51, 36 and 21px were hidden before). |
+| The settings tabs | Still scroll sideways under 480px (111px hidden at 375px). The edge has no fade. |
+| The doubts pill on the shelf | Inside its slot at every width. |
+| The diploma sheet and the bottom bar | The sheet ends above the bar when scrolled to the end; the overlap an evaluator reported was not reproduced on the current shell, and the page was not changed. |
+
+Load was measured on the production build (`next build`, `next start`), at 375px, with the network held to 1.6 Mbit/s and 150 ms and the processor slowed four times, three runs each: on the shelf the first pupil name appears at 3.0 s, with its image in the same frame; in the lesson the text appears at 2.3 s and the 3D pupil at 3.0 s. The page transfers 282 KB of script. The pupil's loading was left as it is. Splitting the 3D scene out of the first script would bring the text earlier and was not tried.
+
+Not checked: a real phone, Safari, a screen reader, dictation with a microphone, and the lesson with the settings card mounted.
+
 ## Differences from the flow prototype
 
 The prototype defines the structure of the screens, and that structure does not change. It was written before some of these tokens existed, so it holds values the application should take from this system instead.
