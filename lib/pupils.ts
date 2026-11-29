@@ -139,6 +139,8 @@ export type PupilRecord = {
   untaught?: number
   sourceRead?: 'opened' | 'taught'
   printed?: number
+  /** "Aula de cabeça": while the user writes, the notebook and the source search stay closed. */
+  headOnly?: true
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({

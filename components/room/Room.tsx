@@ -383,6 +383,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
   const action = missionAction[mission]
   const speaking = preferences.teach === 'speaking' && voice.canListen
+  const closedBook = Boolean(pupil.headOnly && draft.trim())
 
   return (
     <main
@@ -402,14 +403,20 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </Link>
         <div className={styles.actions}>
           {search && (
-            <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar fontes">
+            <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar fontes" disabled={closedBook}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="6" />
                 <path d="M20 20l-4.5-4.5" />
               </svg>
             </button>
           )}
-          <button type="button" className={styles.pill} onClick={() => setReading(true)}>
+          <button
+            type="button"
+            className={styles.pill}
+            onClick={() => setReading(true)}
+            disabled={closedBook}
+            title={closedBook ? 'Aula de cabeça: o caderno abre de novo depois que você enviar.' : undefined}
+          >
             Caderno <b>{counts.facts + counts.guesses}</b>
           </button>
           <button
@@ -783,7 +790,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         )}
       </form>
       <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined}>
-        Ele só aprende o que você explicar com as suas palavras.
+        Ele só aprende o que você explicar com as suas palavras.{' '}
+        <button
+          type="button"
+          className={styles.toggle}
+          aria-pressed={Boolean(pupil.headOnly)}
+          onClick={() => save({ ...pupil, headOnly: !pupil.headOnly || undefined })}
+        >
+          Aula de cabeça: {pupil.headOnly ? 'ligada' : 'desligada'}
+        </button>
       </p>
 
       {reading && (
