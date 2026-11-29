@@ -1,4 +1,4 @@
-import { Insights } from '../../components/insights/Insights'
+import { Insights } from '../../../components/insights/Insights'
 
 export const metadata = { title: 'Meu conhecimento · Pupilo' }
 

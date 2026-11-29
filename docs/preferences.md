@@ -23,7 +23,7 @@ This page is not legal advice. Where it quotes a law it says only what the text 
 
 ## The preferences page
 
-"Preferências" is linked from the shelf footer and from the first run's welcome. Every setting is kept in this browser and none is sent to a route; every request the client sends lists its fields, and none of them is a preference.
+"Preferências" is reached from "Ajustes" in the app menu and linked from the first run's welcome. Every setting is kept in this browser and none is sent to a route; every request the client sends lists its fields, and none of them is a preference.
 
 | Setting | Values | What it changes |
 | --- | --- | --- |

@@ -1,0 +1,153 @@
+.app {
+  --bar: 64px;
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.content {
+  min-width: 0;
+  padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom));
+}
+
+.side {
+  display: none;
+}
+
+.app svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.bar a {
+  height: var(--bar);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-decoration: none;
+}
+
+.bar a[aria-current] {
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+@media (min-width: 900px) {
+  .app {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .content {
+    padding-bottom: 0;
+  }
+
+  .bar {
+    display: none;
+  }
+
+  .side {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5) var(--space-3);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+  }
+}
+
+.brand {
+  padding: 0 var(--space-3) var(--space-4);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.item,
+.pupil {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.item[aria-current],
+.pupil[aria-current] {
+  background: var(--subtle);
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover,
+  .pupil:hover {
+    color: var(--ink);
+  }
+}
+
+.pupils {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pupil {
+  min-height: 36px;
+  padding-left: calc(var(--space-3) + 20px + var(--space-3));
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pupil::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  margin-left: calc(-1 * (var(--space-3) + 8px));
+  border-radius: var(--radius-full);
+  background: var(--primary);
+}
+
+@media print {
+  .side,
+  .bar {
+    display: none;
+  }
+
+  .app {
+    display: block;
+  }
+}

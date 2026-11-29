@@ -14,10 +14,6 @@
   gap: var(--space-4);
 }
 
-.top a {
-  color: inherit;
-}
-
 .top h1 {
   font-size: var(--text-xl);
   font-weight: var(--weight-semibold);

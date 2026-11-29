@@ -1,4 +1,4 @@
-import { DiplomaPage } from '../../../../components/diploma/DiplomaPage'
+import { DiplomaPage } from '../../../../../components/diploma/DiplomaPage'
 
 export const metadata = { title: 'Diploma · Pupilo' }
 

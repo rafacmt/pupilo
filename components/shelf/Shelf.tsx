@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { sealsOf } from '../../lib/achievements'
@@ -51,14 +50,13 @@ export function Shelf() {
   return (
     <main className={styles.page}>
       <header className={styles.top}>
-        <span className={styles.brand}>Pupilo</span>
-        <nav className={styles.nav}>
-          <Link href="/me">Meu conhecimento</Link>
-          <Link href="/about">Como funciona</Link>
-          <button type="button" className="primary" onClick={() => setCreating(true)}>
-            Novo pupilo
-          </button>
-        </nav>
+        <div>
+          <h1>Prateleira</h1>
+          <p className="muted small">Cada caderno é um pupilo. Abra um para ensinar ou crie outro.</p>
+        </div>
+        <button type="button" className="primary" onClick={() => setCreating(true)}>
+          Novo pupilo
+        </button>
       </header>
 
       <div className={styles.shelf}>
@@ -85,11 +83,6 @@ export function Shelf() {
           <div className={`${styles.label} small muted`}>Novo pupilo</div>
         </div>
       </div>
-
-      <footer className={`${styles.foot} small`}>
-        <Link href="/preferences">Preferências</Link>
-        <Link href="/privacy">Privacidade</Link>
-      </footer>
 
       {creating && (
         <CreatePupil

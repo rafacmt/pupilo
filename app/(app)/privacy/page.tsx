@@ -1,5 +1,5 @@
-import { PageShell } from '../../components/onboarding/PageShell'
-import styles from '../../components/onboarding/PageShell.module.css'
+import { PageShell } from '../../../components/onboarding/PageShell'
+import styles from '../../../components/onboarding/PageShell.module.css'
 
 export const metadata = { title: 'Privacidade · Pupilo' }
 

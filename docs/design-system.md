@@ -261,7 +261,9 @@ The components are in `components/achievements/`: `SealMark`, `Badge`, `Achievem
 
 ## Pages outside the classroom
 
-Four pages share one frame, `PageShell` (`components/onboarding/`): a round button back to the shelf, a title, and one 680px column. None of them calls a model.
+Every page but the classroom, the first run and `/site` sits inside the app shell, `AppShell` (`components/shell/`). From 900px up it is a 232px side menu with a border on its right: the brand, "Prateleira" with each pupil under it (a dot in the pupil's colour and its name), "Progresso" and "Ajustes". The current item has a `--subtle` background. Below 900px it is a bar fixed at the bottom with the same three sections, an icon over each label. The shell is hidden in print, and on `/` it is left out while there is no pupil, so the first run keeps the whole screen.
+
+Four pages share one frame inside the shell, `PageShell` (`components/onboarding/`): a title and one 680px column. The way back is the menu. None of them calls a model.
 
 | Route | What it is | Built from |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 import Link from 'next/link'
-import { HowItWorks } from '../../components/onboarding/HowItWorks'
-import { PageShell } from '../../components/onboarding/PageShell'
+import { HowItWorks } from '../../../components/onboarding/HowItWorks'
+import { PageShell } from '../../../components/onboarding/PageShell'
 
 export const metadata = { title: 'Como funciona · Pupilo' }
 

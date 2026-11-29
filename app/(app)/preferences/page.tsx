@@ -1,5 +1,5 @@
-import { PageShell } from '../../components/onboarding/PageShell'
-import { Preferences } from '../../components/preferences/Preferences'
+import { PageShell } from '../../../components/onboarding/PageShell'
+import { Preferences } from '../../../components/preferences/Preferences'
 
 export const metadata = { title: 'Preferências · Pupilo' }
 
