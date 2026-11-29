@@ -1,6 +1,7 @@
 'use client'
 
 import type { Preferences as Settings } from '../../lib/preferences'
+import { AREAS } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
 import { useVoice } from '../room/useVoice'
 import styles from './Preferences.module.css'
@@ -86,6 +87,37 @@ export function Preferences() {
         value={preferences.text}
         choose={choose('text')}
       />
+      <fieldset className={styles.setting}>
+        <legend>O que você quer estudar?</legend>
+        <p className="muted small">Os assuntos sugeridos ao criar um pupilo vêm das áreas escolhidas. Pode ser mais de uma, ou nenhuma.</p>
+        <div className={styles.choices}>
+          {AREAS.map((a) => (
+            <label key={a.value}>
+              <input
+                type="checkbox"
+                checked={preferences.areas.includes(a.value)}
+                onChange={() =>
+                  set({ areas: preferences.areas.includes(a.value) ? preferences.areas.filter((x) => x !== a.value) : [...preferences.areas, a.value] })
+                }
+              />
+              {a.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {voice.canListen && (
+        <Setting
+          name="teach"
+          title="Como você prefere ensinar?"
+          line="Com Falando, o microfone é o botão principal quando você ensina. O campo de texto continua lá."
+          choices={[
+            { value: 'speaking', label: 'Falando' },
+            { value: 'writing', label: 'Escrevendo' },
+          ]}
+          value={preferences.teach}
+          choose={choose('teach')}
+        />
+      )}
     </div>
   )
 }

@@ -138,6 +138,13 @@ What is worth asking a learner and adapting to. Used in [preferences.md](prefere
 - Khanmigo conversations were randomised with and without the student's interest list in the instructions; adding it "did not improve engagement, math solving, or conversation length".
 - Cited only with that label. Supports: not asking for a list of interests.
 
+### MEC/CNE. Base Nacional Comum Curricular (BNCC), Ensino Médio.
+
+<https://www.gov.br/mec/pt-br/cne/arquivos/bncc_ensino_medio.pdf> · read: search excerpt only
+
+- Ensino Médio is organised in four areas: "Linguagens e suas Tecnologias, Matemática e suas Tecnologias, Ciências da Natureza e suas Tecnologias, Ciências Humanas e Sociais Aplicadas".
+- Supports: the four study areas on the preferences page.
+
 ## Brazilian law
 
 Read for the preferences and the notice in the first run. This is not legal advice, and Pupilo does not claim to comply; a lawyer has not reviewed these readings.

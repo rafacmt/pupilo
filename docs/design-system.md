@@ -179,7 +179,7 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 | Shelf | A row of slots on a board, with a two-line label under each. | Slot with a notebook (rises 4px on hover), empty slot (dashed). With no pupil the shelf is not shown: the first run takes its place. |
 | Overlay | A surface above the screen, always the native `dialog` element: the create dialog, and the notebook as a centered modal over the blurred room. | Closed, open. Closes with its X, Esc and a click outside. |
 | Conversation | The pupil's speech as plain text, the user's bubble, and the chip that says a fact was noted. | Speech, bubble, note chip. |
-| Composer | The field for teaching, with the send button inside. | Empty (send disabled), one line, several lines. It grows upward and the button stays on the last line. |
+| Composer | The field for teaching, with the send button inside. | Empty (send disabled), one line, several lines. It grows upward and the button stays on the last line. With "Falando" and a browser that can listen, the microphone is always there and larger (`--control` plus `--space-3`), the send button appears beside it once there is text, and the corners grow to stay concentric. |
 | Notebook | A centered modal: a still of the pupil, the title and counts, position marks, and one panel per section side by side, the next one cut at the edge. Each panel has its section colour on its top edge and a list with the number in a narrow column. | Panel in focus, neighbour, empty section. On a phone one panel fills the width and the marks and dragging change it. |
 | Exam | Six progress steps, a verdict, the score. | Step: pending, now, right, wrong. Verdict: right, wrong. |
 | Notice | Something went wrong and the user can act on it. | Error. |
@@ -250,7 +250,7 @@ Four pages share one frame, `PageShell` (`components/onboarding/`): a round butt
 | `/me` | "Meu conhecimento": what the records in the browser say about what the user taught and what is still open. | `Insights` and the pure function `summarise` (`components/insights/`) |
 | `/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
 | `/privacy` | "Privacidade": four sections of plain text. | `PageShell` and its `prose` class |
-| `/preferences` | "Preferências": the pupil's voice, motion and text size, each a set of round radio choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
+| `/preferences` | "Preferências": the pupil's voice, motion, text size, the study areas (checkboxes, any number) and, where the browser can listen, teaching by speaking or writing. Each is a set of round choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
 
 `/me` has five parts, in this order:
 

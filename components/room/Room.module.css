@@ -204,6 +204,16 @@
   box-shadow: 0 0 0 4px var(--pupil-tint);
 }
 
+/* With "Falando" the microphone is the composer's main control: larger, and always there. */
+.composer[data-speaking] {
+  border-radius: calc((var(--control) + var(--space-3)) / 2 + var(--space-2));
+}
+
+.composer[data-speaking] .send[data-mic] {
+  width: calc(var(--control) + var(--space-3));
+  height: calc(var(--control) + var(--space-3));
+}
+
 .send:disabled {
   background: var(--subtle);
   color: var(--disabled);

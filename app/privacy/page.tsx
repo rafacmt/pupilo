@@ -18,8 +18,8 @@ export default function Privacy() {
             aparecem em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
           </p>
           <p>
-            As suas preferências (a voz do pupilo, o movimento e o tamanho do texto) e a resposta a “Quanto você já sabe?” também ficam só aqui. Nenhuma delas
-            vai para o servidor.
+            As suas preferências (a voz do pupilo, o movimento, o tamanho do texto, as áreas que você quer estudar e se prefere ensinar falando ou escrevendo) e
+            a resposta a “Quanto você já sabe?” também ficam só aqui. Nenhuma delas vai para o servidor.
           </p>
         </section>
         <section>

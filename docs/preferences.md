@@ -20,13 +20,17 @@ This page is not legal advice. Where it quotes a law it says only what the text 
 
 ## The preferences page
 
-"Preferências" is linked from the shelf footer and from the first run's welcome. Every setting is kept in this browser and none is sent to a route.
+"Preferências" is linked from the shelf footer and from the first run's welcome. Every setting is kept in this browser and none is sent to a route; every request the client sends lists its fields, and none of them is a preference.
 
 | Setting | Values | What it changes |
 | --- | --- | --- |
 | Voz do pupilo | Ligada, Desligada | Whether the pupil's replies are read aloud with a voice installed on the device. It is the same mute choice as the button in the room. |
 | Movimento | Seguir o sistema, Reduzir | "Reduzir" stops the animations of the pupil and of the screens even when the system does not ask for reduced motion. |
 | Tamanho do texto | Normal, Maior | "Maior" raises every text size by about 15%. |
+| O que você quer estudar? | Linguagens, Matemática, Ciências da Natureza, Ciências Humanas; any number, or none | The topics suggested when a pupil is created: about three ordinary Ensino Médio chapters per chosen area, from a closed list in `lib/pupils.ts`, those with a prepared exam first. With no area, the three prepared topics. A suggested topic without a prepared exam is like any topic the user types. |
+| Como você prefere ensinar? | Falando, Escrevendo; shown only where the browser can listen | With "Falando", the microphone is the main control where the user teaches, and the text field stays. |
+
+The four areas are those the BNCC uses for Ensino Médio. "Ciências Humanas" is short for "Ciências Humanas e Sociais Aplicadas". They were taken from a search excerpt of the BNCC document, not from the document read in full.
 
 ## What the product infers
 
@@ -56,5 +60,5 @@ The change is not in the app. The numbers and the method are in [experiments/spe
 | Age and school stage | They would have no legitimate effect, because the pupil's terms come only from what was taught. Lei 15.211/2025 art. 10 requires experiences suited to age, and art. 9, §1 bars self-declared age where content is improper or prohibited for minors. Whether not asking is enough has not been reviewed by a lawyer. | Lei 15.211/2025; LGPD art. 6, III |
 | School, city, email | Not needed, and there is no account. | LGPD art. 6, III |
 | Health or learning difficulties | Not needed. Health data is sensitive personal data under LGPD art. 5, II. | LGPD |
-| A list of interests | The only use compatible with the product rule is choosing what to teach, which the topic already does. Interests used for examples would bring knowledge from outside the notebook. Khan Academy reported that adding students' interests to Khanmigo's instructions did not improve engagement, math solving or conversation length. That result is a search excerpt: the page returned 404 on 2026-11-29 and its date is unverified. | Khan Academy (search excerpt only) |
+| Interests beyond the study areas | The study areas are asked, and their only effect is which topic names are suggested. They never reach a route or a prompt, and they add no example, context or knowledge to the pupil: interests used that way would bring knowledge from outside the notebook. A list of personal interests is not asked. Khan Academy reported that adding students' interests to Khanmigo's instructions did not improve engagement, math solving or conversation length. That result is a search excerpt: the page returned 404 on 2026-11-29 and its date is unverified. | Khan Academy (search excerpt only) |
 | A daily goal | Pupilo has no reminders, streaks or plan, so a goal would change nothing on the next screen. Decreto 12.880/2026 art. 9 lists rewards for time of use and excessive notifications among the incentives to compulsive use. | Decreto 12.880/2026 |

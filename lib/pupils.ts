@@ -16,6 +16,30 @@ export type PupilColor = (typeof COLORS)[number]['name']
 /** The topics with a hand-written exam. They must match data/exams; the test checks it. */
 export const TOPICS = ['Juros compostos', 'Fases da Lua', 'Fotossíntese']
 
+/** The four BNCC areas of Ensino Médio, chosen on the first run and on the preferences page. */
+export const AREAS = [
+  { value: 'languages', label: 'Linguagens' },
+  { value: 'math', label: 'Matemática' },
+  { value: 'nature', label: 'Ciências da Natureza' },
+  { value: 'humanities', label: 'Ciências Humanas' },
+] as const
+export type Area = (typeof AREAS)[number]['value']
+
+/** Topic names only, ordinary Ensino Médio chapters. A topic here without a prepared exam is like any free topic. */
+const SUGGESTED: Record<Area, string[]> = {
+  languages: ['Figuras de linguagem', 'Modernismo no Brasil', 'Variação linguística'],
+  math: ['Juros compostos', 'Função afim', 'Probabilidade'],
+  nature: ['Fases da Lua', 'Fotossíntese', 'Leis de Newton'],
+  humanities: ['Revolução Industrial', 'Era Vargas', 'Globalização'],
+}
+
+/** The topics to suggest for the chosen areas, those with a prepared exam first; with no area, the prepared ones. */
+export function suggestedTopics(areas: Area[]): string[] {
+  if (!areas.length) return TOPICS
+  const chosen = AREAS.flatMap((a) => (areas.includes(a.value) ? SUGGESTED[a.value] : []))
+  return [...chosen.filter((t) => TOPICS.includes(t)), ...chosen.filter((t) => !TOPICS.includes(t))]
+}
+
 /** How much the user said they already know of the topic, asked once in the first run. It changes no prompt. */
 export const KNOWN = [
   { value: 'starting', label: 'Estou começando' },

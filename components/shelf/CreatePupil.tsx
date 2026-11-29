@@ -3,7 +3,8 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { post } from '../../lib/api'
 import type { Fact } from '../../lib/core/notebook'
-import { COLORS, newPupil, type PupilColor, type PupilRecord, TOPICS } from '../../lib/pupils'
+import { COLORS, newPupil, type PupilColor, type PupilRecord, suggestedTopics } from '../../lib/pupils'
+import { usePreferences } from '../../lib/storage'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import styles from './CreatePupil.module.css'
@@ -20,6 +21,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
   const dialog = useRef<HTMLDialogElement>(null)
   const pupil = useRef<PupilHandle>(null)
   const [step, setStep] = useState(1)
+  const [preferences] = usePreferences()
   const [name, setName] = useState('')
   const [topic, setTopic] = useState('')
   const [color, setColor] = useState<PupilColor>(COLORS[0].name)
@@ -133,7 +135,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
               placeholder="Um assunto que você estuda"
             />
             <div className={styles.chips}>
-              {TOPICS.map((t) => (
+              {suggestedTopics(preferences.areas).map((t) => (
                 <button key={t} type="button" className={styles.chip} onClick={() => setTopic(t)}>
                   {t}
                 </button>

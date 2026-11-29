@@ -12,7 +12,7 @@ import { isReaction } from '../../lib/core/vocabulary'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
-import { usePupils } from '../../lib/storage'
+import { usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
 import { DoubtCard } from '../exam/DoubtCard'
@@ -69,6 +69,7 @@ const greeting = (p: PupilRecord) => [
 /** The classroom: a conversation with one pupil, its notebook in a drawer, and the exam. */
 export function Room({ id, search }: { id: string; search: boolean }) {
   const [pupils, update] = usePupils()
+  const [preferences] = usePreferences()
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -330,6 +331,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
 
   const counts = sectionsOf(pupil)
+  const speaking = preferences.teach === 'speaking' && voice.canListen
 
   return (
     <main
@@ -571,7 +573,13 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </button>
         </div>
       )}
-      <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined} data-keyboard={keyboard || undefined}>
+      <form
+        className={styles.composer}
+        onSubmit={send}
+        data-hidden={!introduced || undefined}
+        data-keyboard={keyboard || undefined}
+        data-speaking={speaking || undefined}
+      >
         <input
           ref={input}
           value={draft}
@@ -597,11 +605,19 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           disabled={exam.running}
           aria-label={exam.running ? 'Campo de mensagem desativado durante a prova' : 'Sua mensagem'}
         />
-        {voice.canListen && (voice.listening || !draft.trim()) ? (
+        {speaking && draft.trim() && !voice.listening && (
+          <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running} aria-label="Enviar">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 19V5M6 11l6-6 6 6" />
+            </svg>
+          </button>
+        )}
+        {voice.canListen && (speaking || voice.listening || !draft.trim()) ? (
           <button
             type="button"
             className={`round ${styles.send}`}
             data-listening={voice.listening || undefined}
+            data-mic
             disabled={busy || exam.running}
             onClick={() => {
               before.current = draft.trim()
