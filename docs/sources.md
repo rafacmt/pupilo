@@ -143,7 +143,7 @@ What is worth asking a learner and adapting to. Used in [preferences.md](prefere
 <https://www.gov.br/mec/pt-br/cne/arquivos/bncc_ensino_medio.pdf> · read: search excerpt only
 
 - Ensino Médio is organised in four areas: "Linguagens e suas Tecnologias, Matemática e suas Tecnologias, Ciências da Natureza e suas Tecnologias, Ciências Humanas e Sociais Aplicadas".
-- Supports: the four study areas on the preferences page.
+- Supports: the four study areas on the first run and the preferences page.
 
 ## Brazilian law
 

@@ -7,7 +7,8 @@ import { DIDNT_GET, OWN_WORDS } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
 import { firstLesson, notedLine } from '../../lib/firstRun'
 import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
-import { COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, TOPICS } from '../../lib/pupils'
+import { AREAS, COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, suggestedTopics } from '../../lib/pupils'
+import { usePreferences } from '../../lib/storage'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { useVoice } from '../room/useVoice'
@@ -15,17 +16,22 @@ import create from '../shelf/CreatePupil.module.css'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './FirstRun.module.css'
 
-const BARS = 4
+const STEPS = ['welcome', 'areas', 'teach', 'speech', 'name', 'topic', 'fact', 'noted', 'next'] as const
+type Step = (typeof STEPS)[number]
+const ABOUT: Step[] = ['areas', 'teach', 'speech']
 
 /**
- * The first run, shown in place of the empty shelf: a welcome, the pupil's name and colour, its topic, the first
- * fact taught, the notebook with that fact, and what the examiners will do. The pupil is created at the end.
+ * The first run, shown in place of the empty shelf: a welcome; three steps about the user (study areas, teaching by
+ * speaking or writing where the browser can listen, the pupil's voice and the text size), kept as preferences; the
+ * pupil's name and colour, its topic, the first fact taught, the notebook with that fact, and what the examiners
+ * will do. The pupil is created at the end.
  */
 export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
   const root = useRef<HTMLFormElement>(null)
   const pupil = useRef<PupilHandle>(null)
   const before = useRef('')
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState<Step>('welcome')
+  const [preferences, set] = usePreferences()
   const [name, setName] = useState('')
   const [color, setColor] = useState<PupilColor>(COLORS[0].name)
   const [cover, setCover] = useState('')
@@ -44,26 +50,30 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     setSpoken(true)
   })
 
+  const order = STEPS.filter((s) => s !== 'teach' || voice.canListen)
+  const at = order.indexOf(step)
+  const about = ABOUT.includes(step)
+  const topics = suggestedTopics(preferences.areas)
+  const speaking = preferences.teach === 'speaking' && voice.canListen
+
   useEffect(() => setCover(coverColor(color)), [color])
   // biome-ignore lint/correctness/useExhaustiveDependencies: each new step puts the cursor in its field, or on its button
   useEffect(() => {
-    root.current?.querySelector<HTMLElement>('[data-waiting], input:not([data-option]), textarea, button[type=submit]')?.focus()
+    root.current?.querySelector<HTMLElement>('[data-waiting], [data-about] [data-option], input:not([data-option]), textarea, button[type=submit]')?.focus()
   }, [step, noting])
 
   const facts = taught?.facts ?? []
   const pupilName = name.trim()
   const subject = topic.trim()
-  const bubble = noting
-    ? 'Anotando…'
-    : [
-        '',
-        'Oi! Eu ainda não tenho nome. Como você quer me chamar?',
-        `Prazer, eu sou ${pupilName}. O que você vai me ensinar?`,
-        ownWords ? OWN_WORDS : lost ? DIDNT_GET[0] : `Me conta a primeira coisa sobre ${subject}.`,
-        notedLine(facts.length),
-      ][step - 1]
+  const bubbles: Partial<Record<Step, string>> = {
+    name: 'Oi! Eu ainda não tenho nome. Como você quer me chamar?',
+    topic: `Prazer, eu sou ${pupilName}. O que você vai me ensinar?`,
+    fact: noting ? 'Anotando…' : ownWords ? OWN_WORDS : lost ? DIDNT_GET[0] : `Me conta a primeira coisa sobre ${subject}.`,
+    noted: notedLine(facts.length),
+  }
+  const bubble = bubbles[step]
 
-  function go(next: number) {
+  function go(next: Step) {
     setStep(next)
     setFailed(false)
   }
@@ -89,7 +99,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
         return
       }
       setTaught({ message, facts: notebook, how })
-      setStep(5)
+      setStep('noted')
       pupil.current?.play(['fact.added'])
       voice.speak(notedLine(notebook.length))
     } catch {
@@ -102,44 +112,46 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (step === 1) return go(2)
-    if (step === 2 && pupilName) {
-      pupil.current?.play(['question.asked'])
-      return go(3)
-    }
-    if (step === 3 && subject) return go(4)
-    if (step === 4) return void teach()
-    if (step === 5) return go(6)
-    if (step === 6) {
-      const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
-      start(taught ? firstLesson(fresh, taught.message, taught.facts, taught.how) : fresh)
-    }
+    if (step === 'name' && !pupilName) return
+    if (step === 'topic' && !subject) return
+    if (step === 'fact') return void teach()
+    if (step === 'name') pupil.current?.play(['question.asked'])
+    if (step !== 'next') return go(order[at + 1])
+    const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
+    start(taught ? firstLesson(fresh, taught.message, taught.facts, taught.how) : fresh)
   }
 
-  const ready = [true, pupilName, subject, draft.trim() && !noting, true, true][step - 1]
-  const asking = step === 2 || step === 3 || (step === 4 && !noting)
-  const action = ['Começar', 'Continuar', 'Continuar', noting ? 'Anotando…' : 'Ensinar', 'Continuar', 'Continuar a aula'][step - 1]
+  const ready = step === 'name' ? pupilName : step === 'topic' ? subject : step === 'fact' ? draft.trim() && !noting : true
+  const action = step === 'welcome' ? 'Começar' : step === 'fact' ? (noting ? 'Anotando…' : 'Ensinar') : step === 'next' ? 'Continuar a aula' : 'Continuar'
 
   return (
     <form
       ref={root}
       className={styles.run}
       data-step={step}
-      data-pupil={step > 1 ? color : undefined}
+      data-about={about || undefined}
+      data-pupil={step !== 'welcome' ? color : undefined}
       onSubmit={submit}
-      aria-labelledby={asking ? 'run-bubble' : 'run-title'}
+      aria-labelledby={step === 'name' || step === 'topic' || (step === 'fact' && !noting) ? 'run-bubble' : 'run-title'}
     >
-      {step > 1 && step < 6 && (
+      {step !== 'welcome' && (
         <div className={styles.top}>
-          <button type="button" className={`round ${styles.back}`} aria-label="Voltar" disabled={noting} onClick={() => go(step - 1)}>
+          <button type="button" className={`round ${styles.back}`} aria-label="Voltar" disabled={noting} onClick={() => go(order[at - 1])}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 6l-6 6 6 6" />
             </svg>
           </button>
-          <div className={styles.progress} role="progressbar" aria-valuemin={1} aria-valuemax={BARS} aria-valuenow={step - 1} aria-label="Progresso">
-            {Array.from({ length: BARS }, (_, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: the segments are fixed and never reorder
-              <i key={i} data-done={i < step - 1 || undefined} />
+          <div
+            className={styles.progress}
+            style={{ gridTemplateColumns: `repeat(${order.length - 1}, 1fr)` }}
+            role="progressbar"
+            aria-valuemin={1}
+            aria-valuemax={order.length - 1}
+            aria-valuenow={at}
+            aria-label="Progresso"
+          >
+            {order.slice(1).map((s, i) => (
+              <i key={s} data-done={i < at || undefined} />
             ))}
           </div>
         </div>
@@ -148,23 +160,121 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
       <div className={styles.body}>
         <div className={styles.scene}>
           {cover && (
-            <Pupil ref={pupil} color={cover} sections={{ facts: step === 5 ? facts.length : 0, guesses: 0, doubts: 0, exam: null }} className={styles.view} />
+            <Pupil
+              ref={pupil}
+              color={cover}
+              sections={{ facts: step === 'noted' ? facts.length : 0, guesses: 0, doubts: 0, exam: null }}
+              className={styles.view}
+            />
           )}
-          {step > 1 && step < 6 && (
+          {bubble && (
             <p id="run-bubble" className={styles.bubble} aria-live="polite">
               {bubble}
             </p>
           )}
         </div>
 
-        {step === 1 && (
+        {step === 'welcome' && (
           <div className={styles.copy}>
             <h1 id="run-title">Este é um pupilo.</h1>
             <p className="muted">Ele ainda não sabe nada. Tudo o que ele souber, vai ter aprendido com você.</p>
           </div>
         )}
 
-        {step === 2 && (
+        {step === 'areas' && (
+          <fieldset className={styles.question} data-about>
+            <legend id="run-title">O que você quer estudar?</legend>
+            <p className="muted small">Os assuntos sugeridos ao criar um pupilo vêm das áreas escolhidas. Pode ser mais de uma, ou nenhuma.</p>
+            <div className={styles.options}>
+              {AREAS.map((a) => (
+                <button
+                  key={a.value}
+                  type="button"
+                  data-option
+                  aria-pressed={preferences.areas.includes(a.value)}
+                  onClick={() =>
+                    set({ areas: preferences.areas.includes(a.value) ? preferences.areas.filter((x) => x !== a.value) : [...preferences.areas, a.value] })
+                  }
+                >
+                  {a.label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        {step === 'teach' && (
+          <fieldset className={styles.question} data-about>
+            <legend id="run-title">Como você prefere ensinar?</legend>
+            <p className="muted small">Com Falando, o microfone é o botão principal quando você ensina. O campo de texto continua lá.</p>
+            <div className={styles.options}>
+              {(
+                [
+                  ['speaking', 'Falando'],
+                  ['writing', 'Escrevendo'],
+                ] as const
+              ).map(([value, label]) => (
+                <button key={value} type="button" data-option aria-pressed={preferences.teach === value} onClick={() => set({ teach: value })}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        {step === 'speech' && (
+          <div className={styles.fields} data-about>
+            <h1 id="run-title" className={styles.title}>
+              Como o pupilo fala com você?
+            </h1>
+            <fieldset className={styles.question}>
+              <legend>Voz do pupilo</legend>
+              {voice.canSpeak ? (
+                <>
+                  <p className="muted small">Lê em voz alta o que o pupilo diz na aula, com uma voz instalada neste aparelho.</p>
+                  <div className={styles.options}>
+                    {(
+                      [
+                        [false, 'Voz ligada'],
+                        [true, 'Só texto'],
+                      ] as const
+                    ).map(([muted, label]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        data-option
+                        aria-pressed={voice.muted === muted}
+                        onClick={() => voice.muted !== muted && voice.toggleMute()}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="muted small">Este navegador não tem uma voz em português do Brasil neste aparelho, então o pupilo não fala.</p>
+              )}
+            </fieldset>
+            <fieldset className={styles.question}>
+              <legend>Tamanho do texto</legend>
+              <p className="muted small">Maior aumenta o texto de todas as telas neste navegador.</p>
+              <div className={styles.options}>
+                {(
+                  [
+                    ['normal', 'Texto normal'],
+                    ['larger', 'Texto maior'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button key={value} type="button" data-option aria-pressed={preferences.text === value} onClick={() => set({ text: value })}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        )}
+
+        {step === 'name' && (
           <div className={styles.fields}>
             <label className={create.field}>
               <span>Nome do pupilo</span>
@@ -192,12 +302,12 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
           </div>
         )}
 
-        {step === 3 && (
+        {step === 'topic' && (
           <div className={styles.fields}>
             <div className={create.field}>
               <label htmlFor="topic">Assunto</label>
               <div className={styles.options}>
-                {TOPICS.map((t) => (
+                {topics.map((t) => (
                   <button key={t} type="button" data-option aria-pressed={topic === t} onClick={() => setTopic(t)}>
                     {t}
                   </button>
@@ -205,7 +315,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
               </div>
               <input
                 id="topic"
-                value={TOPICS.includes(topic) ? '' : topic}
+                value={topics.includes(topic) ? '' : topic}
                 onChange={(e) => setTopic(e.target.value)}
                 maxLength={80}
                 autoComplete="off"
@@ -236,8 +346,29 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
           </div>
         )}
 
-        {step === 4 && !noting && (
+        {step === 'fact' && !noting && (
           <div className={styles.fields}>
+            {speaking && (
+              <button
+                type="button"
+                className={`round ${styles.speak}`}
+                data-listening={voice.listening || undefined}
+                onClick={() => {
+                  before.current = draft.trim()
+                  voice.listen()
+                }}
+                aria-pressed={voice.listening}
+                aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  {voice.listening ? (
+                    <rect x="7" y="7" width="10" height="10" rx="2" />
+                  ) : (
+                    <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
+                  )}
+                </svg>
+              </button>
+            )}
             <div className={styles.say}>
               <textarea
                 value={draft}
@@ -260,7 +391,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
                 aria-label={`O que ${pupilName} vai aprender primeiro`}
                 aria-describedby="say-hint"
               />
-              {voice.canListen && (
+              {voice.canListen && !speaking && (
                 <button
                   type="button"
                   className={`round ${styles.mic}`}
@@ -288,7 +419,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             {failed && (
               <div className={styles.failed} role="alert">
                 <p>Não deu para anotar agora. Tente de novo ou comece do zero.</p>
-                <button type="button" className="quiet" onClick={() => go(6)}>
+                <button type="button" className="quiet" onClick={() => go('next')}>
                   Começar do zero
                 </button>
               </div>
@@ -296,7 +427,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
           </div>
         )}
 
-        {((step === 4 && noting) || step === 5) && (
+        {((step === 'fact' && noting) || step === 'noted') && (
           <section className={styles.page} aria-labelledby="run-title" data-waiting={noting || undefined} tabIndex={noting ? -1 : undefined}>
             <h1 id="run-title">Caderno de {pupilName} · Fatos</h1>
             <ol>
@@ -319,7 +450,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
           </section>
         )}
 
-        {step === 6 && (
+        {step === 'next' && (
           <div className={styles.copy}>
             <div className={styles.dots} aria-hidden="true">
               <span className={styles.dot} data-tone="1" />
@@ -336,7 +467,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
         <button type="submit" className="primary" disabled={!ready}>
           {action}
         </button>
-        {step === 1 && (
+        {step === 'welcome' && (
           <>
             <p className="muted small">O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador.</p>
             <nav className={`small ${styles.links}`}>

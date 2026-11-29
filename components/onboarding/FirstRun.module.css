@@ -23,7 +23,6 @@
 .progress {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
   gap: var(--space-1);
 }
 
@@ -57,15 +56,20 @@
   height: 200px;
 }
 
-.run[data-step="1"] .scene {
+.run[data-step="welcome"] .scene,
+.run[data-about] .scene {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.run[data-step="1"] .view {
+.run[data-step="welcome"] .view {
   height: min(320px, 40dvh);
 }
 
-.run[data-step="6"] .scene {
+.run[data-about] .view {
+  height: 140px;
+}
+
+.run[data-step="next"] .scene {
   display: none;
 }
 
@@ -109,6 +113,34 @@
   gap: var(--space-2);
 }
 
+.question {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.question legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font-weight: var(--weight-semibold);
+}
+
+.question .options {
+  margin-top: var(--space-2);
+}
+
+.title,
+.question legend[id] {
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+}
+
+.title {
+  font-weight: var(--weight-semibold);
+}
+
 .options button {
   min-height: var(--control);
   padding: 0 var(--space-4);
@@ -143,6 +175,20 @@
   border-radius: var(--radius-md);
   background: var(--surface);
   resize: vertical;
+}
+
+/* With "Falando" the microphone leads the step: large, centred above the field. */
+.speak {
+  justify-self: center;
+  width: calc(var(--control) + var(--space-5));
+  height: calc(var(--control) + var(--space-5));
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: none;
+}
+
+.speak[data-listening] {
+  box-shadow: 0 0 0 6px var(--pupil-tint);
 }
 
 .mic {
