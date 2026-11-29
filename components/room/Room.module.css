@@ -219,6 +219,10 @@
   height: clamp(220px, 44vh, 380px);
 }
 
+.room[data-welcome][data-offer] .view {
+  height: clamp(160px, 30vh, 300px);
+}
+
 .hello {
   display: grid;
   justify-items: center;
