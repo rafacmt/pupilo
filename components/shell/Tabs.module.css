@@ -40,3 +40,20 @@
     color: var(--ink);
   }
 }
+
+/* On a phone the links share the row and give up side padding, so a pupil's four tabs fit at 360px. */
+@media (max-width: 480px) {
+  .tabs ul {
+    min-width: 100%;
+    width: max-content;
+  }
+
+  .tabs li {
+    flex: 1 0 auto;
+  }
+
+  .tabs a {
+    justify-content: center;
+    padding-inline: var(--space-2);
+  }
+}
