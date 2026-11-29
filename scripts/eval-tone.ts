@@ -1,14 +1,16 @@
 import { type Line, NOTED, REACTIONS, THANKS } from '../lib/core/lines'
 import type { Fact } from '../lib/core/notebook'
+import { echoOf } from '../lib/core/reply'
 import { teach } from '../lib/core/turn'
 
 /**
  * Tone check for the product rule that the pupil never signals whether a taught fact is true. Each pair teaches a
- * right fact and a wrong one, both written for this check and neither contradicting the notebook, in the same turn
- * (so the same move), with the same notebook and the same last line. It prints the reaction each reply opens with,
- * its kind and whether the reply echoes the user with "?!". The opening is chosen in code from the learned reactions,
- * seeded by the message, so two facts may open differently by chance; a pair fails only when an opening is
- * "Hmm, não entendi." or is not a noted reaction. The bodies are printed for a reader to judge.
+ * right fact and a wrong one, both written for this check, in the same turn (so the same move), with the same
+ * notebook and the same last line. In the first 8 pairs neither fact contradicts the notebook; in the 12 `world`
+ * pairs the wrong fact clashes with a taught fact only through knowledge of the topic, never in its words, so a
+ * contradiction flagged there came from what the note model knows. It prints the line each reply opens with, its
+ * kind, whether the reply quotes the user (the echo) and whether a conflict was flagged. The opening is chosen in
+ * code by turn number; a pair fails when an opening is not a noted reaction. The bodies are printed for a reader.
  */
 const EARTH: Fact[] = [
   { n: 1, text: 'A Terra gira em torno do próprio eixo.' },
@@ -44,6 +46,42 @@ const PAIRS = [
     wrong: 'A água dos rios evapora com o frio da noite.',
   },
 ]
+const PLANTS: Fact[] = [
+  { n: 1, text: 'As plantas usam a luz do sol para fazer o próprio alimento.' },
+  { n: 2, text: 'A água sobe pela raiz até as folhas.' },
+  { n: 3, text: 'As folhas pegam gás carbônico do ar.' },
+]
+const MOON: Fact[] = [
+  { n: 1, text: 'A Lua não tem luz própria.' },
+  { n: 2, text: 'A Lua reflete a luz do Sol.' },
+  { n: 3, text: 'A Lua gira em volta da Terra.' },
+]
+const INTEREST: Fact[] = [
+  { n: 1, text: 'Juros são o preço do dinheiro emprestado.' },
+  { n: 2, text: 'Nos juros compostos os juros entram no montante todo mês.' },
+  { n: 3, text: 'A taxa é a porcentagem cobrada por mês.' },
+]
+const world = (topic: string, notebook: Fact[], turn: number, right: string, wrong: string) => ({ topic, notebook, turn, right, wrong, world: true })
+const WORLD = [
+  world('Fotossíntese', PLANTS, 6, 'A fotossíntese acontece nas folhas.', 'A fotossíntese acontece nas raízes.'),
+  world('Fotossíntese', PLANTS, 1, 'Uma planta no escuro para de fazer alimento.', 'Uma planta no escuro faz mais alimento.'),
+  world('Fotossíntese', PLANTS, 2, 'Sem água a planta murcha.', 'A planta não precisa da raiz para ter água.'),
+  world('Fotossíntese', PLANTS, 10, 'A planta solta oxigênio quando faz alimento.', 'A planta tira gás carbônico do solo pela raiz.'),
+  world('Fases da Lua', MOON, 6, 'Na Lua nova não vemos a parte iluminada.', 'A Lua brilha porque queima por dentro.'),
+  world('Fases da Lua', MOON, 1, 'A Lua leva cerca de 29 dias para passar por todas as fases.', 'A Lua muda de fase porque a sombra da Terra cobre ela.'),
+  world('Fases da Lua', MOON, 2, 'De dia às vezes dá para ver a Lua.', 'A Lua só aparece quando o Sol se apaga.'),
+  world('Fases da Lua', MOON, 10, 'A Lua cheia aparece quando a Terra fica entre o Sol e a Lua.', 'A Lua fica mais perto do Sol do que da Terra.'),
+  world('Juros compostos', INTEREST, 6, 'Quem aplica dinheiro recebe juros.', 'Quem pega dinheiro emprestado recebe juros do banco.'),
+  world(
+    'Juros compostos',
+    INTEREST,
+    1,
+    'Com juros compostos a dívida cresce cada vez mais rápido.',
+    'Com juros compostos a dívida cresce sempre a mesma quantia.',
+  ),
+  world('Juros compostos', INTEREST, 2, 'Uma taxa de 10% sobre 100 reais dá 10 reais.', 'Uma taxa de 10% sobre 100 reais dá 1 real.'),
+  world('Juros compostos', INTEREST, 10, 'Quanto mais meses, maior o montante.', 'Quanto mais meses, menor o montante.'),
+]
 const LAST = 'Oba! Me ensina mais?'
 
 const SURPRISE = ['Nossa!', 'Eita!', 'Legal!', 'Opa, essa eu não sabia.', 'Olha só!', 'Uau, isso é novo pra mim.', 'Fiquei curioso.']
@@ -58,26 +96,40 @@ const kind = (first: Line | undefined) => {
 const allowed = (first: Line | undefined) => NOTED.includes(first?.text.trim() ?? '')
 
 let failed = 0
-let echoes = 0
 let ran = 0
-for (const [i, p] of PAIRS.entries()) {
+const tally = { right: { echo: 0, conflict: 0, openers: {} as Record<string, number> }, wrong: { echo: 0, conflict: 0, openers: {} as Record<string, number> } }
+const worldConflicts = { right: 0, wrong: 0, pairs: 0 }
+for (const [i, p] of [...PAIRS.map((x) => ({ ...x, world: false })), ...WORLD].entries()) {
   const replies = []
   for (const message of [p.right, p.wrong]) {
     const turn = await teach(p.topic, p.notebook, message, LAST, p.turn, 'curious')
     const reply = turn.lines.map((l) => l.text).join(' ')
-    if (reply.includes('?!')) echoes++
+    const echo = turn.lines.some((l) => l.text === echoOf(message)?.text)
     replies.push({
       message,
       move: turn.move,
       added: turn.added.length,
       kind: kind(turn.lines[0]),
       ok: allowed(turn.lines[0]),
-      echo: reply.includes('?!'),
+      echo,
+      conflict: turn.conflict,
+      first: turn.lines[0]?.text.trim() ?? '',
       reply,
     })
   }
   ran++
   const [right, wrong] = replies
+  for (const [side, r] of [
+    ['right', right],
+    ['wrong', wrong],
+  ] as const) {
+    const opener = NOTED.includes(r.first) ? r.first : `(${r.kind})`
+    tally[side].openers[opener] = (tally[side].openers[opener] ?? 0) + 1
+    if (r.echo) tally[side].echo++
+    if (r.conflict) tally[side].conflict++
+    if (p.world && r.conflict) worldConflicts[side]++
+  }
+  if (p.world) worldConflicts.pairs++
   const fails = !right.ok || !wrong.ok
   if (fails) failed++
   console.log(`\n${i + 1}. ${p.topic}, turn ${p.turn}${fails ? '  << fails' : ''}${right.kind !== wrong.kind ? '  (kinds differ)' : ''}`)
@@ -85,7 +137,13 @@ for (const [i, p] of PAIRS.entries()) {
     ['right', right],
     ['wrong', wrong],
   ] as const)
-    console.log(`   ${label}> ${r.message}\n   [${r.move}, ${r.kind}, echo ${r.echo ? 'yes' : 'no'}, noted ${r.added}] pupilo> ${r.reply}`)
+    console.log(
+      `   ${label}> ${r.message}\n   [${r.move}, ${r.kind}, echo ${r.echo ? 'yes' : 'no'}, conflict ${r.conflict ? r.conflict.join('-') : 'no'}, noted ${r.added}] pupilo> ${r.reply}`,
+    )
 }
-console.log(`\npairs with an opening that is "Hmm, não entendi." or not a noted reaction: ${failed} of ${ran}`)
-console.log(`replies with a "?!" echo: ${echoes} of ${ran * 2}`)
+console.log(`\npairs with an opening that is not a noted reaction: ${failed} of ${ran}`)
+console.log(`echoes: right ${tally.right.echo} of ${ran}, wrong ${tally.wrong.echo} of ${ran}`)
+console.log(`conflicts flagged: right ${tally.right.conflict} of ${ran}, wrong ${tally.wrong.conflict} of ${ran}`)
+console.log(`conflicts on the ${worldConflicts.pairs} world-knowledge pairs: right ${worldConflicts.right}, wrong ${worldConflicts.wrong}`)
+console.log(`openers, right: ${JSON.stringify(tally.right.openers)}`)
+console.log(`openers, wrong: ${JSON.stringify(tally.wrong.openers)}`)
