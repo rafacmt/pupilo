@@ -172,7 +172,8 @@ function brief(lines: Line[]): Line[] {
 
 /**
  * The pupil's reply to a lesson, for the chosen move: a short reaction, one piece of what was taught, and a
- * question when it is the pupil's turn to ask. The reaction is chosen in code from `NOTED` by the turn number, and
+ * question when it is the pupil's turn to ask. The reaction is chosen in code from `NOTED` by the turn number, only
+ * on a turn that noted a fact, so "Anotei." is never false, and
  * any reaction the model writes is dropped, so the opening never depends on what was taught or whether it is
  * true. A contradiction is built in code from the two facts, quoted whole. A sentence that cites a fact must use
  * only taught words and pass the judge; an echo of the user's own words needs neither. When everything is cut,
@@ -184,7 +185,8 @@ export async function respond(notebook: Fact[], note: Note, move: Move, message:
   if (move === 'chat') return [chatLine(message, last)]
   if (move === 'insist') return [{ text: fresh(INSIST, last, message), fact: null }]
   const facts = taught(notebook)
-  if (move === 'contradiction' && note.conflict) return [reaction(last, turn), ...contradiction(facts, note.conflict)]
+  const opening = note.added.length ? [reaction(last, turn)] : []
+  if (move === 'contradiction' && note.conflict) return [...opening, ...contradiction(facts, note.conflict)]
   const focus = note.conflict ?? note.added
   if (move === 'conclude') {
     const used =
@@ -207,11 +209,11 @@ export async function respond(notebook: Fact[], note: Note, move: Move, message:
   const passed = await keepSupported(worded, facts, message)
   if (passed.length)
     return brief([
-      reaction(last, turn),
+      ...opening,
       ...(spoken === 'whatIf' ? opened(passed, OPENERS.whatIf, message) : spoken === 'connect' ? opened(passed, OPENERS.connect, message) : passed),
     ])
   const echo = echoOf(message)
-  return [reaction(last, turn), ...(echo ? [echo] : []), { text: pick(['Por que isso acontece?', 'Como isso funciona?'], message), fact: null }]
+  return [...opening, ...(echo ? [echo] : []), { text: pick(['Por que isso acontece?', 'Como isso funciona?'], message), fact: null }]
 }
 
 /**

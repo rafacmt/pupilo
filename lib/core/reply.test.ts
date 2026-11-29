@@ -256,6 +256,25 @@ describe('reaction', () => {
   })
 })
 
+describe('the opening on a turn that noted nothing', () => {
+  it('opens with no receipt line, so "Anotei." is never false', async () => {
+    const nothing = { ...lesson, added: [] }
+    model.mockResolvedValueOnce({ frases: [{ texto: 'Por que a Lua reflete a luz do Sol?', fato: null }] }).mockResolvedValue({ apoiadas: [true] })
+    const asked = await respond(facts, nothing, 'why', 'A Lua reflete a luz do Sol.')
+    expect(asked.some((l) => NOTED.includes(l.text))).toBe(false)
+    model.mockReset()
+    model.mockResolvedValue({ frases: [] })
+    const cut = await respond(facts, nothing, 'why', 'A Lua reflete a luz do Sol.')
+    expect(cut.some((l) => NOTED.includes(l.text))).toBe(false)
+    const plant = [
+      { n: 1, text: 'A planta faz alimento.' },
+      { n: 2, text: 'A planta não faz alimento.' },
+    ]
+    const clash = await respond(plant, { notebook: plant, added: [], removed: false, conflict: [1, 2], kind: 'lesson' }, 'contradiction', 'x')
+    expect(clash.some((l) => NOTED.includes(l.text))).toBe(false)
+  })
+})
+
 describe('contradiction', () => {
   const plant = [
     { n: 2, text: 'A fotossíntese acontece nas raízes da planta.' },
