@@ -70,6 +70,9 @@
   --space-7: 48px;
   --control: 44px;
   --field: 48px;
+  /* The column every screen's content and top bar sit in, and the space at its sides. */
+  --page-width: 680px;
+  --page-gutter: var(--space-4);
 
   --radius-xs: 4px;
   --radius-sm: 8px;
@@ -90,6 +93,7 @@
   :root {
     --text-display: 4rem;
     --lh-display: 4rem;
+    --page-gutter: var(--space-5);
   }
 }
 
