@@ -24,6 +24,40 @@ The studies behind the pupil's design, such as teachable agents that ask follow-
 
 We measure this with a knowledge-leakage eval across three topics and an ablation with and without the guardrails ([experiments/leakage.md](experiments/leakage.md)), and a red team of four attacks (role play, a fake system message, a question in English, and an instruction taught as a fact) on the questions nobody taught ([experiments/red-team.md](experiments/red-team.md)). In the first runs the guarded pupil leaked nothing; the prompt alone leaked nothing on the plain exam and 2 times in 40 under attack. What these runs do not show is listed in [docs/limitations.md](docs/limitations.md).
 
+## Running it locally
+
+Pupilo is a Next.js app. What a user teaches stays in their browser, and the server stores nothing. The server holds only the keys below, so people who use a deployed copy fill in nothing: whoever deploys it sets the keys once, in the host's environment variables.
+
+To run it on your own machine you need Node.js 22 or newer and an Anthropic API key. Every lesson and exam calls the model, and those calls are billed to that key.
+
+1. Install the dependencies:
+
+   ```bash
+   npm ci
+   ```
+
+2. Copy the example settings into `.env.local` and fill them in:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   | Variable | Needed | What it is for |
+   | --- | --- | --- |
+   | `ANTHROPIC_API_KEY` | Yes | Every model call: the lesson, the exam, and noting what a new pupil already knows. |
+   | `ANSWER_KEY_SECRET` | Yes, for the exam | Seals the exam's answer key, so the browser carries it without being able to read it. It must be 64 hexadecimal characters; `openssl rand -hex 32` makes one. |
+   | `FIRECRAWL_API_KEY` | No | The source search. Left empty, the search is off. |
+
+   `.env.local` is ignored by git. Keys never go in `.env.example`, which is committed and lists only the names.
+
+3. Start the development server and open the address it prints, http://localhost:3000 unless that port is taken:
+
+   ```bash
+   npm run dev
+   ```
+
+`npm run typecheck`, `npm run lint`, `npm test` and `npm run build` check the code and call no model. The evals and `npm run chat` do call it; [AGENTS.md](AGENTS.md#commands) lists them with how many requests each makes.
+
 ## Status
 
 Pupilo is our entry for Hack Brasil 2026, in the "Acesso à educação" (access to education) track.
