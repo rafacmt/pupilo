@@ -1,3 +1,4 @@
+import { Stationery } from '../stationery/Stationery'
 import styles from './ResultCard.module.css'
 
 function Questions({ title, questions, onFindSource }: { title: string; questions: string[]; onFindSource?: (question: string) => void }) {
@@ -8,6 +9,7 @@ function Questions({ title, questions, onFindSource }: { title: string; question
       <ul>
         {questions.map((question) => (
           <li key={question}>
+            {onFindSource && <Stationery name="cards" size={36} className={styles.figure} />}
             <span>{question}</span>
             {onFindSource && (
               <button type="button" className="quiet" onClick={() => onFindSource(question)}>
@@ -48,15 +50,18 @@ export function ResultCard({
   return (
     <article className={styles.card} aria-label={`Resultado da prova de ${pupilName}`}>
       <header className={styles.head}>
-        <span className={styles.score}>
-          {score} de {results.length}
-        </span>
-        <span className={styles.marks} aria-hidden="true">
-          {results.map((right, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: fixed positions, one per question
-            <i key={i} data-right={right || undefined} />
-          ))}
-        </span>
+        <Stationery name="stamp" className={styles.stamp} />
+        <div>
+          <span className={styles.score}>
+            {score} de {results.length}
+          </span>
+          <span className={styles.marks} aria-hidden="true">
+            {results.map((right, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed positions, one per question
+              <i key={i} data-right={right || undefined} />
+            ))}
+          </span>
+        </div>
       </header>
 
       <Questions title={`O que ${pupilName} já sabe`} questions={known} />

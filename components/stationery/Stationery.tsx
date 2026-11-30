@@ -5,13 +5,13 @@ export type StationeryName = Exclude<keyof typeof FIGURES, 'pupil'>
 
 /**
  * One object of school stationery, drawn in isometric view in the tokens' colours. The same object for every topic:
- * it carries no content. `size` is its width in pixels.
+ * it carries no content. `size` is its width in pixels; without it, the width comes from `className`.
  */
-export function Stationery({ name, size, className }: { name: StationeryName; size: number; className?: string }) {
+export function Stationery({ name, size, className }: { name: StationeryName; size?: number; className?: string }) {
   return (
     <span
       className={`${styles.figure} ${className ?? ''}`}
-      style={{ width: size }}
+      style={size ? { width: size } : undefined}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
       dangerouslySetInnerHTML={{ __html: FIGURES[name] }}
     />

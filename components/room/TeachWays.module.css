@@ -40,7 +40,7 @@
   scale: 0.98;
 }
 
-.ways svg {
+.ways button > svg {
   width: 32px;
   height: 32px;
   fill: none;
@@ -48,6 +48,10 @@
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.figure {
+  width: 44px;
 }
 
 .ways button > span {
@@ -100,10 +104,14 @@
     padding: var(--space-2) var(--space-3);
   }
 
-  .ways svg {
+  .ways button > svg {
     width: 24px;
     height: 24px;
     stroke-width: 2;
+  }
+
+  .figure {
+    width: 36px;
   }
 
   .ways b + span {

@@ -10,6 +10,16 @@
 }
 
 .head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.stamp {
+  width: 120px;
+}
+
+.head > div {
   display: grid;
   gap: var(--space-3);
 }
@@ -71,8 +81,18 @@
   min-width: 0;
 }
 
+.list li .figure {
+  flex: none;
+}
+
 .list button {
   flex: none;
   padding: 0 var(--space-4);
   font-size: var(--text-xs);
+}
+
+@media (max-width: 599px) {
+  .stamp {
+    width: 72px;
+  }
 }
