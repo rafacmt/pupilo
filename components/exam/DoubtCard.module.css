@@ -145,9 +145,8 @@
   scale: 0.96;
 }
 
-.actions li:first-child button {
-  background: var(--primary);
-  color: var(--on-primary);
+.actions button:focus-visible {
+  background: var(--hover);
 }
 
 .actions kbd {
@@ -168,9 +167,12 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tools button:hover,
-  .actions button:hover {
+  .tools button:hover {
     background: var(--border);
+  }
+
+  .actions button:hover {
+    background: var(--hover);
   }
 }
 

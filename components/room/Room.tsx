@@ -372,7 +372,14 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
   const doubtActions = open
     ? [
-        { label: t.explain, onSelect: () => input.current?.focus() },
+        {
+          label: t.explain,
+          onSelect: () => {
+            setFolded(true)
+            input.current?.focus({ preventScroll: true })
+            input.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' })
+          },
+        },
         ...(search ? [{ label: t.findSources, onSelect: () => findSource(open.question) }] : []),
         { label: t.skip, onSelect: () => next() },
       ]
