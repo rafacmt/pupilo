@@ -102,6 +102,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const pupil = pupils?.find((p) => p.id === id)
   const hasPupil = Boolean(pupil)
   const welcome = pupil?.chat.length === 0
+  const unsent = pupil?.unsent
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the room opens, so what the user types after is kept
+  useEffect(() => {
+    if (!unsent) return
+    setDraft(unsent.text)
+    setPasted(unsent.pasted)
+    setSpokenDraft(unsent.spoken)
+  }, [hasPupil])
   const introduced = shown === INTRO.length
   const save = (next: PupilRecord) => update((all) => all.map((p) => (p.id === next.id ? next : p)))
   const messages = pupil?.chat.length
@@ -212,7 +221,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     tap()
     const pastedPart = Math.min(pasted, message.length)
     const how = originOf(pastedPart, spokenDraft)
-    const asked: PupilRecord = { ...pupil, chat: [...pupil.chat, { from: 'me', text: message }], ...(pupil.known === 'starting' && { offered: true }) }
+    const asked: PupilRecord = {
+      ...pupil,
+      unsent: undefined,
+      chat: [...pupil.chat, { from: 'me', text: message }],
+      ...(pupil.known === 'starting' && { offered: true }),
+    }
     setDraft('')
     setPasted(0)
     setSpokenDraft(false)
@@ -616,6 +630,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       {exam.running && (
         <p className={`muted small appear ${styles.status}`} role="status">
           {pupil.name} está fazendo a prova. Você volta a ensinar no fim.
+        </p>
+      )}
+      {introduced && unsent && draft === unsent.text && (
+        <p className={`muted small ${styles.status}`} role="status">
+          Este texto ainda não foi anotado.
         </p>
       )}
       <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined}>

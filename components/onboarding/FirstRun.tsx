@@ -113,7 +113,9 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     if (step === 5) return go(6)
     if (step === 6) {
       const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
-      start(taught ? firstLesson(fresh, taught.message, taught.facts, taught.how) : fresh)
+      const text = draft.trim().replace(/\s+/g, ' ')
+      if (taught) return start(firstLesson(fresh, taught.message, taught.facts, taught.how))
+      start(text ? { ...fresh, unsent: { text, pasted: Math.min(pasted, text.length), spoken } } : fresh)
     }
   }
 
@@ -288,9 +290,9 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             </p>
             {failed && (
               <div className={styles.failed} role="alert">
-                <p>Não deu para anotar agora. Tente de novo ou comece do zero.</p>
+                <p>Não deu para anotar agora. O seu texto fica guardado para você enviar de novo na aula.</p>
                 <button type="button" className="quiet" onClick={() => go(6)}>
-                  Começar do Zero
+                  Enviar Depois
                 </button>
               </div>
             )}
