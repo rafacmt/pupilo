@@ -505,3 +505,29 @@
   width: 24px;
   height: 24px;
 }
+
+/* On a phone the notebook button is the icon alone, its count a small badge on its corner, so the bar keeps room for the name. */
+@media (max-width: 899px) {
+  .pill {
+    position: relative;
+    width: var(--control);
+    padding: 0;
+    justify-content: center;
+  }
+
+  .pill b {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    min-width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-full);
+    background: var(--ink);
+    color: var(--surface);
+    font-size: var(--text-xs);
+    line-height: 1;
+  }
+}

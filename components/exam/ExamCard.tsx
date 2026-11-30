@@ -20,14 +20,14 @@ export type ExamPage = {
   working?: string[]
 }
 
-/** The end of the exam: one entry per question, the line under the score and the pupil's closing words. */
-/** The score, the user's guess beside it when there was one, and the pupil's line. */
+/** The end of the exam: one entry per question, the muted line under the score and the pupil's closing words. */
 export type ExamResult = { results: boolean[]; line?: string; said?: string }
 
 /**
  * A whole exam as one card in the conversation: a row of step marks, one question at a time, and the result as the
  * last page. It follows the question being asked; the step marks or the arrow keys show an earlier one, which
- * changes nothing, and the result shows as soon as the exam ends. `doubts` are the questions of this exam still open, each with a way to explain it.
+ * changes nothing, and the result shows as soon as the exam ends: one compact summary, the star, the score, one muted
+ * line and a small mark per question, each opening it, with "Resultado" leading back. `doubts` are the questions of this exam still open, each with a way to explain it.
  */
 export function ExamCard({
   pupilName,
@@ -66,37 +66,37 @@ export function ExamCard({
 
   return (
     <section className={styles.card} data-docked={docked || undefined} aria-label={`Prova de ${pupilName}`} onKeyDown={keys}>
-      <header className={styles.head}>
-        <ol className={styles.steps} aria-label="Perguntas da prova">
-          {Array.from({ length: total }, (_, i) => {
-            const p = pages[i]
-            const state = p?.verdict ?? (p ? 'current' : 'waiting')
-            return (
-              // biome-ignore lint/suspicious/noArrayIndexKey: one mark per question, in a fixed order
-              <li key={i}>
-                <button
-                  type="button"
-                  disabled={!p}
-                  onClick={() => go(i)}
-                  data-state={state}
-                  aria-current={showing === i ? 'step' : undefined}
-                  aria-label={`Pergunta ${i + 1}${p?.verdict === 'right' ? ', certo' : p?.verdict ? ', errado' : ''}`}
-                >
-                  <i />
-                </button>
-              </li>
-            )
-          })}
+      {page && (
+        <header className={styles.head}>
+          <ol className={styles.steps} aria-label="Perguntas da prova">
+            {Array.from({ length: total }, (_, i) => {
+              const p = pages[i]
+              const state = p?.verdict ?? (p ? 'current' : 'waiting')
+              return (
+                // biome-ignore lint/suspicious/noArrayIndexKey: one mark per question, in a fixed order
+                <li key={i}>
+                  <button
+                    type="button"
+                    disabled={!p}
+                    onClick={() => go(i)}
+                    data-state={state}
+                    aria-current={showing === i ? 'step' : undefined}
+                    aria-label={`Pergunta ${i + 1}${p?.verdict === 'right' ? ', certo' : p?.verdict ? ', errado' : ''}`}
+                  >
+                    <i />
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+          {page.examiner ? <ExaminerName name={page.examiner} tone={page.tone} suffix="pergunta" /> : <i className={styles.bone} aria-hidden="true" />}
           {result && (
-            <li>
-              <button type="button" className={styles.total} onClick={() => go(pages.length)} aria-current={showing === pages.length ? 'step' : undefined}>
-                Nota
-              </button>
-            </li>
+            <button type="button" className={`quiet ${styles.back}`} onClick={() => go(pages.length)}>
+              Resultado
+            </button>
           )}
-        </ol>
-        {page && (page.examiner ? <ExaminerName name={page.examiner} tone={page.tone} suffix="pergunta" /> : <i className={styles.bone} aria-hidden="true" />)}
-      </header>
+        </header>
+      )}
       <p className={styles.hidden} aria-live="polite">
         {page ? `Pergunta ${showing + 1} de ${total}` : `Resultado: ${result?.results.filter(Boolean).length} de ${total}`}
       </p>
@@ -132,14 +132,34 @@ export function ExamCard({
 
       {!page && result && (
         <div className={styles.result}>
-          <div className={styles.score}>
-            <Stationery name="star" size={28} className={styles.stamp} />
-            <div>
+          <div className={styles.summary}>
+            <Stationery name="star" size={40} className={styles.stamp} />
+            <div className={styles.sum}>
               <b>
                 {result.results.filter(Boolean).length} de {result.results.length}
               </b>
               {result.line && <p className="muted small">{result.line}</p>}
+              <ol className={styles.marks} aria-label="Perguntas da prova">
+                {pages.map((p, i) => (
+                  <li key={p.question}>
+                    <button
+                      type="button"
+                      data-state={p.verdict}
+                      onClick={() => go(i)}
+                      aria-label={`Pergunta ${i + 1}${p.verdict === 'right' ? ', certo' : ', errado'}`}
+                    >
+                      <i />
+                    </button>
+                  </li>
+                ))}
+              </ol>
             </div>
+            <button type="button" className={`quiet ${styles.all}`} aria-expanded={all} onClick={() => setAll(!all)}>
+              Ver perguntas
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={all ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
+              </svg>
+            </button>
           </div>
           {result.said && <p className={styles.said}>{result.said}</p>}
           {doubts.length > 0 && (
@@ -154,12 +174,6 @@ export function ExamCard({
               ))}
             </ul>
           )}
-          <button type="button" className={styles.all} aria-expanded={all} onClick={() => setAll(!all)}>
-            Ver as {pages.length} perguntas
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={all ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
-            </svg>
-          </button>
           {all && (
             <ol className={styles.list}>
               {pages.map((p, i) => (

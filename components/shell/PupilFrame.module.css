@@ -65,6 +65,15 @@
   .who h1 {
     max-width: none;
   }
+
+  .actions {
+    gap: var(--space-1);
+  }
+
+  .actions > :global(.primary),
+  .actions > :global(.quiet) {
+    padding-inline: var(--space-4);
+  }
 }
 
 @media print {

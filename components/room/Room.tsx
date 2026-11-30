@@ -29,6 +29,7 @@ import { ExamCard, type ExamPage } from '../exam/ExamCard'
 import { QuestionCard, type Verdict } from '../exam/QuestionCard'
 import { StepTrail } from '../exam/StepTrail'
 import { Icon } from '../icons'
+import { summarise } from '../insights/summary'
 import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
@@ -441,6 +442,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
   const action = missionAction[mission]
   const log_ = examLog(pupil.chat, exam.running)
+  const finished = log_.filter((i) => i.kind === 'exam' && i.result)
+  const history = summarise([pupil]).pupils[0].history
+  /** The muted line under an exam's score: the user's guess when there was one, else its round and the topic. */
+  const resultLine = (item: LogItem, predicted?: number) => {
+    if (predicted !== undefined) return `Você disse ${predicted}.`
+    const round = history[finished.indexOf(item)]
+    if (!round?.round) return pupil.topic
+    return `${round.review ? `Repetição da rodada ${round.round}` : `Rodada ${round.round}`} · ${pupil.topic}`
+  }
   const running = exam.running ? log_.at(-1) : undefined
   const examCard = (item: Extract<LogItem, { kind: 'exam' }>, latest: boolean, docked = false) => {
     const pages: ExamPage[] = item.questions.map((q) => ({
@@ -475,7 +485,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         result={
           item.result && {
             results: item.result.results,
-            line: item.result.predicted === undefined ? undefined : `Você disse ${item.result.predicted}.`,
+            line: resultLine(item, item.result.predicted),
             said: item.result.said,
           }
         }
