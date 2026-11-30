@@ -1,6 +1,7 @@
 import { summarise } from '../components/insights/summary'
 import type { Locale } from './core/locale'
 import { taught } from './core/notebook'
+import { isExample, personalPupils } from './examples'
 import { PASS, type PupilRecord, QUESTIONS } from './pupils'
 
 /** The shapes the outer end of the four side tabs may have, with `en` the label in English. `flag` is the plain tab every pupil starts with. */
@@ -79,6 +80,8 @@ export function progressOf(pupil: PupilRecord): Progress {
     points: Math.min(own.length, FACT_POINTS) + scores.length * 10 + passed * 10 + perfect * 10 + learned.size * 5,
   }
 }
+
+export const personalPoints = (pupils: PupilRecord[]) => personalPupils(pupils).reduce((total, pupil) => total + progressOf(pupil).points, 0)
 
 export const TIERS = { bronze: 'Bronze', silver: 'Prata', gold: 'Ouro' } as const
 export type Tier = keyof typeof TIERS
@@ -323,6 +326,7 @@ export const stickersFor = (badges: AchievementId[]): string[] => STICKER_SETS.f
 
 /** The achievements this pupil's record reaches now. */
 export const earnedBy = (pupil: PupilRecord): AchievementId[] => {
+  if (isExample(pupil)) return []
   const progress = progressOf(pupil)
   return ACHIEVEMENTS.filter((a) => a.earned(progress)).map((a) => a.id)
 }
@@ -353,7 +357,8 @@ export function dressed(pupil: PupilRecord, fresh: AchievementId[]): Wearing {
  * what the pupil that earned them wears from then on.
  */
 export function award(pupil: PupilRecord, badges: AchievementId[], locale: Locale = 'pt'): { lines: string[]; wearing: Wearing } {
-  const fresh = ACHIEVEMENTS.filter((a) => earnedBy(pupil).includes(a.id) && !badges.includes(a.id))
+  const earned = earnedBy(pupil)
+  const fresh = ACHIEVEMENTS.filter((a) => earned.includes(a.id) && !badges.includes(a.id))
   return {
     lines: fresh.map((a) => (locale === 'pt' ? `Insígnia · ${a.title} · ${a.reward}` : `Badge · ${a.en.title} · ${a.en.reward}`)),
     wearing: dressed(

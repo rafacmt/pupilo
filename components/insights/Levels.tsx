@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { personalPupils } from '../../lib/examples'
 import { useLocale, useText } from '../../lib/i18n'
 import { LEVELS, levelOf, TITLES, titleFor } from '../../lib/levels'
 import { usePupils } from '../../lib/storage'
@@ -56,6 +57,7 @@ export function Levels() {
       />
     )
 
+  const personal = personalPupils(pupils)
   const { at } = titleFor(pupils)
 
   return (
@@ -82,7 +84,7 @@ export function Levels() {
       <Card title={t.levels}>
         <ol className={styles.rows}>
           {LEVELS.map((l, i) => {
-            const here = pupils.filter((p) => levelOf(p) === i + 1)
+            const here = personal.filter((p) => levelOf(p) === i + 1)
             const named = locale === 'pt' ? l : l.en
             return (
               <li key={l.name}>

@@ -48,14 +48,21 @@ function read(): PupilRecord[] {
 let cachedBadges: { kept: string | null; pupils: PupilRecord[]; badges: AchievementId[] } = { kept: null, pupils: cached.pupils, badges: NO_BADGES }
 
 function readBadges(): AchievementId[] {
-  const kept = localStorage.getItem(BADGES_KEY)
   const pupils = read()
+  let kept = localStorage.getItem(BADGES_KEY)
   if (kept !== cachedBadges.kept || pupils !== cachedBadges.pupils) {
-    let before: unknown
+    let stored: { personal?: unknown } | null = null
     try {
-      before = JSON.parse(kept ?? '[]')
+      stored = JSON.parse(kept ?? 'null')
     } catch {}
-    cachedBadges = { kept, pupils, badges: badgesOf(pupils, before) }
+    const badges = badgesOf(pupils, stored?.personal)
+    // The old array included example badges without recording which pupil earned them.
+    if (Array.isArray(stored)) {
+      if (kept && !localStorage.getItem('pupilo.badges.legacy')) localStorage.setItem('pupilo.badges.legacy', kept)
+      kept = JSON.stringify({ personal: badges })
+      localStorage.setItem(BADGES_KEY, kept)
+    }
+    cachedBadges = { kept, pupils, badges }
   }
   return cachedBadges.badges
 }
@@ -80,7 +87,7 @@ export function usePupils(): [PupilRecord[] | null, (change: (pupils: PupilRecor
     const badges = readBadges()
     const next = change(read())
     localStorage.setItem(KEY, JSON.stringify(next))
-    localStorage.setItem(BADGES_KEY, JSON.stringify(badgesOf(next, badges)))
+    localStorage.setItem(BADGES_KEY, JSON.stringify({ personal: badgesOf(next, badges) }))
     for (const listener of listeners) listener()
   }, [])
   return [pupils, update]

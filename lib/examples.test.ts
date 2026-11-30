@@ -1,14 +1,18 @@
 import { describe, expect, it } from 'vitest'
+import { summarise } from '../components/insights/summary'
 import { examAnswer } from '../components/room/useExam'
+import { progressOf, sealsOf } from './achievements'
+import { award, badgesOf, personalPoints } from './badges'
 import { candidatesFor } from './core/exam'
 import { linesFor } from './core/lines'
 import type { Locale } from './core/locale'
 import { type Fact, taught } from './core/notebook'
 import { preparedAnswerKey } from './core/prepared'
 import { isQuestion, onlyTaughtWords } from './core/vocabulary'
-import { EXAMPLES, isExample } from './examples'
+import { EXAMPLES, isExample, personalPupils } from './examples'
 import { notedLine } from './firstRun'
-import type { Message } from './pupils'
+import { titleFor } from './levels'
+import { type Message, newPupil } from './pupils'
 import { exportPupil, importPupil } from './transfer'
 
 const FALLBACK: Record<Locale, string[]> = { pt: ['Por que isso acontece?', 'Como isso funciona?'], en: ['Why does that happen?', 'How does that work?'] }
@@ -45,7 +49,7 @@ describe.each((['pt', 'en'] as const).flatMap((locale) => EXAMPLES[locale].map((
       expect(isExample(pupil)).toBe(true)
       expect(pupil.sealed).toBeNull()
       expect(pupil.previous).toBeUndefined()
-      expect(importPupil(exportPupil(pupil), 'x')).toEqual({ ...pupil, id: 'x' })
+      expect(importPupil(exportPupil(pupil), 'x')).toEqual({ ...pupil, id: 'exemplo-x' })
       const text = JSON.stringify(pupil)
       for (const q of preparedAnswerKey(EXAMPLES.pt.find((p) => p.id === pupil.id)?.topic ?? '')?.questions ?? []) expect(text).not.toContain(q.criterion)
     })
@@ -117,4 +121,26 @@ it('has the same pupils in English, line for line', () => {
     round: p.round,
   })
   expect(EXAMPLES.en.map(shape)).toEqual(EXAMPLES.pt.map(shape))
+})
+
+it.each(['pt', 'en'] as const)('counts only personal teaching in %s', (locale) => {
+  const examples = EXAMPLES[locale]
+  const own = { ...newPupil('mine', 'Lume', 'Luz', 'blue'), notebook: [{ n: 1, text: 'Uma luz.', how: 'typed' as const }], days: ['2026-11-30'] }
+  for (const count of [0, 1]) {
+    const records = count ? [...examples, own] : examples
+    const summary = summarise(personalPupils(records))
+    expect(summary.totals).toEqual({ topics: count, facts: count, exams: 0, doubts: 0 })
+    expect(summary.days.taught).toBe(count)
+    expect(summary.teaching.how).toEqual({ spoken: 0, typed: count, pasted: 0 })
+    expect(personalPoints(records)).toBe(count)
+    expect(badgesOf(records)).toEqual([])
+    expect(titleFor(records, locale).title.name).toBe(locale === 'pt' ? 'Monitor' : 'Tutor')
+    expect(
+      progressOf(records)
+        .filter((a) => a.tier)
+        .map((a) => a.id),
+    ).toEqual(count ? ['first-fact'] : [])
+  }
+  expect(sealsOf(examples[0]).length).toBeGreaterThan(0)
+  expect(award(examples[0], []).lines).toEqual([])
 })

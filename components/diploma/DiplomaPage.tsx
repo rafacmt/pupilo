@@ -1,7 +1,8 @@
 'use client'
 
 import { type ComponentProps, useRef, useState } from 'react'
-import { progressOf, sealsOf, titleOf } from '../../lib/achievements'
+import { pupilAchievements, sealsOf, titleOf } from '../../lib/achievements'
+import { isExample } from '../../lib/examples'
 import { useLocale, useText } from '../../lib/i18n'
 import { LEVELS, levelOf } from '../../lib/levels'
 import type { PupilRecord } from '../../lib/pupils'
@@ -22,6 +23,7 @@ const TEXT = {
     save: 'Salvar imagem',
     local: 'O diploma é montado neste navegador. Nada é enviado.',
     title: 'Diploma',
+    exampleTitle: 'Diploma de exemplo',
     body: (name: string, topic: string) => `${name} é Especialista em ${topic}.`,
     taughtBy: (name: string) => `Ensinado por ${name}.`,
     taughtByOwner: 'Ensinado por quem escreveu este caderno.',
@@ -36,6 +38,7 @@ const TEXT = {
     save: 'Save image',
     local: 'The diploma is put together in this browser. Nothing is sent.',
     title: 'Diploma',
+    exampleTitle: 'Example diploma',
     body: (name: string, topic: string) => `${name} is an Expert in ${topic}.`,
     taughtBy: (name: string) => `Taught by ${name}.`,
     taughtByOwner: 'Taught by whoever wrote this notebook.',
@@ -73,7 +76,7 @@ export function DiplomaPage({ id }: { id: string }) {
     )
 
   const seals = sealsOf(pupil)
-  const labels = new Map(progressOf([pupil], locale).map((p) => [p.id, titleOf(p, locale)]))
+  const labels = new Map(pupilAchievements(pupil, locale).map((p) => [p.id, titleOf(p, locale)]))
   const name = person.trim()
 
   function save() {
@@ -119,7 +122,7 @@ export function DiplomaPage({ id }: { id: string }) {
         <PupilDiploma
           ref={sheet}
           pupil={pupil}
-          title={t.title}
+          title={isExample(pupil) ? t.exampleTitle : t.title}
           body={t.body(pupil.name, pupil.topic)}
           taught={name ? t.taughtBy(name) : t.taughtByOwner}
           fact={t.fact}

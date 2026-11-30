@@ -3,8 +3,9 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { progressOf, titleOf } from '../../lib/achievements'
-import { ACHIEVEMENTS as BADGES, progressOf as pointsOf, tierName } from '../../lib/badges'
+import { ACHIEVEMENTS as BADGES, personalPoints, tierName } from '../../lib/badges'
 import type { Locale } from '../../lib/core/locale'
+import { personalPupils } from '../../lib/examples'
 import { useLocale, useText } from '../../lib/i18n'
 import { titleFor } from '../../lib/levels'
 import type { Origin } from '../../lib/origin'
@@ -278,7 +279,7 @@ export function Overview() {
   const [preferences] = usePreferences()
   if (!pupils) return null
   if (!pupils.length) return <None />
-  return <You summary={summarise(pupils, preferences.areas)} pupils={pupils} />
+  return <You summary={summarise(personalPupils(pupils), preferences.areas)} pupils={pupils} />
 }
 
 /** "Como você ensina" in Progresso: how the facts came to the notebooks, and the study areas. */
@@ -287,7 +288,7 @@ export function Teaching() {
   const [preferences] = usePreferences()
   if (!pupils) return null
   if (!pupils.length) return <None />
-  return <HowYouTeach summary={summarise(pupils, preferences.areas)} />
+  return <HowYouTeach summary={summarise(personalPupils(pupils), preferences.areas)} />
 }
 
 /** "Conquistas" of Progresso: every achievement as a badge, with what is left for the next tier. */
@@ -297,7 +298,7 @@ export function Badges() {
   const [pupils] = usePupils()
   const locale = useLocale()
   const t = useText(TEXT)
-  const points = (pupils ?? []).reduce((sum, p) => sum + pointsOf(p).points, 0)
+  const points = personalPoints(pupils ?? [])
   const row = (b: (typeof BADGES)[number], earned: boolean) => {
     const text = locale === 'pt' ? b : b.en
     return (
