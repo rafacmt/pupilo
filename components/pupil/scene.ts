@@ -325,9 +325,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       else ink.fill()
       ink.shadowColor = 'transparent'
     }
-    // The light a shape catches: a line a little lighter than its colour, whatever that is.
-    const shine = (draw: () => void) => {
-      ink.strokeStyle = 'rgba(255,255,255,.2)'
+    // The light a shape catches: a lighter line inside it, in the colour and strength the owner drew.
+    const shine = (color: string, draw: () => void) => {
+      ink.strokeStyle = color
       ink.lineWidth = 9
       ink.beginPath()
       draw()
@@ -344,18 +344,18 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.bezierCurveTo(-r * 1.35, -r * 0.05, -r * 0.65, -r * 1.15, 0, -r * 0.42)
       ink.bezierCurveTo(r * 0.65, -r * 1.15, r * 1.35, -r * 0.05, 0, r * 0.85)
       fill(HEART)
-      shine(() => {
+      shine('rgba(255,131,131,.4)', () => {
         ink.moveTo(-0.525 * r, -0.482 * r)
         ink.bezierCurveTo(-0.64 * r, -0.344 * r, -0.663 * r, -0.161 * r, -0.594 * r, 0.08 * r)
       })
     } else if (eyeShape === 'star') {
       ink.rotate(Math.sin(t * 2) * 0.35 * side)
-      const twinkle = eyeSize * (1 + 0.1 * Math.sin(t * 7 + side))
+      const twinkle = eyeSize * (1 + 0.1 * Math.sin(t * 7))
       ink.scale(twinkle, twinkle)
       fill(STAR, star)
       ink.lineWidth = 8
       ink.stroke(star)
-      shine(() => {
+      shine('rgba(255,201,131,.3)', () => {
         ink.moveTo(-27, 32.7)
         ink.lineTo(-19.9, 6.5)
         ink.lineTo(-41.4, -7.6)
@@ -430,8 +430,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   // The tear is a light blue drop with a white glint, not ink: it is water on the cover, not part of the face.
   function drawTear() {
     const r = 15 * shown.tear
-    const x = LEFT_EYE[0] + 30 + gaze.x
-    const y = LEFT_EYE[1] + 74 + gaze.y
+    const x = LEFT_EYE[0] + 30 + shown.eyeX + gaze.x
+    const y = LEFT_EYE[1] + 74 + shown.eyeY + gaze.y
     ink.fillStyle = TEAR
     ink.beginPath()
     ink.moveTo(x, y - r * 2.2)
