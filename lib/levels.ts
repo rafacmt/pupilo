@@ -5,8 +5,8 @@ import type { PupilRecord } from './pupils'
 
 /** A pupil's level, from what its exams show: created, tested once, at least 4 of 6 in a round, 6 of 6. */
 export const LEVELS = [
-  { name: 'Calouro', line: 'Acabou de chegar. O caderno está no começo.' },
-  { name: 'Aprendiz', line: 'Já foi testado pelos especialistas uma vez.' },
+  { name: 'Calouro', line: 'Ainda não fez prova.' },
+  { name: 'Aprendiz', line: 'Já fez prova.' },
   { name: 'Veterano', line: 'Respondeu a pelo menos 4 das 6 perguntas de uma rodada.' },
   { name: 'Especialista', line: 'Respondeu as 6 perguntas de uma rodada.' },
 ]

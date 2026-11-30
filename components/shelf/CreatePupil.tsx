@@ -163,16 +163,12 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
         {step === 3 && (
           <fieldset className={styles.field}>
             <legend>O que ele já sabe?</legend>
-            <p className="muted small">
-              {name.trim()} só sabe o que você escrever. Do zero, o caderno começa em branco. Se preferir, escreva agora algumas frases e elas entram no caderno
-              como fatos seus.
-            </p>
             <div className={styles.options}>
               <label>
                 <input type="radio" name="start" checked={!knows} onChange={() => setKnows(false)} />
                 <span>
                   <b>Começar do zero</b> <em>Recomendado</em>
-                  <small>O caderno começa em branco e você ensina tudo na conversa.</small>
+                  <small>O caderno começa em branco.</small>
                 </span>
               </label>
               <label>

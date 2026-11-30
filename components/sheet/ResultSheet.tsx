@@ -30,9 +30,7 @@ export function ResultSheet({ id }: { id: string }) {
 
   return (
     <div className={styles.page}>
-      <p className={`muted ${styles.intro}`}>
-        O caderno e as provas de {sheet.name} numa folha. Ela só sai deste navegador se você imprimir ou salvar e entregar.
-      </p>
+      <p className={`muted ${styles.intro}`}>O caderno e as provas de {sheet.name} numa folha. Nada é enviado: você imprime ou salva e entrega.</p>
       <div className={styles.controls}>
         <label className={styles.field}>
           <span>Seu nome na folha (opcional)</span>

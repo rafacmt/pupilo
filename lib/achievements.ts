@@ -63,7 +63,7 @@ export const ACHIEVEMENTS: Definition[] = [
   },
   {
     id: 'why-answered',
-    name: 'Porquê respondido',
+    name: 'Respondeu o porquê',
     description: (n) => `Você respondeu a ${n === 1 ? 'uma pergunta' : `${n} perguntas`} de “por quê” ou “como” do pupilo com um fato novo.`,
     tiers: [1, 10, 30],
     value: (_, s) => s.teaching.answered,
@@ -105,7 +105,7 @@ export const ACHIEVEMENTS: Definition[] = [
   },
   {
     id: 'no-doubts',
-    name: 'Sem pendências',
+    name: 'Sem dúvidas abertas',
     description: 'Um pupilo fez prova e não tem nenhuma dúvida aberta.',
     tiers: [1],
     value: (_, s) => any(s.pupils.some((p) => p.scores.length > 0 && p.doubts === 0)),
@@ -120,7 +120,7 @@ export const ACHIEVEMENTS: Definition[] = [
   {
     id: 'second-round',
     name: 'Segunda rodada',
-    description: 'Um pupilo seu fez uma segunda rodada de perguntas.',
+    description: 'Um pupilo seu fez a segunda rodada.',
     tiers: [1],
     value: (_, s) => any(s.pupils.some((p) => p.history.some((a) => !a.review && (a.round ?? 1) >= 2))),
   },
@@ -162,7 +162,7 @@ export const ACHIEVEMENTS: Definition[] = [
   {
     id: 'sheet-printed',
     name: 'No papel',
-    description: 'Você mandou imprimir a ficha de estudo.',
+    description: 'Você imprimiu a folha de estudo.',
     tiers: [1],
     value: (pupils) => sum(pupils.map((p) => p.printed ?? 0)),
   },

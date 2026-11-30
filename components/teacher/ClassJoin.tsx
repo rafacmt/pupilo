@@ -45,11 +45,9 @@ function Join({ exam }: { exam: { sealed: string; topic: string } }) {
 
   return (
     <Page title={exam.topic} line="Prova da turma: as mesmas 6 perguntas para todos que abriram o link.">
-      <p className="muted">
-        Este link traz uma prova da turma sobre {exam.topic}. Você cria um pupilo, ensina o assunto e ele faz a mesma prova que os outros.
-      </p>
+      <p className="muted">Prova da turma sobre {exam.topic}. Você cria um pupilo, ensina e ele faz a mesma prova que os colegas.</p>
       <p className="muted small">Assunto: {exam.topic}. Veio do link e não dá para trocar.</p>
-      <Card title="Dê um nome ao seu pupilo" line="Ele começa sem saber nada. Tudo o que souber, vai ter aprendido com você.">
+      <Card title="Dê um nome ao seu pupilo" line="Ele começa sem saber nada e aprende só com você.">
         <form
           className={styles.row}
           onSubmit={(e) => {

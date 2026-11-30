@@ -36,7 +36,7 @@ function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
     [totals.topics, 'tema', 'temas', 'Assuntos diferentes entre os seus pupilos.', 'pencil'],
     [totals.exams, 'prova feita', 'provas feitas', 'Provas dos especialistas, de todas as rodadas.', 'ruler'],
     [totals.doubts, 'dúvida aberta', 'dúvidas abertas', 'Perguntas de prova que ainda esperam uma explicação.', 'eraser'],
-    [teaching.corrected, 'fato corrigido', 'fatos corrigidos', 'Fatos que você trocou depois de ensinar.', 'pencil'],
+    [teaching.corrected, 'fato trocado', 'fatos trocados', 'Fatos que você trocou depois de ensinar.', 'pencil'],
     [learned, 'dúvida resolvida', 'dúvidas resolvidas', 'Perguntas que o pupilo errou numa prova e acertou depois.', 'cards'],
   ]
   const inStrip = days.weeks.flat().filter((d) => d.taught)
@@ -44,10 +44,7 @@ function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
   return (
     <Section title={`Você é ${title.name}`} line={`${title.line}${next ? ` Próximo título: ${next.name}. ${next.line}` : ''}`}>
       <div className={styles.two}>
-        <Card
-          title="Perguntas que viraram fato"
-          line="Quantas vezes, depois de o pupilo perguntar “por quê” ou “como”, a sua resposta entrou no caderno como um fato novo."
-        >
+        <Card title="Perguntas respondidas" line="Vezes em que você respondeu a uma pergunta do pupilo e a resposta entrou no caderno.">
           {teaching.asked ? (
             <>
               <div className={styles.figured}>
@@ -113,7 +110,7 @@ function HowYouTeach({ summary }: { summary: Summary }) {
   return (
     <Section title="Como você ensina" line="Somando todos os seus pupilos.">
       <div className={styles.two}>
-        <Card title="Como os fatos chegaram ao caderno" line="Cada fato ensinado, pelo jeito como você o deu.">
+        <Card title="Falado, digitado ou colado">
           <ul className={styles.how}>
             {ORIGINS.map((how) => (
               <li key={how}>
@@ -126,7 +123,7 @@ function HowYouTeach({ summary }: { summary: Summary }) {
         </Card>
 
         {areas && (
-          <Card title="Por área" line="Pelos assuntos sugeridos de cada área. Um assunto que você escreveu conta em Outros assuntos.">
+          <Card title="Por área" line="Um assunto que você mesmo escreveu conta em Outros assuntos.">
             <table className={styles.areas}>
               <thead>
                 <tr>

@@ -28,8 +28,8 @@ const SHORT: Record<Area, string> = { languages: 'Linguagens', math: 'Matemátic
 /** Which exam a topic gets. A topic has the hand-written one in its first round by the rule the answer-key route uses. */
 const examLine = (topic: string) =>
   TOPICS.some((t) => t.toLowerCase() === topic.toLowerCase().replace(/[?.!\s]+$/, ''))
-    ? 'Prova fixa na 1ª rodada: as mesmas 6 perguntas para todo mundo, escritas pela equipe do Pupilo. Da 2ª rodada em diante, as perguntas são escritas pelo modelo.'
-    : 'A prova deste assunto é escrita pelo modelo na hora. Ela muda de uma pessoa para outra.'
+    ? 'Na 1ª rodada, a prova é igual para todo mundo: 6 perguntas escritas pela equipe do Pupilo. Depois, as perguntas são escritas por IA.'
+    : 'As perguntas deste assunto são escritas por IA na hora e mudam de uma pessoa para outra.'
 
 const MIC = 'M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3'
 

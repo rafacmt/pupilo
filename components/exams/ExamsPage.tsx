@@ -21,8 +21,8 @@ const dayLabel = (day: string) => {
 const GROUPS: { status: QuestionStatus; title: string }[] = [
   { status: 'known', title: 'Já sabe' },
   { status: 'learned', title: 'Aprendeu depois' },
-  { status: 'rejected', title: 'Respondeu e não foi aceito' },
-  { status: 'open', title: 'Ainda em aberto' },
+  { status: 'rejected', title: 'Resposta não aceita' },
+  { status: 'open', title: 'Dúvidas abertas' },
 ]
 
 /**
@@ -54,18 +54,14 @@ export function ExamsPage({ id, openDoubt }: { id: string; openDoubt?: (question
         text={
           taught(pupil.notebook).length
             ? `Na prova, os especialistas fazem 6 perguntas e ${pupil.name} responde só com o que está no caderno.`
-            : `O caderno de ${pupil.name} está em branco. Numa prova agora, ${pupil.name} não teria o que responder.`
+            : `O caderno de ${pupil.name} está em branco. Ensine alguma coisa antes da prova.`
         }
       />
     )
 
   return (
     <>
-      <Card
-        title="Rodadas"
-        count={insight.history.length}
-        line="A nota de cada prova, da primeira à mais recente. Uma repetição traz as mesmas perguntas da rodada e não conta para o nível."
-      >
+      <Card title="Rodadas" count={insight.history.length} line="Repetir uma rodada não conta para o nível.">
         <ol className={styles.rounds}>
           {insight.history.map(({ round, score, review, day, author, predicted }, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: the exams never reorder
@@ -90,10 +86,7 @@ export function ExamsPage({ id, openDoubt }: { id: string; openDoubt?: (question
         </ol>
       </Card>
       {(family.length > 1 || canAgain) && (
-        <Card
-          title="Ensinar de novo, de cabeça"
-          line="Cria outro pupilo com o caderno em branco, o mesmo assunto e a mesma prova da 1ª rodada. As duas notas aparecem lado a lado."
-        >
+        <Card title="Ensinar de novo do zero" line="Cria outro pupilo do mesmo assunto, com o caderno em branco e a mesma prova, para você comparar as notas.">
           {family.length > 1 && (
             <ul className={styles.list}>
               {family.map((p) => {
@@ -109,7 +102,7 @@ export function ExamsPage({ id, openDoubt }: { id: string; openDoubt?: (question
           {canAgain && (
             <div>
               <button type="button" className="quiet" onClick={again}>
-                Ensinar de novo, de cabeça
+                Ensinar de novo do zero
               </button>
             </div>
           )}

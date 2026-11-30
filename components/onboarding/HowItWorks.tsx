@@ -9,7 +9,7 @@ const STEPS = [
   { title: 'Os especialistas testam', text: 'Três especialistas fazem perguntas sobre o assunto. O pupilo responde só com o que está no caderno.' },
   {
     title: 'As dúvidas voltam',
-    text: 'O que ele não soube responder volta para você como dúvida. É o que aquelas 6 perguntas acharam faltando. Um fato errado que nenhuma pergunta tocou continua no caderno, do jeito que você ensinou.',
+    text: 'O que ele não soube responder volta para você como dúvida. São as perguntas que o caderno não respondeu. Um fato errado que nenhuma pergunta tocou continua no caderno, do jeito que você ensinou.',
   },
 ]
 
