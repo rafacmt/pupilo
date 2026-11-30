@@ -1,11 +1,9 @@
-import { EraseAll } from '../../../../components/manage/EraseAll'
-import { Transfer } from '../../../../components/manage/Transfer'
-import styles from './page.module.css'
+import { EraseAll } from './EraseAll'
+import styles from './Privacy.module.css'
+import { Transfer } from './Transfer'
 
-export const metadata = { title: 'Privacidade e dados · Pupilo' }
-
-/** Every statement here was checked against the code: storage and erasing everything in lib/storage.ts, preferences in lib/preferences.ts, the room's turn request in components/room/Room.tsx, the diploma in components/diploma/DiplomaPage.tsx, export and import in lib/transfer.ts, speech in components/room/useVoice.ts (recognition where the browser runs it, per MDN's SpeechRecognition notes; local voices only), what each route receives in app/api, and the logs in app/api/input.ts. */
-export default function Privacy() {
+/** "Privacidade e dados" in Ajustes. Every statement here was checked against the code: storage and erasing everything in lib/storage.ts, preferences in lib/preferences.ts, the room's turn request in components/room/Room.tsx, the diploma in components/diploma/DiplomaPage.tsx, export and import in lib/transfer.ts, speech in components/room/useVoice.ts (recognition where the browser runs it, per MDN's SpeechRecognition notes; local voices only), what each route receives in app/api, and the logs in app/api/input.ts. */
+export function Privacy() {
   return (
     <div className={styles.prose}>
       <section>
@@ -13,7 +11,7 @@ export default function Privacy() {
         <p>O Pupilo não tem conta. Você não informa nome, e-mail nem senha.</p>
       </section>
       <section>
-        <h2>O que fica no seu navegador</h2>
+        <h3>O que fica no seu navegador</h3>
         <p>
           Os seus pupilos, os cadernos, as conversas, as provas, os dias em que você ensinou e as contagens das conquistas ficam guardados só neste navegador,
           neste aparelho, no armazenamento local do site. Eles não aparecem em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
@@ -30,7 +28,7 @@ export default function Privacy() {
         <p>Um desenho que você anexa a uma mensagem fica guardado na conversa, neste navegador.</p>
       </section>
       <section>
-        <h2>O que sai do seu navegador</h2>
+        <h3>O que sai do seu navegador</h3>
         <p>
           Cada mensagem que você envia vai para o servidor do Pupilo junto com o assunto, o caderno do pupilo, a última fala dele, o palpite que ele espera você
           confirmar e as dúvidas da última prova. A conversa inteira não vai. De lá, esse texto vai para um modelo de linguagem da Anthropic, que gera a
@@ -49,7 +47,7 @@ export default function Privacy() {
         <p>Quando você busca fontes, só o termo que você digitou vai para o Firecrawl, um serviço de busca. O caderno e a conversa não vão.</p>
       </section>
       <section>
-        <h2>Quando você fala</h2>
+        <h3>Quando você fala</h3>
         <p>
           O botão do microfone usa o reconhecimento de fala do próprio navegador. É o navegador que decide onde o áudio vira texto: no Chrome, por padrão, o
           áudio vai para um serviço do Google, a empresa do navegador, e volta como texto. O Pupilo não recebe nem grava o áudio, só o texto que aparece no
@@ -65,7 +63,7 @@ export default function Privacy() {
         </p>
       </section>
       <section>
-        <h2>Para famílias e escolas</h2>
+        <h3>Para famílias e escolas</h3>
         <p>O Pupilo pode ser usado por estudantes menores de idade. Este trecho é para quem cuida deles.</p>
         <p>O Pupilo não tem conta e não pede nome, e-mail nem senha. Também não pergunta idade nem escola.</p>
         <p>
@@ -78,8 +76,8 @@ export default function Privacy() {
         </p>
         <p>
           Os cadernos, as conversas e as provas ficam só no navegador do aparelho usado. Num computador compartilhado, quem abrir o mesmo navegador depois vê os
-          pupilos que ficaram ali. Para apagar, use Gerenciar em cada pupilo, ou “Apagar tudo deste navegador”, nesta página, ou apague os dados deste site nas
-          configurações do navegador.
+          pupilos que ficaram ali. Para apagar, use “Apagar” no menu “…” de cada pupilo, ou “Apagar tudo deste navegador”, nesta página, ou apague os dados
+          deste site nas configurações do navegador.
         </p>
         <p>
           O pupilo é uma inteligência artificial e não corrige o que o estudante ensina. Um fato errado fica no caderno até alguém ler. Vale ler o caderno junto
@@ -93,7 +91,7 @@ export default function Privacy() {
         </p>
       </section>
       <section>
-        <h2>Levar um pupilo para outro navegador</h2>
+        <h3>Levar um pupilo para outro navegador</h3>
         <p>
           “Exportar” baixa um arquivo com um pupilo: o caderno, a conversa e as provas que ele fez. O arquivo não passa pelo servidor do Pupilo e não leva as
           provas lacradas, então a próxima prova do pupilo importado é escrita de novo. Quem abrir o arquivo lê o caderno e a conversa: envie só para quem você
@@ -102,16 +100,16 @@ export default function Privacy() {
         <Transfer />
       </section>
       <section>
-        <h2>Como apagar</h2>
+        <h3>Como apagar</h3>
         <p>
-          Em Gerenciar, nas páginas de cada pupilo, você apaga um pupilo por vez: o caderno, a conversa, as provas e o diploma dele somem deste navegador. O
+          Em “Apagar”, no menu “…” de cada pupilo, você apaga um pupilo por vez: o caderno, a conversa, as provas e o diploma dele somem deste navegador. O
           botão abaixo apaga tudo de uma vez: os pupilos, as conversas, as provas e as preferências deste navegador. Apagar os dados deste site nas
           configurações do navegador faz o mesmo. Como nada fica guardado no servidor do Pupilo, não há cópia para recuperar.
         </p>
         <EraseAll />
       </section>
       <section>
-        <h2>Um pedido</h2>
+        <h3>Um pedido</h3>
         <p>Não escreva dados pessoais nas conversas, nem os seus nem os de outras pessoas. Tudo o que você escreve é enviado ao modelo de linguagem.</p>
       </section>
     </div>

@@ -155,7 +155,7 @@ const NONE = (
   />
 )
 
-/** "Visão geral" of Progresso: the user as a teacher, from what the records in this browser say. */
+/** "Você como professor" in Progresso: the user as a teacher, from what the records in this browser say. */
 export function Overview() {
   const [pupils] = usePupils()
   const [preferences] = usePreferences()

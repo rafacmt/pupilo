@@ -40,8 +40,8 @@ function Setting<T extends string>({
   )
 }
 
-/** The settings of this browser but the voice. Each says in one line what it changes. */
-export function Preferences() {
+/** The appearance: theme, text size and motion. */
+export function Appearance() {
   const [preferences, set] = usePreferences()
   const choose =
     <K extends keyof Settings>(key: K) =>
@@ -49,89 +49,103 @@ export function Preferences() {
       set({ [key]: value })
 
   return (
-    <>
-      <Card title="Leitura">
-        <div className={styles.list}>
-          <Setting
-            name="theme"
-            title="Tema"
-            line="Sistema usa o claro ou o escuro conforme o ajuste do seu aparelho."
-            choices={[
-              { value: 'system', label: 'Sistema' },
-              { value: 'light', label: 'Claro' },
-              { value: 'dark', label: 'Escuro' },
-            ]}
-            value={preferences.theme}
-            choose={choose('theme')}
-          />
-          <Setting
-            name="motion"
-            title="Movimento"
-            line="Reduzir deixa paradas as animações do pupilo e das telas. Seguir o sistema usa o ajuste do seu aparelho."
-            choices={[
-              { value: 'system', label: 'Seguir o sistema' },
-              { value: 'reduce', label: 'Reduzir' },
-            ]}
-            value={preferences.motion}
-            choose={choose('motion')}
-          />
-          <Setting
-            name="text"
-            title="Tamanho do texto"
-            line="Aumenta o texto de todas as telas neste navegador."
-            choices={TEXT_SIZES.map((size, i) => ({ value: String(i), label: `${size}%` }))}
-            value={String(preferences.text)}
-            choose={(value) => set({ text: Number(value) })}
-          />
-        </div>
-      </Card>
-      <Card title="Estudo">
-        <div className={styles.list}>
-          <fieldset className={styles.setting}>
-            <legend>O que você quer estudar?</legend>
-            <p className="muted small">Os assuntos sugeridos ao criar um pupilo vêm das áreas escolhidas. Pode ser mais de uma, ou nenhuma.</p>
-            <div className={styles.choices}>
-              {AREAS.map((a) => (
-                <label key={a.value}>
-                  <input
-                    type="checkbox"
-                    checked={preferences.areas.includes(a.value)}
-                    onChange={() =>
-                      set({ areas: preferences.areas.includes(a.value) ? preferences.areas.filter((x) => x !== a.value) : [...preferences.areas, a.value] })
-                    }
-                  />
-                  {a.label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <Setting
-            name="drawing"
-            title="Modo desenho"
-            line="Mostra na aula um botão para anexar um desenho à mensagem. O pupilo aprende só com o que você explicar; do desenho, ele pode perguntar o que é uma parte que o texto não explicou."
-            choices={[
-              { value: 'on', label: 'Ligado' },
-              { value: 'off', label: 'Desligado' },
-            ]}
-            value={preferences.drawing ? 'on' : 'off'}
-            choose={(value) => set({ drawing: value === 'on' })}
-          />
-        </div>
-      </Card>
-      <Card title="Dev Tools">
+    <Card title="Aparência">
+      <div className={styles.list}>
         <Setting
-          name="coverFlow"
-          title="Prateleira em cover flow"
-          line="Ideias em teste, que podem mudar ou sair sem aviso. Mostra os pupilos numa fileira que gira em direção ao pupilo escolhido."
+          name="theme"
+          title="Tema"
+          line="Sistema usa o claro ou o escuro conforme o ajuste do seu aparelho."
           choices={[
-            { value: 'on', label: 'Ligada' },
-            { value: 'off', label: 'Desligada' },
+            { value: 'system', label: 'Sistema' },
+            { value: 'light', label: 'Claro' },
+            { value: 'dark', label: 'Escuro' },
           ]}
-          value={preferences.coverFlow ? 'on' : 'off'}
-          choose={(value) => set({ coverFlow: value === 'on' })}
+          value={preferences.theme}
+          choose={choose('theme')}
         />
-      </Card>
-    </>
+        <Setting
+          name="text"
+          title="Tamanho do texto"
+          line="Aumenta o texto de todas as telas neste navegador."
+          choices={TEXT_SIZES.map((size, i) => ({ value: String(i), label: `${size}%` }))}
+          value={String(preferences.text)}
+          choose={(value) => set({ text: Number(value) })}
+        />
+        <Setting
+          name="motion"
+          title="Movimento"
+          line="Reduzir deixa paradas as animações do pupilo e das telas. Seguir o sistema usa o ajuste do seu aparelho."
+          choices={[
+            { value: 'system', label: 'Seguir o sistema' },
+            { value: 'reduce', label: 'Reduzir' },
+          ]}
+          value={preferences.motion}
+          choose={choose('motion')}
+        />
+      </div>
+    </Card>
+  )
+}
+
+/** The study areas that pick the suggested topics, and "Modo desenho". */
+export function Study() {
+  const [preferences, set] = usePreferences()
+
+  return (
+    <Card title="Estudo">
+      <div className={styles.list}>
+        <fieldset className={styles.setting}>
+          <legend>O que você quer estudar?</legend>
+          <p className="muted small">Os assuntos sugeridos ao criar um pupilo vêm das áreas escolhidas. Pode ser mais de uma, ou nenhuma.</p>
+          <div className={styles.choices}>
+            {AREAS.map((a) => (
+              <label key={a.value}>
+                <input
+                  type="checkbox"
+                  checked={preferences.areas.includes(a.value)}
+                  onChange={() =>
+                    set({ areas: preferences.areas.includes(a.value) ? preferences.areas.filter((x) => x !== a.value) : [...preferences.areas, a.value] })
+                  }
+                />
+                {a.label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <Setting
+          name="drawing"
+          title="Modo desenho"
+          line="Mostra na aula um botão para anexar um desenho à mensagem. O pupilo aprende só com o que você explicar; do desenho, ele pode perguntar o que é uma parte que o texto não explicou."
+          choices={[
+            { value: 'on', label: 'Ligado' },
+            { value: 'off', label: 'Desligado' },
+          ]}
+          value={preferences.drawing ? 'on' : 'off'}
+          choose={(value) => set({ drawing: value === 'on' })}
+        />
+      </div>
+    </Card>
+  )
+}
+
+/** Ideas in test, which may change or go. */
+export function DevTools() {
+  const [preferences, set] = usePreferences()
+
+  return (
+    <Card title="Dev Tools">
+      <Setting
+        name="coverFlow"
+        title="Prateleira em cover flow"
+        line="Ideias em teste, que podem mudar ou sair sem aviso. Mostra os pupilos numa fileira que gira em direção ao pupilo escolhido."
+        choices={[
+          { value: 'on', label: 'Ligada' },
+          { value: 'off', label: 'Desligada' },
+        ]}
+        value={preferences.coverFlow ? 'on' : 'off'}
+        choose={(value) => set({ coverFlow: value === 'on' })}
+      />
+    </Card>
   )
 }
 
@@ -141,7 +155,7 @@ export function VoiceSettings() {
   const voice = useVoice(() => {})
 
   return (
-    <Card title="Voz">
+    <Card title="Voz e fala">
       <div className={styles.list}>
         <Setting
           name="voice"

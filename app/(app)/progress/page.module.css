@@ -1,0 +1,14 @@
+.section {
+  display: grid;
+  gap: var(--space-4);
+  scroll-margin-top: var(--space-6);
+}
+
+.section + .section {
+  margin-top: var(--space-5);
+}
+
+.section > h2 {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}

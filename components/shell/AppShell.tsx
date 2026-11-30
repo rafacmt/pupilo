@@ -77,6 +77,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     document.querySelector<HTMLElement>('main h1')?.focus()
   }, [section])
 
+  const ready = pupils !== null
+  // The page draws only once the records are read, after the browser looked for the address's #anchor; again on each new page.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `path` is the new page, whose anchor to look for
+  useEffect(() => {
+    if (ready && location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView())
+  }, [ready, path])
+
   if (!pupils) return null
   if (path === '/' && !pupils.length) return children
 
