@@ -142,7 +142,8 @@ export function Notebook({
     // No scroll: the panel is fixed inside the lesson's scroller, which some browsers would scroll sideways to it.
     if (focus) title.current?.focus({ preventScroll: true })
     const esc = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) closing.current()
+      // A modal dialog above the panel takes its own Escape; the panel stays open under it.
+      if (event.key === 'Escape' && !event.defaultPrevented && !document.querySelector('dialog:modal')) closing.current()
     }
     document.addEventListener('keydown', esc)
     return () => {
