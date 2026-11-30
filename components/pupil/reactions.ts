@@ -30,7 +30,6 @@ export const EXPRESSIONS = {
   confused: { rightLid: 0.5, lidTilt: -0.18, smile: -0.35, mouthWidth: 22, mouthX: 8 },
   unsure: { width: 44, height: 56, lid: 0.1, lidTilt: -0.12, glintX: -12, glintY: 4, smile: -0.18, mouthWidth: 13, mouthX: -8 },
   thinking: { glintX: 14, glintY: -8, smile: 0.25, mouthWidth: 12, mouthX: 14 },
-  focused: { height: 56, lid: 0.16, glintY: 4, smile: 0.1, mouthWidth: 15 },
   proud: { cheek: 0.5, glint: 0, smile: 1, mouthOpen: 1, mouthWidth: 34 },
   annoyed: { lid: 0.2, lidTilt: 0.1, smile: -0.35, mouthWidth: 16, mouthX: 6 },
   angry: { lid: 0.32, lidTilt: 0.34, glint: 0.5, smile: -0.9, mouthWidth: 22 },
@@ -43,8 +42,27 @@ export const EXPRESSIONS = {
   tired: { lid: 0.46, glintY: 6, smile: -0.1, mouthWidth: 14 },
   sleepy: { lid: 0.74, glint: 0, smile: 0, mouthOpen: 0.5, mouthWidth: 9 },
   whistling: { glintX: 14, glintY: -10, smile: 0, mouthOpen: 1, mouthWidth: 7, mouthX: 18 },
+  smitten: { smile: 1, mouthWidth: 26 },
+  starry: { smile: 1, mouthOpen: 1, mouthWidth: 32 },
+  dizzy: { smile: -0.15, mouthOpen: 0.4, mouthWidth: 18, mouthX: 6 },
+  fired: { smile: 0.45, mouthWidth: 24 },
 } satisfies Record<string, Partial<Face>>
 export type Expression = keyof typeof EXPRESSIONS
+
+export type EyeShape = 'heart' | 'star' | 'swirl' | 'fire'
+/** Expressions that draw both eyes as a shape. The shape grows in, moves while it shows, and shrinks out. */
+export const EYES: Partial<Record<Expression, EyeShape>> = { smitten: 'heart', starry: 'star', dizzy: 'swirl', fired: 'fire' }
+
+export const EYE_BOUNCE_SECONDS = 0.9
+
+/** Size of a shaped eye as it bounces in, from 0 at the start to 1 at the end: it overshoots and settles in springs. */
+export const bounce = (progress: number) => {
+  const p = Math.min(1, Math.max(0, progress))
+  return p === 1 ? 1 : 1 - 2 ** (-8 * p) * Math.cos(p * Math.PI * 4.5)
+}
+
+/** Spin in radians, summed over frames and decaying, above which the pupil gets dizzy: about two quick full turns. */
+export const DIZZY_WHIRL = 7
 
 /** The icon a thought bubble beside the pupil's head shows. */
 export type Thought = 'dots' | 'link' | 'sum' | 'question' | 'doubt' | 'scribble' | 'zz' | 'note' | 'gear' | 'lock'
@@ -68,10 +86,10 @@ export const REACTIONS: Record<PupilEvent, Reaction> = {
   'guess.proposed': { expression: 'curious', hop: true, hold: 5000 },
   'guess.confirmed': { expression: 'proud', hop: true, hold: 2000 },
   'guess.rejected': { expression: 'unsure', hold: 1800 },
-  'exam.started': { expression: 'focused' },
+  'exam.started': { expression: 'fired', hold: 2500 },
   'exam.answer.right': { expression: 'proud', hop: true },
   'exam.answer.wrong': { expression: 'sad' },
-  'exam.passed': { expression: 'proud', hop: true, hold: 4000 },
+  'exam.passed': { expression: 'starry', hop: true, hold: 4000 },
   'exam.failed': { expression: 'verySad', hold: 4000 },
   'request.failed': { expression: 'upset' },
   'request.failed.again': { expression: 'frustrated', thought: 'scribble' },
@@ -82,6 +100,7 @@ export const REACTIONS: Record<PupilEvent, Reaction> = {
   'hover.about': { expression: 'thinking', thought: 'question', ongoing: true },
   'hover.preferences': { expression: 'thinking', thought: 'gear', ongoing: true },
   'hover.privacy': { expression: 'thinking', thought: 'lock', ongoing: true },
+  'pupil.named': { expression: 'smitten', hold: 1800 },
   rest: { expression: 'attentive', ongoing: true },
 }
 

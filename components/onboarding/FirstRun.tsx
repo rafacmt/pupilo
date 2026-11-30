@@ -109,7 +109,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
       return go(2)
     }
     if (step === 2 && pupilName) {
-      pupil.current?.play(['question.asked'])
+      pupil.current?.play(['pupil.named', 'question.asked'])
       return go(3)
     }
     if (step === 3 && subject) return go(4)

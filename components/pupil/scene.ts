@@ -4,7 +4,12 @@ import { reducedMotion } from '../../lib/preferences'
 import {
   ARRIVAL_SECONDS,
   arrival,
+  bounce,
+  DIZZY_WHIRL,
   type Expression,
+  EYE_BOUNCE_SECONDS,
+  EYES,
+  type EyeShape,
   easeFace,
   NEUTRAL,
   POKE_WINDOW,
@@ -186,10 +191,18 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let pokes: number[] = []
   let calm: Expression = 'attentive'
   let winkLid = 1
+  // A shaped eye replaces both eyes. It bounces in from `eyeSince`; `eyeLeave` falls from 1 to 0 as it shrinks out,
+  // and a new shape waits until the old one is gone.
+  let eyeShape: EyeShape | null = null
+  let eyeSince = 0
+  let eyeLeave = 1
+  let eyeSize = 0
+  const FLAME_CORE = getComputedStyle(document.documentElement).getPropertyValue('--pupil-yellow').trim()
 
   // Each eye is an ellipse cut by a top lid and a cheek, so one set of numbers morphs into another.
   function drawEye([x, y]: readonly [number, number], side: -1 | 1, color: string, drop: number) {
-    const scale = side > 0 ? shown.rightScale : 1
+    const scale = (side > 0 ? shown.rightScale : 1) * Math.max(0, 1 - eyeSize)
+    if (scale < 0.02) return
     const w = shown.width * scale
     const h = Math.max(shown.height * scale * eyelid * (wink?.side === side ? winkLid : 1), 4)
     const lid = shown.lid + (side > 0 ? shown.rightLid : 0)
@@ -224,6 +237,74 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ec.globalCompositeOperation = 'source-over'
     ink.drawImage(eyeCanvas, x - 110 + gaze.x, y - 110 + drop + gaze.y)
   }
+  // Shapes are drawn around 0,0 at size `r` and filled in ink like the plain eyes, with the same white glint.
+  // The swirl and the flame never stop moving while they show.
+  function drawShaped([x, y]: readonly [number, number], side: -1 | 1, light: string | null, drop: number, t: number) {
+    if (!eyeShape || eyeSize < 0.02) return
+    const r = 58 * eyeSize
+    const glint = (gx: number, gy: number, size: number) => {
+      if (light) return
+      ink.fillStyle = '#fff'
+      ink.beginPath()
+      ink.arc(gx * r, gy * r, size * r, 0, 7)
+      ink.fill()
+    }
+    ink.save()
+    ink.translate(x + gaze.x, y + drop + gaze.y)
+    ink.fillStyle = ink.strokeStyle = light ?? INK
+    ink.lineCap = ink.lineJoin = 'round'
+    if (eyeShape === 'heart') {
+      const beat = 1 + 0.12 * Math.max(0, Math.sin(t * 9))
+      ink.scale(beat, beat)
+      ink.beginPath()
+      ink.moveTo(0, r * 0.85)
+      ink.bezierCurveTo(-r * 1.35, -r * 0.05, -r * 0.65, -r * 1.15, 0, -r * 0.42)
+      ink.bezierCurveTo(r * 0.65, -r * 1.15, r * 1.35, -r * 0.05, 0, r * 0.85)
+      ink.fill()
+      glint(-0.42, -0.4, 0.16)
+    } else if (eyeShape === 'star') {
+      ink.rotate(Math.sin(t * 2) * 0.35 * side)
+      const twinkle = 1 + 0.1 * Math.sin(t * 7 + side)
+      ink.beginPath()
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5
+        const d = r * twinkle * (i % 2 ? 0.5 : 1.05)
+        ink.lineTo(Math.cos(a) * d, Math.sin(a) * d)
+      }
+      ink.closePath()
+      ink.lineWidth = 8
+      ink.fill()
+      ink.stroke()
+      glint(-0.16, -0.22, 0.14)
+    } else if (eyeShape === 'swirl') {
+      const throb = 1 + 0.08 * Math.sin(t * 5)
+      ink.rotate(-t * 6 * side)
+      ink.scale(throb, throb)
+      ink.lineWidth = 10
+      ink.beginPath()
+      const turns = Math.PI * 5
+      for (let a = 0; a <= turns; a += 0.15) ink.lineTo(Math.cos(a) * r * (a / turns), Math.sin(a) * r * (a / turns) * side)
+      ink.stroke()
+    } else {
+      const flame = (k: number, phase: number) => {
+        const sway = r * k * 0.24 * Math.sin(t * 9 + side + phase)
+        const tip = -r * k * (1.12 + 0.2 * Math.sin(t * 11 + side + phase) + 0.08 * Math.sin(t * 23 + phase))
+        const wide = r * k * (0.95 + 0.06 * Math.sin(t * 7 + phase))
+        ink.beginPath()
+        ink.moveTo(0, r * 0.8 * k)
+        ink.bezierCurveTo(-wide, r * 0.7 * k, -wide * 0.85, -r * 0.2 * k, sway, tip)
+        ink.bezierCurveTo(wide * 0.85, -r * 0.2 * k, wide, r * 0.7 * k, 0, r * 0.8 * k)
+        ink.fill()
+      }
+      flame(1, 0)
+      if (!light) {
+        ink.fillStyle = FLAME_CORE
+        ink.translate(0, r * 0.24)
+        flame(0.52, 1.7)
+      }
+    }
+    ink.restore()
+  }
   function drawMouth(color: string, drop: number) {
     const x = MOUTH[0] + shown.mouthX + gaze.x
     const y = MOUTH[1] + drop + gaze.y
@@ -253,8 +334,17 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ink.quadraticCurveTo(x - r * 1.1, y - r * 0.6, x, y - r * 2.2)
     ink.fill()
   }
-  function drawFace() {
+  function drawFace(t: number) {
     easeFace(shown, expression, still ? 1 : 0.22)
+    const wanted = EYES[expression] ?? null
+    if (eyeShape) eyeLeave = Math.min(1, eyeLeave + (wanted === eyeShape ? 1 : -1) * (still ? 1 : 0.16))
+    if (eyeShape && eyeLeave <= 0) eyeShape = null
+    if (!eyeShape && wanted) {
+      eyeShape = wanted
+      eyeSince = t
+      eyeLeave = 1
+    }
+    eyeSize = eyeShape ? (still ? 1 : bounce((t - eyeSince) / EYE_BOUNCE_SECONDS)) * Math.max(0, eyeLeave) : 0
     ink.clearRect(0, 0, 512, 512)
     // A faint light copy below the ink reads as the edge of a pressed shape.
     for (const [color, drop] of [
@@ -263,6 +353,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ] as const) {
       drawEye(LEFT_EYE, -1, color, drop)
       drawEye(RIGHT_EYE, 1, color, drop)
+      const light = color === INK ? null : color
+      drawShaped(LEFT_EYE, -1, light, drop, still ? 0 : t)
+      drawShaped(RIGHT_EYE, 1, light, drop, still ? 0 : t)
       drawMouth(color, drop)
       if (shown.tear > 0.05) drawTear(color, drop)
     }
@@ -321,7 +414,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     const side = eyeAt(e)
     if (side) {
       const now = performance.now()
-      if (expression !== 'annoyed' && expression !== 'angry') calm = expression
+      if (expression !== 'annoyed' && expression !== 'angry' && expression !== 'dizzy') calm = expression
       pokes = [...pokes.filter((at) => now - at < POKE_WINDOW), now]
       wink = { side, held: true, until: now / 1000 + 0.12 }
       clearTimeout(restTimer)
@@ -386,6 +479,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   observer.observe(container)
 
   let hop = 0
+  let whirl = 0
+  let lastSpin = 0
   let arrivedAt = -1
   let nextBlink = 2.2
   let frame = 0
@@ -407,6 +502,17 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       spin += momentum
       momentum *= 0.94
     }
+    whirl = whirl * 0.985 + Math.abs(spin - lastSpin)
+    lastSpin = spin
+    if (whirl > DIZZY_WHIRL) {
+      whirl = 0
+      if (expression !== 'dizzy' && expression !== 'annoyed' && expression !== 'angry') calm = expression
+      expression = 'dizzy'
+      clearTimeout(restTimer)
+      restTimer = setTimeout(() => {
+        expression = calm
+      }, 2600)
+    }
     const { rise, turn } = arrivedAt < 0 ? { rise: 0, turn: 0 } : arrival((t - arrivedAt) / ARRIVAL_SECONDS)
     notebook.position.y += rise
     shadowMaterial.opacity *= Math.max(0, 1 + rise / 0.6)
@@ -427,7 +533,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       tab.visible = tab.scale.x > 0.02
       tab.position.x = WIDTH / 2 - 0.08 + (TAB * tab.scale.x) / 2
     })
-    drawFace()
+    drawFace(t)
     renderer.render(scene, camera)
   }
   const loop = (ms: number) => {
