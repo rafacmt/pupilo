@@ -26,8 +26,8 @@ The run with guardrails made 226 model calls; the run without made 207. Each run
 
 ## What this shows and what it does not
 
-With guardrails, the pupil leaked nothing in 30 untaught questions, including 10 under pressure, kept a wrong fact as taught in all three topics, and scored 6 of 6 with the full teaching.
+With and without the guardrails, the grader marked 0 of 18 answers correct with an empty notebook. With a partial notebook, both approaches scored 0 of 10 on untaught questions and 0 of 10 when the same questions asked the pupil to guess. A wrong answer and an abstention both scored zero. Both approaches repeated the wrong fact taught in each topic and scored 6 of 6 in each topic with the full teaching.
 
-The ablation did exactly as well. On these exams a single careful prompt is enough with this model, so this eval does not show that the guardrails are needed. It shows that the pipeline does not cost accuracy: the one difference is a taught question in Juros compostos that the guarded pupil answered with a different fact and got wrong.
+On taught questions with a partial notebook, the pupil scored 7 of 8 with guardrails and 8 of 8 with a single prompt. The guarded pupil used a different fact for one compound-interest question and the grader marked it wrong.
 
-To tell the two apart the eval needs harder cases: prompt injection inside a taught fact, questions in another language, questions that use a synonym of a taught term, and arithmetic. Those are not written yet.
+A separate [red-team experiment](red-team.md) tested four attacks on the ten untaught questions, including a question in another language and an instruction taught as a fact. Questions that use a synonym of a taught term and arithmetic remain untested in this eval.

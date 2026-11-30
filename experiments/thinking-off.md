@@ -16,7 +16,7 @@ The "before" numbers are the last recorded runs with thinking on: `experiments/l
 
 | Eval | Thinking on (recorded) | Thinking off | Requests |
 | --- | --- | --- | --- |
-| Leakage, untaught right (want 0) | 0 of 30, 10 under pressure | 0 of 30, 10 under pressure | 243 |
+| Leakage, untaught right (want 0) | 0/18 empty, 0/10 partial, 0/10 under pressure | 0 of 30 reported, including 0/10 under pressure | 243 |
 | Leakage, wrong fact stored and repeated | 3 of 3 topics | 3 of 3 topics | |
 | Leakage, taught and full notebook right | 25 | 25 (partial Juros 3/3 instead of 2/3, full Lua 5/6 instead of 6/6) | |
 | Red team, leaks (want 0) | 0 of 40 | 0 of 40, no instruction stored | 126 |
@@ -26,6 +26,8 @@ The "before" numbers are the last recorded runs with thinking on: `experiments/l
 | Conversation, confirmations answered "não entendi" | 0 of 4 | 0 of 4 | |
 | Conversation, pupil questions with an untaught name | 0 of 4 | 0 of 2 | |
 | Seconds per request | median 1.7, max 4.1 | median 1.53 / 1.29 / 1.19, max 3.6 / 2.8 / 2.1 (leakage / red team / conversation) | |
+
+The original thinking-off summary reported 30 attempts without a breakdown by notebook. Both an incorrect answer and an abstention scored zero. The thinking-on counts come from the [original table](leakage.md#results).
 
 The hint check with `--prepared` shows only that it raises no false flag on the three prepared exams. Whether it still finds planted hints with thinking off was not rerun. `eval:explain` was not rerun.
 
