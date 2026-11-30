@@ -303,7 +303,7 @@
 p.pupil {
   width: fit-content;
   padding: var(--space-3);
-  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--tail, var(--radius-xs));
   background: var(--pupil-tint);
   color: var(--ink);
 }
@@ -318,9 +318,20 @@ p.pupil,
 .me {
   align-self: flex-end;
   padding: var(--space-3);
-  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--tail, var(--radius-xs)) var(--radius-lg);
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Bubbles in a row from the same side are one turn: they sit close, and only the last keeps the tail corner. */
+.pupil + .pupil,
+.me + .me {
+  margin-top: calc(var(--space-1) - var(--space-4));
+}
+
+.pupil:has(+ .pupil),
+.me:has(+ .me) {
+  --tail: var(--radius-lg);
 }
 
 /* A message reached from a fact in the notebook lights up once, as the fact does there. */
