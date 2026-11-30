@@ -7,23 +7,11 @@
 }
 
 .disc {
-  width: 64px;
-  padding: var(--space-1);
-  border-radius: var(--radius-full);
-}
-
-.badge:not([data-state="earned"]) .disc {
-  background: var(--subtle);
-  color: var(--disabled);
-}
-
-.badge[data-state="progress"] .disc {
-  color: var(--muted);
+  width: 88px;
 }
 
 .badge[data-compact] .disc {
-  width: 36px;
-  padding: 2px;
+  width: 40px;
 }
 
 .text {
@@ -32,10 +20,13 @@
   font-size: var(--text-xs);
   line-height: 1.35;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .text b {
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
 }
 
 .badge:not([data-state="earned"]) .text b {
