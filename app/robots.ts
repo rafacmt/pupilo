@@ -1,6 +1,9 @@
 import type { MetadataRoute } from 'next'
 
-/** Every crawler is asked to stay out of every page, as the pages' own noindex says too. */
+/**
+ * Every crawler may read every page, so it sees each page's noindex and a shared link gets its preview. A page blocked
+ * here could not show its noindex, and its address could still be listed.
+ */
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: '*', disallow: '/' } }
+  return { rules: { userAgent: '*', allow: '/' } }
 }
