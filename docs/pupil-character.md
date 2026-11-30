@@ -66,18 +66,18 @@ The user can drag the notebook to turn it, double-click to face it front, and pr
 
 ## Expressions
 
-The face is two eyes and a mouth in one ink colour, printed on the cover. An expression is a set of numbers (eye size, top lid, lid tilt, cheek, glint position, mouth curve and width). Changing expression eases every number toward the new set, so one shape morphs into the next. A blink lasts 0.2 s: the lid shuts in the first third and opens over the rest. The pupil blinks every 2.4 to 5 s, and when `react` changes its expression, so the new face opens with the eyes. Every ease in the scene is stepped by the time since the last frame, so a reaction lasts the same on a 60 Hz and on a 120 Hz screen.
+The face is two eyes and a mouth in one ink colour, printed on the cover. An expression is a set of numbers (eye size, top lid, lid tilt, glint position, mouth curve and width). Changing expression eases every number toward the new set, so one shape morphs into the next. A blink lasts 0.2 s: the lid shuts in the first third and opens over the rest. The pupil blinks every 2.4 to 5 s, and when `react` changes its expression, so the new face opens with the eyes. Every ease in the scene is stepped by the time since the last frame, so a reaction lasts the same on a 60 Hz and on a 120 Hz screen.
 
 | Name | Reads as | Shape |
 | --- | --- | --- |
 | `attentive` | listening, at rest | round eyes, short smile |
-| `understood` | "got it" | half-moon eyes, smile |
+| `understood` | "got it" | eyes shut as arcs bowing up, smile |
 | `curious` | has a question | one eye larger, small round mouth |
 | `confused` | two things do not fit | one eye half closed, mouth slightly down |
 | `unsure` | "I don't know that yet" | eyes open, looking aside, small flat mouth |
 | `thinking` | working something out | both eyes open, looking up and aside, small mouth off-centre |
 | `pondering` | weighing the exam ahead | the right brow arched up and the left one level, both eyes wide open and the right a little larger, small flat mouth off-centre |
-| `proud` | did well | half-moon eyes, open smile |
+| `proud` | did well | eyes shut as arcs bowing up, open smile |
 | `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
 | `angry` | four pokes within two seconds | lids lowered and tilted inward, frown, a hop |
 | `smitten` | was just given a name | filled heart eyes that beat, smile |

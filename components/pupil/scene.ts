@@ -220,7 +220,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let eyeLeave = 1
   let eyeSize = 0
 
-  // Each eye is an ellipse cut by a top lid and a cheek, so one set of numbers morphs into another.
+  // Each eye is an ellipse cut by a top lid, so one set of numbers morphs into another.
   function drawEye([x, y]: readonly [number, number], side: -1 | 1, color: string, drop: number) {
     const scale = (side > 0 ? shown.rightScale : 1) * Math.max(0, 1 - eyeSize)
     if (scale < 0.02) return
@@ -248,25 +248,24 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ec.fillRect(-160, -h - 160, 320, 160 + lid * 2 * h)
       ec.restore()
     }
-    if (shown.cheek > 0.01) {
-      const r = w * 1.3
-      ec.beginPath()
-      ec.arc(0, h - shown.cheek * 1.5 * h + r, r, 0, 7)
-      ec.fill()
-    }
     ec.restore()
     ec.globalCompositeOperation = 'source-over'
     ink.drawImage(eyeCanvas, x - 110 + gaze.x, y - 110 + drop + gaze.y)
-    if (shown.asleep > 0.01) {
-      // A closed eye: an arc bowing down, fading in as the lid covers the open eye.
+    // A closed eye is an arc that fades in as the lid covers the open eye: bowing down asleep, up in joy.
+    for (const [alpha, up] of [
+      [shown.asleep, -1],
+      [shown.happy, 1],
+    ]) {
+      if (alpha <= 0.01) continue
       const r = shown.width * 0.9
       ink.save()
-      ink.globalAlpha = shown.asleep
+      ink.globalAlpha = alpha
       ink.strokeStyle = color
       ink.lineWidth = 11
       ink.lineCap = 'round'
       ink.beginPath()
-      ink.arc(x + gaze.x, y + drop + gaze.y - r * 0.55, r, Math.PI * 0.2, Math.PI * 0.8)
+      const from = Math.PI * (up > 0 ? 1.2 : 0.2)
+      ink.arc(x + gaze.x, y + drop + gaze.y + up * r * 0.55, r, from, from + Math.PI * 0.6)
       ink.stroke()
       ink.restore()
     }

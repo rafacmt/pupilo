@@ -7,7 +7,6 @@ export const NEUTRAL = {
   lid: 0,
   rightLid: 0,
   lidTilt: 0,
-  cheek: 0,
   glint: 1,
   glintX: 0,
   glintY: 0,
@@ -21,6 +20,8 @@ export const NEUTRAL = {
   brow: 0,
   /** Asleep: the eyes become closed arcs and the mouth a round one that breathes. */
   asleep: 0,
+  /** Shut in joy: the eyes become closed arcs bowing up. */
+  happy: 0,
   /** The mouth as an O, from 0 (the usual curve) to 1. */
   round: 0,
 }
@@ -31,13 +32,13 @@ export type Face = typeof NEUTRAL
 // what was taught. `unsure` never droops (not knowing is a pupil's normal state).
 export const EXPRESSIONS = {
   attentive: {},
-  understood: { cheek: 0.62, glint: 0, smile: 1, mouthWidth: 28 },
+  understood: { lid: 1, glint: 0, happy: 1, smile: 1, mouthWidth: 28 },
   curious: { rightScale: 1.28, glintY: -6, smile: 0, mouthOpen: 1, mouthWidth: 10 },
   confused: { rightLid: 0.5, lidTilt: -0.18, smile: -0.35, mouthWidth: 22, mouthX: 8 },
   unsure: { width: 44, height: 56, lid: 0.1, lidTilt: -0.12, glintX: -12, glintY: 4, smile: -0.18, mouthWidth: 13, mouthX: -8 },
   thinking: { glintX: 14, glintY: -8, smile: 0.25, mouthWidth: 12, mouthX: 14 },
   pondering: { brow: 1, rightScale: 1.12, glintX: 12, glintY: -10, smile: 0, mouthWidth: 12, mouthX: 12 },
-  proud: { cheek: 0.5, glint: 0, smile: 1, mouthOpen: 1, mouthWidth: 34 },
+  proud: { lid: 1, glint: 0, happy: 1, smile: 1, mouthOpen: 1, mouthWidth: 34 },
   annoyed: { lid: 0.2, lidTilt: 0.1, smile: -0.35, mouthWidth: 16, mouthX: 6 },
   angry: { lid: 0.32, lidTilt: 0.34, glint: 0.5, smile: -0.9, mouthWidth: 22 },
   reasoning: { lid: 0.22, glintX: 12, glintY: -4, smile: 0, mouthWidth: 14, mouthX: 10 },
