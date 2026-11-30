@@ -59,9 +59,6 @@ export function Shelf() {
         {withNew && (
           <button type="button" className={styles.new} onClick={() => setCreating(true)} aria-label="Criar um pupilo">
             <ShelfBook ghost />
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
           </button>
         )}
       </div>
@@ -79,7 +76,14 @@ export function Shelf() {
             )}
           </div>
         ))}
-        {withNew && <div className={`${styles.label} small muted`}>Novo pupilo</div>}
+        {withNew && (
+          <div className={`${styles.label} small muted`}>
+            <span>
+              <i className={styles.strut} />
+              Novo pupilo
+            </span>
+          </div>
+        )}
       </div>
     </div>
   )

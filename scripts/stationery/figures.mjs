@@ -400,39 +400,54 @@ export function shelfBook() {
   return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), shadow + back + tabs.join('') + front + face)
 }
 
-/** The empty place on the shelf: the outline of a book in dashes, in the same view and box as `shelfBook`. */
+/**
+ * The empty place on the shelf: a faint solid book in the same view and box as `shelfBook`, its faces the shelf's wood
+ * mixed far into the page in light and onto a raised surface in dark, with a "+" pressed into the cover.
+ */
 export function shelfGhost() {
   const { at } = OBLIQUE
-  const poly = (points) =>
-    `<polygon points="${points
-      .map((p) =>
-        at(p)
-          .map((n) => n.toFixed(2))
-          .join(' '),
-      )
-      .join(' ')}"/>`
+  const xy = (p) =>
+    at(p)
+      .map((n) => n.toFixed(2))
+      .join(' ')
+  // In light the wood fades into the page; in dark it sits on a surface raised toward ink, so the place reads lighter than the page.
+  const raised = (lift) => `color-mix(in oklch, var(--surface) ${100 - lift}%, var(--ink))`
+  const shade = ([light, lift]) => `light-dark(color-mix(in oklch, var(--wood) ${light}%, var(--page)), color-mix(in oklch, var(--wood) 25%, ${raised(lift)}))`
+  const poly = (points, tone) => `<polygon points="${points.map(xy).join(' ')}" style="fill:${shade(tone)}"/>`
   const [x0, x1, y0, y1, H] = [-21, 21, FRONT, -FRONT, 58]
   const faces = [
-    poly([
-      [x0, y0, 0],
-      [x1, y0, 0],
-      [x1, y0, H],
-      [x0, y0, H],
-    ]),
-    poly([
-      [x0, y0, H],
-      [x1, y0, H],
-      [x1, y1, H],
-      [x0, y1, H],
-    ]),
-    poly([
-      [x1, y0, 0],
-      [x1, y1, 0],
-      [x1, y1, H],
-      [x1, y0, H],
-    ]),
+    poly(
+      [
+        [x1, y0, 0],
+        [x1, y1, 0],
+        [x1, y1, H],
+        [x1, y0, H],
+      ],
+      [34, 14],
+    ),
+    poly(
+      [
+        [x0, y0, H],
+        [x1, y0, H],
+        [x1, y1, H],
+        [x0, y1, H],
+      ],
+      [14, 40],
+    ),
+    poly(
+      [
+        [x0, y0, 0],
+        [x1, y0, 0],
+        [x1, y0, H],
+        [x0, y0, H],
+      ],
+      [24, 26],
+    ),
   ].join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY)}"><g style="fill:none;stroke:var(--stationery-lo);stroke-width:1.5;stroke-dasharray:4 3;stroke-linejoin:round;vector-effect:non-scaling-stroke">${faces}</g></svg>`
+  const plus = (dz) => `M${xy([-5, y0, 29 + dz])}L${xy([5, y0, 29 + dz])}M${xy([0, y0, 24 + dz])}L${xy([0, y0, 34 + dz])}`
+  const stroke = (color) => `fill:none;stroke:${color};stroke-width:1.8;stroke-linecap:round;vector-effect:non-scaling-stroke`
+  const pressed = `<path d="${plus(-0.7)}" style="${stroke(shade([10, 40]))}"/><path d="${plus(0)}" style="${stroke('light-dark(color-mix(in oklch, var(--wood) 70%, var(--page)), color-mix(in oklch, var(--wood) 45%, var(--page)))')}"/>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY)}">${faces}${pressed}</svg>`
 }
 
 /**

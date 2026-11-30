@@ -140,7 +140,7 @@
   }
 
   .new:hover {
-    background: var(--subtle);
+    translate: 0 -4px;
   }
 }
 
@@ -158,20 +158,15 @@
   border-radius: var(--radius-md);
   background: none;
   color: var(--muted);
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+.new:focus-visible {
+  translate: 0 -4px;
 }
 
 .new > span {
   width: 100%;
-}
-
-.new > svg {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
 }
 
 .label {
@@ -203,6 +198,13 @@
 
 .label b {
   font-weight: var(--weight-medium);
+}
+
+/* "Novo pupilo" has no level mark; an empty strut as tall as the mark puts its text on the names' baseline. */
+.strut {
+  display: inline-flex;
+  height: 20px;
+  vertical-align: middle;
 }
 
 .label .doubt {
@@ -255,9 +257,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .slot {
+  .slot,
+  .new {
     transition: none;
   }
+
+  .new:is(:hover, :focus-visible) {
+    translate: none;
+  }
+}
+
+:global(:root[data-motion="reduce"]) .new:is(:hover, :focus-visible) {
+  translate: none;
 }
 
 /* The archive: a second board under the main one, quieter, without "Novo pupilo". */
