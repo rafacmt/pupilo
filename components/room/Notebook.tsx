@@ -1,7 +1,6 @@
 'use client'
 
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
-import { because } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
 import { tap } from '../../lib/haptic'
 import { knowledgeMap } from '../../lib/map'
@@ -14,13 +13,13 @@ import { stillOf } from '../pupil/stills'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './Notebook.module.css'
 
-type Entry = { key: string | number; n: number | string; body: React.ReactNode; fresh?: boolean }
+type Entry = { key: string | number; n: number | string; body: React.ReactNode; fresh?: boolean; id?: string }
 type Section = { key: string; label: string; color: string; empty: string; entries: Entry[]; body?: React.ReactNode }
 
 const STAGGERED = 'notebook-staggered'
 const order = (i: number) => ({ '--i': i }) as CSSProperties
 
-function Guess({ guess, facts }: { guess: Fact; facts: Fact[] }) {
+function Guess({ guess, facts, show }: { guess: Fact; facts: Fact[]; show: (n: number) => void }) {
   const [pointed, setPointed] = useState(false)
   const from = guess.from ?? []
   return (
@@ -35,13 +34,15 @@ function Guess({ guess, facts }: { guess: Fact; facts: Fact[] }) {
       >
         Acho que {guess.text}.
       </button>
-      <small>{because(from)}</small>
+      <small>Por causa de:</small>
       <ul className={styles.premises}>
         {facts
           .filter((f) => from.includes(f.n))
           .map((f) => (
-            <li key={f.n} data-pointed={pointed || undefined}>
-              {f.n}. {f.text}
+            <li key={f.n}>
+              <button type="button" className={styles.premise} data-pointed={pointed || undefined} onClick={() => show(f.n)}>
+                {f.n}. {f.text}
+              </button>
             </li>
           ))}
       </ul>
@@ -109,7 +110,7 @@ export function Notebook({
     body: f.how ? (
       <>
         {f.text}
-        <small>
+        <small className={styles.origin}>
           <OriginMark how={f.how} label />
         </small>
       </>
@@ -117,6 +118,7 @@ export function Notebook({
       f.text
     ),
     fresh: fresh.includes(f.n),
+    id: `fact-${f.n}`,
   })
   const sections: Section[] = [
     ...(known.length ? [{ key: 'prior', label: 'Já Sabia', color: 'var(--section-facts)', empty: '', entries: known.map((f) => fact(f)) }] : []),
@@ -126,7 +128,7 @@ export function Notebook({
       label: 'Palpites',
       color: 'var(--section-guesses)',
       empty: 'Nenhum palpite confirmado.',
-      entries: guesses.map((g) => ({ key: g.n, n: g.n, body: <Guess guess={g} facts={facts} /> })),
+      entries: guesses.map((g) => ({ key: g.n, n: g.n, body: <Guess guess={g} facts={facts} show={show} /> })),
     },
     {
       key: 'doubts',
@@ -180,6 +182,21 @@ export function Notebook({
       left: (panel?.offsetLeft ?? 0) - ((track.current?.clientWidth ?? 0) - (panel?.clientWidth ?? 0)) / 2,
       behavior: smooth ? 'smooth' : 'auto',
     })
+  }
+
+  function show(n: number) {
+    const i = sections.findIndex((s) => s.entries.some((e) => e.id === `fact-${n}`))
+    if (i < 0) return
+    goTo(i)
+    const panel = track.current?.children[i] as HTMLElement | undefined
+    const entry = panel?.querySelector<HTMLElement>(`#fact-${n}`)
+    if (!panel || !entry) return
+    const heading = panel.querySelector('h3')?.offsetHeight ?? 0
+    panel.scrollTo({ top: entry.offsetTop - heading, behavior: reducedMotion() ? 'auto' : 'smooth' })
+    entry.removeAttribute('data-shown')
+    void entry.offsetWidth
+    entry.setAttribute('data-shown', '')
+    entry.focus({ preventScroll: true })
   }
 
   function settle() {
@@ -293,7 +310,7 @@ export function Notebook({
               (s.entries.length ? (
                 <ol>
                   {s.entries.map((e, j) => (
-                    <li key={e.key} style={order(stagger ? j : 0)} data-fresh={e.fresh || undefined}>
+                    <li key={e.key} id={e.id} tabIndex={e.id ? -1 : undefined} style={order(stagger ? j : 0)} data-fresh={e.fresh || undefined}>
                       <span className={styles.n}>{e.n}</span>
                       <div>{e.body}</div>
                     </li>

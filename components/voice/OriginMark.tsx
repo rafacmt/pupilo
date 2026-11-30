@@ -14,7 +14,7 @@ export function OriginMark({ how, label = false }: { how: Origin; label?: boolea
       <svg viewBox="0 0 24 24" role="img" aria-label={label ? undefined : ORIGIN_LABEL[how]} aria-hidden={label || undefined}>
         <path d={PATHS[how]} />
       </svg>
-      {label && ORIGIN_LABEL[how]}
+      {label && <span>{ORIGIN_LABEL[how]}</span>}
     </span>
   )
 }
