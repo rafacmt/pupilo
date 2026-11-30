@@ -6,7 +6,7 @@ export const metadata = { title: 'Como funciona · Pupilo' }
 
 export default function About() {
   return (
-    <Page title="Como funciona" line="Você aprende um assunto ensinando um pupilo que só sabe o que você explicou.">
+    <Page title="Como funciona" line="Você ensina um assunto a um pupilo que só sabe o que você explicou.">
       <HowItWorks />
       <div>
         <Link className="primary" href="/">

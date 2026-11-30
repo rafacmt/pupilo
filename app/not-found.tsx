@@ -10,7 +10,7 @@ export const metadata = { title: 'Página não encontrada · Pupilo' }
 export default function NotFound() {
   return (
     <AppShell>
-      <Page title="Esta página não existe" line="O endereço não leva a nada no Pupilo. Os seus pupilos continuam na prateleira.">
+      <Page title="Esta página não existe" line="Este endereço não existe. Os seus pupilos continuam na prateleira.">
         <div className={styles.inside}>
           <PupilBook className={styles.pupil} />
           <Link className="primary" href="/">

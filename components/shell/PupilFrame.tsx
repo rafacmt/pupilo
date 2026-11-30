@@ -25,7 +25,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
   const pupil = pupils.find((p) => p.id === id)
   if (!pupil)
     return (
-      <Page title="Esse pupilo não mora neste navegador." back>
+      <Page title="Este pupilo não está neste navegador." back>
         <div>
           <Link className="primary" href="/">
             Ir para a prateleira

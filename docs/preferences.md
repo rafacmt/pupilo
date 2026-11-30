@@ -23,7 +23,7 @@ The first run does not ask how the user prefers to teach, whether the pupil spea
 
 ## The preferences page
 
-"Preferências" is reached from "Ajustes" in the app menu and linked from the first run's welcome. Every setting is kept in this browser and none is sent to a route; every request the client sends lists its fields, and none of them is a preference. The same record keeps `settingsOffered`, whether the lesson already offered the one-time card that points to these settings. It also keeps `sidebar`, whether the menu from 900px up is the full sidebar (`open`, the default) or its rail of icons (`rail`); it is chosen with the button beside "Pupilo" or with Cmd+\ (Mac) / Ctrl+\, not on this page. In the lesson, opening the notebook panel below 1280px shows the rail without changing the stored choice.
+The settings are in "Ajustes" in the app menu, linked from the first run's welcome as "Ajustes". Every setting is kept in this browser and none is sent to a route; every request the client sends lists its fields, and none of them is a preference. The same record keeps `settingsOffered`, whether the lesson already offered the one-time card that points to these settings. It also keeps `sidebar`, whether the menu from 900px up is the full sidebar (`open`, the default) or its rail of icons (`rail`); it is chosen with the button beside "Pupilo" or with Cmd+\ (Mac) / Ctrl+\, not on this page. In the lesson, opening the notebook panel below 1280px shows the rail without changing the stored choice.
 
 | Setting | Values | What it changes |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ The first run does not ask how the user prefers to teach, whether the pupil spea
 | Tamanho do texto | 100%, 110%, 120%, 130%, 140% | Every text size times the chosen share. The old "Maior" reads as 120%. |
 | O que você quer estudar? | Linguagens, Matemática, Ciências da Natureza, Ciências Humanas; any number, or none | The topics suggested when a pupil is created: about three ordinary Ensino Médio chapters per chosen area, from a closed list in `lib/pupils.ts`, those with a prepared exam first. With no area, the three prepared topics. A suggested topic without a prepared exam is like any topic the user types. |
 | Modo desenho | Ligado, Desligado; off by default | Whether the lesson shows the button that attaches a drawing to a message. The facts still come only from the text; the drawing lets the pupil point at a part the text did not explain and ask what it is. |
-| Prateleira em cover flow (Dev Tools) | Ligada, Desligada; on by default (Vini's #43); "Desligada" brings back the oblique shelf | Whether the shelf is the cover flow row instead of the board. An idea in test. |
+| Prateleira giratória (Em teste) | Ligada, Desligada; on by default (Vini's #43); "Desligada" brings back the oblique shelf | Whether the shelf is the cover flow row instead of the board. An idea in test. |
 | Como você prefere ensinar? | Falando, Escrevendo; shown only where the browser can listen | With "Falando", the microphone is the main control where the user teaches, and the text field stays. |
 
 The four areas are those the BNCC uses for Ensino Médio. "Ciências Humanas" is short for "Ciências Humanas e Sociais Aplicadas". They were taken from a search excerpt of the BNCC document, not from the document read in full.

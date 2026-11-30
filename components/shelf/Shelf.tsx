@@ -98,7 +98,6 @@ export function Shelf() {
   return (
     <Page
       title="Prateleira"
-      line="Cada caderno é um pupilo. Abra um para ensinar ou crie outro."
       action={
         <button type="button" className="quiet" onClick={() => setCreating(true)}>
           Novo pupilo
@@ -126,12 +125,12 @@ export function Shelf() {
       {archived.length > 0 && (
         <section className={styles.archive} aria-labelledby="archive-title">
           <h2 id="archive-title">Arquivados</h2>
-          <p className="muted small">Fora da prateleira, com o caderno e as provas guardados. Para trazer um de volta, abra e use “Desarquivar” no menu “…”.</p>
+          <p className="muted small">Para trazer um de volta, abra e use “Desarquivar” no menu “…”.</p>
           {board(archived, false)}
         </section>
       )}
 
-      <Card title="Próximo passo" line="Uma sugestão por pupilo. Nada aqui é obrigatório.">
+      <Card title="Próximo passo">
         <ul className={styles.steps}>
           {shelved.map((p) => (
             <li key={p.id} data-pupil={p.color}>

@@ -54,7 +54,7 @@ export function Appearance() {
         <Setting
           name="theme"
           title="Tema"
-          line="Sistema usa o claro ou o escuro conforme o ajuste do seu aparelho."
+          line="Sistema segue o tema do aparelho."
           choices={[
             { value: 'system', label: 'Sistema' },
             { value: 'light', label: 'Claro' },
@@ -66,7 +66,7 @@ export function Appearance() {
         <Setting
           name="pupilStyle"
           title="Estilo do pupilo"
-          line="Muda o desenho de todos os pupilos neste navegador. O caderno, as provas e as conquistas continuam os mesmos."
+          line="Muda o desenho de todos os pupilos."
           choices={[
             { value: '3d', label: '3D' },
             { value: 'drawn', label: 'Desenhado' },
@@ -85,7 +85,7 @@ export function Appearance() {
         <Setting
           name="motion"
           title="Movimento"
-          line="Reduzir deixa paradas as animações do pupilo e das telas. Seguir o sistema usa o ajuste do seu aparelho."
+          line="Reduzir para as animações."
           choices={[
             { value: 'system', label: 'Seguir o sistema' },
             { value: 'reduce', label: 'Reduzir' },
@@ -126,7 +126,7 @@ export function Study() {
         <Setting
           name="drawing"
           title="Modo desenho"
-          line="Mostra na aula um botão para anexar um desenho à mensagem. O pupilo aprende só com o que você explicar; do desenho, ele pode perguntar o que é uma parte que o texto não explicou."
+          line="Mostra na aula um botão para desenhar. O pupilo pode perguntar o que é uma parte do desenho que você não explicou."
           choices={[
             { value: 'on', label: 'Ligado' },
             { value: 'off', label: 'Desligado' },
@@ -144,11 +144,11 @@ export function DevTools() {
   const [preferences, set] = usePreferences()
 
   return (
-    <Section title="Dev Tools">
+    <Section title="Em teste">
       <Setting
         name="coverFlow"
-        title="Prateleira em cover flow"
-        line="Ideias em teste, que podem mudar ou sair sem aviso. Mostra os pupilos numa fileira que gira em direção ao pupilo escolhido."
+        title="Prateleira giratória"
+        line="Em teste. Mostra os pupilos numa fileira que gira."
         choices={[
           { value: 'on', label: 'Ligada' },
           { value: 'off', label: 'Desligada' },
@@ -166,7 +166,7 @@ export function VoiceSettings() {
   const voice = useVoice(() => {})
 
   return (
-    <Section title="Voz e fala">
+    <Section title="Voz e microfone">
       <div className={styles.list}>
         <Setting
           name="voice"
@@ -187,7 +187,7 @@ export function VoiceSettings() {
           <Setting
             name="teach"
             title="Como você prefere ensinar?"
-            line="Com Falando, o microfone é o botão principal quando você ensina. O campo de texto continua lá."
+            line="Falando deixa o microfone em destaque. Dá para digitar do mesmo jeito."
             choices={[
               { value: 'speaking', label: 'Falando' },
               { value: 'writing', label: 'Escrevendo' },

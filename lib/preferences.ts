@@ -21,7 +21,7 @@ export type Preferences = {
   settingsOffered: boolean
   /** "Modo Desenho": whether the lesson shows the button that attaches a drawing to a message. */
   drawing: boolean
-  /** "Prateleira em cover flow", on unless the user turned it off in Dev Tools: the shelf as a row that turns toward the chosen pupil. */
+  /** "Prateleira giratória", on unless the user turned it off in Em teste: the shelf as a row that turns toward the chosen pupil. */
   coverFlow: boolean
   /** "Estilo do pupilo": Vini's 3D notebook or the drawn one. Every pupil on screen follows it. */
   pupilStyle: '3d' | 'drawn'

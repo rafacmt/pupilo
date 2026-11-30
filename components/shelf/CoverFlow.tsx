@@ -103,7 +103,7 @@ const nearest = (el: HTMLElement) => {
 }
 
 /**
- * The shelf as a cover flow, a "Dev Tools" choice in "Preferências". The selected pupil faces the user and shows its
+ * The shelf as a cover flow, an "Em teste" choice in "Ajustes". The selected pupil faces the user and shows its
  * name, and the others turn toward it, more the further away: the drawn still, turned in CSS.
  *
  * On a wide window every notebook stays where it stands: the row fits the board, the step between two notebooks
