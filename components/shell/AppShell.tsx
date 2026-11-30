@@ -37,7 +37,7 @@ const TEXT = {
     class: 'Class',
     help: 'How it works',
     settings: 'Settings',
-    doubts: (n: number) => (n === 1 ? '1 open doubt' : `${n} open doubts`),
+    doubts: (n: number) => (n === 1 ? '1 open question' : `${n} open questions`),
     skip: 'Skip to content',
     main: 'Main',
     expand: 'Expand menu',

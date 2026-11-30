@@ -467,7 +467,7 @@ const MOON_EN: Script = {
   exam: {
     day: '2026-11-28',
     started: 'The exam has started. The experts ask and Crescent answers only with what is in the notebook.',
-    said: 'Done. I came back with 3 doubts. Can you explain them to me?',
+    said: 'Done. I came back with 3 questions. Can you explain them to me?',
     questions: [
       {
         examiner: 'Professora Exata',

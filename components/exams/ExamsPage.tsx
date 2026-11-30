@@ -46,7 +46,7 @@ const TEXT = {
   en: {
     date: 'en-US',
     authors: { team: 'questions by the Pupilo team', model: 'questions written by AI', teacher: 'class exam' },
-    groups: { known: 'Already knows', learned: 'Learned later', rejected: 'Answer not accepted', open: 'Open doubts' },
+    groups: { known: 'Already knows', learned: 'Learned later', rejected: 'Answer not accepted', open: 'Open questions' },
     none: 'No exam yet.',
     noneLine: (name: string) => `In the exam, the experts ask 6 questions and ${name} answers only with what is in the notebook.`,
     blank: (name: string) => `${name}'s notebook is blank. Teach something before the exam.`,
@@ -60,9 +60,9 @@ const TEXT = {
     again: 'Teach again from scratch',
     againLine: 'Makes another pupil on the same topic, with a blank notebook and the same exam, so you can compare the scores.',
     firstRound: (score: number | undefined, total: number) => (score === undefined ? 'no round 1 yet' : `round 1: ${score} of ${total}`),
-    doubts: 'Open doubts',
+    doubts: 'Open questions',
     doubtsLine: 'Exam questions still waiting for an explanation.',
-    noDoubts: 'No open doubts. A new round brings 6 different questions on the same topic.',
+    noDoubts: 'No open questions. A new round brings 6 different questions on the same topic.',
     questions: "The experts' questions",
   },
 }

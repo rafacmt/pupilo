@@ -27,8 +27,8 @@ const en = {
       text: 'Three specialists ask six questions about the topic. The pupil answers only with what is in the notebook, and you see right or wrong.',
     },
     {
-      title: 'The doubts come back',
-      text: 'What it could not answer comes back to you as a doubt. That is what those six questions found missing. A wrong fact that no question touches stays in the notebook as you taught it.',
+      title: 'The questions come back',
+      text: 'What it could not answer comes back to you as a question. That is what those six questions found missing. A wrong fact that no question touches stays in the notebook as you taught it.',
     },
   ],
   teach: {
@@ -64,7 +64,7 @@ const en = {
     { title: 'It does not correct you', text: 'If you teach something wrong, it writes it down the way you taught it and gets it wrong in the exam.' },
     {
       title: 'You can open it and read it',
-      text: 'The notebook opens at any time: the facts, the guesses with the facts they came from, the doubts and a map.',
+      text: 'The notebook opens at any time: the facts, the guesses with the facts they came from, the questions and a map.',
     },
   ],
   notebook: {

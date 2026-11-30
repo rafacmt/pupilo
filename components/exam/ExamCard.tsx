@@ -49,7 +49,7 @@ const TEXT = {
     reading: 'Reading the question',
     score: (score: number, total: number) => `${score} of ${total}`,
     all: 'See questions',
-    doubts: 'Doubts from this exam',
+    doubts: 'Questions from this exam',
     explain: 'Explain',
   },
 }

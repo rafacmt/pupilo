@@ -36,6 +36,6 @@ export function returningDoubts(pupil: PupilRecord, today = localDay()): { count
 export function returningLine({ count, day }: { count: number; day: string }, locale: Locale = 'pt'): string {
   const [y, m, d] = day.split('-').map(Number)
   const date = new Date(y, m - 1, d).toLocaleDateString(locale === 'pt' ? 'pt-BR' : 'en-US', { day: 'numeric', month: 'long' })
-  if (locale === 'en') return `I came back with ${count === 1 ? '1 doubt' : `${count} doubts`} from the exam on ${date}.`
+  if (locale === 'en') return `I came back with ${count === 1 ? '1 question' : `${count} questions`} from the exam on ${date}.`
   return `Voltei com ${count === 1 ? '1 dúvida' : `${count} dúvidas`} da prova de ${date}.`
 }

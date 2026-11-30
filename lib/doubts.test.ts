@@ -45,6 +45,6 @@ it('says the same in English', () => {
   const right = usedFacts([1], [{ n: 1, text: 'The Moon reflects sunlight.' }], 'en')
   const wrong = usedFacts([1], [{ n: 1, text: 'The Moon makes its own light.' }], 'en')
   expect(right.replace(/“.*”/, '')).toBe(wrong.replace(/“.*”/, ''))
-  expect(returningLine({ count: 2, day: '2026-11-28' }, 'en')).toBe('I came back with 2 doubts from the exam on November 28.')
-  expect(returningLine({ count: 1, day: '2026-11-03' }, 'en')).toBe('I came back with 1 doubt from the exam on November 3.')
+  expect(returningLine({ count: 2, day: '2026-11-28' }, 'en')).toBe('I came back with 2 questions from the exam on November 28.')
+  expect(returningLine({ count: 1, day: '2026-11-03' }, 'en')).toBe('I came back with 1 question from the exam on November 3.')
 })

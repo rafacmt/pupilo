@@ -237,7 +237,7 @@ export const ACHIEVEMENTS = [
     reward: 'Óculos gatinho',
     wear: { glasses: 'cat' },
     earned: (p) => p.learned >= 3,
-    en: { title: 'Knot untier', how: 'Solve 3 doubts of the same pupil', did: 'Solved 3 doubts of the same pupil', reward: 'Cat-eye glasses' },
+    en: { title: 'Knot untier', how: 'Solve 3 questions of the same pupil', did: 'Solved 3 questions of the same pupil', reward: 'Cat-eye glasses' },
   },
   {
     id: 'doubts-3',
@@ -248,7 +248,7 @@ export const ACHIEVEMENTS = [
     reward: 'Óculos de sol',
     wear: { glasses: 'sun' },
     earned: (p) => p.learned >= 6,
-    en: { title: 'No loose ends', how: 'Solve 6 doubts of the same pupil', did: 'Solved 6 doubts of the same pupil', reward: 'Sunglasses' },
+    en: { title: 'No loose ends', how: 'Solve 6 questions of the same pupil', did: 'Solved 6 questions of the same pupil', reward: 'Sunglasses' },
   },
   {
     id: 'spoken',

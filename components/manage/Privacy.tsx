@@ -70,7 +70,7 @@ const TEXT = {
     ],
     leaves: 'What leaves your browser',
     leavesText: [
-      "Each message you send goes to Pupilo's server together with the topic, the pupil's notebook, its last line, the guess it is waiting for you to confirm and the doubts from the last exam. The whole conversation does not go. From there, that text goes to a language model from Anthropic, which writes the reply; Anthropic keeps what it receives under its own rules.",
+      "Each message you send goes to Pupilo's server together with the topic, the pupil's notebook, its last line, the guess it is waiting for you to confirm and the questions from the last exam. The whole conversation does not go. From there, that text goes to a language model from Anthropic, which writes the reply; Anthropic keeps what it receives under its own rules.",
       "Rewriting the context in the notebook sends the new text, with the topic, to the server and from there to Anthropic's model, which writes down its facts.",
       "If the message carries a drawing, the image goes with it, and Anthropic's model receives it once, to say which part of the drawing your text doesn't explain. It returns only the position of that part, no words; the pupil shows the crop and asks what it is. Pupilo's server does not store the image.",
       "Pupilo's server does not store your messages or the notebooks. To limit abuse, it keeps the IP address and the time of the latest requests in memory; this does not go to disk and is gone when the server restarts. When something goes wrong, it logs only which route failed and the type of error, never the text. The company that hosts the site may log the address, the time and the route of each request, as on any site.",

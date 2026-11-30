@@ -28,8 +28,8 @@ const TEXT = {
       },
       { title: 'The experts test', text: 'Three experts ask questions about the topic. The pupil answers only with what is in the notebook.' },
       {
-        title: 'The doubts come back',
-        text: "What it couldn't answer comes back to you as a doubt. These are the questions the notebook didn't answer. A wrong fact that no question touched stays in the notebook, the way you taught it.",
+        title: 'The questions come back',
+        text: "What it couldn't answer comes back to you as a question. These are the questions the notebook didn't answer. A wrong fact that no question touched stays in the notebook, the way you taught it.",
       },
     ],
   },

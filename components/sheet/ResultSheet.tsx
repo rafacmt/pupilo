@@ -77,7 +77,7 @@ const TEXT = {
     wrong: 'Wrong',
     used: (facts: number[]) => (facts.length ? `facts used: ${facts.join(', ')}` : 'no fact used'),
     notebook: (n: number) => `Notebook · ${n} ${n === 1 ? 'fact' : 'facts'}, in the student’s words`,
-    doubts: 'Open doubts',
+    doubts: 'Open questions',
     footer: 'Sheet put together in the student’s browser. Pupilo does not check this sheet.',
   },
 }

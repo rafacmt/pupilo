@@ -36,8 +36,8 @@ const TEXT = {
   },
   en: {
     open: (name: string, topic: string) => `Open ${name}, ${topic}`,
-    openDoubts: (n: number) => (n === 1 ? '1 open doubt' : `${n} open doubts`),
-    doubts: (n: number) => (n === 1 ? '1 doubt' : `${n} doubts`),
+    openDoubts: (n: number) => (n === 1 ? '1 open question' : `${n} open questions`),
+    doubts: (n: number) => (n === 1 ? '1 question' : `${n} questions`),
     example: 'Example',
     createOne: 'Create a pupil',
     create: 'New pupil',

@@ -107,7 +107,7 @@ const TEXT = {
     later: 'Send later',
     notebook: (name: string) => `${name}'s notebook · Facts`,
     examiners: (name: string) => `Three experts will test ${name}.`,
-    examinersHint: "It answers only with what is in the notebook. Whatever it doesn't know comes back to you as a doubt.",
+    examinersHint: "It answers only with what is in the notebook. Whatever it doesn't know comes back to you as a question.",
     footnote: 'The pupil is an artificial intelligence. No sign-up. It stays in this browser.',
     about: 'How it works',
     settings: 'Settings',

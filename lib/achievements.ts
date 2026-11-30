@@ -117,9 +117,11 @@ export const ACHIEVEMENTS: Definition[] = [
     tiers: [1, 5, 15],
     value: (_, s) => s.learned,
     en: {
-      name: 'Doubt solved',
+      name: 'Question solved',
       description: (n) =>
-        n === 1 ? 'A doubt came back from the exam and the pupil learned it later.' : `${n} doubts came back from the exam and the pupil learned them later.`,
+        n === 1
+          ? 'A question came back from the exam and the pupil learned it later.'
+          : `${n} questions came back from the exam and the pupil learned them later.`,
     },
   },
   {
@@ -128,7 +130,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: 'Um pupilo fez prova e não tem nenhuma dúvida aberta.',
     tiers: [1],
     value: (_, s) => any(s.pupils.some((p) => p.scores.length > 0 && p.doubts === 0)),
-    en: { name: 'No open doubts', description: 'A pupil took an exam and has no open doubt.' },
+    en: { name: 'No open questions', description: 'A pupil took an exam and has no open question.' },
   },
   {
     id: 'first-exam',

@@ -39,8 +39,8 @@ const endLine = (failed: number, locale: Locale) =>
       : failed === 1
         ? 'Done. Just one was missing. Can you explain it to me?'
         : failed <= 3
-          ? `Done. I came back with ${failed} doubts. Can you explain them to me?`
-          : `Phew, done. I came back with ${failed} doubts, but now I know what to ask. Will you help me?`
+          ? `Done. I came back with ${failed} questions. Can you explain them to me?`
+          : `Phew, done. I came back with ${failed} questions, but now I know what to ask. Will you help me?`
     : failed === 0
       ? 'Terminei. Respondi tudo o que perguntaram.'
       : failed === 1

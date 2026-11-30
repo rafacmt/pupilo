@@ -83,7 +83,7 @@ const MISSIONS_EN: Record<Mission, (name: string) => string> = {
   'five-facts': (name) => `Teach ${name} until it has 5 facts.`,
   'answer-why': (name) => `Answer ${name}'s question.`,
   'first-exam': (name) => `Give ${name} its first exam.`,
-  'solve-doubt': () => 'Explain a doubt that came back from the exam.',
+  'solve-doubt': () => 'Explain a question that came back from the exam.',
   'new-round': (name) => `Start a new round with ${name}.`,
   none: (name) => `Keep teaching ${name}.`,
 }
