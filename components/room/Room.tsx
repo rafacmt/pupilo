@@ -99,6 +99,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const [shown, setShown] = useState(0)
+  /** Whether the conversation has already left its empty state, so a failed first message does not play the greeting again. */
+  const left = useRef(false)
   const pupil = pupils?.find((p) => p.id === id)
   const hasPupil = Boolean(pupil)
   const welcome = pupil?.chat.length === 0
@@ -118,7 +120,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   useEffect(() => {
     if (!hasPupil) return
-    if (!welcome || reducedMotion()) return setShown(INTRO.length)
+    if (!welcome) left.current = true
+    if (!welcome || left.current || reducedMotion()) return setShown(INTRO.length)
     character.current?.play(['pupil.arrived'])
     const timers = INTRO.map((at, i) => setTimeout(() => setShown(i + 1), at))
     const skip = () => {
