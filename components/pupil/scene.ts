@@ -43,6 +43,8 @@ export type PupilScene = {
   react(event: PupilEvent): void
   /** Renders one frame and returns it as an image, turned `turn` radians from its usual pose. Only for scenes created with `animate: false`. */
   capture(turn?: number): string
+  /** Looks at a point on the page, in client coordinates, over the mouse; `null` goes back to following the mouse. */
+  look(point: { x: number; y: number } | null): void
   dispose(): void
 }
 
@@ -202,7 +204,6 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let eyeSince = 0
   let eyeLeave = 1
   let eyeSize = 0
-  const FLAME_CORE = getComputedStyle(document.documentElement).getPropertyValue('--pupil-yellow').trim()
 
   // Each eye is an ellipse cut by a top lid and a cheek, so one set of numbers morphs into another.
   function drawEye([x, y]: readonly [number, number], side: -1 | 1, color: string, drop: number) {
@@ -256,7 +257,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     }
   }
   // Shapes are drawn around 0,0 at size `r` and filled in ink like the plain eyes, with the same white glint.
-  // The swirl and the flame never stop moving while they show.
+  // The swirl never stops moving while it shows.
   function drawShaped([x, y]: readonly [number, number], side: -1 | 1, light: string | null, drop: number, t: number) {
     if (!eyeShape || eyeSize < 0.02) return
     const r = 58 * eyeSize
@@ -294,7 +295,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.fill()
       ink.stroke()
       glint(-0.16, -0.22, 0.14)
-    } else if (eyeShape === 'swirl') {
+    } else {
       const throb = 1 + 0.08 * Math.sin(t * 5)
       ink.rotate(-t * 6 * side)
       ink.scale(throb, throb)
@@ -303,23 +304,6 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       const turns = Math.PI * 5
       for (let a = 0; a <= turns; a += 0.15) ink.lineTo(Math.cos(a) * r * (a / turns), Math.sin(a) * r * (a / turns) * side)
       ink.stroke()
-    } else {
-      const flame = (k: number, phase: number) => {
-        const sway = r * k * 0.24 * Math.sin(t * 9 + side + phase)
-        const tip = -r * k * (1.12 + 0.2 * Math.sin(t * 11 + side + phase) + 0.08 * Math.sin(t * 23 + phase))
-        const wide = r * k * (0.95 + 0.06 * Math.sin(t * 7 + phase))
-        ink.beginPath()
-        ink.moveTo(0, r * 0.8 * k)
-        ink.bezierCurveTo(-wide, r * 0.7 * k, -wide * 0.85, -r * 0.2 * k, sway, tip)
-        ink.bezierCurveTo(wide * 0.85, -r * 0.2 * k, wide, r * 0.7 * k, 0, r * 0.8 * k)
-        ink.fill()
-      }
-      flame(1, 0)
-      if (!light) {
-        ink.fillStyle = FLAME_CORE
-        ink.translate(0, r * 0.24)
-        flame(0.52, 1.7)
-      }
     }
     ink.restore()
   }
@@ -349,6 +333,23 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.closePath()
       ink.fill()
     }
+    ink.stroke()
+    ink.restore()
+  }
+  // The right brow arches up and the left stays level: the face of someone weighing a question.
+  function drawBrows(color: string, drop: number) {
+    const lift = 26 * shown.brow
+    const at = (x: number, y: number): [number, number] => [x + gaze.x, y + drop + gaze.y]
+    ink.save()
+    ink.globalAlpha = Math.min(1, shown.brow)
+    ink.strokeStyle = color
+    ink.lineWidth = 11
+    ink.lineCap = 'round'
+    ink.beginPath()
+    ink.moveTo(...at(LEFT_EYE[0] - 40, LEFT_EYE[1] - 92))
+    ink.lineTo(...at(LEFT_EYE[0] + 36, LEFT_EYE[1] - 86))
+    ink.moveTo(...at(RIGHT_EYE[0] - 40, RIGHT_EYE[1] - 84 - lift))
+    ink.quadraticCurveTo(...at(RIGHT_EYE[0], RIGHT_EYE[1] - 118 - lift), ...at(RIGHT_EYE[0] + 42, RIGHT_EYE[1] - 92 - lift))
     ink.stroke()
     ink.restore()
   }
@@ -390,6 +391,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       drawShaped(RIGHT_EYE, 1, light, drop, still ? 0 : t)
       drawMouth(color, drop, pucker, breath)
       if (shown.tear > 0.05) drawTear(color, drop)
+      if (shown.brow > 0.02) drawBrows(color, drop)
     }
     faceTexture.needsUpdate = true
   }
@@ -410,6 +412,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
 
   // Where the mouse is, relative to the pupil, in -1..1. The eyes follow it; the body only leans a little.
   const pointer = { x: 0, y: 0, active: false }
+  let aim: { x: number; y: number } | null = null
   const lean = { x: 0, y: 0 }
   let spin = 0
   let tilt = 0
@@ -466,12 +469,19 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     }
   }
   // The whole page is watched, so the pupil follows the mouse anywhere on screen, not only over its canvas.
+  // A point on the page in -1..1 around the pupil's head, flattened toward the edges. `reach` sharpens the vertical:
+  // a screen that points the gaze at things beside the pupil needs the top and the bottom one to read apart.
+  const toward = (x: number, y: number, reach = 1) => {
+    const box = element.getBoundingClientRect()
+    if (!box.width || !box.height) return null
+    return { x: Math.tanh(((x - box.left) / box.width - 0.5) * 2), y: Math.tanh(((y - box.top) / box.height - 0.4) * 2 * reach) }
+  }
   const onLook = (e: PointerEvent) => {
     if (drag || e.pointerType === 'touch') return
-    const box = element.getBoundingClientRect()
-    if (!box.width || !box.height) return
-    pointer.x = Math.tanh(((e.clientX - box.left) / box.width - 0.5) * 2)
-    pointer.y = Math.tanh(((e.clientY - box.top) / box.height - 0.4) * 2)
+    const at = toward(e.clientX, e.clientY)
+    if (!at) return
+    pointer.x = at.x
+    pointer.y = at.y
     pointer.active = true
   }
   const onLeave = () => {
@@ -521,9 +531,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let frame = 0
   let restTimer: ReturnType<typeof setTimeout> | undefined
   function draw(t: number) {
-    const watching = pointer.active && !drag
-    lean.x += ((watching ? pointer.x : 0) - lean.x) * 0.1
-    lean.y += ((watching ? pointer.y : 0) - lean.y) * 0.1
+    const target = aim ?? (pointer.active && !drag ? pointer : null)
+    lean.x += ((target?.x ?? 0) - lean.x) * 0.1
+    lean.y += ((target?.y ?? 0) - lean.y) * 0.1
     gaze.x = lean.x * 50
     gaze.y = lean.y * 36
     hop *= 0.9
@@ -612,6 +622,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       resize()
       draw(0)
       return element.toDataURL('image/png')
+    },
+    look(point) {
+      aim = point && toward(point.x, point.y, 2.5)
     },
     dispose() {
       cancelAnimationFrame(frame)

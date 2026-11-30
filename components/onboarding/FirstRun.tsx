@@ -180,7 +180,7 @@ export function FirstRun({ start, leave }: { start: (pupil: PupilRecord) => void
         {step === 1 && (
           <div className={styles.copy}>
             <h1 id="run-title">Este É um Pupilo</h1>
-            <p className="muted">Ele começa sem saber nada e só aprende o que você ensinar.</p>
+            <p className="muted">Ele é um livro em branco e não sabe nada. Você ensina um assunto a ele e, nesse processo, testa e reforça o que sabe.</p>
           </div>
         )}
 
@@ -363,13 +363,14 @@ export function FirstRun({ start, leave }: { start: (pupil: PupilRecord) => void
             <Link href="/about" className="quiet" {...hover('hover.about')}>
               Como Funciona
             </Link>
-            <p className="muted small">O pupilo é uma inteligência artificial. Você não precisa criar conta, e tudo fica guardado neste navegador.</p>
             <nav className={`small ${styles.links}`}>
-              <Link href="/me">Importar Pupilo</Link>
-              <Link href="/preferences" {...hover('hover.preferences')}>
+              <Link href="/me" className="tint">
+                Importar Pupilo
+              </Link>
+              <Link href="/preferences" className="tint" {...hover('hover.preferences')}>
                 Preferências
               </Link>
-              <Link href="/privacy" {...hover('hover.privacy')}>
+              <Link href="/privacy" className="tint" {...hover('hover.privacy')}>
                 Privacidade
               </Link>
             </nav>

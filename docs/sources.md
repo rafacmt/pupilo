@@ -161,7 +161,7 @@ Read for the preferences and the notice in the first run. This is not legal advi
 <https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2026/Decreto/D12880.htm> · read in full
 
 - Art. 11, I requires conversational agents to be transparent about their synthetic and automated character. Art. 9 lists, among the incentives to compulsive use, hidden natural stopping points, rewards for time of use and excessive notifications.
-- Supports: the line "O pupilo é uma inteligência artificial." on the welcome screen, and asking no daily goal.
+- Supports: the line "O pupilo é uma inteligência artificial." on "Preferências" and "Privacidade", and asking no daily goal.
 
 ## Interaction references
 

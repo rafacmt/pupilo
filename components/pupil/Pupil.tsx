@@ -11,6 +11,8 @@ import { flatStill } from './stills'
 export type PupilHandle = {
   /** Shows events one after another, each after the previous one's hold. */
   play(events: PupilEvent[]): void
+  /** Looks at a point on the page, in client coordinates; `null` goes back to following the mouse. */
+  look(point: { x: number; y: number } | null): void
 }
 
 const glyph = (text: string, size = 22) => (
@@ -45,8 +47,15 @@ const ICONS: Record<Thought, { color: string; icon: React.ReactNode }> = {
     color: 'var(--section-facts)',
     icon: <path d="M4 7h7v2.6H4zM6.2 4.7h2.6v7.2H6.2zM13 7h7v2.6h-7zM8 14h8v2.6H8zM8 18.2h8v2.6H8z" />,
   },
-  question: { color: 'var(--section-doubts)', icon: glyph('?') },
-  doubt: { color: 'var(--section-doubts)', icon: <g transform="rotate(-18 12 12)">{glyph('?', 20)}</g> },
+  question: { color: 'var(--section-doubts)', icon: <g className={styles.float}>{glyph('?')}</g> },
+  doubt: {
+    color: 'var(--section-doubts)',
+    icon: (
+      <g transform="rotate(-18 12 12)">
+        <g className={styles.float}>{glyph('?', 20)}</g>
+      </g>
+    ),
+  },
   scribble: {
     color: 'var(--danger)',
     icon: (
@@ -157,6 +166,9 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
         )
         at += REACTIONS[event].hold ?? 0
       }
+    },
+    look(point) {
+      scene.current?.look(point)
     },
   }))
 
