@@ -147,7 +147,7 @@ export type PupilRecord = {
   untaught?: number
   sourceRead?: 'opened' | 'taught'
   printed?: number
-  /** "Aula de cabeça" as the user set it: while they write, the notebook and the source search stay closed. */
+  /** "Sem consulta" as the user set it: while they write, the notebook and the source search stay closed. */
   headOnly?: boolean
   /** The pupil this one re-teaches from a blank notebook, with the same round-1 exam. */
   from?: string
@@ -178,7 +178,7 @@ export const newPupil = (id: string, name: string, topic: string, color: PupilCo
   doubts: [],
 })
 
-/** Whether "Aula de cabeça" is on: as the user set it, else on once the pupil has taken an exam and off before. */
+/** Whether "Sem consulta" is on: as the user set it, else on once the pupil has taken an exam and off before. */
 export const headOnlyOf = (pupil: PupilRecord) => pupil.headOnly ?? Boolean(pupil.attempts?.length || pupil.scores?.length)
 
 /**

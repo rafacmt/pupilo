@@ -62,7 +62,7 @@ export function SourceSearch({
           </button>
         </form>
         <div className={styles.results} aria-live="polite">
-          {found === 'searching' && <StepTrail steps={[{ label: 'Buscando fontes nos sites da lista', state: 'active' }]} />}
+          {found === 'searching' && <StepTrail steps={[{ label: 'Buscando fontes', state: 'active' }]} />}
           {Array.isArray(found) && (
             <StepTrail
               steps={[

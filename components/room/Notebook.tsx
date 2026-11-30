@@ -31,7 +31,7 @@ function Context({ text, rewrite }: { text: string; rewrite: (text: string) => P
   if (draft === null)
     return (
       <div className={styles.context}>
-        <h4>Contexto</h4>
+        <h4>Primeira mensagem</h4>
         <p>{text}</p>
         <button type="button" className="quiet" onClick={() => setDraft(text)}>
           Reescrever

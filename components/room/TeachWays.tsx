@@ -38,7 +38,7 @@ export function TeachWays({ topic, canListen, onPick, onSpeak }: { topic: string
               <Icon name="speak" />
               <span>
                 <b>Ensine falando</b>
-                <span className="muted small">O microfone escreve no campo.</span>
+                <span className="muted small">O que você falar aparece no campo.</span>
               </span>
             </button>
           </li>

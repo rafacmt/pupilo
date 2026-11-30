@@ -64,10 +64,10 @@ export function missionOf(pupil: PupilRecord): Mission {
 /** The line for a mission, with the pupil's name. */
 export const MISSIONS: Record<Mission, (name: string) => string> = {
   'first-fact': (name) => `Ensine o primeiro fato a ${name}.`,
-  'five-facts': (name) => `Chegue a 5 fatos no caderno de ${name}.`,
-  'answer-why': (name) => `Responda a um “por quê” de ${name}.`,
-  'first-exam': (name) => `Leve ${name} para a primeira prova.`,
+  'five-facts': (name) => `Ensine até ${name} ter 5 fatos.`,
+  'answer-why': (name) => `Responda à pergunta de ${name}.`,
+  'first-exam': (name) => `Faça a primeira prova de ${name}.`,
   'solve-doubt': () => 'Explique uma dúvida que voltou da prova.',
   'new-round': (name) => `Comece uma rodada nova com ${name}.`,
-  none: () => 'Nada pendente. Ensine o que quiser.',
+  none: (name) => `Continue ensinando ${name}.`,
 }

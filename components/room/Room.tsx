@@ -234,8 +234,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
   const doubtActions = open
     ? [
-        { label: 'Explicar com minhas palavras', onSelect: () => input.current?.focus() },
-        ...(search ? [{ label: 'Procurar uma fonte', onSelect: () => findSource(open.question) }] : []),
+        { label: 'Explicar', onSelect: () => input.current?.focus() },
+        ...(search ? [{ label: 'Buscar fontes', onSelect: () => findSource(open.question) }] : []),
         { label: 'Pular', onSelect: () => next() },
       ]
     : []
@@ -591,7 +591,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               aria-expanded={Boolean(reading) && !closedBook}
               aria-label={`Caderno, ${counts.facts + counts.guesses} ${counts.facts + counts.guesses === 1 ? 'anotação' : 'anotações'}`}
               disabled={closedBook}
-              title={closedBook ? 'Aula de cabeça: o caderno abre de novo depois que você enviar.' : 'Caderno'}
+              title={closedBook ? 'Sem consulta: abre depois que você enviar.' : 'Caderno'}
             >
               <Icon name="notebook" />
               <b>{counts.facts + counts.guesses}</b>
@@ -732,9 +732,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         )}
         {failed && (
           <div className={styles.failed} role="alert">
-            <p>
-              {pupil.name} se distraiu e não ouviu. {failed === 'turn' ? 'Sua mensagem voltou para o campo.' : 'Manda de novo?'}
-            </p>
+            <p>Não deu para enviar. {failed === 'turn' ? 'Sua mensagem voltou para o campo.' : 'Tente de novo.'}</p>
             {failed === 'turn' && (
               <button type="submit" form="composer" className="primary" disabled={busy || !draft.trim()}>
                 Mandar de novo
@@ -781,7 +779,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 findSource(pupil.topic)
               }}
             >
-              Procurar
+              Buscar
             </button>
           </div>
         </section>
@@ -991,9 +989,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           )}
         </form>
         <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined} aria-live="polite">
-          {voice.stopped ?? (closedBook ? 'O caderno e as fontes ficam fechados enquanto você escreve.' : 'Ele só aprende o que você explicar.')}{' '}
+          {voice.stopped ?? (closedBook ? 'O caderno e as fontes abrem depois que você enviar.' : 'Ele só aprende o que você explicar.')}{' '}
           <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
-            Aula de cabeça
+            Sem consulta
           </button>
         </p>
       </div>
