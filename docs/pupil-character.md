@@ -76,7 +76,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `confused` | two things do not fit | one eye half closed, mouth slightly down |
 | `unsure` | "I don't know that yet" | eyes open, looking aside, small flat mouth |
 | `thinking` | working something out | both eyes open, looking up and aside, small mouth off-centre |
-| `pondering` | weighing the exam ahead | the right brow arched up and the left one level, the left eye a little narrowed and the right a little wider, small flat mouth off-centre |
+| `pondering` | weighing the exam ahead | the right brow arched up and the left one level, both eyes wide open and the right a little larger, small flat mouth off-centre |
 | `proud` | did well | half-moon eyes, open smile |
 | `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
 | `angry` | four pokes within two seconds | lids lowered and tilted inward, frown, a hop |
