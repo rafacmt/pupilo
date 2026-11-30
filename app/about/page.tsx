@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { HowItWorks } from '../../components/onboarding/HowItWorks'
 import { PageShell } from '../../components/onboarding/PageShell'
 
@@ -9,11 +8,6 @@ export default function About() {
     <PageShell title="Como Funciona">
       <p>Você aprende um assunto ensinando um pupilo que só sabe o que você explicou.</p>
       <HowItWorks />
-      <div>
-        <Link className="primary" href="/">
-          Ver Prateleira
-        </Link>
-      </div>
     </PageShell>
   )
 }
