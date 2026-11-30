@@ -16,6 +16,10 @@
   gap: var(--space-4);
 }
 
+.index {
+  display: none;
+}
+
 /* `.split .pane > a` outranks the page's own rule for quiet links, which would show these on a wide screen. */
 .split .pane > a.back,
 .chevron {
@@ -28,18 +32,13 @@
     display: block;
   }
 
-  .nav {
-    position: static;
-  }
-
-  .split[data-index] .pane,
-  .split:not([data-index]) .nav {
+  .nav,
+  .split[data-index] .pane {
     display: none;
   }
 
-  /* On the list page no sub-page is open, so no row is marked. */
-  .split[data-index] .nav :global([aria-current]) {
-    background: none;
+  .split[data-index] .index {
+    display: block;
   }
 
   .chevron {
