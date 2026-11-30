@@ -5,7 +5,7 @@ export const metadata = { title: 'Preferências · Pupilo' }
 export default function PreferencesPage() {
   return (
     <>
-      <p className="muted">Movimento, tamanho do texto e áreas de estudo. Valem só neste navegador.</p>
+      <p className="muted">O pupilo é uma inteligência artificial. Movimento, tamanho do texto, áreas de estudo e modo desenho valem só neste navegador.</p>
       <Preferences />
     </>
   )

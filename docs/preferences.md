@@ -10,7 +10,7 @@ This page is not legal advice. Where it quotes a law it says only what the text 
 
 | Step | What it is | What the answer changes | What it never changes |
 | --- | --- | --- | --- |
-| Welcome | The line "O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador." | Nothing; it informs. Decreto 12.880/2026, art. 11, I, requires conversational agents to be transparent about their synthetic and automated character. | |
+| Welcome | The line "O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador." The same first sentence opens "Preferências" and "Privacidade", where a returning user reads it again. | Nothing; it informs. Decreto 12.880/2026, art. 11, I, requires conversational agents to be transparent about their synthetic and automated character. | |
 | Study areas, as filter chips on the topic step | The four study areas, any number or none. | The topics suggested on that step. Kept as a preference in the browser and editable on the preferences page. | Every prompt and route, and what the pupil knows: the areas add no example or context. |
 | Name and colour of the pupil | The pupil's name, not the user's, and one of six colours. | How the pupil is called and drawn. These are personal choices, with no claim about learning. | What the pupil knows. |
 | Topic (required) | One of the suggested topics or the user's own. | The pupil's topic, the exam it can be given, and the first screen of the lesson. | The topic alone adds nothing to the notebook. |

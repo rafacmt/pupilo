@@ -8,6 +8,7 @@ export default function Privacy() {
   return (
     <div className={styles.prose}>
       <section>
+        <p>O pupilo é uma inteligência artificial. Ele usa um modelo de linguagem para anotar o que você ensina e para responder com base só nisso.</p>
         <p>O Pupilo não tem conta. Você não informa nome, e-mail nem senha.</p>
       </section>
       <section>
