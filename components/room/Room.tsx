@@ -37,7 +37,7 @@ import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { PupilAvatar } from '../pupil/Still'
 import { Pill } from '../shell/Pill'
-import { Drawing } from './Drawing'
+import { Drawing, DrawingImage } from './Drawing'
 import { examLog, type LogItem } from './examLog'
 import { Notebook } from './Notebook'
 import { PupilMenu } from './PupilMenu'
@@ -871,8 +871,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           ) : (
             <div key={i} id={`message-${i}`} className={styles[m.from]}>
               {m.from === 'pupil' && !(previous?.kind === 'message' && previous.message.from === 'pupil') && face}
-              {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
-              {m.drawing && <img className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? t.yourDrawing : t.partOfDrawing} />}
+              {m.drawing && <DrawingImage className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? t.yourDrawing : t.partOfDrawing} />}
               <p>{m.text}</p>
             </div>
           )
@@ -1055,8 +1054,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         >
           {drawing && (
             <div className={styles.attached}>
-              {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
-              <img src={drawing} alt={t.attached} />
+              <DrawingImage src={drawing} alt={t.attached} />
               <button type="button" aria-label={t.removeDrawing} onClick={() => setDrawing(null)}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M6 6l12 12M18 6L6 18" />

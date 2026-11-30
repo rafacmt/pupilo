@@ -298,49 +298,63 @@
   outline: none;
 }
 
+/* A drawing shows cut to its strokes on its own paper, whole: a small one grows to this height, a wide one keeps paper beside it. */
 .drawing {
   display: block;
-  width: 100%;
-  max-width: 320px;
+  height: 160px;
+  min-width: 96px;
+  max-width: min(100%, 320px);
   margin-bottom: var(--space-2);
+  object-fit: contain;
   border-radius: var(--radius-sm);
   box-shadow: 0 0 0 1px var(--border);
 }
 
+/* An attached drawing sits on its own row above the field, and the composer turns from a pill into a card around both. */
+.composer:has(> .attached) {
+  flex-wrap: wrap;
+  border-radius: var(--radius-lg);
+}
+
 .attached {
-  position: relative;
-  flex: none;
+  display: grid;
+  flex: 0 0 calc(100% + var(--space-5) - var(--space-2));
+  grid-template-columns: max-content;
   margin-left: calc(var(--space-2) - var(--space-5));
 }
 
 .attached img {
+  grid-area: 1 / 1;
   display: block;
-  width: var(--control);
-  height: var(--control);
-  object-fit: cover;
-  border-radius: var(--radius-sm);
+  height: 64px;
+  min-width: 64px;
+  max-width: 160px;
+  object-fit: contain;
+  border-radius: calc(var(--radius-lg) - var(--space-2));
   box-shadow: 0 0 0 1px var(--border);
 }
 
 .attached button {
-  position: absolute;
-  top: calc(-1 * var(--space-2));
-  right: calc(-1 * var(--space-2));
+  grid-area: 1 / 1;
+  position: relative;
+  justify-self: end;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
+  margin: var(--space-1);
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--ink);
-  color: var(--surface);
+  background: light-dark(var(--ink), var(--surface));
+  color: light-dark(var(--surface), var(--ink));
+  box-shadow: 0 0 0 2px var(--surface);
 }
 
 .attached button::before {
   content: "";
   position: absolute;
-  inset: -12px;
+  inset: -11px;
 }
 
 .attached svg {

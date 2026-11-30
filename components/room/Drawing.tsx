@@ -1,7 +1,7 @@
 'use client'
 
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
-import { DRAWING_MAX, DRAWING_WIDTH, type Point, paint, type Stroke } from '../../lib/drawing'
+import { DRAWING_MAX, DRAWING_WIDTH, type Point, paint, type Stroke, trim } from '../../lib/drawing'
 import { useText } from '../../lib/i18n'
 import { COLORS } from '../../lib/pupils'
 import { useDialog } from '../dialog/useDialog'
@@ -324,4 +324,26 @@ export function Drawing({
       </div>
     </dialog>
   )
+}
+
+const trimmed = new Map<string, string>()
+
+/** A drawing kept with a message, shown cut to its strokes on its own paper. */
+export function DrawingImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  const [shown, setShown] = useState(() => trimmed.get(src))
+  useEffect(() => {
+    if (trimmed.has(src)) return setShown(trimmed.get(src))
+    let live = true
+    trim(src)
+      .catch(() => src)
+      .then((cut) => {
+        trimmed.set(src, cut)
+        if (live) setShown(cut)
+      })
+    return () => {
+      live = false
+    }
+  }, [src])
+  // biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise
+  return <img className={className} src={shown ?? src} alt={alt} style={{ background: PAPER, visibility: shown ? undefined : 'hidden' }} />
 }
