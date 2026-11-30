@@ -16,6 +16,7 @@ export const NEUTRAL = {
   mouthOpen: 0,
   mouthWidth: 24,
   mouthX: 0,
+  tear: 0,
 }
 export type Face = typeof NEUTRAL
 
@@ -33,30 +34,61 @@ export const EXPRESSIONS = {
   proud: { cheek: 0.5, glint: 0, smile: 1, mouthOpen: 1, mouthWidth: 34 },
   annoyed: { lid: 0.2, lidTilt: 0.1, smile: -0.35, mouthWidth: 16, mouthX: 6 },
   angry: { lid: 0.32, lidTilt: 0.34, glint: 0.5, smile: -0.9, mouthWidth: 22 },
+  reasoning: { lid: 0.22, glintX: 12, glintY: -4, smile: 0, mouthWidth: 14, mouthX: 10 },
+  calculating: { height: 56, lid: 0.08, glintX: -12, glintY: -10, smile: 0.1, mouthWidth: 9, mouthX: -10 },
+  upset: { lid: 0.32, smile: -0.3, mouthWidth: 20, mouthX: 6 },
+  frustrated: { height: 50, lid: 0.36, glintY: 4, smile: -0.12, mouthWidth: 27 },
+  sad: { height: 56, lid: 0.14, lidTilt: -0.3, glintY: 6, smile: -0.6, mouthWidth: 16 },
+  verySad: { height: 54, lid: 0.2, lidTilt: -0.36, glintY: 8, smile: -1, mouthWidth: 18, tear: 1 },
+  tired: { lid: 0.46, glintY: 6, smile: -0.1, mouthWidth: 14 },
+  sleepy: { lid: 0.74, glint: 0, smile: 0, mouthOpen: 0.5, mouthWidth: 9 },
+  whistling: { glintX: 14, glintY: -10, smile: 0, mouthOpen: 1, mouthWidth: 7, mouthX: 18 },
 } satisfies Record<string, Partial<Face>>
 export type Expression = keyof typeof EXPRESSIONS
 
+/** The icon a thought bubble beside the pupil's head shows. */
+export type Thought = 'dots' | 'link' | 'sum' | 'question' | 'doubt' | 'scribble' | 'zz' | 'note' | 'gear' | 'lock'
+
 /** What the pupil does when the app reports an event. `hold` is how long the expression stays before it rests. */
 /** `entrance` plays the arrival: the notebook rises, turns to the front and settles, then hops when the hold ends. */
-export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boolean; hold?: number; entrance?: boolean }> = {
+/** `thought` shows a bubble until the next event. `ongoing` events neither end a request nor reset the failures in a row. */
+type Reaction = { expression: Expression; hop?: boolean; hold?: number; entrance?: boolean; thought?: Thought; ongoing?: boolean }
+export const REACTIONS: Record<PupilEvent, Reaction> = {
   'pupil.arrived': { expression: 'curious', entrance: true, hold: 1800 },
-  'turn.waiting': { expression: 'thinking' },
+  'turn.waiting': { expression: 'thinking', thought: 'dots', ongoing: true },
+  'turn.reasoning': { expression: 'reasoning', thought: 'link', ongoing: true },
+  'turn.calculating': { expression: 'calculating', thought: 'sum', ongoing: true },
   'fact.added': { expression: 'understood', hop: true, hold: 1600 },
   'fact.removed': { expression: 'attentive', hop: true, hold: 800 },
   'fact.conflict': { expression: 'confused', hold: 4000 },
   'message.unclear': { expression: 'confused', hold: 2600 },
-  'question.asked': { expression: 'curious', hold: 4000 },
+  'question.asked': { expression: 'curious', hold: 4000, thought: 'question' },
   'question.answered': { expression: 'understood', hold: 1600 },
-  'question.unknown': { expression: 'unsure', hold: 3000 },
+  'question.unknown': { expression: 'unsure', hold: 3000, thought: 'doubt' },
   'guess.proposed': { expression: 'curious', hop: true, hold: 5000 },
   'guess.confirmed': { expression: 'proud', hop: true, hold: 2000 },
   'guess.rejected': { expression: 'unsure', hold: 1800 },
   'exam.started': { expression: 'focused' },
   'exam.answer.right': { expression: 'proud', hop: true },
-  'exam.answer.wrong': { expression: 'unsure' },
+  'exam.answer.wrong': { expression: 'sad' },
   'exam.passed': { expression: 'proud', hop: true, hold: 4000 },
-  'exam.failed': { expression: 'unsure', hold: 4000 },
-  rest: { expression: 'attentive' },
+  'exam.failed': { expression: 'verySad', hold: 4000 },
+  'request.failed': { expression: 'upset' },
+  'request.failed.again': { expression: 'frustrated', thought: 'scribble' },
+  'pupil.idle': { expression: 'whistling', thought: 'note', ongoing: true },
+  'pupil.sleepy': { expression: 'sleepy', thought: 'zz', ongoing: true },
+  'pupil.tired': { expression: 'tired', hold: 4000 },
+  'hover.start': { expression: 'understood', ongoing: true },
+  'hover.about': { expression: 'thinking', thought: 'question', ongoing: true },
+  'hover.preferences': { expression: 'thinking', thought: 'gear', ongoing: true },
+  'hover.privacy': { expression: 'thinking', thought: 'lock', ongoing: true },
+  rest: { expression: 'attentive', ongoing: true },
+}
+
+/** The event to show for a reported one, and the failures in a row after it: a second failure in a row shows frustration. */
+export function afterFailures(event: PupilEvent, failures: number): [PupilEvent, number] {
+  if (event === 'request.failed') return [failures ? 'request.failed.again' : event, failures + 1]
+  return [event, REACTIONS[event].ongoing ? failures : 0]
 }
 
 export const POKE_WINDOW = 2000

@@ -241,6 +241,18 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     }
     ink.stroke()
   }
+  function drawTear(color: string, drop: number) {
+    const r = 9 * shown.tear
+    const x = LEFT_EYE[0] + 30
+    const y = LEFT_EYE[1] + 74 + drop
+    ink.fillStyle = color
+    ink.beginPath()
+    ink.moveTo(x, y - r * 2.2)
+    ink.quadraticCurveTo(x + r * 1.1, y - r * 0.6, x + r, y)
+    ink.arc(x, y, r, 0, Math.PI)
+    ink.quadraticCurveTo(x - r * 1.1, y - r * 0.6, x, y - r * 2.2)
+    ink.fill()
+  }
   function drawFace() {
     easeFace(shown, expression, still ? 1 : 0.22)
     ink.clearRect(0, 0, 512, 512)
@@ -252,6 +264,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       drawEye(LEFT_EYE, -1, color, drop)
       drawEye(RIGHT_EYE, 1, color, drop)
       drawMouth(color, drop)
+      if (shown.tear > 0.05) drawTear(color, drop)
     }
     faceTexture.needsUpdate = true
   }
