@@ -40,7 +40,7 @@ function Setting<T extends string>({
   )
 }
 
-/** The appearance: theme, text size and motion. */
+/** The appearance: theme, the pupil's style, text size and motion. */
 export function Appearance() {
   const [preferences, set] = usePreferences()
   const choose =
@@ -62,6 +62,17 @@ export function Appearance() {
           ]}
           value={preferences.theme}
           choose={choose('theme')}
+        />
+        <Setting
+          name="pupilStyle"
+          title="Estilo do pupilo"
+          line="Muda o desenho de todos os pupilos neste navegador. O caderno, as provas e as conquistas continuam os mesmos."
+          choices={[
+            { value: '3d', label: '3D' },
+            { value: 'drawn', label: 'Desenhado' },
+          ]}
+          value={preferences.pupilStyle}
+          choose={choose('pupilStyle')}
         />
         <Setting
           name="text"

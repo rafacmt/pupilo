@@ -127,7 +127,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
       voice.speak(notedLine(notebook.length))
     } catch {
       setFailed(true)
-      pupil.current?.play(['rest'])
+      pupil.current?.play(['request.failed', 'rest'])
     } finally {
       setNoting(false)
     }
@@ -145,7 +145,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     if (step === 'name' && !pupilName) return
     if (step === 'topic' && (!subject || refused)) return
     if (step === 'fact') return void teach()
-    if (step === 'name') pupil.current?.play(['question.asked'])
+    if (step === 'name') pupil.current?.play(['pupil.named', 'question.asked'])
     if (step !== 'next') return go(STEPS[at + 1])
     if (!taught) return
     const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }

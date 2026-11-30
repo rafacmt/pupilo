@@ -9,7 +9,9 @@ it('gives the defaults for nothing stored, broken JSON or unknown values', () =>
 
 it('keeps the stored choices', () => {
   expect(
-    parsePreferences('{"theme":"dark","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"coverFlow":true}'),
+    parsePreferences(
+      '{"theme":"dark","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"coverFlow":true,"pupilStyle":"drawn"}',
+    ),
   ).toEqual({
     theme: 'dark',
     motion: 'reduce',
@@ -19,6 +21,7 @@ it('keeps the stored choices', () => {
     settingsOffered: true,
     drawing: true,
     coverFlow: true,
+    pupilStyle: 'drawn',
   })
 })
 
@@ -40,4 +43,10 @@ it('reads the old larger size as 120%, and an index outside the list as 100%', (
 it('opens the shelf as the cover flow unless the user turned it off', () => {
   expect(parsePreferences(null).coverFlow).toBe(true)
   expect(parsePreferences('{"coverFlow":false}').coverFlow).toBe(false)
+})
+
+it('shows the 3D pupil unless the user chose the drawn one', () => {
+  expect(parsePreferences(null).pupilStyle).toBe('3d')
+  expect(parsePreferences('{"pupilStyle":"drawn"}').pupilStyle).toBe('drawn')
+  expect(parsePreferences('{"pupilStyle":"flat"}').pupilStyle).toBe('3d')
 })

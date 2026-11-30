@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import { newlyEarned, type Progress, progressOf, sealsOf, titleOf } from '../../lib/achievements'
 import { post, stream } from '../../lib/api'
 import { type AchievementId, award, wornBy } from '../../lib/badges'
-import type { PupilEvent } from '../../lib/core/events'
+import { type PupilEvent, stepEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
 import { DONT_KNOW, type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
 import type { Box } from '../../lib/core/look'
@@ -43,6 +43,7 @@ import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
 import { TeachWays } from './TeachWays'
 import { askOne, examAnswer, isReview, QUESTIONS, useExam } from './useExam'
+import { useIdle } from './useIdle'
 import { useVoice } from './useVoice'
 
 type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[]; look: Box | null }
@@ -74,6 +75,9 @@ const verdictOf = (q: ExamQuestion): Verdict => (q.ungraded ? 'none' : q.right ?
 const SECTIONS: Record<string, string> = { fatos: 'facts', palpites: 'facts', fontes: 'facts', provas: 'exams', diploma: 'exams', mapa: 'map' }
 
 /** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
+/** Every this many lesson turns the pupil shows it is tired, as Vini set it. */
+const TIRED_EVERY = 30
+
 const INTRO = [1300, 1900, 2500, 3100]
 
 const greeting = (p: PupilRecord) => [
@@ -116,6 +120,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setSpokenDraft(true)
   })
   const character = useRef<PupilHandle>(null)
+  const lessonTurns = useRef(0)
   const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -268,6 +273,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }, [badges, settled])
 
   useEffect(() => character.current?.talk(voice.speaking), [voice.speaking])
+  useIdle(character, !pupil || busy || exam.running || Boolean(failed))
 
   const unsent = pupil?.unsent
   // biome-ignore lint/correctness/useExhaustiveDependencies: the text goes back in the field once, when the pupil loads
@@ -340,7 +346,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           setFresh(step.added)
           character.current?.play(['fact.added', 'turn.waiting'])
         }
-        if (step.kind === 'calculated') character.current?.play(['turn.calculating', 'turn.waiting'])
+        const event = stepEvent(step)
+        if (event) character.current?.play([event])
       })
       const asking = drawing && reply.look ? await crop(drawing, reply.look).catch(() => null) : null
       const taughtFact = reply.added.some((n) => !reply.notebook.find((f) => f.n === n)?.from)
@@ -366,7 +373,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       voice.speak(asking ? `${spoken(reply.lines)} ${WHAT_IS_THIS}` : spoken(reply.lines))
       setFresh(reply.added)
       if (open && reply.added.length) setExplained(reply.added[0])
-      character.current?.play(reply.events.filter((e) => !(shownNote && e === 'fact.added')))
+      lessonTurns.current++
+      const events = reply.events.filter((e) => !(shownNote && e === 'fact.added'))
+      character.current?.play(lessonTurns.current % TIRED_EVERY ? events : [...events, 'pupil.tired'])
       const visiting = taughtFact && !open && introduced ? visitQuestion(replied, replied.taughtTurns ?? 0) : null
       if (visiting !== null) await visit(replied, visiting)
     } catch {
@@ -377,7 +386,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       setDrawing(drawing)
       setSketch(sketch)
       setFailed('turn')
-      character.current?.play(['rest'])
+      character.current?.play(['request.failed', 'rest'])
     } finally {
       setBusy(false)
     }
@@ -445,6 +454,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       else setExplained(undefined)
     } catch {
       setFailed('retry')
+      character.current?.play(['request.failed', 'rest'])
     } finally {
       setBusy(false)
     }

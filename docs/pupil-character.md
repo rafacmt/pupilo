@@ -124,6 +124,8 @@ The items the user's badges release are drawn as flat illustration over the face
 
 ## Events
 
+The pupil has two styles, chosen in "Ajustes › Aparência": Vini's 3D notebook (`components/pupil/3d/`, three.js, the default) and the drawn notebook (`components/pupil/Drawn.tsx`). `components/pupil/Pupil.tsx` picks one; both take the same events, with the same names for their expressions. A face only one style draws falls back to the nearest the other has.
+
 The app does not choose expressions. It reports what happened, and the table inside `pupil-notebook.js` decides the reaction. Changing how the pupil feels about an event is a one-line change in that table.
 
 | Event | Emitted when | Expression | Hop | Holds |
@@ -140,12 +142,19 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `guess.proposed` | the pupil offers a conclusion and asks if it is right | curious | yes | 5 s |
 | `guess.confirmed` | the user said yes; the guess is stored | proud | yes | 2 s |
 | `guess.rejected` | the user said no; the guess is dropped | unsure | | 1.8 s |
-| `turn.calculating` | the pupil did a sum on taught numbers, while the turn is still in flight | thinking | | 1.6 s |
+| `turn.reasoning` | the pupil joined taught facts, while the turn is still in flight | reasoning | | until the next event |
+| `turn.calculating` | the pupil did a sum on taught numbers, while the turn is still in flight | calculating, holding a calculator | | until the next event |
 | `exam.started` | the exam begins | pondering | | 5 s |
 | `exam.answer.right` | an answer was graded right | proud | yes | until the next event |
-| `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | unsure | | until the next event |
-| `exam.passed` | the exam ended at or above the pass mark | proud | yes | 4 s |
-| `exam.failed` | the exam ended below the pass mark | unsure | | 4 s |
+| `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | sad | | until the next event |
+| `exam.passed` | the exam ended at or above the pass mark | starry | yes | 4 s |
+| `exam.failed` | the exam ended below the pass mark | verySad, with a tear | | 4 s |
+| `request.failed` | a request failed and the screen shows an error (the first fact, a lesson turn, a doubt asked again, the exam) | upset | | 6 s, then `rest` |
+| `request.failed.again` | the 3D pupil shows it in place of `request.failed` when no request ended well since the last failure | frustrated | | 6 s, then `rest` |
+| `pupil.idle` | 45 s with no input in the lesson, three times, 45 s apart (`components/room/useIdle.ts`) | whistling | | 5 s |
+| `pupil.sleepy` | 3 minutes with no input in the lesson; any input wakes it | sleepy | | until the next event |
+| `pupil.tired` | after every 30th lesson turn | tired | | 4 s |
+| `pupil.named` | the user names the pupil on the first run | smitten | | 1.8 s |
 | `source.reading` | the pupil and the user are reading a source | activity: reading | | until `rest` |
 | `source.searching` | the pupil is looking something up | activity: searching | | until `rest` |
 | `rest` | nothing is happening | attentive, activity: idle | | |

@@ -2,6 +2,7 @@
 
 import { type RefObject, useState } from 'react'
 import { post, stream } from '../../lib/api'
+import { stepEvent } from '../../lib/core/events'
 import { DONT_KNOW } from '../../lib/core/lines'
 import { PASSED } from '../../lib/levels'
 import { type Attempt, authorOf, type ExamQuestion, localDay, type PupilRecord } from '../../lib/pupils'
@@ -83,6 +84,8 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
           current =
             step.kind === 'asked' ? { ...current, examiner: step.examiner, question: step.question } : { ...current, trail: withStep(current.trail, step) }
           setLive(current)
+          const event = stepEvent(step)
+          if (event) character.current?.play([event])
         })
         const last = graded.marked.length
           ? Math.max(...graded.marked.map((n) => graded.alternatives.findIndex((a) => a.fact === n)))
@@ -137,7 +140,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
         ...record,
         chat: [...record.chat, { from: 'system', text: 'Os especialistas se atrasaram. As respostas que já saíram continuam salvas.' }],
       })
-      character.current?.play(['rest'])
+      character.current?.play(['request.failed', 'rest'])
       return false
     } finally {
       setLive(null)

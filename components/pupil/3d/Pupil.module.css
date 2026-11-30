@@ -1,0 +1,275 @@
+/* The bubble is sized by the view's height, so it keeps its place beside the notebook's head at every size. */
+.host {
+  position: relative;
+  container-type: size;
+}
+
+.thought {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 10cqh);
+  width: 32cqh;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Each part fades and grows in after the one before it, from the small puff by the head to the cloud,
+   and leaves in the reverse order. They are transitions, so a new thought can reverse them midway. */
+.thought > * {
+  opacity: 0;
+  transform: scale(0.4);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+  transition-delay: calc((2 - var(--i)) * 70ms);
+}
+
+.thought[data-open] > * {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i) * 70ms);
+}
+
+.cloud {
+  transform-origin: 0 100%;
+}
+
+.puff {
+  fill: var(--surface);
+  fill-opacity: 0.72;
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.icon {
+  fill: currentColor;
+  font-family: var(--font);
+  font-weight: var(--weight-semibold);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.icon[data-on] {
+  opacity: 1;
+}
+
+/* The signs of a sum take turns: each pops in, holds for most of its 0.8 s and gives way to the next, five in a 4 s loop. */
+.sign {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.icon[data-on] .sign {
+  animation: sign 4s var(--ease-out) calc(var(--i) * 0.8s) infinite;
+}
+
+@keyframes sign {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  4%,
+  17% {
+    opacity: 1;
+    scale: 1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+/* The whistle's bubble sits by the mouth: the scene keeps --mouth-y at the height of the mouth and --speech-x on the
+   cover beside it, and the tip of the tail (73 of the view box's 160) stands over that point, the bubble up and to the side. */
+.speech {
+  position: absolute;
+  left: var(--speech-x, 78%);
+  top: var(--mouth-y, 62%);
+  width: 40cqh;
+  overflow: visible;
+  pointer-events: none;
+  translate: -45.625% -100%;
+  transform-origin: 45.625% 67%;
+  opacity: 0;
+  scale: 0.3;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    scale var(--duration-base) var(--ease-out);
+}
+
+.speech[data-open] {
+  opacity: 1;
+  scale: 1;
+}
+
+.bubble {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+/* One note in the middle of the bubble floats: it sways and bobs, a little past the bubble's edge at the top. */
+.note {
+  color: var(--section-exam);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.speech[data-open] .note {
+  animation: note 1.6s var(--ease) infinite alternate;
+}
+
+@keyframes note {
+  from {
+    transform: translate(-3px, 4px) rotate(-10deg);
+  }
+  50% {
+    transform: translate(3px, -4px) rotate(8deg);
+  }
+  to {
+    transform: translate(-2px, -10px) rotate(-6deg);
+  }
+}
+
+/* While it sleeps, Z's drift out of the mouth one after another, growing and fading as they rise. */
+.sleep {
+  position: absolute;
+  left: var(--mouth-x, 54%);
+  top: var(--mouth-y, 62%);
+  width: 22cqh;
+  overflow: visible;
+  pointer-events: none;
+  translate: -20% -100%;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.sleep[data-open] {
+  opacity: 1;
+}
+
+.z {
+  fill: var(--section-guesses);
+  stroke: var(--surface);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-family: var(--font);
+  font-weight: var(--weight-semibold);
+  font-size: 24px;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.sleep[data-open] .z {
+  animation: z 3s ease-in-out calc(var(--i) * 1s) infinite;
+}
+
+@keyframes z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5) rotate(-10deg);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(56px, -6px) scale(1) rotate(8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(92px, -44px) scale(1.4) rotate(-6deg);
+  }
+}
+
+/* While it does a sum, a calculator pops up in front of the notebook, low and to one side, as if held up. */
+.calculator {
+  position: absolute;
+  left: calc(50% + 6cqh);
+  top: 66%;
+  width: 17cqh;
+  overflow: visible;
+  pointer-events: none;
+  rotate: -8deg;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    scale var(--duration-base) var(--ease-bounce);
+}
+
+.calculator[data-open] {
+  opacity: 1;
+  scale: 1;
+}
+
+.screen {
+  fill: var(--section-facts);
+}
+
+.key {
+  fill: var(--border);
+}
+
+.key[data-equals] {
+  fill: var(--section-doubts);
+}
+
+/* A question mark floats like a balloon tied to the floor: it sways around its foot and bobs up a little. */
+.float {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: tethered 2.8s var(--ease) infinite alternate;
+}
+
+@keyframes tethered {
+  from {
+    rotate: -9deg;
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -1.2px;
+  }
+  to {
+    rotate: 9deg;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thought > *,
+  .icon,
+  .speech,
+  .sleep,
+  .calculator {
+    transition: none;
+  }
+
+  .float {
+    animation: none;
+  }
+
+  .sign:first-child {
+    opacity: 1;
+  }
+
+  .icon[data-on] .sign {
+    animation: none;
+  }
+
+  .speech[data-open] .note {
+    animation: none;
+  }
+
+  .sleep[data-open] .z {
+    animation: none;
+    opacity: 0.9;
+    transform: translate(calc(40px + var(--i) * 26px), calc(var(--i) * -20px)) scale(calc(0.8 + var(--i) * 0.25));
+  }
+}

@@ -23,6 +23,8 @@ export type Preferences = {
   drawing: boolean
   /** "Prateleira em cover flow", on unless the user turned it off in Dev Tools: the shelf as a row that turns toward the chosen pupil. */
   coverFlow: boolean
+  /** "Estilo do pupilo": Vini's 3D notebook or the drawn one. Every pupil on screen follows it. */
+  pupilStyle: '3d' | 'drawn'
 }
 
 export const DEFAULTS: Preferences = {
@@ -34,6 +36,7 @@ export const DEFAULTS: Preferences = {
   settingsOffered: false,
   drawing: false,
   coverFlow: true,
+  pupilStyle: '3d',
 }
 
 /** The stored preferences over the defaults. A missing, broken or unknown value gives its default. */
@@ -50,7 +53,8 @@ export function parsePreferences(raw: string | null): Preferences {
       teach: stored.teach === 'speaking' ? 'speaking' : 'writing',
       settingsOffered: stored.settingsOffered === true,
       drawing: stored.drawing === true,
-      coverFlow: stored.coverFlow !== false,
+      coverFlow: typeof stored.coverFlow === 'boolean' ? stored.coverFlow : DEFAULTS.coverFlow,
+      pupilStyle: stored.pupilStyle === '3d' || stored.pupilStyle === 'drawn' ? stored.pupilStyle : DEFAULTS.pupilStyle,
     }
   } catch {
     return DEFAULTS
