@@ -213,7 +213,6 @@
   border-radius: var(--radius-lg);
   border-bottom-right-radius: var(--radius-xs);
   background: var(--bubble-me);
-  box-shadow: 0 0 0 1px var(--bubble-me-edge);
   color: var(--on-bubble-me);
 }
 
@@ -242,7 +241,7 @@
   font-size: var(--text-speech);
 }
 
-/* The hero's lesson in the app's own bubbles: the user's tinted, the pupil's flat with a tail toward the drawing. */
+/* The hero's lesson in the app's own bubbles: the user's, left of the pupil, with its tail corner low on the left, away from the pupil; the pupil's with a tail toward the drawing. */
 .speaker {
   color: var(--muted);
   font-size: var(--text-xs);
@@ -257,9 +256,8 @@
   justify-self: end;
   max-width: 22em;
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
   background: var(--bubble-me);
-  box-shadow: 0 0 0 1px var(--bubble-me-edge);
   color: var(--on-bubble-me);
 }
 

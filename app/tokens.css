@@ -17,10 +17,9 @@
   --primary: var(--ink);
   --on-primary: light-dark(#fff, #1d1f27);
 
-  /* The user's speech bubble: black with white text in both themes, outlined in dark mode to stand off the page. */
-  --bubble-me: #000;
+  /* The user's speech bubble: black in light, a neutral raised from the surface toward ink in dark, white text in both. */
+  --bubble-me: light-dark(#000, color-mix(in oklch, #1f1f23 80%, #ececf0));
   --on-bubble-me: #fff;
-  --bubble-me-edge: light-dark(transparent, var(--border));
 
   --success: light-dark(#1f6e43, #9ed48a);
   --danger: light-dark(#a83818, #f29c7e);
@@ -139,7 +138,7 @@
   --hover: rgb(255 255 255 / 0.08);
   --primary: #fff;
   --on-primary: #1d1f27;
-  --bubble-me-edge: var(--border);
+  --bubble-me: color-mix(in oklch, #26262b 80%, #fff);
   --success: #9ed48a;
   --danger: #f29c7e;
 }

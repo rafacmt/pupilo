@@ -70,7 +70,7 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 
 ### Pupil colours
 
-Six cover colours, one token each. A scope picks one with `data-pupil="blue"`, which sets `--pupil` and `--on-pupil` and points `--primary` at them. `--pupil-tint` is derived in CSS as 16% of the pupil colour over the page. `--pupil-bubble` is 22% of the pupil colour over white, with `--on-pupil-bubble` ink, in both themes. The user's bubble is `--bubble-me` (black) with `--on-bubble-me` (white), outlined by `--bubble-me-edge` (`--border` in dark, none in light).
+Six cover colours, one token each. A scope picks one with `data-pupil="blue"`, which sets `--pupil` and `--on-pupil` and points `--primary` at them. `--pupil-tint` is derived in CSS as 16% of the pupil colour over the page. `--pupil-bubble` is 22% of the pupil colour over white, with `--on-pupil-bubble` ink, in both themes. The user's bubble is `--bubble-me` (black in light, in dark the surface raised 20% toward ink) with `--on-bubble-me` (white).
 
 | Token | Value | Text on it |
 | --- | --- | --- |
@@ -224,7 +224,7 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 Notes that are easy to get wrong:
 
 - There is one primary button per screen.
-- In the conversation both sides speak in bubbles, so each turn reads at a glance. The pupil's is flat, a light tint of its own colour (`--pupil-bubble`, the same in both themes, with dark ink) with no outline, shadow or gradient, and its tail in the same tint, `--radius-lg`, its speech larger than body text (`--text-speech`); the first line of a turn has the pupil's 32px avatar (`PupilAvatar`, hidden from screen readers) beside it and a rounded tail toward it. The user's is black with white text in both themes (`--bubble-me`), with a 1px `--border` outline in dark to stand off the page, its tail corner low on the right. The same two bubbles are used on the landing's hero and lesson pieces. The conversation starts right under the pupil and grows down, with no gap above it. In the create dialog the bubble sits above the pupil, with its rounded tail pointing down at it.
+- In the conversation both sides speak in bubbles, so each turn reads at a glance. The pupil's is flat, a light tint of its own colour (`--pupil-bubble`, the same in both themes, with dark ink) with no outline, shadow or gradient, and its tail in the same tint, `--radius-lg`, its speech larger than body text (`--text-speech`); the first line of a turn has the pupil's 32px avatar (`PupilAvatar`, hidden from screen readers) beside it and a rounded tail toward it. The user's has white text on `--bubble-me`, black in light and a raised neutral in dark, with no outline, its tail corner low on the right, toward the user's side. The same two bubbles are used on the landing's hero and lesson pieces; in the hero the user's bubble stands left of the pupil, so its tail corner is low on the left, away from the pupil. The conversation starts right under the pupil and grows down, with no gap above it. In the create dialog the bubble sits above the pupil, with its rounded tail pointing down at it.
 - A verdict always carries its word ("Certo", "Errado"), not only its colour. The current exam step is shown by brightness, not by hue.
 - A swatch is 36px and its touch area is extended to 44px. Suggested topic chips are 32px tall and offer a shortcut for typing. Accessory choices are at least 44px wide and tall, including the sticker buttons.
 - Notebook entries are 12px apart and have no dividers.

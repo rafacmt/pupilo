@@ -220,7 +220,6 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
   background: var(--bubble-me);
-  box-shadow: 0 0 0 1px var(--bubble-me-edge);
   color: var(--on-bubble-me);
 }
 
