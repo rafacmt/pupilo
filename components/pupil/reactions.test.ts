@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arrival, EXPRESSIONS, easeFace, NEUTRAL, pageThickness, REACTIONS, tabLength } from './reactions'
+import { EXPRESSIONS, easeFace, NEUTRAL, REACTIONS, tabLength } from './reactions'
 
 const empty = { facts: 0, guesses: 0, doubts: 0, exam: null }
 
@@ -15,24 +15,8 @@ describe('tabLength', () => {
   })
 })
 
-it('grows the page block with facts and guesses, up to 50', () => {
-  expect(pageThickness(empty)).toBeCloseTo(0.12)
-  expect(pageThickness({ ...empty, facts: 40, guesses: 10 })).toBeCloseTo(0.48)
-  expect(pageThickness({ ...empty, facts: 90 })).toBeCloseTo(0.48)
-})
-
 it('every event reacts with a known expression', () => {
   for (const reaction of Object.values(REACTIONS)) expect(EXPRESSIONS).toHaveProperty(reaction.expression)
-})
-
-it('arrives from below, turned away, and ends exactly in place', () => {
-  expect(arrival(0).rise).toBeCloseTo(-1.8)
-  expect(arrival(0).turn).toBeCloseTo(-2 * Math.PI)
-  for (const p of [1, 2]) {
-    expect(arrival(p).rise).toBeCloseTo(0)
-    expect(arrival(p).turn).toBeCloseTo(0)
-  }
-  expect(Math.max(...[0.6, 0.7, 0.8, 0.9].map((p) => arrival(p).rise))).toBeGreaterThan(0)
 })
 
 it('eases the face toward an expression, or jumps at rate 1', () => {

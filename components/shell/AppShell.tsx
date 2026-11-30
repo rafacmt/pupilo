@@ -6,7 +6,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { usePupils } from '../../lib/storage'
 import { Icon } from '../icons'
 import { CreatePupil } from '../shelf/CreatePupil'
-import { Stationery, type StationeryName } from '../stationery/Stationery'
+import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
 import styles from './AppShell.module.css'
 
 type Section = { href: string; label: string; figure: StationeryName }
@@ -84,7 +84,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                   title={p.name}
                   aria-current={path.startsWith(`/pupils/${p.id}/`) ? 'true' : undefined}
                 >
-                  <span className={styles.cover} data-pupil={p.color} aria-hidden="true" />
+                  <span className={styles.cover} data-pupil={p.color} aria-hidden="true">
+                    <PupilFront />
+                  </span>
                   <span className={styles.name}>
                     {p.name}
                     <span className={styles.hidden}>, {p.topic}</span>

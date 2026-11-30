@@ -63,6 +63,10 @@
   text-decoration: none;
 }
 
+.face {
+  width: 36px;
+}
+
 .who > span {
   min-width: 0;
   display: grid;
@@ -88,15 +92,28 @@
 }
 
 .books {
+  position: relative;
   align-items: flex-end;
+  min-width: 100%;
+  width: max-content;
   min-height: 184px;
-  border-bottom: 10px solid var(--shelf);
-  box-shadow: 0 2px 0 var(--shelf-edge);
-  border-radius: 0 0 var(--radius-xs) var(--radius-xs);
+  padding-top: var(--space-2);
+  padding-bottom: 36px;
+}
+
+.board {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+.books > button {
+  position: relative;
 }
 
 .labels {
-  padding-top: var(--space-3);
+  width: max-content;
+  min-width: 100%;
+  padding-top: var(--space-1);
   min-height: 44px;
 }
 
@@ -127,13 +144,13 @@
 }
 
 .new {
-  flex: 0 0 var(--slot);
-  height: 150px;
-  margin-bottom: var(--space-2);
+  flex: 0 0 calc(var(--slot) * 0.62);
+  height: calc(var(--slot) * 0.92);
+  margin: 0 calc(var(--slot) * 0.19) calc(var(--slot) * 0.1);
   display: grid;
   place-items: center;
-  border: 1.5px dashed var(--shelf-edge);
-  border-radius: var(--radius-md);
+  border: 1.5px dashed var(--disabled);
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--muted);
 }
@@ -237,10 +254,6 @@
 
   .slot {
     height: 136px;
-  }
-
-  .new {
-    height: 118px;
   }
 }
 

@@ -44,7 +44,7 @@ export function drawSeal(context: CanvasRenderingContext2D, id: AchievementId, t
 export const COVER_SEALS = 3
 
 /**
- * Where the seals sit on a cover's height map, as fractions of its width and height: one centred row under the
+ * Where the seals sit on a cover, as fractions of its width and height: one centred row under the
  * face, clear of the groove on the spine side. Sizes and gaps are fractions of the width.
  */
 export function coverSlots(count: number) {
@@ -53,46 +53,4 @@ export function coverSlots(count: number) {
   const shown = Math.min(count, COVER_SEALS)
   const left = 0.56 - (shown * size + (shown - 1) * gap) / 2
   return Array.from({ length: shown }, (_, i) => ({ x: left + i * (size + gap), y: 0.856, size }))
-}
-
-const grey = (value: number) => `rgb(${value},${value},${value})`
-
-/**
- * Presses a seal into a height map whose resting level is mid grey: a shallow round floor with a raised lip,
- * and the rings and the glyph standing on it. It adds no colour, so the seal takes the colour of the cover.
- */
-function pressSeal(context: CanvasRenderingContext2D, id: AchievementId, tier: Tier, x: number, y: number, size: number) {
-  context.save()
-  context.translate(x, y)
-  context.scale(size / SEAL, size / SEAL)
-  const floor = context.createRadialGradient(SEAL / 2, SEAL / 2, 20, SEAL / 2, SEAL / 2, 24)
-  for (const [at, value] of [
-    [0, 84],
-    [0.45, 84],
-    [0.75, 148],
-    [1, 128],
-  ])
-    floor.addColorStop(at, grey(value))
-  context.fillStyle = floor
-  context.beginPath()
-  context.arc(SEAL / 2, SEAL / 2, 24, 0, 7)
-  context.fill()
-  context.lineCap = context.lineJoin = 'round'
-  for (const [width, value] of [
-    [3.6, 112],
-    [2, 176],
-  ]) {
-    context.lineWidth = width
-    context.strokeStyle = grey(value)
-    strokeSeal(context, id, tier)
-  }
-  context.restore()
-}
-
-/** Presses the first `COVER_SEALS` of `seals` into a cover's height map of `width` by `height` pixels. */
-export function pressSeals(context: CanvasRenderingContext2D, seals: { id: AchievementId; tier: Tier }[], width: number, height: number) {
-  coverSlots(seals.length).forEach((slot, i) => {
-    const size = slot.size * width
-    pressSeal(context, seals[i].id, seals[i].tier, slot.x * width, slot.y * height - size / 2, size)
-  })
 }

@@ -76,15 +76,17 @@
 }
 
 .group[data-status="known"] {
-  --mark: var(--success);
+  --mark: var(--pupil, var(--ink));
 }
 
 .group[data-status="learned"] {
   --mark: var(--section-facts);
 }
 
-.group[data-status="rejected"] {
-  --mark: var(--danger);
+.group[data-status="rejected"] h3::before {
+  background: none;
+  outline: 1.5px dashed var(--disabled);
+  outline-offset: -1.5px;
 }
 
 .group[data-status="open"] {
