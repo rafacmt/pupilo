@@ -45,11 +45,11 @@ export function Shelf() {
   if (!pupils) return null
   const shelved = pupils.filter((p) => !p.archived)
   const archived = pupils.filter((p) => p.archived)
-  /** One oblique board of pupils: the main shelf with "Novo pupilo" at its end, or the archive. */
+  /** One wall shelf of pupils, in the oblique view: the main shelf with "Novo pupilo" at its end, or the archive. */
   const board = (list: PupilRecord[], withNew: boolean) => (
     <div className={styles.shelf} style={{ '--book': SHELF.book, '--below': SHELF.below } as CSSProperties}>
       <div className={styles.books}>
-        <ShelfBoard className={styles.board} />
+        <ShelfBoard wall className={styles.board} />
         {list.map((p) => (
           <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
         ))}
