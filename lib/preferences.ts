@@ -23,6 +23,8 @@ export type Preferences = {
   drawing: boolean
   /** "Prateleira em cover flow", on unless the user turned it off in Dev Tools: the shelf as a row that turns toward the chosen pupil. */
   coverFlow: boolean
+  /** The menu from 900px up: the full sidebar, or its rail of icons only. */
+  sidebar: 'open' | 'rail'
 }
 
 export const DEFAULTS: Preferences = {
@@ -34,6 +36,7 @@ export const DEFAULTS: Preferences = {
   settingsOffered: false,
   drawing: false,
   coverFlow: true,
+  sidebar: 'open',
 }
 
 /** The stored preferences over the defaults. A missing, broken or unknown value gives its default. */
@@ -51,6 +54,7 @@ export function parsePreferences(raw: string | null): Preferences {
       settingsOffered: stored.settingsOffered === true,
       drawing: stored.drawing === true,
       coverFlow: stored.coverFlow !== false,
+      sidebar: stored.sidebar === 'rail' ? 'rail' : 'open',
     }
   } catch {
     return DEFAULTS

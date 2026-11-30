@@ -2,9 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
 import type { PupilRecord } from '../../lib/pupils'
-import { usePupils } from '../../lib/storage'
+import { usePreferences, usePupils } from '../../lib/storage'
 import { Icon } from '../icons'
 import { CreatePupil } from '../shelf/CreatePupil'
 import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
@@ -18,6 +18,17 @@ const PROGRESS: Section = { href: '/progress', label: 'Progresso', figure: 'repo
 const CLASS: Section = { href: '/teacher', label: 'Turma', figure: 'slate' }
 const HELP: Section = { href: '/about', label: 'Como funciona', figure: 'guide' }
 const SETTINGS: Section = { href: '/settings', label: 'Ajustes', figure: 'eraser' }
+
+const LessonRail = createContext<(on: boolean) => void>(() => {})
+
+/** Collapses the menu to its rail while the lesson's notebook panel is open below 1280px, leaving the stored choice as it is. */
+export function useLessonRail(open: boolean) {
+  const set = useContext(LessonRail)
+  useEffect(() => {
+    set(open && matchMedia('(min-width: 900px) and (max-width: 1279px)').matches)
+    return () => set(false)
+  }, [open, set])
+}
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
 
@@ -41,7 +52,7 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
       }
       title={
         <>
-          {pupil.name}
+          <span className={styles.label}>{pupil.name}</span>
           <span className={styles.hidden}>, {pupil.topic}</span>
         </>
       }
@@ -60,9 +71,10 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
 /**
  * The frame of every page but the first run and /site, laid out like a chat app's sidebar from 900px up: "Novo
  * pupilo" and the few places at the top, the pupils as the long list, and Ajustes and the help at the bottom. Below
- * 900px it is a floating bar of Prateleira, Pupilos (a sheet with the list), Progresso and Ajustes. It draws nothing
- * until the records are read, and on / it leaves the screen to the first run while there is no pupil. Hidden when
- * printing.
+ * 900px it is a floating bar of Prateleira, Pupilos (a sheet with the list), Progresso and Ajustes. The button beside
+ * "Pupilo", or Cmd+\ and Ctrl+\, collapses the sidebar to a rail of icons and opens it again, kept in the preferences.
+ * It draws nothing until the records are read, and on / it leaves the screen to the first run while there is no pupil.
+ * Hidden when printing.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname()
@@ -72,6 +84,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   const sheet = useRef<HTMLDialogElement>(null)
   const section = path.split('/')[1]
   const entered = useRef(section)
+  const [preferences, setPreferences] = usePreferences()
+  const [lessonRail, setLessonRail] = useState(false)
+  const rail = preferences.sidebar === 'rail' || lessonRail
+  const toggle = () => {
+    setLessonRail(false)
+    setPreferences({ sidebar: rail ? 'open' : 'rail' })
+  }
+
+  useEffect(() => {
+    const byKey = (e: KeyboardEvent) => {
+      if (e.key !== '\\' || !(e.metaKey || e.ctrlKey) || !matchMedia('(min-width: 900px)').matches) return
+      e.preventDefault()
+      toggle()
+    }
+    addEventListener('keydown', byKey)
+    return () => removeEventListener('keydown', byKey)
+  })
 
   useEffect(() => {
     if (entered.current === section) return
@@ -97,26 +126,31 @@ export function AppShell({ children }: { children: ReactNode }) {
     <li className={phone ? undefined : styles.wide}>
       <Link href={s.href} className={styles.row} aria-current={current(path, s.href)}>
         <Stationery name={s.figure} size={32} className={styles.figure} seated />
-        {s.label}
+        <span className={styles.label}>{s.label}</span>
       </Link>
     </li>
   )
   const close = () => sheet.current?.close()
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-rail={rail || undefined}>
       <a href="#content" className={`quiet ${styles.skip}`}>
         Pular para o conteúdo
       </a>
       <nav className={styles.menu} aria-label="Principal">
-        <Link href="/" className={styles.brand}>
-          Pupilo
-        </Link>
+        <div className={styles.top}>
+          <Link href="/" className={styles.brand}>
+            Pupilo
+          </Link>
+          <button type="button" className="icon" onClick={toggle} aria-label={rail ? 'Expandir menu' : 'Recolher menu'} aria-keyshortcuts="Meta+\ Control+\">
+            <Icon name="sidebar" />
+          </button>
+        </div>
         <button type="button" className={`${styles.row} ${styles.create}`} onClick={() => setCreating(true)}>
           <span className={styles.cover} aria-hidden="true">
             <PupilFront ghost />
           </span>
-          Novo pupilo
+          <span className={styles.label}>Novo pupilo</span>
         </button>
         <ul className={styles.places}>
           {place(SHELF)}
@@ -194,7 +228,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         </div>
       </dialog>
-      <div className={styles.content}>{children}</div>
+      <div className={styles.content}>
+        <LessonRail.Provider value={setLessonRail}>{children}</LessonRail.Provider>
+      </div>
       {creating && (
         <CreatePupil
           close={() => setCreating(false)}
