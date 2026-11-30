@@ -124,18 +124,37 @@
   text-box: trim-both cap alphabetic;
 }
 
-/* The bare button's corner offset is for a dialog's close button; beside the name it sits in line, its icon close to the
-   name while the button keeps its full touch area. */
-.name > :global(.close) {
-  margin: 0 0 0 calc(-1 * var(--space-1));
+/* A small solid grey disc in line with the name; on a touch screen its tap area still reaches 44px. */
+.mute {
+  --ring: transparent;
+  position: relative;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin: -8px 0 -8px var(--space-2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  color: var(--ink);
 }
 
-/* Compact, the buttons overhang the name's line instead of making it taller, so the topic sits right under the name. */
-.room:is([data-doubt], [data-compact]) .name > :global(.close) {
-  margin-block: calc(-1 * var(--space-3));
+.mute svg {
+  width: 18px;
+  height: 18px;
 }
 
-/* The name opens the notebook. */
+@media (pointer: coarse) {
+  .mute::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}
+
+/* The name and the topic open the notebook. */
 .who {
   display: flex;
   padding: 0;
@@ -722,7 +741,7 @@ p.pupil,
   }
 
   /* On a phone the notebook and the voice open from the pupil or its name, in the notebook modal. */
-  .name > :global(.close) {
+  .mute {
     display: none;
   }
 
