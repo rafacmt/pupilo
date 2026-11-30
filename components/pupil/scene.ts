@@ -189,7 +189,29 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   faceTexture.anisotropy = renderer.capabilities.getMaxAnisotropy()
   const face = new THREE.Mesh(new THREE.PlaneGeometry(FACE, FACE), new THREE.MeshBasicMaterial({ map: faceTexture, transparent: true, depthWrite: false }))
   face.position.x = 0.06
+  face.renderOrder = 1
   notebook.add(face)
+
+  // Anger flushes the top of the cover: a dark red that fades out by the middle, on a plane just over the front cover and under the face.
+  const [heatCanvas, hc] = canvas(256, 360)
+  const red = new THREE.Color(token('--pupil-red')).lerp(new THREE.Color(INK), 0.25)
+  const heat = hc.createLinearGradient(0, 0, 0, 360)
+  for (const [at, alpha] of [
+    [0, 0.9],
+    [0.5, 0],
+  ])
+    heat.addColorStop(at, `rgba(${Math.round(red.r * 255)},${Math.round(red.g * 255)},${Math.round(red.b * 255)},${alpha})`)
+  hc.fillStyle = heat
+  hc.beginPath()
+  hc.roundRect(0, 0, 256, 360, 14)
+  hc.fill()
+  const heatTexture = new THREE.CanvasTexture(heatCanvas)
+  heatTexture.encoding = THREE.sRGBEncoding
+  const flushMaterial = new THREE.MeshBasicMaterial({ map: heatTexture, transparent: true, depthWrite: false, opacity: 0 })
+  const flushed = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH - 0.03, HEIGHT - 0.03), flushMaterial)
+  flushed.visible = false
+  notebook.add(flushed)
+  let flush = 0
 
   const [blob, bc] = canvas(256, 256)
   const fade = bc.createRadialGradient(128, 128, 10, 128, 128, 128)
@@ -454,6 +476,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     back.position.z = -front.position.z
     spine.scale.z = thickness + COVER
     face.position.z = front.position.z + COVER / 2 + 0.004
+    flushed.position.z = front.position.z + COVER / 2 + 0.002
     tabs.forEach((tab, i) => {
       tab.position.z = thickness * (0.3 - i * 0.2)
     })
@@ -646,10 +669,13 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       tab.visible = tab.scale.x > 0.02
       tab.position.x = WIDTH / 2 - 0.08 + (TAB * tab.scale.x) / 2
     })
+    const acting = posed?.expression ?? expression
+    flush += ((acting === 'angry' ? 1 : 0) - flush) * (still ? 1 : eased(0.12, frames))
+    flushMaterial.opacity = flush
+    flushed.visible = flush > 0.01
     drawFace(t, frames)
     renderer.render(scene, camera)
     // The whistle's bubble and the sleeping Z's are HTML over the canvas: they follow the corner of the mouth on screen.
-    const acting = posed?.expression ?? expression
     if (acting === 'whistling' || acting === 'sleepy') {
       const corner = (MOUTH[0] + shown.mouthX + gaze.x + shown.mouthWidth) / 512
       mouth.set((corner - 0.5) * FACE, (0.5 - (MOUTH[1] + gaze.y) / 512) * FACE, 0)

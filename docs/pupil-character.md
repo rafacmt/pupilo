@@ -79,7 +79,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `pondering` | weighing the exam ahead | the right brow arched up and the left one level, both eyes wide open and the right a little larger, small flat mouth off-centre |
 | `proud` | did well | eyes shut as arcs bowing up, open smile |
 | `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
-| `angry` | four pokes within two seconds | lids lowered and tilted inward, frown, a hop |
+| `angry` | four pokes within two seconds | lids lowered and tilted inward, frown, a hop, and the top of the cover flushed a dark red that fades out by the middle (`--pupil-red` mixed with ink, so it shows on the red cover too) |
 | `smitten` | was just given a name | red heart eyes that beat, smile |
 | `starry` | passed the exam | yellow star eyes that sway and twinkle, open smile |
 | `dizzy` | was spun round fast | swirl eyes that keep turning, small open mouth |
