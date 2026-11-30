@@ -155,7 +155,7 @@ const NONE = (
     title="Ainda não há nada para mostrar"
     text="Crie um pupilo e ensine um assunto. O que você ensinou aparece aqui."
     action={
-      <Link className="primary" href="/">
+      <Link className="primary" href="/app">
         Criar um pupilo
       </Link>
     }

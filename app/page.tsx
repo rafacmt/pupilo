@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Landing } from '../../components/site/Landing'
+import { Landing } from '../components/site/Landing'
 
 const title = 'Pupilo: a student that only knows what you taught it'
 const description =

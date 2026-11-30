@@ -13,7 +13,7 @@ export default function NotFound() {
       <Page title="Esta página não existe" line="Este endereço não existe. Os seus pupilos continuam na prateleira.">
         <div className={styles.inside}>
           <PupilBook className={styles.pupil} />
-          <Link className="primary" href="/">
+          <Link className="primary" href="/app">
             Ir para a prateleira
           </Link>
         </div>

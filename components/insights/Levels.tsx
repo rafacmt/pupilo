@@ -21,7 +21,7 @@ export function Levels() {
         title="Nenhum pupilo para mostrar o nível"
         text="O nível aparece quando você criar um pupilo. O seu título começa em Monitor."
         action={
-          <Link className="primary" href="/">
+          <Link className="primary" href="/app">
             Criar um pupilo
           </Link>
         }

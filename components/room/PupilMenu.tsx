@@ -177,7 +177,7 @@ export function PupilMenu({
             type="button"
             className={styles.danger}
             onClick={() => {
-              router.push('/')
+              router.push('/app')
               update((all) => all.filter((p) => p.id !== pupil.id))
             }}
           >

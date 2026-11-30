@@ -33,11 +33,11 @@ export function Page({
     <main id="content" tabIndex={-1} className={styles.page} data-fill={fill || undefined}>
       <div className={styles.toprow}>
         {back ? (
-          <Link className="round" href="/" aria-label="Voltar para a prateleira">
+          <Link className="round" href="/app" aria-label="Voltar para a prateleira">
             <Icon name="back" />
           </Link>
         ) : (
-          <Link className={styles.brand} href="/">
+          <Link className={styles.brand} href="/app">
             Pupilo
           </Link>
         )}

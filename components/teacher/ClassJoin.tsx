@@ -23,7 +23,7 @@ function NoExam() {
     <Page title="Este link de prova está incompleto.">
       <p className="muted">Peça o link de novo e cole inteiro.</p>
       <div>
-        <Link className="primary" href="/">
+        <Link className="primary" href="/app">
           Ir para a prateleira
         </Link>
       </div>

@@ -34,7 +34,7 @@ export function EraseAll() {
         type="button"
         className={styles.danger}
         onClick={() => {
-          router.push('/')
+          router.push('/app')
           eraseAll()
         }}
       >

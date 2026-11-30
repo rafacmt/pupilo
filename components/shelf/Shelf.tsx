@@ -36,7 +36,7 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
   )
 }
 
-/** The home screen: every pupil in this browser, standing on a shelf. */
+/** The app's home screen, at /app: every pupil in this browser, standing on a shelf. */
 export function Shelf() {
   const [pupils, update] = usePupils()
   const [preferences] = usePreferences()

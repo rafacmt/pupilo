@@ -189,7 +189,7 @@ export function Landing() {
     <div className={styles.site} lang="en" data-pupil="orange" data-site>
       <Reveal />
       <header className={styles.top}>
-        <Link className={styles.brand} href="/site">
+        <Link className={styles.brand} href="/">
           <PupilFront />
           Pupilo
         </Link>
@@ -201,7 +201,7 @@ export function Landing() {
             <Icon name="out" />
           </a>
         </nav>
-        <Link className="primary" href="/">
+        <Link className="primary" href="/app">
           {t.nav.try}
         </Link>
       </header>
@@ -216,7 +216,7 @@ export function Landing() {
             {t.lead}
           </p>
           <div className={styles.actions} style={nth(3)}>
-            <Link className="primary" href="/">
+            <Link className="primary" href="/app">
               {t.nav.try}
             </Link>
             <a className="quiet" href="#how">
@@ -387,7 +387,7 @@ export function Landing() {
         <section className={`${styles.launch} ruled`} aria-labelledby="soon-title" data-reveal>
           <h2 id="soon-title">{t.soon}</h2>
           <p className={styles.lead}>{t.launch.text}</p>
-          <Link className="primary" href="/">
+          <Link className="primary" href="/app">
             {t.nav.try}
           </Link>
           <p className="muted small">
@@ -409,7 +409,7 @@ export function Landing() {
           Pupilo
         </span>
         <nav aria-label={t.foot.label}>
-          <Link href="/">{t.foot.demo}</Link>
+          <Link href="/app">{t.foot.demo}</Link>
           <Link href="/about">{t.nav.how}</Link>
           <Link href="/settings/privacy">{t.nav.privacy}</Link>
           <a href={REPOSITORY}>

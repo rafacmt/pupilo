@@ -27,7 +27,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
     return (
       <Page title="Este pupilo não está neste navegador." back>
         <div>
-          <Link className="primary" href="/">
+          <Link className="primary" href="/app">
             Ir para a prateleira
           </Link>
         </div>

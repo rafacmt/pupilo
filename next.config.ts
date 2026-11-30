@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   agentRules: false,
   async redirects() {
     return [
+      { source: '/site', destination: '/', permanent: true },
       { source: '/me', destination: '/progress', permanent: true },
       { source: '/preferences', destination: '/settings', permanent: true },
       { source: '/privacy', destination: '/settings/privacy', permanent: true },

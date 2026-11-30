@@ -14,7 +14,7 @@ import { List, ListRow } from './ListRow'
 
 type Section = { href: string; label: string; figure: StationeryName }
 
-const SHELF: Section = { href: '/', label: 'Prateleira', figure: 'cards' }
+const SHELF: Section = { href: '/app', label: 'Prateleira', figure: 'cards' }
 const PROGRESS: Section = { href: '/progress', label: 'Progresso', figure: 'report' }
 const CLASS: Section = { href: '/teacher', label: 'Turma', figure: 'slate' }
 const HELP: Section = { href: '/about', label: 'Como funciona', figure: 'guide' }
@@ -36,7 +36,7 @@ const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas
 /** `page` on the link to this very URL, `true` on the row of the section it belongs to. */
 function current(path: string, href: string) {
   if (path === href) return 'page'
-  return href !== '/' && path.startsWith(`${href}/`) ? 'true' : undefined
+  return path.startsWith(`${href}/`) ? 'true' : undefined
 }
 
 /** One pupil in the menu, like a conversation in a chat app: its cover, its name and its open doubts. */
@@ -70,11 +70,11 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
 }
 
 /**
- * The frame of every page but the first run and /site, laid out like a chat app's sidebar from 900px up: "Novo
+ * The frame of every page but the first run and the landing at /, laid out like a chat app's sidebar from 900px up: "Novo
  * pupilo" and the few places at the top, the pupils as the long list, and Ajustes and the help at the bottom. Below
  * 900px it is a floating bar of Prateleira, Pupilos (a sheet with the list), Progresso and Ajustes. The button beside
  * "Pupilo", or Cmd+\ and Ctrl+\, collapses the sidebar to a rail of icons and opens it again, kept in the preferences.
- * It draws nothing until the records are read, and on / it leaves the screen to the first run while there is no pupil.
+ * It draws nothing until the records are read, and on /app it leaves the screen to the first run while there is no pupil.
  * Hidden when printing.
  */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -121,7 +121,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => sheet.current?.close(), [path])
 
   if (!pupils) return null
-  if (path === '/' && !pupils.length) return children
+  if (path === '/app' && !pupils.length) return children
 
   const place = (s: Section, phone = true) => (
     <li className={phone ? undefined : styles.wide}>
@@ -140,7 +140,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <nav className={styles.menu} aria-label="Principal">
         <div className={styles.top}>
-          <Link href="/" className={styles.brand}>
+          <Link href="/app" className={styles.brand}>
             Pupilo
           </Link>
           <button type="button" className="icon" onClick={toggle} aria-label={rail ? 'Expandir menu' : 'Recolher menu'} aria-keyshortcuts="Meta+\ Control+\">

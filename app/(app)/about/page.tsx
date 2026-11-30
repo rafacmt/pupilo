@@ -9,7 +9,7 @@ export default function About() {
     <Page title="Como funciona" line="Você ensina um assunto a um pupilo que só sabe o que você explicou.">
       <HowItWorks />
       <div>
-        <Link className="primary" href="/">
+        <Link className="primary" href="/app">
           Ir para a prateleira
         </Link>
       </div>
