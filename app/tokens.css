@@ -28,6 +28,8 @@
   --pupil-purple: #8a4dff;
   --pupil-blue: #2f5bff;
   --pupil-cyan: #1cb4f5;
+  --pupil-green: #2fbf71;
+  --pupil-red: #dc2f33;
 
   --section-facts: #7cc6f0;
   --section-guesses: #a892f5;
@@ -108,5 +110,7 @@
 [data-pupil='orange'] { --pupil: var(--pupil-orange); }
 [data-pupil='pink'] { --pupil: var(--pupil-pink); }
 [data-pupil='cyan'] { --pupil: var(--pupil-cyan); }
+[data-pupil='green'] { --pupil: var(--pupil-green); }
 [data-pupil='purple'] { --pupil: var(--pupil-purple); --on-pupil: #fff; }
 [data-pupil='blue'] { --pupil: var(--pupil-blue); --on-pupil: #fff; }
+[data-pupil='red'] { --pupil: var(--pupil-red); --on-pupil: #fff; }

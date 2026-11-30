@@ -47,7 +47,7 @@ Outlines, quiet fills, support text and hover are black or the ink at a low opac
 
 ### Pupil colours
 
-Six cover colours, one token each. A scope picks one with `data-pupil="blue"`, which sets `--pupil` and `--on-pupil` and points `--primary` at them. `--pupil-tint` is derived in CSS as 16% of the pupil colour over the page.
+Eight cover colours, one token each. A scope picks one with `data-pupil="blue"`, which sets `--pupil` and `--on-pupil` and points `--primary` at them. `--pupil-tint` is derived in CSS as 16% of the pupil colour over the page.
 
 | Token | Value | Text on it |
 | --- | --- | --- |
@@ -57,12 +57,14 @@ Six cover colours, one token each. A scope picks one with `data-pupil="blue"`, w
 | `--pupil-purple` | `#8a4dff` | white |
 | `--pupil-blue` | `#2f5bff` | white |
 | `--pupil-cyan` | `#1cb4f5` | ink |
+| `--pupil-green` | `#2fbf71` | ink (7.2:1) |
+| `--pupil-red` | `#dc2f33` | white (4.7:1) |
 
 Rules:
 
 - The pupil colour fills the main button and the send button of its scope, and nothing else on the screen: an accent is used once or twice (R95). The counter of a question card is neutral.
 - The tint is used for the chip that says a fact was noted, a marked row of a question card and the review card.
-- The pupil colour is never a text colour and never signals a status.
+- The pupil colour is never a text colour and never signals a status. The red and green covers share a hue with `--danger` and `--success`, so in their scope the main button is close in colour to a verdict: a verdict always carries its word, and the two were not checked side by side on a screen.
 - `--on-pupil` is a literal ink value, not `var(--ink)`.
 
 ### Notebook sections
@@ -76,7 +78,7 @@ Rules:
 
 These are the colours of the four tabs on the character, and they are the same for every pupil. In the interface they appear only as a detail of each notebook panel (its top edge), as the nodes of the map and as the marker of a group of questions. The name carries the meaning; the marker links it to the tab. The character should read these four values from the token file, so the two cannot drift apart.
 
-On the character, each tab has a thin edge in a darker shade of its own colour. Without it a tab can be lost on a cover of the same colour family: measured contrast between cover and tab is 1.1 for yellow and doubts, 1.3 for cyan and facts, and 1.8 for purple and guesses. Changing the cover colours would not solve it, because four of the six share a hue with some tab. Lighter tab colours were tried and rejected: they fade on the yellow cover (1.0 to 1.3) and as markers on a white surface (1.2 to 1.6). The edge belongs to the character and is not a token; it is derived from the tab's colour, as the cover's pressed details are derived from the cover.
+On the character, each tab has a thin edge in a darker shade of its own colour. Without it a tab can be lost on a cover of the same colour family: measured contrast between cover and tab is 1.1 for yellow and doubts, 1.3 for cyan and facts, 1.3 for green and exam, and 1.8 for purple and guesses. Changing the cover colours would not solve it, because five of the eight share a hue with some tab. Lighter tab colours were tried and rejected: they fade on the yellow cover (1.0 to 1.3) and as markers on a white surface (1.2 to 1.6). The edge belongs to the character and is not a token; it is derived from the tab's colour, as the cover's pressed details are derived from the cover.
 
 ### Examiners
 
