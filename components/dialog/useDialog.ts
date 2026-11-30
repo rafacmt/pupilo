@@ -1,6 +1,7 @@
 'use client'
 
 import { type PointerEvent, type SyntheticEvent, useEffect, useRef } from 'react'
+import { reducedMotion } from '../../lib/preferences'
 
 /**
  * A native modal dialog that opens when it mounts and plays its exit before it closes. Spread `props` on the
@@ -14,7 +15,7 @@ export function useDialog(close: () => void) {
   function dismiss() {
     const dialog = ref.current
     if (!dialog || 'closing' in dialog.dataset) return
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return dialog.close()
+    if (reducedMotion()) return dialog.close()
     dialog.dataset.closing = ''
     const done = (event: AnimationEvent) => {
       if (event.target !== dialog) return
