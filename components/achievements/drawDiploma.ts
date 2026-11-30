@@ -29,7 +29,7 @@ function lines(context: CanvasRenderingContext2D, text: string, width: number) {
  * lines of text and up to six seals in outline. Text and lines are ink on white, so it prints in black and white;
  * the cover image is the only colour. Colours and the font are read from the tokens on the canvas element.
  */
-export function drawDiploma(canvas: HTMLCanvasElement, content: DiplomaContent, cover: CanvasImageSource, width = 1654) {
+export function drawDiploma(canvas: HTMLCanvasElement, content: DiplomaContent, cover: HTMLImageElement, width = 1654) {
   const context = canvas.getContext('2d')
   if (!context) return
   const style = getComputedStyle(canvas)
@@ -68,7 +68,8 @@ export function drawDiploma(canvas: HTMLCanvasElement, content: DiplomaContent, 
   write(content.title, 0.085, 600, ink, 0.225)
 
   const height = w * 0.5
-  context.drawImage(cover, w / 2 - (height * 256) / 344 / 2, w * 0.265, (height * 256) / 344, height)
+  const wide = (height * cover.naturalWidth) / cover.naturalHeight
+  context.drawImage(cover, w / 2 - wide / 2, w * 0.265, wide, height)
 
   write(content.body, 0.044, 600, ink, 0.85)
   write(content.taught, 0.026, 400, ink, y / w + 0.012)
