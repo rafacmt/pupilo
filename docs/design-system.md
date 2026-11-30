@@ -131,7 +131,8 @@ One family, six sizes, three weights. Every size has its own line height, and bo
 | `--text-lg`, `--lh-lg` | 22/28 | The product name, dialog and section titles (`h2`), the pupil's name. |
 | `--text-speech`, `--lh-speech` | 18/24 | What the pupil says, and an exam question. |
 | `--text-md`, `--lh-md` | 16/24 | Body, fields, buttons, the user's bubble, card titles (`h3`). The default. |
-| `--text-xs`, `--lh-xs` | 14/20 | Labels, support text, chips. Nothing is smaller. |
+| `--text-xs`, `--lh-xs` | 14/20 | Labels, support text, chips. |
+| `--text-2xs`, `--lh-2xs` | 12/16 | The knowledge map's legend only. Nothing else is smaller than 14. |
 | `--weight-regular`, `--weight-medium`, `--weight-semibold` | 400, 500, 600 | Text; buttons and labels; headings and `b`. |
 | `--tracking-title`, `--tracking-display` | -0.25px, -0.5px | Headings; the score. |
 
