@@ -116,14 +116,14 @@ function eraser(P) {
 
 /** The pupil as a standing notebook in the stationery style: two covers in its colour, the block of pages, the four section tabs, an elastic and its face. */
 /** The notebook's parts, back to front: the back cover and pages, the four section tabs, the front cover with its cloth spine band down the left edge, and the transform of the front cover's plane. */
-function pupilParts(P, token = '--pupil-orange') {
+function pupilParts(P, token = '--pupil-orange', pages = '--card') {
   const COVER = { x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }
   const H = 58
   const flat = (svg) => colored(token, svg)
   const back =
     flat(S(k.slabOf({ ...COVER, d: 1.4 }, 0, H, P, 3), { tone: 'hi' })) +
     colored(
-      '--card',
+      pages,
       S(k.slabOf({ x: -19.6, y: -2.8, w: 39.4, d: 5.6, r: 0.6 }, 1.2, H - 2.4, P, 2), {
         tone: 'hi',
         crease: 'lo',
@@ -137,7 +137,7 @@ function pupilParts(P, token = '--pupil-orange') {
   const y = FRONT.y + FRONT.d
   const band = k.segment([13.5, y, 0], [13.5, y, H], P) + k.segment([16, y, 0], [16, y, H], P)
   const plane = k.sideMatrix([COVER.x, y], H, P, 'left')
-  const c = `var(${token})`
+  const c = token.startsWith('--') ? `var(${token})` : token
   const shade = (n) => `color-mix(in oklch, ${c} ${100 - n}%, var(--deep))`
   const spine = `<g transform="${plane}"><rect x="0" y="0" width="6" height="${H}" style="fill:${shade(18)}"/><rect x="6" y="0" width="0.7" height="${H}" style="fill:color-mix(in oklch, ${c} 80%, var(--card))"/>${[
     5,
@@ -348,9 +348,9 @@ export function pupilFront(c = 'var(--pupil, var(--stationery-hi))', ghost = fal
         `<path d="M12 24q2.3 2.1 4.6 0" style="fill:none;stroke:var(--stationery-deep);stroke-width:1.2;stroke-linecap:round"/>`,
       ]
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40"${ghost ? ` style="opacity:${GHOST_OPACITY}"` : ''}>`,
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40">',
     tabs,
-    `<rect x="4.6" y="2.2" width="23" height="36" rx="2" style="fill:var(--stationery-card);${edge}"/>`,
+    `<rect x="4.6" y="2.2" width="23" height="36" rx="2" style="fill:${ghost ? GHOST_PAGES : 'var(--stationery-card)'};${edge}"/>`,
     `<rect x="2" y="3" width="23.4" height="35.4" rx="2.4" style="fill:${c};${edge}"/>`,
     `<rect x="2.6" y="3.6" width="3.2" height="34.2" rx="1.2" style="fill:${shade(14)};stroke:none"/>`,
     `<path d="M20.4 3.4v34.6" style="fill:none;stroke:${shade(26)};stroke-width:1.4"/>`,
@@ -361,7 +361,7 @@ export function pupilFront(c = 'var(--pupil, var(--stationery-hi))', ghost = fal
 
 /** The empty place for a new pupil, from the front: `pupilFront` in the blank notebook's grey, faint, with a "+" pressed where the face is. */
 export function pupilFrontGhost() {
-  return pupilFront('var(--pupil-blank)', true)
+  return pupilFront(GHOST, true)
 }
 
 /**
@@ -398,8 +398,9 @@ export function shelfBook() {
   return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), shadow + back + tabs.join('') + front + face)
 }
 
-/** How faint the empty place for a new pupil is, on the shelf and in the menu. */
-const GHOST_OPACITY = 0.55
+/** The empty place for a new pupil: the blank notebook's grey mixed toward the page, a little paler for the pages, so it is faint and still opaque. */
+const GHOST = 'color-mix(in oklch, var(--pupil-blank) 55%, var(--page))'
+const GHOST_PAGES = 'color-mix(in oklch, var(--pupil-blank) 42%, var(--page))'
 /** A "+" pressed into a cover: a dark stroke with a lighter edge under it, in shades of `c`. */
 const pressedPlus = (cx, cy, arm, width, c) => {
   const d = (dy) => `M${cx - arm} ${cy + dy}h${2 * arm}M${cx} ${cy - arm + dy}v${2 * arm}`
@@ -413,13 +414,10 @@ const pressedPlus = (cx, cy, arm, width, c) => {
  */
 export function shelfGhost() {
   const P = OBLIQUE.P
-  const { back, front, plane } = pupilParts(P, '--pupil-blank')
-  const tabs = pupilParts(P, '--pupil-blank').tabs.map((tab) => tab.replace(/--section-(facts|guesses|doubts|exam)/g, '--pupil-blank'))
-  const plus = `<g transform="${plane}">${pressedPlus(18, 29, 5, 1.6, 'var(--pupil-blank)')}</g>`
-  return oblique(
-    box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY),
-    `<g style="opacity:${GHOST_OPACITY}">${back}${tabs.join('')}${front}${plus}</g>`,
-  )
+  const { back, front, plane, tabs } = pupilParts(P, GHOST, GHOST_PAGES)
+  const grey = tabs.map((tab) => tab.replace(/var\(--section-(facts|guesses|doubts|exam)\)/g, GHOST))
+  const plus = `<g transform="${plane}">${pressedPlus(18, 29, 5, 1.6, GHOST)}</g>`
+  return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), back + grey.join('') + front + plus)
 }
 
 /**
