@@ -169,3 +169,25 @@ export function icon(name, width = 72, height = width, token) {
       : ''
   return k.figureSvg({ width, height, label: '', body: [halo + builders[name](P)], className: 'icon-fig' })
 }
+
+/** The pupil seen from the front, for places too small for the isometric notebook: cover, pages, tabs and face. */
+export function pupilFront() {
+  const c = 'var(--pupil, var(--stationery-hi))'
+  const edge = `stroke:var(--stationery-hi);stroke-width:var(--stationery-weight);vector-effect:non-scaling-stroke;stroke-linejoin:round`
+  const shade = (n) => `color-mix(in oklch, ${c} ${100 - n}%, var(--stationery-deep))`
+  const tabs = ['--section-facts', '--section-guesses', '--section-doubts', '--section-exam']
+    .map((t, i) => `<rect x="25" y="${8 + i * 6.5}" width="4.5" height="4.6" rx="0.8" style="fill:var(${t});${edge}"/>`)
+    .join('')
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40">',
+    tabs,
+    `<rect x="4.6" y="2.2" width="23" height="36" rx="2" style="fill:var(--stationery-card);${edge}"/>`,
+    `<rect x="2" y="3" width="23.4" height="35.4" rx="2.4" style="fill:${c};${edge}"/>`,
+    `<rect x="2.6" y="3.6" width="3.2" height="34.2" rx="1.2" style="fill:${shade(14)};stroke:none"/>`,
+    `<path d="M20.4 3.4v34.6" style="fill:none;stroke:${shade(26)};stroke-width:1.4"/>`,
+    '<ellipse cx="10.4" cy="17.2" rx="2.6" ry="3.5"/><ellipse cx="18.2" cy="17.2" rx="2.6" ry="3.5"/>',
+    '<circle class="glint" cx="11.2" cy="15.9" r="0.9"/><circle class="glint" cx="19" cy="15.9" r="0.9"/>',
+    `<path d="M12 24q2.3 2.1 4.6 0" style="fill:none;stroke:var(--stationery-deep);stroke-width:1.2;stroke-linecap:round"/>`,
+    '</svg>',
+  ].join('')
+}

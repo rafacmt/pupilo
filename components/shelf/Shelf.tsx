@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { returningDoubts } from '../../lib/doubts'
-import { LEVELS, levelOf, MISSIONS, type Mission, missionOf } from '../../lib/levels'
+import { LEVELS, levelOf, MISSIONS, missionOf } from '../../lib/levels'
 import type { PupilRecord } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
@@ -13,19 +13,9 @@ import { summarise } from '../insights/summary'
 import { FirstRun } from '../onboarding/FirstRun'
 import { Card } from '../shell/Card'
 import { Page } from '../shell/Page'
-import { PupilBook, Stationery, type StationeryName } from '../stationery/Stationery'
+import { PupilBook, PupilFront } from '../stationery/Stationery'
 import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
-
-const STEP_FIGURE: Record<Mission, StationeryName> = {
-  'first-fact': 'pencil',
-  'five-facts': 'cards',
-  'answer-why': 'pencil',
-  'first-exam': 'ruler',
-  'solve-doubt': 'eraser',
-  'new-round': 'ruler',
-  none: 'cards',
-}
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
 
@@ -125,7 +115,7 @@ export function Shelf() {
           {pupils.map((p) => (
             <li key={p.id} data-pupil={p.color}>
               <Link className={styles.who} href={`/pupils/${p.id}/notebook`}>
-                <Stationery name={STEP_FIGURE[missionOf(p)]} size={44} />
+                <PupilFront className={styles.face} />
                 <span>
                   <b>{p.name}</b>
                   <span className="muted small">{MISSIONS[missionOf(p)](p.name)}</span>

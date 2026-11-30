@@ -51,6 +51,7 @@ const figures = {
   stamp: F.icon('stamp', 120),
   eraser: F.icon('eraser', 72),
   pupil: F.icon('pupil', 128, 172, '--pupil'),
+  front: F.pupilFront(),
 }
 
 const body = Object.entries(figures)

@@ -1,7 +1,7 @@
 import { FIGURES } from './figures'
 import styles from './Stationery.module.css'
 
-export type StationeryName = Exclude<keyof typeof FIGURES, 'pupil'>
+export type StationeryName = Exclude<keyof typeof FIGURES, 'pupil' | 'front'>
 
 /**
  * One object of school stationery, drawn in isometric view in the tokens' colours. The same object for every topic:
@@ -25,6 +25,17 @@ export function PupilBook({ className }: { className?: string }) {
       className={`${styles.figure} ${className ?? ''}`}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
       dangerouslySetInnerHTML={{ __html: FIGURES.pupil }}
+    />
+  )
+}
+
+/** The pupil from the front, cover, pages, tabs and face, in the colour of the nearest `data-pupil` scope. */
+export function PupilFront({ className }: { className?: string }) {
+  return (
+    <span
+      className={`${styles.figure} ${className ?? ''}`}
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
+      dangerouslySetInnerHTML={{ __html: FIGURES.front }}
     />
   )
 }

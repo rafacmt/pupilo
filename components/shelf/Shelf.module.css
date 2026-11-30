@@ -63,6 +63,10 @@
   text-decoration: none;
 }
 
+.face {
+  width: 36px;
+}
+
 .who > span {
   min-width: 0;
   display: grid;
