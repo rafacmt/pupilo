@@ -79,7 +79,7 @@ A commit is ready only when all of this is true:
 2. **It passes on its own:** type check, lint, unit tests and build all pass at that commit, not only at the end of the series.
 3. **No secrets.** Before committing, scan the staged diff for key patterns (`git diff --cached | grep -nE "sk-ant-|fc-[A-Za-z0-9]{16,}|API_KEY=.+"` must print nothing) and confirm no `.env` file is staged.
 4. **No leftovers:** no debug logs, no commented-out code, no unused exports, no file that nothing imports.
-5. **Tests travel with the code.** Pure logic comes with unit tests that run without a model. A change to a prompt or to a guardrail states which eval was run and its numbers in the commit body.
+5. **Tests travel with the code.** Pure logic comes with unit tests that run without a model. A new `.ts` module in `lib/`, `components/` or `app/api/` gets a `.test.ts` beside it, or a line with the reason in `lib/tested.test.ts`, which fails otherwise. A change to a prompt or to a guardrail states which eval was run and its numbers in the commit body.
 6. **Docs travel with the code.** If a path, a command or a behaviour described in `README.md`, `AGENTS.md` or `docs/` changed, the same commit updates it.
 7. **You read your own diff first**, line by line, as a reviewer would.
 8. **The message** has an imperative subject in English, for example `Add the pupil notebook character prototype`, and a body that says why when the diff does not make it obvious. No tool credits.
