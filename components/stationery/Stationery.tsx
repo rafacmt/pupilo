@@ -4,7 +4,7 @@ import styles from './Stationery.module.css'
 
 export type StationeryName = Exclude<
   keyof typeof FIGURES,
-  'pupil' | 'front' | 'frontGhost' | 'shelfLeft' | 'shelfMiddle' | 'shelfRight' | 'shelfBook' | 'shelfGhost'
+  'pupil' | 'front' | 'frontGhost' | 'shelfLeft' | 'shelfMiddle' | 'shelfRight' | 'wallLeft' | 'wallMiddle' | 'wallRight' | 'shelfBook' | 'shelfGhost'
 >
 
 const LOWEST = Math.min(...Object.values(SEAT))
@@ -59,11 +59,16 @@ export function ShelfBook({ ghost, className }: { ghost?: boolean; className?: s
   )
 }
 
-/** The shelf board, in the shelf's view and as wide as its parent: two fixed ends with brackets and a plain middle that stretches. Its parent sets `--unit`, the pixels of one shelf unit. */
-export function ShelfBoard({ className }: { className?: string }) {
+/**
+ * The shelf board, in the shelf's view and as wide as its parent: two fixed ends with brackets and a plain middle that
+ * stretches. `wall` draws the wall shelf instead, a floating wooden board with a bookend at the right end, in the same
+ * boxes. Its parent sets `--unit`, the pixels of one shelf unit.
+ */
+export function ShelfBoard({ wall, className }: { wall?: boolean; className?: string }) {
+  const pieces = wall ? (['wallLeft', 'wallMiddle', 'wallRight'] as const) : (['shelfLeft', 'shelfMiddle', 'shelfRight'] as const)
   return (
     <span className={`${styles.figure} ${styles.board} ${className ?? ''}`} style={{ '--cap': SHELF.cap } as CSSProperties} aria-hidden="true">
-      {(['shelfLeft', 'shelfMiddle', 'shelfRight'] as const).map((piece) => (
+      {pieces.map((piece) => (
         // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
         <span key={piece} dangerouslySetInnerHTML={{ __html: FIGURES[piece] }} />
       ))}

@@ -463,6 +463,29 @@ export function shelfPiece(part) {
   return oblique(box(window[0], minY, window[1], maxY), `<g style="${tint('--shelf')}">${out.join('')}</g>`)
 }
 
+/**
+ * The wall shelf in the shelf's view: one floating board of light wood with rounded ends and a soft shadow on the wall
+ * under it, and a metal bookend near the right end that the last book leans on. `left`, `middle` and `right` are
+ * windows on the same drawing, in the same boxes as `shelfPiece`, so `SHELF` lays out both: the ends are fixed, the
+ * middle is plain and stretches.
+ */
+export function wallPiece(part) {
+  const P = OBLIQUE.P
+  const { at } = OBLIQUE
+  const { length: Lx, front: yf, back: yb, thick: T, panel, bracket: B, cap } = SHELF
+  const plan = { x: 0, y: yb, w: Lx, d: yf - yb, r: 3 }
+  const out = [
+    `<path class="iso-halo" style="filter:blur(3px)" d="${k.haloOf(plan, -T - 5, 0.1, P)}"/>`,
+    colored('--wood', S(k.slabOf(plan, -T, T, P, 6, 0.6), { tone: 'hi' })),
+    colored('--disabled', S(k.slabOf({ x: Lx - 26, y: yb + 6, w: 12, d: yf - yb - 12, r: 0.5 }, 0, 1.2, P, 2), { tone: 'hi' })),
+    colored('--disabled', S(k.slabOf({ x: Lx - 16, y: yb + 6, w: 2, d: yf - yb - 12, r: 0.5 }, 0, panel - 2, P, 2), { tone: 'hi' })),
+  ]
+  const [minX, maxX] = [at([0, yf, 0])[0] - 1, at([Lx, yb, 0])[0] + 1]
+  const [minY, maxY] = [at([0, yb - 2, panel])[1] - 1, at([0, yf, -T - B])[1] + 1]
+  const window = { left: [minX, minX + cap], middle: [minX + 60, minX + 100], right: [maxX - cap, maxX] }[part]
+  return oblique(box(window[0], minY, window[1], maxY), out.join(''))
+}
+
 /** The numbers the shelf's layout needs, in the shelf's units: the width of a book's box, of an end, and how far the shelf reaches below a book's feet. */
 export function shelfLayout() {
   const { at } = OBLIQUE

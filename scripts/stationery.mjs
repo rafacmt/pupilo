@@ -65,6 +65,9 @@ const figures = {
   shelfLeft: F.shelfPiece('left'),
   shelfMiddle: F.shelfPiece('middle'),
   shelfRight: F.shelfPiece('right'),
+  wallLeft: F.wallPiece('left'),
+  wallMiddle: F.wallPiece('middle'),
+  wallRight: F.wallPiece('right'),
 }
 
 const clip = (svg) => svg.replace('overflow:visible', 'overflow:hidden')
@@ -76,7 +79,7 @@ const stretch = (svg) =>
 const body = Object.entries(figures)
   .map(
     ([name, svg]) =>
-      `  ${name}: ${JSON.stringify(name === 'shelfMiddle' ? stretch(resolve(svg)) : name.startsWith('shelf') ? clip(resolve(svg)) : resolve(svg))},`,
+      `  ${name}: ${JSON.stringify(/^(shelf|wall)Middle$/.test(name) ? stretch(resolve(svg)) : /^(shelf|wall)/.test(name) ? clip(resolve(svg)) : resolve(svg))},`,
   )
   .join('\n')
 const inner = (svg) =>
