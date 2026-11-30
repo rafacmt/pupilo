@@ -163,6 +163,42 @@ export function pupilLive() {
   return { back: svg(halo + back), tabs: tabs.map(svg), front: svg(front), plane }
 }
 
+/** A report card in a folder: the folder in blue, the card with its ruled rows and a column of marks, and a star sticker. */
+function reportCard(P) {
+  const { at } = world(P)
+  const FOLDER = { x: -26, y: -20, w: 52, d: 40, r: 3 }
+  const CARD = { x: -23, y: -17, w: 44, d: 34, r: 1.5 }
+  const top = 8
+  const rows = [-4, 2, 8].map((y) => L(k.lineOnTop([CARD.x + 4, y], [CARD.x + 26, y], top, P), { tone: 'lo', free: true })).join('')
+  const marks = [-4, 2, 8].map((y) => L(k.planOutline({ x: CARD.x + 30, y: y - 2.2, w: 8, d: 4.4, r: 0.8 }, top, P, 3), { tone: 'mid' })).join('')
+  const star = Array.from({ length: 10 }, (_, i) => {
+    const a = (Math.PI / 5) * i - Math.PI / 2
+    const r = i % 2 ? 3.6 : 8
+    return at([CARD.x + CARD.w - 10 + Math.cos(a) * r, CARD.y + 10 + Math.sin(a) * r, top + 0.6])
+      .map((n) => n.toFixed(2))
+      .join(' ')
+  }).join(' ')
+  return [
+    colored('--pupil-blue', S(k.slabOf(FOLDER, 0, 6, P, 4, 0.5), { tone: 'hi', inner: L(k.sideSeam(FOLDER, 3, P, 4), { tone: 'faint' }) })),
+    colored('--card', S(k.slabOf(CARD, 6, 2, P, 3), { tone: 'hi', crease: 'lo' }) + rows + marks),
+    `<g style="${tint('--pupil-yellow')}"><polygon points="${star}" style="fill:var(--anatomy-top);stroke:var(--anatomy-hi);stroke-width:var(--anatomy-weight);stroke-linejoin:round;vector-effect:non-scaling-stroke"/></g>`,
+  ].join('')
+}
+
+const ICON_BOXES = {}
+const iconProjection = (box, name, width, height) => {
+  ICON_BOXES[name] = box
+  return k.fitProjection(k.boxCorners(...box), width, height, { pad: Math.max(2, width / 14), azimuth: name === 'pupil' ? 58 : 42 })
+}
+
+/** How far below an icon's drawing its square box ends, as a fraction of its width, so a row of icons can stand on one line. */
+export function iconSeat(name, width = 72) {
+  const box = ICON_BOXES[name]
+  const P = iconProjection(box, name, width, width)
+  const bottom = Math.max(...k.boxCorners(...box).map((p) => k.iso(p, P)[1]))
+  return Number(((width - bottom) / width).toFixed(4))
+}
+
 /** One object, drawn for a small box. `token` colours the pencil and the pupil. */
 export function icon(name, width = 72, height = width, token) {
   const builders = {
@@ -171,6 +207,7 @@ export function icon(name, width = 72, height = width, token) {
     ruler: (P) => ruler(P),
     stamp: (P) => stamp(P),
     eraser: (P) => eraser(P),
+    report: (P) => reportCard(P),
     pupil: (P) => pupilBook(P, token),
   }
   const box = {
@@ -179,9 +216,10 @@ export function icon(name, width = 72, height = width, token) {
     ruler: [{ x: -60, y: -9, w: 120, d: 18 }, 0, 2],
     stamp: [{ x: -20, y: -13, w: 40, d: 26 }, 0, 24.4],
     eraser: [{ x: -11, y: -7.4, w: 22, d: 14.8 }, 0, 7.4],
+    report: [{ x: -26, y: -20, w: 52, d: 40 }, 0, 9],
     pupil: [{ x: -21, y: -4.2, w: 47, d: 8.4 }, 0, 58],
   }[name]
-  const P = k.fitProjection(k.boxCorners(...box), width, height, { pad: Math.max(2, width / 14), azimuth: name === 'pupil' ? 58 : 42 })
+  const P = iconProjection(box, name, width, height)
   const halo =
     name === 'pupil'
       ? `<path class="iso-halo" style="filter:blur(${Math.max(2, width / 24)}px)" d="${k.haloOf({ x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }, 0, 0.1, P)}"/>`

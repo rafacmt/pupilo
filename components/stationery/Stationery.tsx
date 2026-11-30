@@ -1,18 +1,22 @@
 import type { CSSProperties } from 'react'
-import { FIGURES, SHELF } from './figures'
+import { FIGURES, SEAT, SHELF } from './figures'
 import styles from './Stationery.module.css'
 
 export type StationeryName = Exclude<keyof typeof FIGURES, 'pupil' | 'front' | 'shelfLeft' | 'shelfMiddle' | 'shelfRight' | 'shelfBook' | 'shelfGhost'>
 
+const LOWEST = Math.min(...Object.values(SEAT))
+
 /**
  * One object of school stationery, drawn in isometric view in the tokens' colours. The same object for every topic:
- * it carries no content. `size` is its width in pixels; without it, the width comes from `className`.
+ * it carries no content. `size` is its width in pixels; without it, the width comes from `className`. `seated` moves
+ * the drawing down so a row of objects of one `size` stands on one line.
  */
-export function Stationery({ name, size, className }: { name: StationeryName; size?: number; className?: string }) {
+export function Stationery({ name, size, className, seated }: { name: StationeryName; size?: number; className?: string; seated?: boolean }) {
+  const drop = seated && size && name in SEAT ? (SEAT[name as keyof typeof SEAT] - LOWEST) * size : 0
   return (
     <span
       className={`${styles.figure} ${className ?? ''}`}
-      style={size ? { width: size } : undefined}
+      style={size ? { width: size, translate: drop ? `0 ${drop.toFixed(1)}px` : undefined } : undefined}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
       dangerouslySetInnerHTML={{ __html: FIGURES[name] }}
     />

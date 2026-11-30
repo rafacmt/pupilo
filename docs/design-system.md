@@ -30,7 +30,7 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 
 | Place | Objects |
 | --- | --- |
-| Menu | Prateleira the card box, Progresso the ruler, Ajustes the eraser. |
+| Menu | Prateleira the card box, Progresso a report card in a blue folder with a star sticker, Ajustes the eraser, at 40px and `seated`: each drawing moved down by its gap from `SEAT`, so the three stand on one line. |
 | The shelf | `ShelfBoard` and `ShelfBook`: a painted board with its thickness, a short back panel, a bracket and a screw at each end, and the pupils standing on its top face with a contact shadow, all in one oblique view. The shelf's length runs level and its depth recedes up and to the right (36°, at 0.62 of its length), so the row stays level for the names under it at any number of pupils; an isometric row would fall 0.31px for every pixel across. The view is the kit's camera turned to look along the same direction, followed by one flat transform, so the kit still decides which faces show. The board's two ends are fixed pieces and the plain middle stretches; one shelf unit is the slot's width divided by `SHELF.book`, so books and board keep one scale at 128px and 96px slots. "Novo pupilo" is the dashed outline of a book standing on the board, `ShelfBook ghost`. On the shelf the pupils are drawn in this view; elsewhere `PupilBook` keeps the isometric one. |
 | "Pupilos" in the menu and "Próximo passo" | Each pupil from the front, `PupilFront`, in its colour. |
 | The lesson's ways to teach | "Diga o que é" the card box, "Dê um exemplo" the eraser, "Conte por que acontece" and "Conte o passo a passo" the pencil, "Compare com outra coisa" the ruler; "Ensine falando" keeps the microphone line icon. |
