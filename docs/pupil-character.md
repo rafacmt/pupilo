@@ -88,7 +88,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `upset` | a little annoyed that something failed | lids half lowered and level, mouth slightly down and off-centre |
 | `frustrated` | failed again | eyes squeezed, wide flat mouth |
 | `sad` | got an exam answer wrong | lids drooping outward, mouth turned down |
-| `verySad` | failed the exam | lids drooping further, mouth well down, a tear under one eye |
+| `verySad` | failed the exam | lids drooping further, mouth well down, a large light blue tear with a white glint under one eye (`--section-facts`) |
 | `tired` | a long lesson | heavy lids, flat mouth |
 | `sleepy` | nothing has happened for minutes | eyes closed as arcs bowing down, a round open mouth that grows and shrinks with each 3 s breath |
 | `whistling` | distracted while nothing happens | looking up and aside, the mouth an O off-centre that widens once per note |

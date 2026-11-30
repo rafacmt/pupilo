@@ -171,6 +171,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
   const HEART = [token('--pupil-red'), token('--pupil-pink')]
   const STAR = [token('--pupil-yellow'), token('--pupil-orange')]
+  const TEAR = token('--section-facts')
   let cover = ''
   const counts: Sections = { facts: 0, guesses: 0, doubts: 0, exam: null }
   const tabs = SECTIONS.map((section, i) => {
@@ -393,16 +394,21 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ink.stroke()
     ink.restore()
   }
-  function drawTear(color: string, drop: number) {
-    const r = 9 * shown.tear
-    const x = LEFT_EYE[0] + 30
-    const y = LEFT_EYE[1] + 74 + drop
-    ink.fillStyle = color
+  // The tear is a light blue drop with a white glint, not ink: it is water on the cover, not part of the face.
+  function drawTear() {
+    const r = 15 * shown.tear
+    const x = LEFT_EYE[0] + 30 + gaze.x
+    const y = LEFT_EYE[1] + 92 + gaze.y
+    ink.fillStyle = TEAR
     ink.beginPath()
     ink.moveTo(x, y - r * 2.2)
     ink.quadraticCurveTo(x + r * 1.1, y - r * 0.6, x + r, y)
     ink.arc(x, y, r, 0, Math.PI)
     ink.quadraticCurveTo(x - r * 1.1, y - r * 0.6, x, y - r * 2.2)
+    ink.fill()
+    ink.fillStyle = '#fff'
+    ink.beginPath()
+    ink.arc(x - r * 0.35, y - r * 0.1, r * 0.22, 0, 7)
     ink.fill()
   }
   function drawFace(t: number, frames: number) {
@@ -435,7 +441,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       drawShaped(LEFT_EYE, -1, light, drop, still ? 0 : t)
       drawShaped(RIGHT_EYE, 1, light, drop, still ? 0 : t)
       drawMouth(color, drop, pucker, breath)
-      if (shown.tear > 0.05) drawTear(color, drop)
+      if (shown.tear > 0.05 && !light) drawTear()
       if (shown.brow > 0.02) drawBrows(color, drop)
     }
     faceTexture.needsUpdate = true
