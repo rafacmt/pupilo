@@ -22,7 +22,6 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
         tap()
         open()
       }}
-      data-tip={`${pupil.name}, ${pupil.topic}`}
       aria-label={`Abrir ${pupil.name}, ${pupil.topic}${pupil.doubts.length ? `, ${doubtLabel(pupil.doubts.length)}` : ''}`}
     >
       {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
