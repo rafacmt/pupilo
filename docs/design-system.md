@@ -20,7 +20,7 @@ The application's screens are in `components/`, built from the flow prototype wi
 
 ## Stationery
 
-The app's icons and illustrations are objects of school stationery drawn in isometric view: a card box, a pencil, a ruler, an eraser and a rubber stamp, plus the pupil itself as a standing notebook. They are generated outside this repository and committed as SVG markup in `components/stationery/figures.ts`; `Stationery` and `PupilBook` (`components/stationery/Stationery.tsx`) draw them inline, so they read the tokens. Rules:
+The app's icons and illustrations are objects of school stationery drawn in isometric view: a card box, a pencil, a ruler, an eraser and a rubber stamp, plus the pupil itself as a standing notebook. They are drawn in `scripts/stationery/figures.mjs` with the Anatomy kit and written by `npm run stationery` as SVG markup to `components/stationery/figures.ts`; `Stationery` and `PupilBook` (`components/stationery/Stationery.tsx`) draw them inline, so they read the tokens. Rules:
 
 - Every colour comes from a token. A face turned from the light is its colour mixed toward ink, never toward white; there are no gradients. Inside a `.stage` scope the neutral parts follow the dark tokens.
 - `PupilBook` takes the colour of the nearest `data-pupil` scope.
