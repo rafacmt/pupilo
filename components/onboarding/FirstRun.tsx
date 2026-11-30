@@ -12,7 +12,6 @@ import { COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord,
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { useVoice } from '../room/useVoice'
-import create from '../shelf/CreatePupil.module.css'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './FirstRun.module.css'
 import { BackArrow } from './PageShell'
@@ -22,12 +21,13 @@ const BARS = 4
 /**
  * The first run, shown in place of the empty shelf: a welcome, the pupil's name and colour, its topic, the first
  * fact taught, the notebook with that fact, and what the examiners will do. The pupil is created at the end.
+ * With `leave`, it is "Novo Pupilo": it starts at the name, and the back button there calls `leave`.
  */
-export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
+export function FirstRun({ start, leave }: { start: (pupil: PupilRecord) => void; leave?: () => void }) {
   const root = useRef<HTMLFormElement>(null)
   const pupil = useRef<PupilHandle>(null)
   const before = useRef('')
-  const [step, setStep] = useState(1)
+  const [step, setStep] = useState(leave ? 2 : 1)
   const [name, setName] = useState('')
   const [color, setColor] = useState<PupilColor>(COLORS[0].name)
   const [cover, setCover] = useState('')
@@ -142,7 +142,14 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     >
       {step > 1 && step < 6 && (
         <div className={styles.top}>
-          <button type="button" className="round" aria-label="Voltar" data-tip="Voltar" disabled={noting} onClick={() => go(step - 1)}>
+          <button
+            type="button"
+            className="round"
+            aria-label="Voltar"
+            data-tip="Voltar"
+            disabled={noting}
+            onClick={() => (leave && step === 2 ? leave() : go(step - 1))}
+          >
             <BackArrow />
           </button>
           <div className={styles.progress} role="progressbar" aria-valuemin={1} aria-valuemax={BARS} aria-valuenow={step - 1} aria-label="Progresso">
@@ -183,12 +190,12 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             </label>
             <fieldset className="field">
               <legend className="label">Cor</legend>
-              <div className={create.swatches}>
+              <div className={styles.swatches}>
                 {COLORS.map((c) => (
                   <button
                     key={c.name}
                     type="button"
-                    className={`tint ${create.swatch}`}
+                    className={`tint ${styles.swatch}`}
                     style={{ background: `var(--pupil-${c.name})` }}
                     aria-label={c.label}
                     aria-pressed={color === c.name}
@@ -205,7 +212,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
         {step === 3 && (
           <div className={styles.fields}>
-            <div className={create.group}>
+            <div className={styles.group}>
               <label className="label" htmlFor="topic">
                 Assunto
               </label>

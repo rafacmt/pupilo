@@ -186,7 +186,7 @@ The pieces every screen shares are global classes in `app/globals.css`. A compon
 | Colour swatch | Picks the cover colour. A 32px button with `aria-pressed`, named by its colour, with a 44px touch area. | Default, selected (an ink ring), focus. |
 | Option card | A radio button and its text as one pressable card. | Default, checked (a 2px ink outline inside the card), hover, focus. |
 | Shelf | A row of slots on a board, with a label under each. | Slot with a notebook (brightens on hover), empty slot (dashed), loading (a skeleton). With no pupil the shelf is not shown: the first run takes its place. |
-| Dialog | A surface above the screen, always the native `dialog` element opened by `useDialog`: the create dialog, the notebook, the source search and the list of shortcuts. | Closed, open, closing. It closes with its X, Esc and a click outside, and plays its exit first. |
+| Dialog | A surface above the screen, always the native `dialog` element opened by `useDialog`: the notebook, the source search and the list of shortcuts. | Closed, open, closing. It closes with its X, Esc and a click outside, and plays its exit first. |
 | Menu | The secondary actions of an item behind a "⋯" button: frosted glass, 44px items. | Closed, open. It closes on a click outside, Esc, a choice, and when its button scrolls away. |
 | Conversation | The pupil's speech as plain text, the user's bubble, and the chip that says a fact was noted. | Speech, bubble, note chip. |
 | Composer | The field for teaching, with the send button inside. Enter sends and Shift+Enter starts a line. | Empty (the button listens), one line, several lines: it grows upward and the button stays on the last line. During an exam it is off and a status line above it says why. |
@@ -202,7 +202,7 @@ A disabled control keeps its shape, loses its colour (`--fill` and ink) and drop
 Notes that are easy to get wrong:
 
 - The accent fills at most two things on a screen. In the classroom they are "Testar" and the send button; any other main button there ("Nova Rodada", "Continuar", "Tentar de Novo") is ink.
-- In the conversation the pupil has no bubble. Only the user does. The pupil's speech is larger than body text (`--text-speech`). The create dialog and the first run are the exception: there the pupil asks in a bubble beside it.
+- In the conversation the pupil has no bubble. Only the user does. The pupil's speech is larger than body text (`--text-speech`). The first run is the exception: there the pupil asks in a bubble beside it.
 - A verdict always carries its word ("Certo", "Errado"), not only its colour. The current exam step is shown by brightness, not by hue.
 - Notebook entries are 12px apart and have no dividers. On a touch screen they are 20px apart, so the touch areas of two pressable entries do not overlap.
 - A placeholder says what to write ("Um nome curto", "Um assunto que você estuda"), never an example value.
@@ -245,12 +245,12 @@ Checked with a static page outside the repository, at 680px and 390px: no horizo
 
 ## The first run
 
-With no pupil in the browser, the home screen is `FirstRun` (`components/onboarding/`) instead of the shelf: six full-screen steps in the same 680px column as every other screen (`--page-width`), one primary button fixed at the bottom. The screen is as tall as the window and only the content between the top bar and the button scrolls, fading into the page under each of them. Once a pupil exists, "Novo Pupilo" opens the short create dialog as before.
+With no pupil in the browser, the home screen is `FirstRun` (`components/onboarding/`) instead of the shelf: six full-screen steps in the same 680px column as every other screen (`--page-width`), one primary button fixed at the bottom. The screen is as tall as the window and only the content between the top bar and the button scrolls, fading into the page under each of them. Once a pupil exists, "Novo Pupilo" opens the same flow as a full page at `/pupils/new`, from step 2: the back button on step 2 returns to the shelf.
 
 | Step | What it shows |
 | --- | --- |
 | 1 | A large pupil in the default colour with a blank notebook, the title "Este É um Pupilo", one line, "Começar" in ink, "Como Funciona" as a quiet button under it, the line "O pupilo é uma inteligência artificial. Você não precisa criar conta, e tudo fica guardado neste navegador.", and the links to "Importar Pupilo" (which opens "Seu Conhecimento", where a pupil file is read), "Preferências" and "Privacidade". |
-| 2 | The pupil's bubble, the name field and the colour swatches of the create dialog. |
+| 2 | The pupil's bubble, the name field and the colour swatches. |
 | 3 | The three prepared topics as full-width options, and the free field with its hint. Once a topic is set, the optional question "Quanto você já sabe sobre {topic}?" with three options, none chosen; pressing the chosen one again clears it. |
 | 4 | "Me conta a primeira coisa sobre {topic}.", a text field with the microphone button, and "Ensinar". No placeholder or example says anything about the topic. |
 | 5 | The pupil with its facts tab, "Anotei. Agora eu sei N coisas.", and the notebook page with the facts as noted. |
@@ -357,15 +357,14 @@ After the interface was brought in line with the design rules, a headless browse
 
 | What | Measured |
 | --- | --- |
-| Horizontal overflow on the shelf, the create dialog, the classroom, the notebook, `/me`, `/about` and `/privacy` | 0px on all, at both widths |
+| Horizontal overflow on the shelf, the classroom, the notebook, `/me`, `/about` and `/privacy` | 0px on all, at both widths |
 | Text styles on screen | Every one is a pair from the type table: 14/20, 16/24, 18/24, 22/28, 26/32, 40/40 or 64/64. The number beside a row of a question card is 14px on a 24px line, to sit on the line of its 16/24 text. |
 | Label to field | 4px. Field height 48px. |
-| Last field to the buttons of the create dialog | 24px, the padding of the dialog |
 | Notebook entries | 12px apart, 20px on the phone |
 | Pressable things under 44px on the phone | Each has a touch area of 44px: swatches (32 + 6 on each side), chips (28 + 8), notebook tabs (36 + 4), a pressable entry and a source link (24 + 10) |
 | Accent fills in the classroom with a doubt card open | Two: "Testar" and the send button |
 | Height left for the conversation with a doubt card open | 168px of 800 on the desktop, 232px of 844 on the phone |
-| Backdrop of a dialog | black at 40%, no blur. The create dialog and the notebook close on a click outside. |
+| Backdrop of a dialog | black at 40%, no blur. The notebook closes on a click outside. |
 | Delete and undo on `/me` | The record leaves the browser storage and comes back at its place |
 | Longest paragraph of `/privacy` | 69 characters per line on the desktop |
 | A browser with no WebGL | The shelf draws, with the flat notebook, and no error reaches the page |
