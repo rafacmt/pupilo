@@ -20,6 +20,7 @@ type Recognizer = (new () => Recognition) & {
   install?: (options: Local) => Promise<boolean>
 }
 
+// ponytail: the key keeps its old name so the choice made before this split survives; '0' means the voice is on.
 const MUTED = 'pupilo.muted'
 
 /** Why dictation stopped on its own, by the browser's error code. */
@@ -49,7 +50,8 @@ const localVoice = () =>
 
 /**
  * Dictation into the message field with the browser's speech recognition in pt-BR, and the pupil's replies read
- * aloud with a local voice. Each part is off where the browser lacks it. The mute choice is kept in this browser.
+ * aloud with a local voice. Each part is off where the browser lacks it. Whether the pupil speaks at all (`on`) is the
+ * preference kept in this browser; `muted` silences it for this visit only.
  * Dictation uses the browser's speech service first, the more accurate in our test; when that service does not
  * answer, it moves to recognition on this device for the rest of the visit, downloading it on a tap if needed.
  * `stopped` says why dictation ended on its own or what it waits for, until the next try or the next words heard.
@@ -61,7 +63,8 @@ export function useVoice(onText: (text: string) => void) {
   const [canSpeak, setCanSpeak] = useState(false)
   const [listening, setListening] = useState(false)
   const [hearing, setHearing] = useState(false)
-  const [muted, setMuted] = useState(true)
+  const [on, setOn] = useState(false)
+  const [muted, setMuted] = useState(false)
   const [stopped, setStopped] = useState<string | null>(null)
   const recognition = useRef<Recognition | null>(null)
   // ponytail: the device fallback lasts until the page reloads; the first tap of the next visit tries the service again.
@@ -72,7 +75,7 @@ export function useVoice(onText: (text: string) => void) {
   useEffect(() => {
     setCanListen(Boolean(recognizer()))
     try {
-      setMuted(localStorage.getItem(MUTED) !== '0')
+      setOn(localStorage.getItem(MUTED) === '0')
     } catch {}
     if (!('speechSynthesis' in window)) return
     const check = () => setCanSpeak(Boolean(localVoice()))
@@ -170,7 +173,7 @@ export function useVoice(onText: (text: string) => void) {
   }
 
   function speak(text: string) {
-    const voice = canSpeak && !muted ? localVoice() : undefined
+    const voice = canSpeak && on && !muted ? localVoice() : undefined
     if (!voice || !text) return
     const line = new SpeechSynthesisUtterance(text)
     line.voice = voice
@@ -180,13 +183,17 @@ export function useVoice(onText: (text: string) => void) {
   }
 
   function toggleMute() {
-    const next = !muted
-    setMuted(next)
-    if (next) speechSynthesis.cancel()
+    if (!muted) speechSynthesis.cancel()
+    setMuted(!muted)
+  }
+
+  function toggleOn() {
+    if (on) speechSynthesis.cancel()
+    setOn(!on)
     try {
-      localStorage.setItem(MUTED, next ? '1' : '0')
+      localStorage.setItem(MUTED, on ? '1' : '0')
     } catch {}
   }
 
-  return { canListen, canSpeak, listening, hearing, muted, stopped, listen, speak, toggleMute }
+  return { canListen, canSpeak, on, listening, hearing, muted, stopped, listen, speak, toggleMute, toggleOn }
 }

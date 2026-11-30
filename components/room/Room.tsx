@@ -504,7 +504,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               <button type="button" className={styles.who} onClick={() => setReading(true)} aria-haspopup="dialog" data-tip="Abrir Caderno">
                 <b>{pupil.name}</b>
               </button>
-              {voice.canSpeak && (
+              {voice.canSpeak && voice.on && (
                 <button
                   type="button"
                   className="close"
@@ -864,7 +864,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 jump.current = at
               }
           }}
-          voice={voice.canSpeak ? { muted: voice.muted, toggle: voice.toggleMute } : undefined}
+          voice={voice.canSpeak && voice.on ? { muted: voice.muted, toggle: voice.toggleMute } : undefined}
           findSource={search ? () => findSource(pupil.topic) : undefined}
           openDoubt={(question) => {
             const at = misses.findIndex((q) => q.question === question)
