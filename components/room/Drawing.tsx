@@ -3,6 +3,7 @@
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { DRAWING_MAX, DRAWING_WIDTH, paint, type Stroke } from '../../lib/drawing'
 import { useDialog } from '../dialog/useDialog'
+import { Icon } from '../icon/Icon'
 import styles from './Drawing.module.css'
 
 // The drawing is kept as an image and shown in either theme, so its paper and ink stay fixed instead of following the page tokens.
@@ -81,9 +82,7 @@ export function Drawing({ attach, close }: { attach: (drawing: string) => void; 
             <p className="muted small">O desenho fica na conversa. O pupilo aprende só com o que você escrever ou falar.</p>
           </div>
           <button type="button" className="close" aria-label="Fechar" onClick={dismiss}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <Icon name="close" />
           </button>
         </header>
         <canvas
