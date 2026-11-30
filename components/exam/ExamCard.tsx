@@ -94,7 +94,7 @@ export function ExamCard({
             </li>
           )}
         </ol>
-        {page && <ExaminerName name={page.examiner} tone={page.tone} suffix="pergunta" />}
+        {page && (page.examiner ? <ExaminerName name={page.examiner} tone={page.tone} suffix="pergunta" /> : <i className={styles.bone} aria-hidden="true" />)}
       </header>
       <p className={styles.hidden} aria-live="polite">
         {page ? `Pergunta ${showing + 1} de ${total}` : `Resultado: ${result?.results.filter(Boolean).length} de ${total}`}
@@ -103,7 +103,14 @@ export function ExamCard({
       {page &&
         (page.working ? (
           <div className={styles.working}>
-            {page.question && <h3>{page.question}</h3>}
+            {page.question ? (
+              <h3>{page.question}</h3>
+            ) : (
+              <div className={styles.bones} aria-hidden="true">
+                <i className={styles.bone} />
+                <i className={styles.bone} />
+              </div>
+            )}
             <StepTrail
               steps={[
                 ...page.working.map((label) => ({ label, state: 'done' as const })),
@@ -125,7 +132,7 @@ export function ExamCard({
       {!page && result && (
         <div className={styles.result}>
           <div className={styles.score}>
-            <Stationery name="stamp" size={64} className={styles.stamp} />
+            <Stationery name="star" size={64} className={styles.stamp} />
             <div>
               <b>
                 {result.results.filter(Boolean).length} de {result.results.length}

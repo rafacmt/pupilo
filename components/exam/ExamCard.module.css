@@ -120,6 +120,28 @@
   text-wrap: balance;
 }
 
+.bone {
+  width: 9rem;
+  height: var(--text-xs);
+  border-radius: var(--radius-full);
+  background: var(--subtle);
+}
+
+.bones {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+}
+
+.bones .bone {
+  width: 100%;
+  height: var(--text-speech);
+}
+
+.bones .bone + .bone {
+  width: 60%;
+}
+
 .result {
   display: grid;
   gap: var(--space-4);
