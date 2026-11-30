@@ -41,16 +41,29 @@ export function DoubtCard({
     <section className={styles.card} aria-label={`Dúvida ${step} de ${total}`}>
       <header className={styles.head}>
         <span className={styles.count}>
-          {step}/{total}
+          {step} de {total}
         </span>
-        {collapsed ? <span className={styles.brief}>{question}</span> : <ExaminerName name={examiner} tone={tone} suffix="perguntou" />}
+        {collapsed ? (
+          <button type="button" className={styles.brief} data-tip={question} onClick={onToggle}>
+            <span>{question}</span>
+          </button>
+        ) : (
+          <ExaminerName name={examiner} tone={tone} suffix="perguntou" />
+        )}
         <span className={styles.tools}>
-          <button type="button" onClick={onToggle} aria-expanded={!collapsed} aria-label={collapsed ? 'Abrir a dúvida' : 'Recolher a dúvida'}>
+          <button
+            type="button"
+            className={`tint ${styles.tool}`}
+            data-tip={collapsed ? 'Abrir' : 'Recolher'}
+            onClick={onToggle}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? 'Abrir a dúvida' : 'Recolher a dúvida'}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={collapsed ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
             </svg>
           </button>
-          <button type="button" onClick={onClose} aria-label="Fechar as dúvidas">
+          <button type="button" className={`tint ${styles.tool}`} data-tip="Fechar" onClick={onClose} aria-label="Fechar as dúvidas">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
@@ -71,7 +84,7 @@ export function DoubtCard({
                 <span>Anotado · fato {noted}</span>
                 {onRetry && (
                   <button type="button" className="primary" onClick={onRetry}>
-                    Tentar de novo
+                    Tentar de Novo
                   </button>
                 )}
               </div>
@@ -79,7 +92,7 @@ export function DoubtCard({
               <ol className={styles.actions}>
                 {actions.map((action, i) => (
                   <li key={action.label}>
-                    <button type="button" onClick={action.onSelect}>
+                    <button type="button" className={`tint ${styles.action}`} onClick={action.onSelect}>
                       <span>{action.label}</span>
                       <kbd>{i + 1}</kbd>
                     </button>

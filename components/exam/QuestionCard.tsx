@@ -5,7 +5,7 @@ import styles from './QuestionCard.module.css'
 export type Alternative = { fact: number; text: string }
 export type Verdict = 'right' | 'wrong' | 'learned' | 'none'
 
-const VERDICTS: Record<Verdict, string> = { right: 'Certo', wrong: 'Errado', learned: 'Aprendeu depois', none: 'Sem nota' }
+const VERDICTS: Record<Verdict, string> = { right: 'Certo', wrong: 'Errado', learned: 'Aprendeu Depois', none: 'Sem Nota' }
 
 /**
  * An exam question as a message in the conversation. The user watches; nothing in it is pressable.
@@ -43,7 +43,7 @@ export function QuestionCard({
     <article className={styles.card} aria-label={`Pergunta ${step} de ${total}`}>
       <header className={styles.head}>
         <span className={styles.count}>
-          {step}/{total}
+          {step} de {total}
         </span>
         <ExaminerName name={examiner} tone={tone} suffix="pergunta" />
       </header>
