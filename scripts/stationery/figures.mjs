@@ -190,50 +190,46 @@ function heldCalculator(P) {
   return { calculator, foot: k.iso([BODY.x + BODY.w / 2, BODY.y + BODY.d, BASE], P).map((n) => +n.toFixed(2)) }
 }
 
-/** A report card in a folder: the folder in blue, the card with its ruled rows and a column of marks, and a star sticker. */
+const LINE = (color, w = 1.1) => `fill:none;stroke:${color};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round`
+
+/** A report card standing in a blue folder on a small easel: the card with its ruled rows, a column of marks and a star sticker. */
 function reportCard(P) {
-  const { at } = world(P)
-  const FOLDER = { x: -26, y: -20, w: 52, d: 40, r: 3 }
-  const CARD = { x: -23, y: -17, w: 44, d: 34, r: 1.5 }
-  const top = 8
-  const rows = [-4, 2, 8].map((y) => L(k.lineOnTop([CARD.x + 4, y], [CARD.x + 26, y], top, P), { tone: 'lo', free: true })).join('')
-  const marks = [-4, 2, 8].map((y) => L(k.planOutline({ x: CARD.x + 30, y: y - 2.2, w: 8, d: 4.4, r: 0.8 }, top, P, 3), { tone: 'mid' })).join('')
+  const FOLDER = { x: -20, y: -1.5, w: 40, d: 3, r: 1.2 }
+  const stand = colored('--pupil-blue', S(k.slabOf({ x: -12, y: -10, w: 24, d: 2, r: 0.6 }, 0, 1.6, P, 2), { tone: 'hi' }))
+  const strut = colored('--pupil-blue', S(k.slabOf({ x: -1.5, y: -9, w: 3, d: 8, r: 0.6 }, 0, 24, P, 2), { tone: 'hi' }))
+  const folder = colored('--pupil-blue', S(k.slabOf(FOLDER, 0, 40, P, 3, 0.4), { tone: 'hi' }))
+  const face = k.sideMatrix([FOLDER.x, FOLDER.y + FOLDER.d], 40, P, 'left')
+  const rows = [15, 23, 31]
+    .map(
+      (y) =>
+        `<path d="M6 ${y}h16" style="${LINE('var(--anatomy-lo)', 1)}"/><rect x="26" y="${y - 2.2}" width="6" height="4.4" rx="0.8" style="${LINE('var(--anatomy-mid)', 1)}"/>`,
+    )
+    .join('')
   const star = Array.from({ length: 10 }, (_, i) => {
     const a = (Math.PI / 5) * i - Math.PI / 2
-    const r = i % 2 ? 3.6 : 8
-    return at([CARD.x + CARD.w - 10 + Math.cos(a) * r, CARD.y + 10 + Math.sin(a) * r, top + 0.6])
-      .map((n) => n.toFixed(2))
-      .join(' ')
+    const r = i % 2 ? 2.8 : 6
+    return `${(31 + Math.cos(a) * r).toFixed(2)} ${(7 + Math.sin(a) * r).toFixed(2)}`
   }).join(' ')
-  return [
-    colored('--pupil-blue', S(k.slabOf(FOLDER, 0, 6, P, 4, 0.5), { tone: 'hi', inner: L(k.sideSeam(FOLDER, 3, P, 4), { tone: 'faint' }) })),
-    colored('--card', S(k.slabOf(CARD, 6, 2, P, 3), { tone: 'hi', crease: 'lo' }) + rows + marks),
-    `<g style="${tint('--pupil-yellow')}"><polygon points="${star}" style="fill:var(--anatomy-top);stroke:var(--anatomy-top);stroke-width:1;stroke-linejoin:round"/></g>`,
-  ].join('')
+  const card = `<g transform="${face}"><g style="${tint('--card')}"><rect x="2.6" y="2.6" width="34.8" height="34.8" rx="1" style="fill:var(--card)"/>${rows}</g><polygon points="${star}" style="fill:var(--pupil-yellow);stroke:var(--pupil-yellow);stroke-width:0.8;stroke-linejoin:round"/></g>`
+  return stand + strut + folder + card
 }
 
-const chalk = (d) =>
-  `<path style="fill:none;stroke:var(--card);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke" d="${d}"/>`
-
-/** A slate for the class: a wooden frame, a board in a deep green, two lines of chalk writing and a stick of chalk on the rail. */
+/** A slate for the class standing on two legs: a wooden frame, a board in a deep green, chalk writing and a stick of chalk on the tray. */
 function slate(P) {
-  const FRAME = { x: -30, y: -20, w: 60, d: 40, r: 2.5 }
-  const BOARD = k.insetPlan(FRAME, 4)
-  const top = 4.3
+  const FRAME = { x: -25, y: -1.6, w: 50, d: 3.2, r: 1.2 }
+  const [low, high] = [8, 40]
+  const wood = (plan, z0, height) => colored('--pupil-orange', S(k.slabOf(plan, z0, height, P, 2), { tone: 'hi' }))
+  const legs = [-18, 16].map((x) => wood({ x, y: -3.6, w: 2.4, d: 2.4, r: 0.6 }, 0, high + 4))
+  const back = wood({ x: -1.2, y: -11, w: 2.4, d: 2.4, r: 0.6 }, 0, high - 2)
+  const frame = colored('--pupil-orange', S(k.slabOf(FRAME, low, high - low, P, 3, 0.3), { tone: 'hi' }))
+  const face = k.sideMatrix([FRAME.x, FRAME.y + FRAME.d], high, P, 'left')
+  const green = 'color-mix(in oklch, var(--section-exam) 42%, var(--deep))'
   const squiggle = (y, from, to) =>
-    k.onTop(
-      Array.from({ length: 25 }, (_, i) => [from + ((to - from) * i) / 24, y + Math.sin(i * 1.3) * 1.3]),
-      top,
-      P,
-    )
-  return [
-    colored('--pupil-orange', S(k.slabOf(FRAME, 0, 4, P, 4, 0.4), { tone: 'hi', inner: L(k.sideSeam(FRAME, 2, P, 4), { tone: 'faint' }) })),
-    colored('color-mix(in oklch, var(--section-exam) 42%, var(--deep))', S(k.slabOf(BOARD, 4, 0.3, P, 2), { tone: 'mid', crease: 'none' })),
-    chalk(squiggle(-7, BOARD.x + 5, BOARD.x + 34)),
-    chalk(squiggle(1, BOARD.x + 5, BOARD.x + 24)),
-    chalk(k.lineOnTop([BOARD.x + 5, 8], [BOARD.x + 14, 8], top, P)),
-    colored('--card', S(k.slabOf({ x: 6, y: 16.6, w: 12, d: 2.6, r: 1.2 }, 4, 2.4, P, 4), { tone: 'hi', crease: 'lo' })),
-  ].join('')
+    `M${Array.from({ length: 21 }, (_, i) => `${(from + ((to - from) * i) / 20).toFixed(2)} ${(y + Math.sin(i * 1.4) * 0.9).toFixed(2)}`).join('L')}`
+  const board = `<g transform="${face}"><rect x="3" y="3" width="44" height="26" rx="0.8" style="fill:${green}"/><path d="${squiggle(10, 7, 31)}" style="${LINE('var(--card)')}"/><path d="${squiggle(17, 7, 24)}" style="${LINE('var(--card)')}"/><path d="M7 23.5h8" style="${LINE('var(--card)')}"/></g>`
+  const tray = wood({ x: -23, y: 1.6, w: 46, d: 3, r: 0.6 }, low - 2, 2)
+  const chalk = colored('--card', S(k.slabOf({ x: 4, y: 2, w: 9, d: 1.8, r: 0.8 }, low, 1.6, P, 3), { tone: 'hi', crease: 'lo' }))
+  return back + legs[0] + frame + board + tray + chalk + legs[1]
 }
 
 /**
@@ -326,8 +322,8 @@ export function icon(name, width = 72, height = width, token) {
     ruler: [{ x: -60, y: -9, w: 120, d: 18 }, 0, 2],
     stamp: [{ x: -20, y: -13, w: 40, d: 26 }, 0, 24.4],
     eraser: [{ x: -11, y: -7.4, w: 22, d: 14.8 }, 0, 7.4],
-    report: [{ x: -26, y: -20, w: 52, d: 40 }, 0, 9],
-    slate: [{ x: -30, y: -20, w: 60, d: 40 }, 0, 6.4],
+    report: [{ x: -20, y: -10, w: 40, d: 11.5 }, 0, 40],
+    slate: [{ x: -25, y: -12, w: 50, d: 16 }, 0, 44],
     guide: [{ x: -29, y: -17, w: 58, d: 39 }, 0, 15],
     pupil: [{ x: -21, y: -4.2, w: 47, d: 8.4 }, 0, 58],
   }[name]
