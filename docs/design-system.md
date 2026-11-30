@@ -153,7 +153,7 @@ One family, six sizes, three weights, two line heights. Five sizes form a scale;
 | Token | Value | Use |
 | --- | --- | --- |
 | `--font` | the system font stack | Everything. Provisional. |
-| `--text-display` | `clamp(40px, 9vw, 64px)` | The exam score. |
+| `--text-display` | `clamp(40px, 9vw, 64px)` | Unused: counts and scores, the exam's included, are `--text-lg` with tabular figures. |
 | `--text-xl` | 24px | Screen titles and exam questions. |
 | `--text-lg` | 20px | The product name, dialog and drawer titles, the pupil's name. |
 | `--text-speech` | 18px | What the pupil says, in the classroom and in the exam. |
@@ -162,7 +162,7 @@ One family, six sizes, three weights, two line heights. Five sizes form a scale;
 | `--weight-regular`, `--weight-medium`, `--weight-semibold` | 400, 500, 600 | Text; buttons and labels; headings. |
 | `--leading-tight`, `--leading` | 1.15, 1.5 | Headings; running text. |
 
-With "Maior" on the preferences page, `:root[data-text="larger"]` in `tokens.css` raises every size above except `--text-display` by about 15%: 15, 18, 21, 23 and 28px. Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
+The text size on the preferences page, 100% to 140%, sets `--text-scale` on the root (`data-text` 1 to 4 in `tokens.css`), and every size above but `--text-display` is its base times that scale. Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
 
 ## Space, size and radius
 
@@ -290,7 +290,7 @@ The components are in `components/achievements/`: `Medal`, `SealMark`, `Badge`, 
 - **Moment.** `AchievementMoment` sits over the pupil header's name, beside the pupil from 900px up and at the top of the screen beside the back button below, so it covers no control and stays away from the result; it takes no clicks and leaves by itself after 3.6 s. It shows one earned achievement at a time, once, after the pupil's reply has finished and never while an exam or its verdict is on screen.
 - **Panel.** `AchievementsPanel` is the "Conquistas" section of `/progress`, with every achievement as a `Badge`: an 88px medal over its name and text, the earned ones first under "Conquistadas" and the rest under "Para conquistar". A badge being worked towards shows the next tier's text and "N de M".
 - **Level.** `LevelMark` shows a pupil's level, a ring of four parts: before its name on the shelf, on the name's line (the level's name hidden for screen readers), with its name in the room and in a pupil's header, and in Progresso's "Níveis e título" beside each level, with the pupils at that level. The parts reached are the pupil's colour mixed 65% with ink, so the lightest cover (yellow) keeps 3.3:1 on the page, where plain yellow has 1.55:1 (WCAG relative luminance, the mix computed in OKLab); inside `.stage` they are the plain colour. Outside a pupil's scope, as in Progresso, they are ink. The others stay `--shelf-edge`. Levels: Calouro (created), Aprendiz (took an exam), Veterano (at least 4 of 6 in a round), Especialista (6 of 6).
-- **Title.** `TeacherTitle` opens `/progress` and the card "Seu título" in its "Níveis e título" section: "Você é {title}", its line, and the next title with what it takes. The title comes from exam results, not from achievements (see `docs/preferences.md`).
+- **Title.** `TeacherTitle` opens `/progress`, once: "Você é {title}", its line, and the next title with what it takes. The title comes from exam results, not from achievements (see `docs/preferences.md`).
 - **Blank notebook.** Before it wakes it stands still: no breathing and no lean toward the pointer, so its first movement is the waking.
 - **Mission.** `MissionCard` sits above the room's composer with the pupil's next step and one action, only when no doubt card, invite, source offer, exam or achievement is on screen. It blocks nothing.
 - **Diploma.** The notebook panel's "Diploma" section shows the design system's `Diploma` canvas with an optional name field, "Imprimir" and "Salvar imagem". Printing hides everything but the sheet.
@@ -333,7 +333,7 @@ A section card, `Card` (`components/shell/`), is `--surface` with the `--border`
 
 The pages of "Ajustes" are tabs of one section titled "Ajustes". The old `/preferences` and `/privacy` redirect to them.
 
-"Progresso" is one page in three sections, each with an anchor: "Você como professor" (`#professor`), "Conquistas" (`#conquistas`) and "Níveis e título" (`#niveis`). `/me`, `/progress/achievements` and `/progress/levels` redirect there. "Você como professor" is the user as a teacher, as section cards:
+"Progresso" is one page in three sections, each with an anchor: "Você como professor" (`#professor`), "Conquistas" (`#conquistas`) and "Níveis e título" (`#niveis`). `/me`, `/progress/achievements` and `/progress/levels` redirect there. The three section headings share one style, the size of the medals panel's; a count inside a card is `--text-lg` with tabular figures; and no card holds a filled block. "Níveis e título" holds "Títulos", the ladder of titles with the user's in ink and marked "· seu título" (the title itself shows once, at the top of the page), and "Níveis dos pupilos". "Você como professor" is the user as a teacher, as section cards:
 
 | Part | What it shows | Notes |
 | --- | --- | --- |

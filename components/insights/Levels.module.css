@@ -9,14 +9,17 @@
 .rows > li {
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
   color: var(--muted);
 }
 
+/* The current title is marked in words and in ink, not with a filled block inside the card. */
 .rows > li[aria-current] {
-  background: var(--subtle);
   color: var(--ink);
+}
+
+.here {
+  color: var(--muted);
+  font-weight: var(--weight-medium);
 }
 
 .rows b {

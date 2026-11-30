@@ -8,7 +8,9 @@
   margin-top: var(--space-5);
 }
 
+/* The same size as the medals panel's own "Conquistas" heading, so the three sections read alike. */
 .section > h2 {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
   font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
 }

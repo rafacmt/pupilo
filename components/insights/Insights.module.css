@@ -12,13 +12,14 @@
 }
 
 .big {
-  font-size: var(--text-xl);
+  font-size: var(--text-md);
   line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
 }
 
+/* A count is the card title's size with tabular figures, never display-sized. */
 .big b {
-  font-size: var(--text-display);
+  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
 }
 
@@ -116,13 +117,12 @@
   margin: 0;
 }
 
+/* Plain cells inside the card: a filled block inside a card would be two surfaces at one level. */
 .totals div {
   display: flex;
   flex-direction: column-reverse;
   gap: var(--space-1);
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--subtle);
+  padding-block: var(--space-2);
 }
 
 .totals dt {
@@ -140,7 +140,7 @@
 
 .totals dd {
   margin: 0;
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;

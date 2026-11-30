@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { LEVELS, levelOf, TITLES, titleFor } from '../../lib/levels'
 import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
-import { TeacherTitle } from '../achievements/TeacherTitle'
 import { Icon } from '../icons'
 import { Card, Empty } from '../shell/Card'
 import styles from './Levels.module.css'
@@ -27,17 +26,19 @@ export function Levels() {
       />
     )
 
-  const { title, next } = titleFor(pupils)
+  const { title } = titleFor(pupils)
 
   return (
     <>
       <p className="muted small">O nível é de cada pupilo e vem das provas. O título é seu e vem dos níveis dos seus pupilos, um por assunto.</p>
-      <Card title="Seu título">
-        <TeacherTitle title={`Você é ${title.name}`} caption={`${title.line}${next ? ` Próximo título: ${next.name}. ${next.line}` : ''}`} />
+      <Card title="Títulos">
         <ol className={styles.rows}>
           {TITLES.map((t) => (
             <li key={t.name} aria-current={t === title ? 'step' : undefined}>
-              <b>{t.name}</b>
+              <b>
+                {t.name}
+                {t === title && <span className={styles.here}> · seu título</span>}
+              </b>
               <span>{t.line}</span>
             </li>
           ))}
