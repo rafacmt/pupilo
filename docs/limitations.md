@@ -22,4 +22,4 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 - The 3D pupil has five recorded limits, among them: its canvas has no accessible name of its own, only one live pupil is shown at a time, and the `searching` state is staged. ([pupil character](pupil-character.md#limitations))
 - The knowledge map was not checked with a screen reader or on a touch device. ([design system](design-system.md))
-- The screens were checked with headless screenshots, not measured, and there is no automated visual regression check. ([design system](design-system.md))
+- The screens were measured in one headless browser, Chromium, at two widths. The exam while it runs, a real touch device, Safari, Firefox and a screen reader were not checked, and there is no automated visual regression check. ([design system](design-system.md#what-was-checked))
