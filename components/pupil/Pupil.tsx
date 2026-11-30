@@ -6,7 +6,7 @@ import { BARE, type Worn } from '../../lib/badges'
 import { usePreferences } from '../../lib/storage'
 import { DrawnPupil, type PupilHandle } from './Drawn'
 
-export type { Seal } from './drawing'
+export type { Seal, Thought } from './drawing'
 export type { PupilHandle }
 
 // three.js loads only for the 3D style, and only in the browser, where WebGL is.

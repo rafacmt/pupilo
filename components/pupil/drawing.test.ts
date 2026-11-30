@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BARE, faceMarkup, pupilMarkup, STILL } from './drawing'
+import { BARE, faceMarkup, pupilMarkup, STILL, thoughtMarkup } from './drawing'
 import { EXPRESSIONS, type Expression, NEUTRAL } from './reactions'
 
 const faceOf = (expression: Expression) => ({ ...NEUTRAL, ...EXPRESSIONS[expression] })
@@ -46,5 +46,17 @@ describe('pupilMarkup', () => {
   })
   it('puts the hat on a blank notebook too', () => {
     expect(pupilMarkup(sections, [], null, 0, { ...BARE, hat: true })).toContain('var(--pupil-red)')
+  })
+})
+
+describe('thoughtMarkup', () => {
+  it('draws nothing without a thought, and each icon in its colour', () => {
+    expect(thoughtMarkup(null)).toBe('')
+    expect(thoughtMarkup('scribble')).toContain('var(--danger)')
+    expect(thoughtMarkup('link')).toContain('var(--section-guesses)')
+  })
+  it('turns the signs of a sum with time', () => {
+    expect(thoughtMarkup('sum', 0)).toContain('>+<')
+    expect(thoughtMarkup('sum', 0.7)).toContain('>−<')
   })
 })

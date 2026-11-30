@@ -1,4 +1,5 @@
 import type { PupilEvent } from '../../lib/core/events'
+import type { Thought } from './drawing'
 
 /** The numbers that draw the face. An expression overrides some of them; changing expression eases each one toward the new value. */
 export const NEUTRAL = {
@@ -76,28 +77,28 @@ export type Expression = keyof typeof EXPRESSIONS
 /** What the pupil does when the app reports an event. `hold` is how long the expression stays before it rests. */
 /** `entrance` plays the arrival: the notebook rises into place and settles, then hops when the hold ends. */
 /** `wake` gives a blank notebook its face: the eyes open over `WAKE_SECONDS`, then it hops. */
-export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boolean; hold?: number; entrance?: boolean; wake?: boolean }> = {
+export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boolean; hold?: number; entrance?: boolean; wake?: boolean; thought?: Thought }> = {
   'pupil.arrived': { expression: 'curious', entrance: true, hold: 1800 },
   'pupil.awoke': { expression: 'curious', wake: true, hold: 1800 },
-  'turn.waiting': { expression: 'thinking' },
-  'turn.reasoning': { expression: 'reasoning' },
+  'turn.waiting': { expression: 'thinking', thought: 'dots' },
+  'turn.reasoning': { expression: 'reasoning', thought: 'link' },
   'fact.added': { expression: 'understood', hop: true, hold: 1600 },
   'fact.removed': { expression: 'attentive', hop: true, hold: 800 },
   'message.unclear': { expression: 'confused', hold: 2600 },
-  'question.asked': { expression: 'curious', hold: 4000 },
+  'question.asked': { expression: 'curious', hold: 4000, thought: 'question' },
   'question.answered': { expression: 'understood', hold: 1600 },
-  'question.unknown': { expression: 'unsure', hold: 3000 },
+  'question.unknown': { expression: 'unsure', hold: 3000, thought: 'doubt' },
   'guess.proposed': { expression: 'curious', hop: true, hold: 5000 },
   'guess.confirmed': { expression: 'proud', hop: true, hold: 2000 },
   'guess.rejected': { expression: 'unsure', hold: 1800 },
-  'turn.calculating': { expression: 'calculating' },
+  'turn.calculating': { expression: 'calculating', thought: 'sum' },
   'exam.started': { expression: 'pondering', hold: 5000 },
   'exam.answer.right': { expression: 'proud', hop: true },
   'exam.answer.wrong': { expression: 'sad' },
   'exam.passed': { expression: 'starry', hop: true, hold: 4000 },
   'exam.failed': { expression: 'verySad', hold: 4000 },
   'request.failed': { expression: 'upset', hold: 6000 },
-  'request.failed.again': { expression: 'frustrated', hold: 6000 },
+  'request.failed.again': { expression: 'frustrated', hold: 6000, thought: 'scribble' },
   'pupil.idle': { expression: 'whistling', hold: 5000 },
   'pupil.sleepy': { expression: 'sleepy' },
   'pupil.tired': { expression: 'tired', hold: 4000 },
