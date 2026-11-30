@@ -506,6 +506,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     camera.position.set(0, middle + 0.4, 5.3 * distance)
     camera.lookAt(0, middle, 0)
     camera.updateProjectionMatrix()
+    // Resizing clears the canvas; drawing now keeps it from flashing empty while the room's top bar animates its size.
+    renderer.render(scene, camera)
   }
   const observer = new ResizeObserver(resize)
   observer.observe(container)
