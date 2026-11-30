@@ -1,3 +1,4 @@
+import { Icon } from '../icon/Icon'
 import styles from './DoubtCard.module.css'
 import { ExaminerName, type ExaminerTone } from './ExaminerName'
 
@@ -59,14 +60,10 @@ export function DoubtCard({
             aria-expanded={!collapsed}
             aria-label={collapsed ? 'Abrir a dúvida' : 'Recolher a dúvida'}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={collapsed ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
-            </svg>
+            <Icon name={collapsed ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} />
           </button>
           <button type="button" className={`tint ${styles.tool}`} data-tip="Fechar" onClick={onClose} aria-label="Fechar as dúvidas">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <Icon name="close" />
           </button>
         </span>
       </header>

@@ -6,6 +6,7 @@ import type { PupilRecord } from '../../lib/pupils'
 import type { Source } from '../../lib/sources'
 import { useDialog } from '../dialog/useDialog'
 import { StepTrail } from '../exam/StepTrail'
+import { Icon } from '../icon/Icon'
 import styles from './SourceSearch.module.css'
 
 /**
@@ -48,9 +49,7 @@ export function SourceSearch({
             <p className="muted small">As fontes ficam no caderno para você ler.</p>
           </div>
           <button type="button" className="close" aria-label="Fechar" onClick={dismiss}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <Icon name="close" />
           </button>
         </header>
         <form className={styles.query} onSubmit={search}>

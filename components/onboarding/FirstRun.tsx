@@ -9,6 +9,7 @@ import type { Fact } from '../../lib/core/notebook'
 import { firstLesson, notedLine } from '../../lib/firstRun'
 import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
 import { COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, TOPICS } from '../../lib/pupils'
+import { Icon } from '../icon/Icon'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { useVoice } from '../room/useVoice'
@@ -292,13 +293,7 @@ export function FirstRun({ start, leave }: { start: (pupil: PupilRecord) => void
                   aria-pressed={voice.listening}
                   aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
                 >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    {voice.listening ? (
-                      <rect x="7" y="7" width="10" height="10" rx="2" />
-                    ) : (
-                      <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
-                    )}
-                  </svg>
+                  <Icon name={voice.listening ? 'stop' : 'mic'} />
                 </button>
               )}
             </div>

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { tap } from '../../lib/haptic'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
+import { Icon } from '../icon/Icon'
 import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
@@ -83,9 +84,7 @@ export function Shelf() {
             <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
           ))}
           <Link href="/pupils/new" className={`tint ${styles.new}`} aria-label="Criar um pupilo">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
+            <Icon name="add" />
           </Link>
         </div>
         <div className={styles.labels}>

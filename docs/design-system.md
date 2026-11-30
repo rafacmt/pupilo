@@ -190,7 +190,7 @@ The pieces every screen shares are global classes in `app/globals.css`. A compon
 | Shelf | A row of slots on a board, with a label under each. | Slot with a notebook (brightens on hover), empty slot (dashed), loading (a skeleton). With no pupil the shelf is not shown: the first run takes its place. |
 | Dialog | A surface above the screen, always the native `dialog` element opened by `useDialog`: the notebook, the source search and the list of shortcuts. | Closed, open, closing. It closes with its X, Esc and a click outside, and plays its exit first. |
 | Menu | The secondary actions of an item behind a "⋯" button: frosted glass, 44px items. | Closed, open. It closes on a click outside, Esc, a choice, and when its button scrolls away. |
-| Conversation | The pupil's speech in a `--fill` bubble on its side, the user's bubble, and the chip that says a fact was noted, on the pupil's side with an open book and a plus. On a phone the "Caderno" button shows a book and its count, and keeps the word for screen readers. An empty conversation is the pupil's greeting under the large pupil; the first message moves the greeting up to the top of the log. Folded to its smallest beside a doubt card, the pupil rises into the top bar, from 481px wide. An info mark after "Aprendendo {topic}" holds, in its tooltip, that the pupil learns only what the user explains in their own words. | Speech, bubble, note chip. |
+| Conversation | The pupil's speech in a `--fill` bubble on its side, the user's bubble, and the chip that says a fact was noted, on the pupil's side with the `library_add` icon. On a phone the "Caderno" button shows a book and its count, and keeps the word for screen readers. An empty conversation is the pupil's greeting under the large pupil; the first message moves the greeting up to the top of the log. Folded to its smallest beside a doubt card, the pupil rises into the top bar, from 481px wide. An info mark after "Aprendendo {topic}" holds, in its tooltip, that the pupil learns only what the user explains in their own words. | Speech, bubble, note chip. |
 | Composer | The field for teaching, with the send button inside. Enter sends and Shift+Enter starts a line. | Empty (the button listens), one line, several lines: it grows upward and the button stays on the last line. During an exam it is off and a status line above it says why. |
 | Notebook | A centered dialog: a still of the pupil, the title and counts, a row of named tabs, and one panel per section side by side, the next one cut at the edge. Each panel has its section colour on its top edge and a list with the number in a narrow column. | Panel in focus, neighbour, empty section. On a phone one panel fills the width, and the tab row scrolls sideways. |
 | Notice (`.notice`) | Something went wrong and the user can act on it: the text and a "Tentar de Novo" action. | Error. |
@@ -210,7 +210,7 @@ Notes that are easy to get wrong:
 - A placeholder says what to write ("Um nome curto", "Um assunto que você estuda"), never an example value.
 - An empty section says what is missing in one short sentence ("Nenhuma fonte guardada."). Interface text never describes the screen or teaches a gesture (R87).
 - Deleting a pupil asks nothing. It removes the pupil and shows the notice with "Desfazer".
-- Icons are one set: 16, 20 or 32px, 1.5px stroke, round caps. The check inside a marked box is the one exception, at 2px, to stay readable on the ink fill. No text glyph is used as an icon.
+- Icons are one set, Material Symbols Rounded at weight 400, filled in the text colour, at 16, 20 or 32px. `Icon` in `components/icon/Icon.tsx` holds the paths of the icons in use; a new one is copied there from the set. The note chip draws `library_add` as a mask in CSS. No text glyph is used as an icon.
 - The keys the classroom answers to are listed in a dialog that opens with `?`.
 
 ## The exam in the conversation
@@ -392,7 +392,7 @@ The prototype defines the structure of the screens. It was written before these 
 | `--pupil` and `--on-pupil` set inline from a table in the script | `data-pupil="blue"`; the values are in the token file. |
 | Section colours taken from `PupilNotebook.SECTIONS` | `--section-*` tokens. |
 | Swatch with a white border and a ring at rest | No ring at rest; touch area extended to 44px. |
-| `×` and `+` typed as text | Icons from the one stroke set. |
+| `×` and `+` typed as text | Icons from the one set. |
 | Hover styles on every device, and a notebook that rises | Only where a mouse exists, as a tint or a change of brightness. |
 | The notebook is a drawer with marks | A centered dialog with named tabs. |
 | The composer is a one-line input | It grows upward with the text. |

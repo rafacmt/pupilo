@@ -7,6 +7,7 @@ import { knowledgeMap } from '../../lib/map'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName, importPupil, MAX_BYTES } from '../../lib/transfer'
+import { Icon } from '../icon/Icon'
 import { FactMap } from '../map/FactMap'
 import { PageShell } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
@@ -135,9 +136,7 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
                 aria-expanded={menu}
                 onClick={() => setMenu(!menu)}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h.01M12 12h.01M19 12h.01" />
-                </svg>
+                <Icon name="more_horiz" />
               </button>
               {menu && (
                 <div className={styles.menu} role="menu">
@@ -293,9 +292,7 @@ export function Insights() {
       <PageShell title="Seu Conhecimento">
         <div className="empty">
           <span className="empty-mark">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 4h11a1 1 0 0 1 1 1v14H8a2 2 0 0 1-2-2zM6 17a2 2 0 0 1 2-2h10" />
-            </svg>
+            <Icon name="book_2" />
           </span>
           <h2>Nada para Mostrar Ainda</h2>
           <p className="muted">Ensine um assunto a um pupilo e faça uma prova para ver o que ficou.</p>

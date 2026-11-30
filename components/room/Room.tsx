@@ -23,6 +23,7 @@ import { ExaminerLine } from '../exam/ExaminerLine'
 import { QuestionCard, type Verdict } from '../exam/QuestionCard'
 import { ResultCard } from '../exam/ResultCard'
 import { StepTrail } from '../exam/StepTrail'
+import { Icon } from '../icon/Icon'
 import { BackArrow } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
@@ -222,9 +223,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     return (
       <main className="empty">
         <span className="empty-mark">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM5 17a3 3 0 013-3h11" />
-          </svg>
+          <Icon name="book_2" />
         </span>
         <h1>Pupilo Não Encontrado</h1>
         <p className="muted">Esse pupilo não está salvo neste navegador.</p>
@@ -417,16 +416,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         <div className={styles.actions}>
           {search && (
             <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar Fontes" data-tip="Buscar Fontes">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="6" />
-                <path d="M20 20l-4.5-4.5" />
-              </svg>
+              <Icon name="search" />
             </button>
           )}
           <button type="button" className={`tint ${styles.pill}`} onClick={() => setReading(true)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 7c-1.6-1.3-3.7-2-6-2H3v14h3c2.3 0 4.4.7 6 2 1.6-1.3 3.7-2 6-2h3V5h-3c-2.3 0-4.4.7-6 2zM12 7v14" />
-            </svg>
+            <Icon name="menu_book" />
             <span>Caderno</span> <b>{counts.facts + counts.guesses}</b>
           </button>
           <button
@@ -460,26 +454,20 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               {voice.canSpeak && (
                 <button
                   type="button"
-                  className={`close ${styles.voice}`}
+                  className="close"
                   onClick={voice.toggleMute}
                   aria-pressed={!voice.muted}
                   aria-label={voice.muted ? 'Ligar Voz' : 'Desligar Voz'}
                   data-tip={voice.muted ? 'Ligar Voz' : 'Desligar Voz'}
                 >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 10v4h4l5 4V6L8 10z" />
-                    {voice.muted ? <path d="M4 4l16 16" /> : <path d="M17 9a4 4 0 010 6" />}
-                  </svg>
+                  <Icon name={voice.muted ? 'volume_off' : 'volume_up'} />
                 </button>
               )}
             </div>
             <span className={`muted small ${styles.topic}`}>
               Aprendendo {pupil.topic}
               <button type="button" className={`tint ${styles.info}`} aria-label={TAUGHT_ONLY} data-tip={TAUGHT_ONLY}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 11v5M12 8h.01" />
-                </svg>
+                <Icon name="info" />
               </button>
             </span>
           </>
@@ -716,19 +704,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
             data-tip={voice.listening ? 'Parar' : 'Falar'}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {voice.listening ? (
-                <rect x="7" y="7" width="10" height="10" rx="2" />
-              ) : (
-                <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
-              )}
-            </svg>
+            <Icon name={voice.listening ? 'stop' : 'mic'} />
           </button>
         ) : (
           <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label="Enviar" data-tip="Enviar">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 19V5M6 11l6-6 6 6" />
-            </svg>
+            <Icon name="arrow_upward" />
           </button>
         )}
       </form>
@@ -763,9 +743,7 @@ function Shortcuts({ close }: { close: () => void }) {
         <header>
           <h2 id="shortcuts-title">Atalhos</h2>
           <button type="button" className="close" aria-label="Fechar" onClick={dismiss}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <Icon name="close" />
           </button>
         </header>
         <dl>

@@ -1,14 +1,11 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { Icon } from '../icon/Icon'
 import styles from './PageShell.module.css'
 
 /** The frame of a secondary page: a way back to the shelf, a title, and one column. */
 /** The arrow of every back button. */
-export const BackArrow = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M19 12H5M11 6l-6 6 6 6" />
-  </svg>
-)
+export const BackArrow = () => <Icon name="arrow_back" />
 
 export function PageShell({ title, children }: { title: string; children: ReactNode }) {
   return (
