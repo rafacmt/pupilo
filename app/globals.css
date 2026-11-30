@@ -229,6 +229,13 @@ dialog::backdrop {
   animation: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page),
+  ::view-transition-new(.page) {
+    animation: none;
+  }
+}
+
 /* "Reduzir" on the preferences page, for a system that does not ask for reduced motion itself. */
 :root[data-motion="reduce"] *,
 :root[data-motion="reduce"] ::before,
