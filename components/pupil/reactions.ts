@@ -17,6 +17,8 @@ export const NEUTRAL = {
   mouthWidth: 24,
   mouthX: 0,
   tear: 0,
+  /** Asleep: the eyes become closed arcs and the mouth a round one that breathes. */
+  asleep: 0,
 }
 export type Face = typeof NEUTRAL
 
@@ -40,7 +42,7 @@ export const EXPRESSIONS = {
   sad: { height: 56, lid: 0.14, lidTilt: -0.3, glintY: 6, smile: -0.6, mouthWidth: 16 },
   verySad: { height: 54, lid: 0.2, lidTilt: -0.36, glintY: 8, smile: -1, mouthWidth: 18, tear: 1 },
   tired: { lid: 0.46, glintY: 6, smile: -0.1, mouthWidth: 14 },
-  sleepy: { lid: 0.74, glint: 0, smile: 0, mouthOpen: 0.5, mouthWidth: 9 },
+  sleepy: { lid: 1, glint: 0, smile: 0, mouthOpen: 0.5, mouthWidth: 9, asleep: 1 },
   whistling: { glintX: 14, glintY: -10, smile: 0, mouthOpen: 1, mouthWidth: 7, mouthX: 18 },
   smitten: { smile: 1, mouthWidth: 26 },
   starry: { smile: 1, mouthOpen: 1, mouthWidth: 32 },
@@ -65,7 +67,7 @@ export const bounce = (progress: number) => {
 export const DIZZY_WHIRL = 7
 
 /** The icon a thought bubble beside the pupil's head shows. */
-export type Thought = 'dots' | 'link' | 'sum' | 'question' | 'doubt' | 'scribble' | 'zz' | 'note' | 'gear' | 'lock'
+export type Thought = 'dots' | 'link' | 'sum' | 'question' | 'doubt' | 'scribble' | 'gear' | 'lock'
 
 /** What the pupil does when the app reports an event. `hold` is how long the expression stays before it rests. */
 /** `entrance` plays the arrival: the notebook rises, turns to the front and settles, then hops when the hold ends. */
@@ -93,8 +95,8 @@ export const REACTIONS: Record<PupilEvent, Reaction> = {
   'exam.failed': { expression: 'verySad', hold: 4000 },
   'request.failed': { expression: 'upset' },
   'request.failed.again': { expression: 'frustrated', thought: 'scribble' },
-  'pupil.idle': { expression: 'whistling', thought: 'note', ongoing: true },
-  'pupil.sleepy': { expression: 'sleepy', thought: 'zz', ongoing: true },
+  'pupil.idle': { expression: 'whistling', hold: 5000, ongoing: true },
+  'pupil.sleepy': { expression: 'sleepy', ongoing: true },
   'pupil.tired': { expression: 'tired', hold: 4000 },
   'hover.start': { expression: 'understood', ongoing: true },
   'hover.about': { expression: 'thinking', thought: 'question', ongoing: true },

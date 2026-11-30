@@ -55,9 +55,129 @@
   opacity: 1;
 }
 
+/* The whistle's bubble comes out of the mouth: the scene keeps --mouth-x and --mouth-y on the corner of the mouth,
+   and the tail's tip, the bottom left corner of the view box, sits there. */
+.speech {
+  position: absolute;
+  left: var(--mouth-x, 54%);
+  top: var(--mouth-y, 62%);
+  width: 40cqh;
+  overflow: visible;
+  pointer-events: none;
+  translate: 0 -100%;
+  transform-origin: 0 100%;
+  opacity: 0;
+  scale: 0.3;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    scale var(--duration-base) var(--ease-out);
+}
+
+.speech[data-open] {
+  opacity: 1;
+  scale: 1;
+}
+
+.bubble {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+/* Two notes take turns leaving the bubble, one per pucker of the mouth (WHISTLE_BEAT in scene.ts). */
+.note {
+  color: var(--section-exam);
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.speech[data-open] .note {
+  animation: note 1.6s var(--ease-out) calc(var(--i) * 0.8s) infinite;
+}
+
+@keyframes note {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6) rotate(-12deg);
+  }
+  25%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(4px, -10px) scale(1) rotate(12deg);
+  }
+}
+
+/* While it sleeps, Z's drift out of the mouth one after another, growing and fading as they rise. */
+.sleep {
+  position: absolute;
+  left: var(--mouth-x, 54%);
+  top: var(--mouth-y, 62%);
+  width: 22cqh;
+  overflow: visible;
+  pointer-events: none;
+  translate: -20% -100%;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.sleep[data-open] {
+  opacity: 1;
+}
+
+.z {
+  fill: var(--section-guesses);
+  stroke: var(--surface);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-family: var(--font);
+  font-weight: var(--weight-semibold);
+  font-size: 24px;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.sleep[data-open] .z {
+  animation: z 3s ease-in-out calc(var(--i) * 1s) infinite;
+}
+
+@keyframes z {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.5) rotate(-10deg);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(56px, -6px) scale(1) rotate(8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(92px, -44px) scale(1.4) rotate(-6deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .thought > *,
-  .icon {
+  .icon,
+  .speech,
+  .sleep {
     transition: none;
+  }
+
+  .speech[data-open] .note {
+    animation: none;
+    opacity: 1;
+  }
+
+  .sleep[data-open] .z {
+    animation: none;
+    opacity: 0.9;
+    transform: translate(calc(40px + var(--i) * 26px), calc(var(--i) * -20px)) scale(calc(0.8 + var(--i) * 0.25));
   }
 }
