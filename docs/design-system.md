@@ -97,6 +97,8 @@ The order is the order of `EXAMINERS` in `lib/core/exam.ts`. Each value is used 
 
 Ratios are WCAG 2 contrast ratios computed from the token values, with each translucent colour first blended over the background it sits on. Text needs 4.5:1.
 
+`app/tokens.test.ts` reads `tokens.css` and checks the text pairs below in both themes, except the tint, the verdicts and the section colours. It checks the tokens only: a screen rule that overrides a token's colour, as the shelf's link colour once did on the "Novo Pupilo" button, is not caught by it.
+
 | Pair | Ratio |
 | --- | --- |
 | ink on page, on surface | 16.3, 17.0 |
@@ -371,7 +373,7 @@ After the interface was brought in line with the design rules, a headless browse
 
 The type check, the linter, the unit tests and the production build pass.
 
-Not checked: the exam while it runs, the source search with results, pressed states, `prefers-reduced-motion`, printing, voice and dictation, a screen reader, a real touch device, Safari and Firefox. `.appear`, the growing `textarea` (`field-sizing`) and the menu's and tooltip's frosted glass rely on recent CSS and were seen in Chromium only. There is no automated regression check.
+Not checked: the exam while it runs, the source search with results, pressed states, `prefers-reduced-motion`, printing, voice and dictation, a screen reader, a real touch device, Safari and Firefox. `.appear`, the growing `textarea` (`field-sizing`) and the menu's and tooltip's frosted glass rely on recent CSS and were seen in Chromium only. There is no automated regression check of the screens; the token contrast test is the only automated check of the design.
 
 ## Differences from the flow prototype
 
