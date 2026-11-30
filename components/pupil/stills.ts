@@ -1,6 +1,6 @@
 import { BARE, type Worn } from '../../lib/achievements'
 import type { Sections } from './reactions'
-import { createPupilScene, type PupilScene } from './scene'
+import { createPupilScene, type Pose, type PupilScene } from './scene'
 
 /** The turn that shows the back cover at the same angle the front is usually shown. */
 export const BACK = Math.PI + 0.8
@@ -56,16 +56,17 @@ export function stillOf(color: string, sections: Sections, worn: Worn = BARE, tu
 
 /**
  * Draws a pupil turned `turn` radians from its usual pose into `target`, from the same hidden scene, at once: for a
- * notebook that turns on screen. Says whether it could; without WebGL the caller shows the flat drawing.
+ * notebook that turns on screen. With a `pose` its face is set from it, so a row of pupils can blink and look around with
+ * one WebGL context. Says whether it could; without WebGL the caller shows the flat drawing.
  */
-export function paintStill(target: HTMLCanvasElement, color: string, sections: Sections, turn: number, worn: Worn = BARE): boolean {
+export function paintStill(target: HTMLCanvasElement, color: string, sections: Sections, turn: number, worn: Worn = BARE, pose?: Pose): boolean {
   const scene = sharedScene(color)
   const context = target.getContext('2d')
   if (!scene || !context) return false
   scene.setColor(color)
   scene.setSections(sections)
   scene.setAccessories(worn)
-  const frame = scene.render(turn)
+  const frame = scene.render(turn, pose, target.parentElement)
   context.clearRect(0, 0, target.width, target.height)
   context.drawImage(frame, 0, 0, target.width, target.height)
   return true

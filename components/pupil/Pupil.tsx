@@ -14,6 +14,8 @@ export type PupilHandle = {
   play(events: PupilEvent[]): void
   /** Looks at a point on the page, in client coordinates; `null` goes back to following the mouse. */
   look(point: { x: number; y: number } | null): void
+  /** Moves the mouth as if talking, while `on`. */
+  talk(on: boolean): void
 }
 
 const glyph = (text: string, size = 22) => (
@@ -21,6 +23,9 @@ const glyph = (text: string, size = 22) => (
     {text}
   </text>
 )
+
+/** The signs of arithmetic, which take turns in the bubble while the pupil does a sum. */
+const SIGNS = ['+', '−', '×', '÷', '=']
 
 /** Solid icons in the notebook's section colours, so the bubble reads as part of the pupil. */
 const ICONS: Record<Thought, { color: string; icon: React.ReactNode }> = {
@@ -46,7 +51,11 @@ const ICONS: Record<Thought, { color: string; icon: React.ReactNode }> = {
   },
   sum: {
     color: 'var(--section-facts)',
-    icon: <path d="M4 7h7v2.6H4zM6.2 4.7h2.6v7.2H6.2zM13 7h7v2.6h-7zM8 14h8v2.6H8zM8 18.2h8v2.6H8z" />,
+    icon: SIGNS.map((sign, i) => (
+      <g key={sign} className={styles.sign} style={{ '--i': i } as React.CSSProperties}>
+        {glyph(sign, 24)}
+      </g>
+    )),
   },
   question: { color: 'var(--section-doubts)', icon: <g className={styles.float}>{glyph('?')}</g> },
   doubt: {
@@ -83,8 +92,8 @@ const ICONS: Record<Thought, { color: string; icon: React.ReactNode }> = {
   },
 }
 
-// A round body beside the cover, with a long tail whose tip, the bottom left corner of the view box, sits on the corner of the mouth.
-const SPEECH = 'M2 98Q70 86 100 64H128A28 28 0 0 0 128 8H104A28 28 0 0 0 88 59Q58 84 2 98Z'
+// A round body beside the cover with a short tail that only points at the pupil. The bottom left corner of the view box sits on the corner of the mouth.
+const SPEECH = 'M104 8H128A28 28 0 0 1 128 64H104A28 28 0 0 1 90 60.2L73 67L79.8 50A28 28 0 0 1 104 8Z'
 
 const CLOUD =
   'M72 10A16.5 16.5 0 0 1 97.7 17A13.9 13.9 0 0 1 111.4 34.8A12.9 12.9 0 0 1 106.6 55A15.4 15.4 0 0 1 85.7 68.2A17 17 0 0 1 58.3 68.2A15.4 15.4 0 0 1 37.4 55A12.9 12.9 0 0 1 32.6 34.8A13.9 13.9 0 0 1 46.3 17A16.5 16.5 0 0 1 72 10Z'
@@ -109,6 +118,48 @@ export function ThoughtBubble({ open, icon }: { open: boolean; icon: Thought | n
           </g>
         ))}
       </g>
+    </svg>
+  )
+}
+
+/** The whistle's speech bubble, closed unless `open`. Its parent must be a size container that holds `--mouth-x` and `--mouth-y`. */
+export function Whistle({ open }: { open: boolean }) {
+  return (
+    <svg className={styles.speech} data-open={open || undefined} viewBox="0 0 160 100" aria-hidden="true">
+      <path className={styles.bubble} d={SPEECH} />
+      <g className={styles.note}>
+        <svg x="96" y="16" width="40" height="40" aria-hidden="true">
+          <Icon name="music_note" />
+        </svg>
+      </g>
+    </svg>
+  )
+}
+
+/** The Z's of a sleeping pupil, hidden unless `open`. Its parent is as for `Whistle`. */
+export function Snore({ open }: { open: boolean }) {
+  return (
+    <svg className={styles.sleep} data-open={open || undefined} viewBox="0 0 60 60" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <text key={i} className={styles.z} style={{ '--i': i } as React.CSSProperties} x="6" y="54">
+          Z
+        </text>
+      ))}
+    </svg>
+  )
+}
+
+const KEYS = [0, 1, 2].flatMap((row) => [0, 1, 2].map((column) => ({ x: 7 + column * 13, y: 26 + row * 11 })))
+
+/** A calculator held up in front of the pupil while it does a sum, hidden unless `open`. Its parent must be a size container. */
+function Calculator({ open }: { open: boolean }) {
+  return (
+    <svg className={styles.calculator} data-open={open || undefined} viewBox="0 0 48 62" aria-hidden="true">
+      <rect className={styles.bubble} x="1" y="1" width="46" height="60" rx="8" />
+      <rect className={styles.screen} x="7" y="7" width="34" height="13" rx="3" />
+      {KEYS.map((key, i) => (
+        <rect key={`${key.x}-${key.y}`} className={styles.key} data-equals={i === 8 || undefined} x={key.x} y={key.y} width="8" height="7" rx="2" />
+      ))}
     </svg>
   )
 }
@@ -184,28 +235,17 @@ export function Pupil({
     look(point) {
       scene.current?.look(point)
     },
+    talk(on) {
+      scene.current?.talk(on)
+    },
   }))
 
   return (
     <div ref={host} className={`${styles.host} ${className ?? ''}`} aria-hidden="true">
       <ThoughtBubble open={bubble.open} icon={bubble.icon} />
-      <svg className={styles.speech} data-open={mouth === 'whistling' || undefined} viewBox="0 0 160 100" aria-hidden="true">
-        <path className={styles.bubble} d={SPEECH} />
-        {[0, 1].map((i) => (
-          <g key={i} className={styles.note} style={{ '--i': i } as React.CSSProperties}>
-            <svg x={i ? 114 : 86} y={i ? 10 : 20} width="30" height="30" aria-hidden="true">
-              <Icon name="music_note" />
-            </svg>
-          </g>
-        ))}
-      </svg>
-      <svg className={styles.sleep} data-open={mouth === 'sleepy' || undefined} viewBox="0 0 60 60" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <text key={i} className={styles.z} style={{ '--i': i } as React.CSSProperties} x="6" y="54">
-            Z
-          </text>
-        ))}
-      </svg>
+      <Whistle open={mouth === 'whistling'} />
+      <Snore open={mouth === 'sleepy'} />
+      <Calculator open={mouth === 'calculating'} />
     </div>
   )
 }

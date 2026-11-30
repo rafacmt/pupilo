@@ -3,11 +3,13 @@ import type { PupilEvent } from '../../lib/core/events'
 /** The numbers that draw the face. An expression overrides some of them; changing expression eases each one toward the new value. */
 export const NEUTRAL = {
   width: 46,
-  height: 60,
+  height: 46,
+  /** How far both eyes sit from their place, in px of the face: where the pupil looks. */
+  eyeX: 0,
+  eyeY: 0,
   lid: 0,
   rightLid: 0,
   lidTilt: 0,
-  cheek: 0,
   glint: 1,
   glintX: 0,
   glintY: 0,
@@ -16,39 +18,44 @@ export const NEUTRAL = {
   mouthOpen: 0,
   mouthWidth: 24,
   mouthX: 0,
+  mouthY: 0,
   tear: 0,
   /** One brow raised over the right eye and the other level over the left, from 0 (no brows) to 1. */
   brow: 0,
   /** Asleep: the eyes become closed arcs and the mouth a round one that breathes. */
   asleep: 0,
+  /** Shut in joy: the eyes become closed arcs bowing up. */
+  happy: 0,
+  /** The mouth as an O, from 0 (the usual curve) to 1. */
+  round: 0,
 }
 export type Face = typeof NEUTRAL
 
-// Both eyes share the same lid, except in `confused` and `curious`: one narrowed eye reads as a facial droop.
+// Both eyes share the same lid, except in `confused`: one narrowed eye reads as a facial droop.
 // Lids tilt inward (that reads as angry) only in `annoyed` and `angry`, which come from the user poking an eye, never from
 // what was taught. `unsure` never droops (not knowing is a pupil's normal state).
 export const EXPRESSIONS = {
   attentive: {},
-  understood: { cheek: 0.62, glint: 0, smile: 1, mouthWidth: 28 },
-  curious: { rightScale: 1.28, glintY: -6, smile: 0, mouthOpen: 1, mouthWidth: 10 },
+  understood: { lid: 1, glint: 0, happy: 1, smile: 1, mouthWidth: 28 },
+  curious: { smile: 0, mouthOpen: 1, mouthWidth: 10, mouthX: 49.5, round: 1 },
   confused: { rightLid: 0.5, lidTilt: -0.18, smile: -0.35, mouthWidth: 22, mouthX: 8 },
-  unsure: { width: 44, height: 56, lid: 0.1, lidTilt: -0.12, glintX: -12, glintY: 4, smile: -0.18, mouthWidth: 13, mouthX: -8 },
-  thinking: { glintX: 14, glintY: -8, smile: 0.25, mouthWidth: 12, mouthX: 14 },
-  pondering: { brow: 1, lid: 0.12, rightScale: 1.12, glintX: 12, glintY: -10, smile: 0, mouthWidth: 12, mouthX: 12 },
-  proud: { cheek: 0.5, glint: 0, smile: 1, mouthOpen: 1, mouthWidth: 34 },
+  unsure: { width: 44, height: 43, eyeX: -8, eyeY: 8, lid: 0.1, lidTilt: -0.12, smile: -0.18, mouthWidth: 13, mouthX: -8 },
+  thinking: { eyeX: -6, eyeY: -20, smile: 0.25, mouthWidth: 12, mouthX: 14 },
+  pondering: { brow: 1, rightScale: 1.12, glintX: 12, glintY: -10, smile: 0, mouthWidth: 12, mouthX: 12 },
+  proud: { lid: 1, glint: 0, happy: 1, eyeX: 10, eyeY: -40, smile: -0.15, mouthOpen: 0.4, mouthWidth: 18, mouthX: 10, mouthY: -63 },
   annoyed: { lid: 0.2, lidTilt: 0.1, smile: -0.35, mouthWidth: 16, mouthX: 6 },
   angry: { lid: 0.32, lidTilt: 0.34, glint: 0.5, smile: -0.9, mouthWidth: 22 },
-  reasoning: { lid: 0.22, glintX: 12, glintY: -4, smile: 0, mouthWidth: 14, mouthX: 10 },
-  calculating: { height: 56, lid: 0.08, glintX: -12, glintY: -10, smile: 0.1, mouthWidth: 9, mouthX: -10 },
+  reasoning: { eyeX: 8, eyeY: -8, lid: 0.22, smile: 0, mouthWidth: 14, mouthX: 10 },
+  calculating: { eyeX: 8, eyeY: -20, smile: 0.1, mouthWidth: 9, mouthX: -10 },
   upset: { lid: 0.32, smile: -0.3, mouthWidth: 20, mouthX: 6 },
-  frustrated: { height: 50, lid: 0.36, glintY: 4, smile: -0.12, mouthWidth: 27 },
-  sad: { height: 56, lid: 0.14, lidTilt: -0.3, glintY: 6, smile: -0.6, mouthWidth: 16 },
-  verySad: { height: 54, lid: 0.2, lidTilt: -0.36, glintY: 8, smile: -1, mouthWidth: 18, tear: 1 },
-  tired: { lid: 0.46, glintY: 6, smile: -0.1, mouthWidth: 14 },
+  frustrated: { height: 38, eyeY: 4, lid: 0.36, smile: -0.12, mouthWidth: 27 },
+  sad: { height: 43, eyeY: 8, lid: 0.14, lidTilt: -0.3, smile: -0.6, mouthWidth: 16 },
+  verySad: { height: 41, eyeY: 10, lid: 0.2, lidTilt: -0.36, smile: -1, mouthWidth: 18, tear: 1 },
+  tired: { eyeY: 6, lid: 0.46, smile: -0.1, mouthWidth: 14 },
   sleepy: { lid: 1, glint: 0, smile: 0, mouthOpen: 0.5, mouthWidth: 9, asleep: 1 },
-  whistling: { glintX: 14, glintY: -10, smile: 0, mouthOpen: 1, mouthWidth: 7, mouthX: 18 },
-  smitten: { smile: 1, mouthWidth: 26 },
-  starry: { smile: 1, mouthOpen: 1, mouthWidth: 32 },
+  whistling: { eyeX: -6, eyeY: -20, smile: 0, mouthOpen: 1, mouthWidth: 7, mouthX: 40, round: 1 },
+  smitten: { eyeY: -28, mouthY: -28 },
+  starry: { eyeY: -24, smile: -0.15, mouthOpen: 0.72, mouthWidth: 32, mouthY: -26 },
   dizzy: { smile: -0.15, mouthOpen: 0.4, mouthWidth: 18, mouthX: 6 },
 } satisfies Record<string, Partial<Face>>
 export type Expression = keyof typeof EXPRESSIONS
@@ -153,6 +160,52 @@ export function arrival(progress: number) {
   const settle = 1 + 2.70158 * (p - 1) ** 3 + 1.70158 * (p - 1) ** 2
   return { rise: (1 - settle) * -1.8, turn: (1 - p) ** 3 * -2 * Math.PI }
 }
+
+/**
+ * Where a point of the page is around a pupil drawn in `box`, in -1..1 and flattened toward the edges; `null` for a box with no size.
+ * `reach` sharpens the vertical: a screen that points the gaze at things beside the pupil needs the top and the bottom one to read apart.
+ */
+export function towards(box: { left: number; top: number; width: number; height: number }, x: number, y: number, reach = 1) {
+  if (!box.width || !box.height) return null
+  return { x: Math.tanh(((x - box.left) / box.width - 0.5) * 2), y: Math.tanh(((y - box.top) / box.height - 0.4) * 2 * reach) }
+}
+
+/**
+ * How open the mouth is at `t` seconds of talking, from 0 to 1: quick flaps of uneven height, like syllables.
+ * ponytail: it does not follow the words; the voice's word boundaries could drive it if the flaps read as out of step.
+ */
+export const chatter = (t: number) => (0.5 + 0.5 * Math.sin(t * 17)) * (0.6 + 0.4 * Math.sin(t * 4.7 + 1))
+
+export const BLINK_SECONDS = 0.2
+
+/** How open the eyelid is during a blink, from 1 to 0 and back: it shuts in the first third, gathering speed, and opens over the rest, slowing down. */
+export function blink(progress: number) {
+  const p = Math.min(1, Math.max(0, progress))
+  return p < 1 / 3 ? 1 - (p * 3) ** 2 : 1 - (1.5 - p * 1.5) ** 2
+}
+
+export const HOP_SECONDS = 0.7
+const TAKE_OFF = 0.18
+const LANDING = 0.7
+
+/**
+ * The notebook during a hop, from 0 to 1: it crouches, leaves the floor, follows a parabola, lands and settles.
+ * `lift` is its height, from 0 on the floor to 1 at the top. `stretch` is how much taller than at rest it is, from -1 to 1:
+ * squashed in the crouch and deeper on landing, stretched while it moves fast through the air, at rest at the top and at the end.
+ */
+export function hop(progress: number) {
+  const p = Math.min(1, Math.max(0, progress))
+  if (p < TAKE_OFF) return { lift: 0, stretch: -0.6 * Math.sin((p / TAKE_OFF) * Math.PI) }
+  if (p < LANDING) {
+    const air = (p - TAKE_OFF) / (LANDING - TAKE_OFF)
+    return { lift: 4 * air * (1 - air), stretch: Math.sin(air * 2 * Math.PI) ** 2 }
+  }
+  const settle = (p - LANDING) / (1 - LANDING)
+  return { lift: 0, stretch: -1.7 * Math.sin(settle * Math.PI) * (1 - settle) }
+}
+
+/** The share of the way covered in `frames` frames of 1/60 s by an ease that covers `rate` of it in one, so motion lasts the same at any refresh rate. */
+export const eased = (rate: number, frames: number) => 1 - (1 - rate) ** frames
 
 /** Moves the shown face a step toward an expression. `rate` 1 jumps straight to it. */
 export function easeFace(shown: Face, expression: Expression, rate: number) {

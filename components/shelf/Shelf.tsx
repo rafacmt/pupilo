@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { wornBy } from '../../lib/achievements'
 import { tap } from '../../lib/haptic'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
@@ -10,19 +10,25 @@ import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { Icon } from '../icon/Icon'
 import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
-import { stillOf } from '../pupil/stills'
+import { Snore, ThoughtBubble, Whistle } from '../pupil/Pupil'
+import { paintStill, stillOf } from '../pupil/stills'
+import { useLiveStills } from '../pupil/useLiveStills'
+import { type Act, facesOf, useActs } from './acts'
 import { ArchiveFlow, CoverFlow } from './CoverFlow'
 import styles from './Shelf.module.css'
+
+const NONE: PupilRecord[] = []
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
 const doubtBadge = (n: number) => (n === 1 ? '1 dúvida' : `${n} dúvidas`)
 
-function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
+function Book({ pupil, act, open }: { pupil: PupilRecord; act?: Act; open: () => void }) {
   const badges = useBadges()
   return (
     <button
       type="button"
       className={styles.slot}
+      data-acting={act}
       onClick={() => {
         tap()
         open()
@@ -31,6 +37,10 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
     >
       {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
       <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil), wornBy(pupil, badges))} alt="" />
+      <canvas width={384} height={516} />
+      <ThoughtBubble open={act === 'wondering'} icon="doubt" />
+      <Whistle open={act === 'whistling'} />
+      <Snore open={act === 'sleepy'} />
     </button>
   )
 }
@@ -105,6 +115,13 @@ export function Shelf() {
   const [pupils, update] = usePupils()
   const [{ coverFlow }] = usePreferences()
   const router = useRouter()
+  const books = useRef<HTMLDivElement>(null)
+  const badges = useBadges()
+  const onShelf = useMemo(() => (coverFlow || !pupils ? NONE : pupils.filter((p) => !p.archived)), [pupils, coverFlow])
+  const acts = useActs(onShelf)
+  useLiveStills(books, onShelf, facesOf(acts), (canvas, pupil, _, pose) =>
+    paintStill(canvas, coverColor(pupil.color), sectionsOf(pupil), 0, wornBy(pupil, badges), pose),
+  )
   if (!pupils) {
     return (
       <main className={styles.page} aria-busy="true">
@@ -163,9 +180,9 @@ export function Shelf() {
         <CoverFlow pupils={shelved} open={(id) => router.push(`/pupils/${id}`)} />
       ) : (
         <div className={styles.shelf}>
-          <div className={styles.books}>
+          <div className={styles.books} ref={books}>
             {shelved.map((p) => (
-              <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
+              <Book key={p.id} pupil={p} act={acts[p.id]} open={() => router.push(`/pupils/${p.id}`)} />
             ))}
             <Link href="/pupils/new" className={`tint ${styles.new}`} aria-label="Criar um pupilo">
               <Icon name="add" />

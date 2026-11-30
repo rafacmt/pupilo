@@ -55,8 +55,36 @@
   opacity: 1;
 }
 
-/* The whistle's bubble comes out of the mouth: the scene keeps --mouth-x and --mouth-y on the corner of the mouth,
-   and the tail's tip, the bottom left corner of the view box, sits there. */
+/* The signs of a sum take turns: each pops in, holds for most of its 0.8 s and gives way to the next, five in a 4 s loop. */
+.sign {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.icon[data-on] .sign {
+  animation: sign 4s var(--ease-out) calc(var(--i) * 0.8s) infinite;
+}
+
+@keyframes sign {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  4%,
+  17% {
+    opacity: 1;
+    scale: 1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+/* The whistle's bubble sits by the mouth: the scene keeps --mouth-x and --mouth-y on the corner of the mouth,
+   and the bottom left corner of the view box sits there, with the bubble up and to the side, its short tail pointing back. */
 .speech {
   position: absolute;
   left: var(--mouth-x, 54%);
@@ -82,32 +110,29 @@
   fill: var(--surface);
   stroke: var(--border);
   stroke-width: 1.5;
+  stroke-linejoin: round;
 }
 
-/* Two notes take turns leaving the bubble, one per pucker of the mouth (WHISTLE_BEAT in scene.ts). */
+/* One note in the middle of the bubble floats: it sways and bobs, a little past the bubble's edge at the top. */
 .note {
   color: var(--section-exam);
   transform-box: fill-box;
   transform-origin: center;
-  opacity: 0;
 }
 
 .speech[data-open] .note {
-  animation: note 1.6s var(--ease-out) calc(var(--i) * 0.8s) infinite;
+  animation: note 1.6s var(--ease) infinite alternate;
 }
 
 @keyframes note {
-  0% {
-    opacity: 0;
-    transform: translateY(6px) scale(0.6) rotate(-12deg);
+  from {
+    transform: translate(-3px, 4px) rotate(-10deg);
   }
-  25%,
-  70% {
-    opacity: 1;
+  50% {
+    transform: translate(3px, -4px) rotate(8deg);
   }
-  100% {
-    opacity: 0;
-    transform: translate(4px, -10px) scale(1) rotate(12deg);
+  to {
+    transform: translate(-2px, -10px) rotate(-6deg);
   }
 }
 
@@ -162,6 +187,40 @@
   }
 }
 
+/* While it does a sum, a calculator pops up in front of the notebook, low and to one side, as if held up. */
+.calculator {
+  position: absolute;
+  left: calc(50% + 6cqh);
+  top: 66%;
+  width: 17cqh;
+  overflow: visible;
+  pointer-events: none;
+  rotate: -8deg;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    scale var(--duration-base) var(--ease-bounce);
+}
+
+.calculator[data-open] {
+  opacity: 1;
+  scale: 1;
+}
+
+.screen {
+  fill: var(--section-facts);
+}
+
+.key {
+  fill: var(--border);
+}
+
+.key[data-equals] {
+  fill: var(--section-doubts);
+}
+
 /* A question mark floats like a balloon tied to the floor: it sways around its foot and bobs up a little. */
 .float {
   transform-box: fill-box;
@@ -187,7 +246,8 @@
   .thought > *,
   .icon,
   .speech,
-  .sleep {
+  .sleep,
+  .calculator {
     transition: none;
   }
 
@@ -195,9 +255,16 @@
     animation: none;
   }
 
+  .sign:first-child {
+    opacity: 1;
+  }
+
+  .icon[data-on] .sign {
+    animation: none;
+  }
+
   .speech[data-open] .note {
     animation: none;
-    opacity: 1;
   }
 
   .sleep[data-open] .z {

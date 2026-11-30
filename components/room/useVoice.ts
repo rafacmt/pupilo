@@ -57,6 +57,7 @@ const localVoice = () =>
  * `stopped` says why dictation ended on its own or what it waits for, until the next try or the next words heard.
  * `listening` turns off the moment the user stops, without waiting for the browser to end the session; `hearing`
  * is on only while a session has really started, so the screen does not say it listens while the engine starts.
+ * `speaking` is true while a reply is being read aloud.
  */
 export function useVoice(onText: (text: string) => void) {
   const [canListen, setCanListen] = useState(false)
@@ -66,6 +67,8 @@ export function useVoice(onText: (text: string) => void) {
   const [on, setOn] = useState(false)
   const [muted, setMuted] = useState(false)
   const [stopped, setStopped] = useState<string | null>(null)
+  const [speaking, setSpeaking] = useState(false)
+  const spoken = useRef<SpeechSynthesisUtterance | null>(null)
   const recognition = useRef<Recognition | null>(null)
   // ponytail: the device fallback lasts until the page reloads; the first tap of the next visit tries the service again.
   const remoteFailed = useRef(false)
@@ -178,6 +181,14 @@ export function useVoice(onText: (text: string) => void) {
     const line = new SpeechSynthesisUtterance(text)
     line.voice = voice
     line.lang = voice.lang
+    // A line cut short by the next one ends after that one starts, so only the line being read may say the voice stopped.
+    const ended = () => {
+      if (spoken.current === line) setSpeaking(false)
+    }
+    line.onstart = () => setSpeaking(true)
+    line.onend = ended
+    line.onerror = ended
+    spoken.current = line
     speechSynthesis.cancel()
     speechSynthesis.speak(line)
   }
@@ -195,5 +206,5 @@ export function useVoice(onText: (text: string) => void) {
     } catch {}
   }
 
-  return { canListen, canSpeak, on, listening, hearing, muted, stopped, listen, speak, toggleMute, toggleOn }
+  return { canListen, canSpeak, on, listening, hearing, muted, stopped, speaking, listen, speak, toggleMute, toggleOn }
 }

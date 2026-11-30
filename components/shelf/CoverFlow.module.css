@@ -129,12 +129,24 @@
   align-self: start;
   min-height: 44px;
   text-align: center;
-  opacity: 0;
-  transition: opacity var(--duration-fast) var(--ease-out);
+  color: var(--muted);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    color var(--duration-base) var(--ease);
 }
 
 .item[data-selected] .label {
-  opacity: 1;
+  color: inherit;
+}
+
+/* On a wide window every name shows, as wide as the step between two notebooks. Where that is too narrow to read, only the selected one's does. */
+.row:not([data-sliding], [data-crowded]) .label {
+  width: var(--pitch);
+  justify-self: center;
+}
+
+.row:is([data-sliding], [data-crowded]) .item:not([data-selected]) .label {
+  opacity: 0;
 }
 
 .label b,
@@ -169,8 +181,8 @@
 
 @media (max-width: 720px) {
   .stage {
-    --slot: 96px;
-    --book: 136px;
+    --slot: 128px;
+    --book: 172px;
   }
 
   /* The row slides under it, so the board runs to both edges of the window, with no ends. */

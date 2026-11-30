@@ -5,13 +5,20 @@ import { reducedMotion } from '../../lib/preferences'
 import {
   ARRIVAL_SECONDS,
   arrival,
+  BLINK_SECONDS,
+  blink,
   bounce,
+  chatter,
   DIZZY_WHIRL,
   type Expression,
   EYE_BOUNCE_SECONDS,
   EYES,
   type EyeShape,
+  eased,
   easeFace,
+  type Face,
+  HOP_SECONDS,
+  hop,
   NEUTRAL,
   POKE_WINDOW,
   pageThickness,
@@ -20,6 +27,7 @@ import {
   SECTIONS,
   type Sections,
   tabLength,
+  towards,
 } from './reactions'
 
 const INK = '#1b1c24'
@@ -36,8 +44,13 @@ const TAB = 0.5
 const FACE = 1.84
 /** The face sits a little right of the cover's middle, clear of the groove. */
 const FACE_X = 0.06
-const LEFT_EYE = [162, 220] as const
-const RIGHT_EYE = [350, 220] as const
+const LEFT_EYE = [142, 246] as const
+const RIGHT_EYE = [370, 246] as const
+/** How far toward the middle a shaped eye sits from the plain eye's place, and its size. */
+const SHAPES = { heart: { inward: 20, size: 77.7 }, star: { inward: 5.5, size: 58 }, swirl: { inward: 0, size: 58 } }
+/** The star as the owner drew it, around its centre, with rounded tips. */
+const STAR_OUTLINE =
+  'M-4.6 -61.2C-2.8 -65.1 2.8 -65.1 4.5 -61.2L18.5 -30.6C19.2 -29 20.8 -27.9 22.5 -27.7L55.9 -23.9C60.2 -23.4 61.9 -18.1 58.8 -15.2L33.9 7.5C32.6 8.7 32 10.5 32.4 12.2L39.1 45.2C40 49.4 35.5 52.7 31.8 50.6L2.5 34C0.9 33.1 -0.9 33.1 -2.5 34L-31.8 50.6C-35.5 52.7 -40 49.4 -39.1 45.2L-32.4 12.2C-32 10.5 -32.6 8.7 -33.9 7.5L-58.7 -15.2C-61.9 -18.1 -60.2 -23.4 -55.9 -23.9L-22.5 -27.7C-20.7 -27.9 -19.2 -29 -18.5 -30.6L-4.6 -61.2Z'
 const MOUTH = [256, 346] as const
 const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif'
 /** Where each sticker sits on the back cover, in the pixels of its 512 by 720 drawing, and how far it is turned. */
@@ -51,6 +64,12 @@ const WHISTLE_BEAT = 0.8
 /** Seconds of one breath through the mouth while asleep. */
 const SLEEP_BREATH = 3
 
+/**
+ * A face set from outside: how open the eyes are, from 0 to 1, where they look, in -1..1, the numbers that draw it, the
+ * expression they are easing toward and the time in seconds, which moves the whistle and the sleeping breath.
+ */
+export type Pose = { lid: number; x: number; y: number; face: Face; expression: Expression; t: number }
+
 export type PupilScene = {
   setColor(color: string): void
   setSections(next: Partial<Sections>): void
@@ -59,10 +78,16 @@ export type PupilScene = {
   react(event: PupilEvent): void
   /** Renders one frame and returns it as an image. Only for scenes created with `animate: false`. */
   capture(): string
-  /** Renders one frame turned `turn` radians from the usual pose and returns the canvas, to copy at once. Only for scenes created with `animate: false`. */
-  render(turn?: number): HTMLCanvasElement
+  /**
+   * Renders one frame turned `turn` radians from the usual pose and returns the canvas, to copy at once. With a `pose` the
+   * face is set from it and the body stays still, and the place of the mouth is kept on `host` while it whistles or
+   * sleeps. Only for scenes created with `animate: false`.
+   */
+  render(turn?: number, pose?: Pose, host?: HTMLElement | null): HTMLCanvasElement
   /** Looks at a point on the page, in client coordinates, over the mouse; `null` goes back to following the mouse. */
   look(point: { x: number; y: number } | null): void
+  /** Moves the mouth as if talking, while `on`. */
+  talk(on: boolean): void
   dispose(): void
 }
 
@@ -255,6 +280,12 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   spine.position.x = -WIDTH / 2 + 0.05
   notebook.add(front, back, pages, spine)
 
+  const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  const HEART = [token('--pupil-red'), token('--pupil-pink')]
+  const STAR = [token('--pupil-yellow'), token('--pupil-orange')]
+  const TEAR = token('--section-facts')
+  let cover = ''
+  const star = new Path2D(STAR_OUTLINE)
   // The stickers are paper stuck on the back cover, so they keep their own colours.
   const [stickerCanvas, kc] = canvas(512, 720)
   const stickerTexture = new THREE.CanvasTexture(stickerCanvas)
@@ -278,7 +309,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
 
   // The hat is cloth, not cover: red with a white brim and a white ball. Its brim sits straight on the top edge, and
   // its body leans over and droops to one side, where the ball hangs.
-  const cloth = matte(getComputedStyle(document.documentElement).getPropertyValue('--pupil-red').trim(), 0.95)
+  const cloth = matte(token('--pupil-red'), 0.95)
   cloth.side = THREE.DoubleSide
   const wool = matte(PAPER, 1)
   const brim = new THREE.Mesh(slab(1.4, 0.27, 1, 0.135, 0.05), wool)
@@ -294,7 +325,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
 
   const counts: Sections = { facts: 0, guesses: 0, doubts: 0, exam: null }
   const tabs = SECTIONS.map((section, i) => {
-    const color = getComputedStyle(document.documentElement).getPropertyValue(`--section-${section.key}`).trim()
+    const color = token(`--section-${section.key}`)
     const tab = new THREE.Mesh(tabShape('flag'), matte(color, 0.9))
     tab.position.y = 0.82 - i * 0.4
     tab.scale.x = 0.001
@@ -308,7 +339,29 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   faceTexture.anisotropy = renderer.capabilities.getMaxAnisotropy()
   const face = new THREE.Mesh(new THREE.PlaneGeometry(FACE, FACE), new THREE.MeshBasicMaterial({ map: faceTexture, transparent: true, depthWrite: false }))
   face.position.x = FACE_X
+  face.renderOrder = 1
   notebook.add(face)
+
+  // Anger flushes the top of the cover: a dark red that fades out by the middle, on a plane just over the front cover and under the face.
+  const [heatCanvas, hc] = canvas(256, 360)
+  const red = new THREE.Color(token('--pupil-red')).lerp(new THREE.Color(INK), 0.25)
+  const heat = hc.createLinearGradient(0, 0, 0, 360)
+  for (const [at, alpha] of [
+    [0, 0.9],
+    [0.5, 0],
+  ])
+    heat.addColorStop(at, `rgba(${Math.round(red.r * 255)},${Math.round(red.g * 255)},${Math.round(red.b * 255)},${alpha})`)
+  hc.fillStyle = heat
+  hc.beginPath()
+  hc.roundRect(0, 0, 256, 360, 14)
+  hc.fill()
+  const heatTexture = new THREE.CanvasTexture(heatCanvas)
+  heatTexture.encoding = THREE.sRGBEncoding
+  const flushMaterial = new THREE.MeshBasicMaterial({ map: heatTexture, transparent: true, depthWrite: false, opacity: 0 })
+  const flushed = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH - 0.03, HEIGHT - 0.03), flushMaterial)
+  flushed.visible = false
+  notebook.add(flushed)
+  let flush = 0
 
   const [blob, bc] = canvas(256, 256)
   const fade = bc.createRadialGradient(128, 128, 10, 128, 128, 128)
@@ -343,8 +396,15 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let eyeSince = 0
   let eyeLeave = 1
   let eyeSize = 0
+  // Curious, the eyes look from one side to the other, as if searching: `scan` runs from -1 to 1 and rests at 0.
+  let searching = 0
+  // While the pupil's voice reads a reply, `speech` rises to 1 and `flap` opens and shuts the mouth.
+  let talking = false
+  let speech = 0
+  let flap = 0
+  let scan = 0
 
-  // Each eye is an ellipse cut by a top lid and a cheek, so one set of numbers morphs into another.
+  // Each eye is an ellipse cut by a top lid, so one set of numbers morphs into another.
   function drawEye([x, y]: readonly [number, number], side: -1 | 1, color: string, drop: number) {
     const scale = (side > 0 ? shown.rightScale : 1) * Math.max(0, 1 - eyeSize) * (worn.glasses ? 0.85 : 1)
     if (scale < 0.02) return
@@ -361,7 +421,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     if (color === INK && shown.glint > 0.05 && h > 20) {
       ec.fillStyle = '#fff'
       ec.beginPath()
-      ec.arc(-w * 0.3 + shown.glintX, -h * 0.32 + shown.glintY, w * 0.22 * shown.glint, 0, 7)
+      ec.arc(-w * 0.3026 + shown.glintX + scan * 8, -h * 0.2713 + shown.glintY, w * 0.2174 * shown.glint, 0, 7)
       ec.fill()
     }
     ec.globalCompositeOperation = 'destination-out'
@@ -372,44 +432,58 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ec.fillRect(-160, -h - 160, 320, 160 + lid * 2 * h)
       ec.restore()
     }
-    if (shown.cheek > 0.01) {
-      const r = w * 1.3
-      ec.beginPath()
-      ec.arc(0, h - shown.cheek * 1.5 * h + r, r, 0, 7)
-      ec.fill()
-    }
     ec.restore()
     ec.globalCompositeOperation = 'source-over'
-    ink.drawImage(eyeCanvas, x - 110 + gaze.x, y - 110 + drop + gaze.y)
-    if (shown.asleep > 0.01) {
-      // A closed eye: an arc bowing down, fading in as the lid covers the open eye.
+    const ex = x + shown.eyeX + gaze.x
+    const ey = y + shown.eyeY + drop + gaze.y
+    ink.drawImage(eyeCanvas, ex - 110 + scan * 12, ey - 110)
+    // A closed eye is an arc that fades in as the lid covers the open eye: bowing down asleep, up in joy.
+    for (const [alpha, up] of [
+      [shown.asleep, -1],
+      [shown.happy, 1],
+    ]) {
+      if (alpha <= 0.01) continue
       const r = shown.width * 0.9
       ink.save()
-      ink.globalAlpha = shown.asleep
+      ink.globalAlpha = alpha
       ink.strokeStyle = color
       ink.lineWidth = 11
       ink.lineCap = 'round'
       ink.beginPath()
-      ink.arc(x + gaze.x, y + drop + gaze.y - r * 0.55, r, Math.PI * 0.2, Math.PI * 0.8)
+      const from = Math.PI * (up > 0 ? 1.2 : 0.2)
+      ink.arc(ex, ey + (up > 0 ? 0.89 : -0.55) * r, r, from, from + Math.PI * 0.6)
       ink.stroke()
       ink.restore()
     }
   }
-  // Shapes are drawn around 0,0 at size `r` and filled in ink like the plain eyes, with the same white glint.
-  // The swirl never stops moving while it shows.
+  // Shapes are drawn around 0,0 at size `r`. The heart and the star are in colour and seem to jump out of the cover: a soft
+  // shadow falls under them and a lighter line inside is the light they catch. The swirl is ink, pressed like the plain eyes,
+  // and never stops moving while it shows.
   function drawShaped([x, y]: readonly [number, number], side: -1 | 1, light: string | null, drop: number, t: number) {
     if (!eyeShape || eyeSize < 0.02) return
-    const r = 58 * eyeSize * (worn.glasses ? 0.85 : 1)
-    const glint = (gx: number, gy: number, size: number) => {
-      if (light) return
-      ink.fillStyle = '#fff'
+    if (eyeShape !== 'swirl' && light) return
+    const fit = worn.glasses ? 0.85 : 1
+    const r = SHAPES[eyeShape].size * eyeSize * fit
+    const fill = ([color, other]: string[], path?: Path2D) => {
+      // On a cover of its own colour a shape takes its second colour, so it still shows.
+      ink.fillStyle = ink.strokeStyle = color.toLowerCase() === cover ? other : color
+      ink.shadowColor = 'rgba(24,24,50,.34)'
+      ink.shadowBlur = 12 * eyeSize
+      ink.shadowOffsetY = 7 * eyeSize
+      if (path) ink.fill(path)
+      else ink.fill()
+      ink.shadowColor = 'transparent'
+    }
+    // The light a shape catches: a lighter line inside it, in the colour and strength the owner drew.
+    const shine = (color: string, draw: () => void) => {
+      ink.strokeStyle = color
+      ink.lineWidth = 9
       ink.beginPath()
-      ink.arc(gx * r, gy * r, size * r, 0, 7)
-      ink.fill()
+      draw()
+      ink.stroke()
     }
     ink.save()
-    ink.translate(x + gaze.x, y + drop + gaze.y)
-    ink.fillStyle = ink.strokeStyle = light ?? INK
+    ink.translate(x - side * SHAPES[eyeShape].inward + shown.eyeX + gaze.x, y + shown.eyeY + drop + gaze.y)
     ink.lineCap = ink.lineJoin = 'round'
     if (eyeShape === 'heart') {
       const beat = 1 + 0.12 * Math.max(0, Math.sin(t * 9))
@@ -418,24 +492,26 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.moveTo(0, r * 0.85)
       ink.bezierCurveTo(-r * 1.35, -r * 0.05, -r * 0.65, -r * 1.15, 0, -r * 0.42)
       ink.bezierCurveTo(r * 0.65, -r * 1.15, r * 1.35, -r * 0.05, 0, r * 0.85)
-      ink.fill()
-      glint(-0.42, -0.4, 0.16)
+      fill(HEART)
+      shine('rgba(255,131,131,.4)', () => {
+        ink.moveTo(-0.525 * r, -0.482 * r)
+        ink.bezierCurveTo(-0.64 * r, -0.344 * r, -0.663 * r, -0.161 * r, -0.594 * r, 0.08 * r)
+      })
     } else if (eyeShape === 'star') {
       ink.rotate(Math.sin(t * 2) * 0.35 * side)
-      const twinkle = 1 + 0.1 * Math.sin(t * 7 + side)
-      ink.beginPath()
-      for (let i = 0; i < 10; i++) {
-        const a = -Math.PI / 2 + (i * Math.PI) / 5
-        const d = r * twinkle * (i % 2 ? 0.5 : 1.05)
-        ink.lineTo(Math.cos(a) * d, Math.sin(a) * d)
-      }
-      ink.closePath()
+      const twinkle = eyeSize * fit * (1 + 0.1 * Math.sin(t * 7))
+      ink.scale(twinkle, twinkle)
+      fill(STAR, star)
       ink.lineWidth = 8
-      ink.fill()
-      ink.stroke()
-      glint(-0.16, -0.22, 0.14)
+      ink.stroke(star)
+      shine('rgba(255,201,131,.3)', () => {
+        ink.moveTo(-27, 32.7)
+        ink.lineTo(-19.9, 6.5)
+        ink.lineTo(-41.4, -7.6)
+      })
     } else {
       const throb = 1 + 0.08 * Math.sin(t * 5)
+      ink.strokeStyle = light ?? INK
       ink.rotate(-t * 6 * side)
       ink.scale(throb, throb)
       ink.lineWidth = 10
@@ -448,7 +524,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   }
   function drawMouth(color: string, drop: number, pucker: number, breath: number) {
     const x = MOUTH[0] + shown.mouthX + gaze.x
-    const y = MOUTH[1] + drop + gaze.y
+    const y = MOUTH[1] + shown.mouthY + drop + gaze.y
     ink.save()
     if (shown.asleep > 0.01) {
       // Asleep, the mouth is a circle that grows and shrinks with each breath.
@@ -457,8 +533,16 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.beginPath()
       ink.arc(x, y + 8, 16 + 10 * breath, 0, Math.PI * 2)
       ink.fill()
-      ink.globalAlpha = 1 - shown.asleep
     }
+    if (shown.round > 0.01) {
+      // The mouth as an O, which widens with each note of a whistle.
+      ink.globalAlpha = shown.round
+      ink.fillStyle = color
+      ink.beginPath()
+      ink.arc(x, y + 5.65, (17 + 3 * pucker) * (1 - 0.35 * (speech - flap)), 0, Math.PI * 2)
+      ink.fill()
+    }
+    ink.globalAlpha = 1 - Math.max(shown.asleep, shown.round)
     const width = shown.mouthWidth * (1 + 0.5 * pucker)
     const curve = shown.smile * width * 0.9
     ink.lineCap = ink.lineJoin = 'round'
@@ -488,8 +572,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ink.beginPath()
     ink.moveTo(x - width, y)
     ink.quadraticCurveTo(x, y + curve, x + width, y)
-    if (shown.mouthOpen > 0.05) {
-      ink.quadraticCurveTo(x, y + curve + shown.mouthOpen * (34 + 14 * pucker), x - width, y)
+    const open = shown.mouthOpen + flap * 0.6
+    if (open > 0.05) {
+      ink.quadraticCurveTo(x, y + curve + open * (34 + 14 * pucker), x - width, y)
       ink.closePath()
       ink.fill()
     }
@@ -506,34 +591,38 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ink.lineWidth = 11
     ink.lineCap = 'round'
     ink.beginPath()
-    ink.moveTo(...at(LEFT_EYE[0] - 40, LEFT_EYE[1] - 92))
-    ink.lineTo(...at(LEFT_EYE[0] + 36, LEFT_EYE[1] - 86))
-    ink.moveTo(...at(RIGHT_EYE[0] - 40, RIGHT_EYE[1] - 84 - lift))
-    ink.quadraticCurveTo(...at(RIGHT_EYE[0], RIGHT_EYE[1] - 118 - lift), ...at(RIGHT_EYE[0] + 42, RIGHT_EYE[1] - 92 - lift))
+    ink.moveTo(...at(LEFT_EYE[0] - 40, LEFT_EYE[1] - 78))
+    ink.lineTo(...at(LEFT_EYE[0] + 36, LEFT_EYE[1] - 72))
+    ink.moveTo(...at(RIGHT_EYE[0] - 40, RIGHT_EYE[1] - 70 - lift))
+    ink.quadraticCurveTo(...at(RIGHT_EYE[0], RIGHT_EYE[1] - 104 - lift), ...at(RIGHT_EYE[0] + 42, RIGHT_EYE[1] - 78 - lift))
     ink.stroke()
     ink.restore()
   }
-  function drawTear(color: string, drop: number) {
-    const r = 9 * shown.tear
-    const x = LEFT_EYE[0] + 30
-    const y = LEFT_EYE[1] + 74 + drop
-    ink.fillStyle = color
+  // The tear is a light blue drop with a white glint, not ink: it is water on the cover, not part of the face.
+  function drawTear() {
+    const r = 15 * shown.tear
+    const x = LEFT_EYE[0] + 30 + shown.eyeX + gaze.x
+    const y = LEFT_EYE[1] + 74 + shown.eyeY + gaze.y
+    ink.fillStyle = TEAR
     ink.beginPath()
     ink.moveTo(x, y - r * 2.2)
     ink.quadraticCurveTo(x + r * 1.1, y - r * 0.6, x + r, y)
     ink.arc(x, y, r, 0, Math.PI)
     ink.quadraticCurveTo(x - r * 1.1, y - r * 0.6, x, y - r * 2.2)
     ink.fill()
+    ink.fillStyle = '#fff'
+    ink.beginPath()
+    ink.arc(x - r * 0.35, y - r * 0.1, r * 0.22, 0, 7)
+    ink.fill()
   }
   // Worn things are flat illustration, not ink lines: a thick frame in one colour with one darker shade on its lower
   // half, a tinted lens with two slanted bands of light, and a soft shadow on the cover under it.
   const shade = (color: string) => `#${new THREE.Color(color).multiplyScalar(0.7).getHexString()}`
-  const tone = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
   const FRAMES: Record<NonNullable<Worn['glasses']>, { frame: string; lens: string; width: number }> = {
     reading: { frame: INK, lens: 'rgba(255,255,255,.2)', width: 15 },
     sun: { frame: INK, lens: 'rgba(22,23,32,.62)', width: 16 },
-    heart: { frame: tone('--pupil-red'), lens: 'rgba(247,111,211,.45)', width: 15 },
-    cat: { frame: tone('--pupil-purple'), lens: 'rgba(255,255,255,.2)', width: 15 },
+    heart: { frame: token('--pupil-red'), lens: 'rgba(247,111,211,.45)', width: 15 },
+    cat: { frame: token('--pupil-purple'), lens: 'rgba(255,255,255,.2)', width: 15 },
     juliet: { frame: STEEL, lens: 'rgba(255,106,31,.6)', width: 16 },
   }
   // One lens of each pair, drawn around 0,0 with `side` saying which way is outwards.
@@ -664,10 +753,17 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ink.fill()
     ink.restore()
   }
-  function drawFace(t: number) {
-    easeFace(shown, expression, still ? 1 : 0.22)
+  function drawFace(t: number, frames: number) {
+    if (posed) Object.assign(shown, posed.face)
+    else easeFace(shown, expression, still ? 1 : eased(0.22, frames))
+    const clock = posed ? posed.t : still ? null : t
+    const acting = posed?.expression ?? expression
+    searching += ((acting === 'curious' && clock !== null ? 1 : 0) - searching) * eased(0.1, frames)
+    scan = searching * Math.sin((clock ?? 0) * 2.4)
+    speech += ((talking && clock !== null ? 1 : 0) - speech) * eased(0.25, frames)
+    flap = speech * chatter(clock ?? 0)
     const wanted = EYES[expression] ?? null
-    if (eyeShape) eyeLeave = Math.min(1, eyeLeave + (wanted === eyeShape ? 1 : -1) * (still ? 1 : 0.16))
+    if (eyeShape) eyeLeave = Math.min(1, eyeLeave + (wanted === eyeShape ? 1 : -1) * (still ? 1 : 0.16 * frames))
     if (eyeShape && eyeLeave <= 0) eyeShape = null
     if (!eyeShape && wanted) {
       eyeShape = wanted
@@ -675,8 +771,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       eyeLeave = 1
     }
     eyeSize = eyeShape ? (still ? 1 : bounce((t - eyeSince) / EYE_BOUNCE_SECONDS)) * Math.max(0, eyeLeave) : 0
-    const pucker = expression === 'whistling' && !still ? Math.max(0, Math.sin((t * Math.PI * 2) / WHISTLE_BEAT)) : 0
-    const breath = still ? 0.5 : 0.5 + 0.5 * Math.sin((t * Math.PI * 2) / SLEEP_BREATH)
+    const pucker = acting === 'whistling' && clock !== null ? Math.max(0, Math.sin((clock * Math.PI * 2) / WHISTLE_BEAT)) : 0
+    const breath = clock === null ? 0.5 : 0.5 + 0.5 * Math.sin((clock * Math.PI * 2) / SLEEP_BREATH)
     ink.clearRect(0, 0, 512, 512)
     // A faint light copy below the ink reads as the edge of a pressed shape.
     for (const [color, drop] of [
@@ -689,7 +785,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       drawShaped(LEFT_EYE, -1, light, drop, still ? 0 : t)
       drawShaped(RIGHT_EYE, 1, light, drop, still ? 0 : t)
       drawMouth(color, drop, pucker, breath)
-      if (shown.tear > 0.05) drawTear(color, drop)
+      if (shown.tear > 0.05 && !light) drawTear()
       if (shown.brow > 0.02) drawBrows(color, drop)
     }
     drawPatch()
@@ -704,6 +800,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     back.position.z = -front.position.z
     spine.scale.z = thickness + COVER
     face.position.z = front.position.z + COVER / 2 + 0.004
+    flushed.position.z = front.position.z + COVER / 2 + 0.002
     stickers.position.z = -face.position.z
     ribbon.position.z = face.position.z - 0.002
     brim.scale.z = thickness + COVER * 2 + 0.14
@@ -722,7 +819,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let spin = 0
   let tilt = 0
   let momentum = 0
-  let drag: { x: number; y: number } | null = null
+  let drag: { x: number; y: number; at: number } | null = null
   const raycaster = new THREE.Raycaster()
   const element = renderer.domElement
   element.style.cssText = 'display:block;width:100%;height:100%;touch-action:none'
@@ -759,28 +856,24 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       wink = { side, held: true, until: now / 1000 + 0.12 }
       clearTimeout(restTimer)
       expression = pokedFace(pokes, now)
-      if (expression === 'angry' && !still) hop = 1
+      if (expression === 'angry' && !still) startHop()
       return
     }
-    drag = { x: e.clientX, y: e.clientY }
+    drag = { x: e.clientX, y: e.clientY, at: e.timeStamp }
     momentum = 0
   }
   const onMove = (e: PointerEvent) => {
     if (drag) {
-      momentum = (e.clientX - drag.x) * 0.01
-      spin += momentum
+      const turned = (e.clientX - drag.x) * 0.01
+      spin += turned
+      // The speed it coasts at on release, per 1/60 s, however often the pointer reports.
+      momentum = turned / Math.max(0.25, (e.timeStamp - drag.at) * 0.06)
       tilt = Math.max(-0.5, Math.min(0.5, tilt + (e.clientY - drag.y) * 0.006))
-      drag = { x: e.clientX, y: e.clientY }
+      drag = { x: e.clientX, y: e.clientY, at: e.timeStamp }
     }
   }
   // The whole page is watched, so the pupil follows the mouse anywhere on screen, not only over its canvas.
-  // A point on the page in -1..1 around the pupil's head, flattened toward the edges. `reach` sharpens the vertical:
-  // a screen that points the gaze at things beside the pupil needs the top and the bottom one to read apart.
-  const toward = (x: number, y: number, reach = 1) => {
-    const box = element.getBoundingClientRect()
-    if (!box.width || !box.height) return null
-    return { x: Math.tanh(((x - box.left) / box.width - 0.5) * 2), y: Math.tanh(((y - box.top) / box.height - 0.4) * 2 * reach) }
-  }
+  const toward = (x: number, y: number, reach = 1) => towards(element.getBoundingClientRect(), x, y, reach)
   const onLook = (e: PointerEvent) => {
     if (drag || e.pointerType === 'touch') return
     const at = toward(e.clientX, e.clientY)
@@ -828,31 +921,52 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   observer.observe(container)
 
   const mouth = new THREE.Vector3()
-  let hop = 0
+  let hopAt = Number.NEGATIVE_INFINITY
+  // A hop asked for while another plays is dropped: starting over would put the notebook back on the floor at once.
+  const startHop = () => {
+    const now = performance.now() / 1000
+    if (now - hopAt >= HOP_SECONDS) hopAt = now
+  }
   let whirl = 0
   let lastSpin = 0
   let arrivedAt = -1
   let nextBlink = 2.2
   let frame = 0
+  let drawnAt = -1
+  let posed: Pose | null = null
+  // The element that gets the place of the mouth: the pupil's own, or the parent of the canvas being painted.
+  let host = container
   let restTimer: ReturnType<typeof setTimeout> | undefined
   function draw(t: number) {
+    // Frames of 1/60 s since the last draw, so every ease below lasts the same at any refresh rate. A tab left in the background resumes as one slow frame.
+    const frames = drawnAt < 0 ? 1 : Math.min(3, (t - drawnAt) * 60)
+    drawnAt = t
     const target = aim ?? (pointer.active && !drag ? pointer : null)
-    lean.x += ((target?.x ?? 0) - lean.x) * 0.1
-    lean.y += ((target?.y ?? 0) - lean.y) * 0.1
-    gaze.x = lean.x * 50
-    gaze.y = lean.y * 36
-    hop *= 0.9
-    const jump = Math.sin(hop * Math.PI) * 0.3
-    const breath = still ? 0 : Math.sin(t * 1.6) * 0.004
-    shadowMaterial.opacity = 1 - jump * 1.6
-    ground.scale.setScalar(1 + jump * 0.5)
-    notebook.scale.set(SIZE * (1 - breath), SIZE * (1 + breath - jump * 0.06), SIZE)
-    notebook.position.y = FLOOR * (1 - SIZE) + jump * 0.6 + (SIZE * HEIGHT * (breath - jump * 0.06)) / 2
-    if (!drag) {
-      spin += momentum
-      momentum *= 0.94
+    // The face gets there first and the body follows it.
+    const glance = eased(0.2, frames)
+    const follow = eased(0.07, frames)
+    gaze.x += ((target?.x ?? 0) * 50 - gaze.x) * glance
+    gaze.y += ((target?.y ?? 0) * 36 - gaze.y) * glance
+    lean.x += ((target?.x ?? 0) - lean.x) * follow
+    lean.y += ((target?.y ?? 0) - lean.y) * follow
+    if (posed) {
+      gaze.x = posed.x * 50
+      gaze.y = posed.y * 36
+      eyelid = posed.lid
     }
-    whirl = whirl * 0.985 + Math.abs(spin - lastSpin)
+    const { lift, stretch } = hop((t - hopAt) / HOP_SECONDS)
+    const breath = still ? 0 : Math.sin(t * 1.6) * 0.004
+    // Taller means narrower, so the notebook keeps its volume, and its foot stays on the floor.
+    const taller = breath + stretch * 0.07
+    shadowMaterial.opacity = 1 - lift * 0.48
+    ground.scale.setScalar(1 + lift * 0.15)
+    notebook.scale.set(SIZE * (1 - breath - stretch * 0.05), SIZE * (1 + taller), SIZE)
+    notebook.position.y = FLOOR * (1 - SIZE) + lift * 0.18 + (SIZE * HEIGHT * taller) / 2
+    if (!drag) {
+      spin += momentum * frames
+      momentum *= 0.94 ** frames
+    }
+    whirl = whirl * 0.985 ** frames + Math.abs(spin - lastSpin)
     lastSpin = spin
     if (whirl > DIZZY_WHIRL) {
       whirl = 0
@@ -869,29 +983,33 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     notebook.rotation.set(tilt + lean.y * 0.08, -0.4 + spin + turn + lean.x * 0.25, 0)
     ground.rotation.y = notebook.rotation.y
     if (!still && t > nextBlink) {
-      const phase = (t - nextBlink) / 0.16
-      eyelid = phase < 1 ? Math.abs(1 - phase * 2) : 1
+      const phase = (t - nextBlink) / BLINK_SECONDS
+      eyelid = blink(phase)
       if (phase >= 1) nextBlink = t + 2.4 + Math.random() * 2.6
     }
     if (wink) {
       const shut = wink.held || t < wink.until
-      winkLid += ((shut ? 0 : 1) - winkLid) * (still ? 1 : 0.55)
+      winkLid += ((shut ? 0 : 1) - winkLid) * (still ? 1 : eased(0.55, frames))
       if (!shut && winkLid > 0.98) wink = null
     }
     tabs.forEach((tab, i) => {
-      tab.scale.x += (tabLength(SECTIONS[i].key, counts) - tab.scale.x) * (still ? 1 : 0.18)
+      tab.scale.x += (tabLength(SECTIONS[i].key, counts) - tab.scale.x) * (still ? 1 : eased(0.18, frames))
       tab.visible = tab.scale.x > 0.02
       tab.position.x = WIDTH / 2 - 0.08 + (TAB * tab.scale.x) / 2
     })
-    drawFace(t)
+    const acting = posed?.expression ?? expression
+    flush += ((acting === 'angry' ? 1 : 0) - flush) * (still ? 1 : eased(0.12, frames))
+    flushMaterial.opacity = flush
+    flushed.visible = flush > 0.01
+    drawFace(t, frames)
     renderer.render(scene, camera)
     // The whistle's bubble and the sleeping Z's are HTML over the canvas: they follow the corner of the mouth on screen.
-    if (expression === 'whistling' || expression === 'sleepy') {
+    if (acting === 'whistling' || acting === 'sleepy') {
       const corner = (MOUTH[0] + shown.mouthX + gaze.x + shown.mouthWidth) / 512
-      mouth.set((corner - 0.5) * FACE, (0.5 - (MOUTH[1] + gaze.y) / 512) * FACE, 0)
+      mouth.set((corner - 0.5) * FACE, (0.5 - (MOUTH[1] + shown.mouthY + gaze.y) / 512) * FACE, 0)
       face.localToWorld(mouth).project(camera)
-      container.style.setProperty('--mouth-x', `${((mouth.x + 1) / 2) * 100}%`)
-      container.style.setProperty('--mouth-y', `${((1 - mouth.y) / 2) * 100}%`)
+      host.style.setProperty('--mouth-x', `${((mouth.x + 1) / 2) * 100}%`)
+      host.style.setProperty('--mouth-y', `${((1 - mouth.y) / 2) * 100}%`)
     }
   }
   const loop = (ms: number) => {
@@ -901,6 +1019,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
 
   const pupil: PupilScene = {
     setColor(color) {
+      cover = color.trim().toLowerCase()
       coverMaterial.color.set(color).convertSRGBToLinear()
       spineMaterial.color.copy(coverMaterial.color)
       ribbonMaterial.color.copy(coverMaterial.color).multiplyScalar(0.55)
@@ -947,25 +1066,37 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     react(event) {
       const reaction = REACTIONS[event]
       clearTimeout(restTimer)
+      // A change of face starts with a blink, unless one is already playing.
+      const now = performance.now() / 1000
+      if (!still && reaction.expression !== expression && now < nextBlink) nextBlink = now
       expression = reaction.expression
-      eyelid = 1
-      if (reaction.hop && !still) hop = 1
+      if (reaction.hop && !still) startHop()
       if (reaction.entrance && !still) arrivedAt = performance.now() / 1000
       if (reaction.hold)
         restTimer = setTimeout(() => {
           expression = 'attentive'
-          if (reaction.entrance && !still) hop = 1
+          if (reaction.entrance && !still) startHop()
         }, reaction.hold)
     },
     capture() {
       return pupil.render().toDataURL('image/png')
     },
-    render(turn = 0) {
+    render(turn = 0, pose, to) {
       spin = turn
       lastSpin = turn
-      resize()
+      posed = pose ?? null
+      if (!pose) {
+        gaze.x = gaze.y = 0
+        eyelid = 1
+        resize()
+      }
+      host = to ?? container
       draw(0)
+      host = container
       return element
+    },
+    talk(on) {
+      talking = on
     },
     look(point) {
       aim = point && toward(point.x, point.y, 2.5)

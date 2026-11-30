@@ -51,6 +51,8 @@
 }
 
 .slot {
+  position: relative;
+  container-type: size;
   flex: 0 0 var(--slot);
   height: 172px;
   padding: 0;
@@ -60,6 +62,11 @@
   transition:
     filter var(--duration-fast) ease-out,
     scale var(--duration-fast) var(--ease-out);
+}
+
+/* Its bubble reaches over the next pupil. */
+.slot[data-acting] {
+  z-index: 1;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -73,11 +80,18 @@
   scale: 0.96;
 }
 
-.slot img {
+.slot img,
+.slot canvas {
   width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: bottom;
+}
+
+/* The live pupil is drawn over its still, which hides once the canvas shows. */
+.slot canvas {
+  position: absolute;
+  inset: 0;
 }
 
 .wait {
