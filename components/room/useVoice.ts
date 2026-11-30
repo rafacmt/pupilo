@@ -9,10 +9,15 @@ type Recognition = {
   onresult: ((event: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null
   onerror: ((event: { error: string }) => void) | null
   onend: (() => void) | null
+  processLocally?: boolean
   start: () => void
   stop: () => void
 }
-type Recognizer = new () => Recognition
+type Local = { langs: string[]; processLocally: true }
+type Recognizer = (new () => Recognition) & {
+  available?: (options: Local) => Promise<'available' | 'downloadable' | 'downloading' | 'unavailable'>
+  install?: (options: Local) => Promise<boolean>
+}
 
 const MUTED = 'pupilo.muted'
 
@@ -22,8 +27,14 @@ const STOPPED: Record<string, string> = {
   'not-allowed': 'O navegador bloqueou o microfone. Libere o acesso nas permissões do site.',
   'service-not-allowed': 'O navegador bloqueou o microfone. Libere o acesso nas permissões do site.',
   'audio-capture': 'Não encontrei um microfone neste aparelho.',
-  network: 'O reconhecimento de fala do navegador precisa de internet. Tente de novo.',
+  network: 'O reconhecimento de fala deste navegador não respondeu. Digite a mensagem ou use o Chrome.',
 }
+const DOWNLOAD = 'Para ouvir você aqui, o navegador precisa baixar o reconhecimento de fala em português (cerca de 300 MB). Toque no microfone para baixar.'
+const DOWNLOADING = 'Baixando o reconhecimento de fala. Isso acontece uma vez só.'
+const NOT_DOWNLOADED = 'Não deu para baixar o reconhecimento de fala. Toque no microfone para tentar de novo.'
+
+/** Speech recognition on this device, used when the browser's own speech service does not answer. */
+const LOCAL: Local = { langs: ['pt-BR'], processLocally: true }
 
 const recognizer = () => {
   const w = window as unknown as { SpeechRecognition?: Recognizer; webkitSpeechRecognition?: Recognizer }
@@ -38,7 +49,9 @@ const localVoice = () =>
 /**
  * Dictation into the message field with the browser's speech recognition in pt-BR, and the pupil's replies read
  * aloud with a local voice. Each part is off where the browser lacks it. The mute choice is kept in this browser.
- * `stopped` says why dictation ended on its own, until the next try or the next words heard.
+ * Dictation uses the browser's speech service first, the more accurate in our test; when that service does not
+ * answer, it moves to recognition on this device for the rest of the visit, downloading it on a tap if needed.
+ * `stopped` says why dictation ended on its own or what it waits for, until the next try or the next words heard.
  */
 export function useVoice(onText: (text: string) => void) {
   const [canListen, setCanListen] = useState(false)
@@ -47,6 +60,11 @@ export function useVoice(onText: (text: string) => void) {
   const [muted, setMuted] = useState(true)
   const [stopped, setStopped] = useState<string | null>(null)
   const recognition = useRef<Recognition | null>(null)
+  // ponytail: the device fallback lasts until the page reloads; the first tap of the next visit tries the service again.
+  const remoteFailed = useRef(false)
+  const stopping = useRef(false)
+  const preparing = useRef(false)
+  const retry = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     setCanListen(Boolean(recognizer()))
@@ -60,34 +78,85 @@ export function useVoice(onText: (text: string) => void) {
     return () => {
       speechSynthesis.removeEventListener('voiceschanged', check)
       speechSynthesis.cancel()
+      if (retry.current) clearTimeout(retry.current)
+      stopping.current = true
       recognition.current?.stop()
     }
   }, [])
 
-  function listen() {
-    if (recognition.current) return recognition.current.stop()
+  async function listen() {
+    if (retry.current) {
+      clearTimeout(retry.current)
+      retry.current = null
+      return setListening(false)
+    }
+    if (recognition.current) {
+      stopping.current = true
+      return recognition.current.stop()
+    }
     const Make = recognizer()
-    if (!Make) return
+    if (!Make || preparing.current) return
+    setStopped(null)
+    if (!remoteFailed.current) return begin(Make, false, 0)
+    preparing.current = true
+    const state = await Make.available?.(LOCAL)
+    if (state === 'downloadable' || state === 'downloading') {
+      setStopped(DOWNLOADING)
+      const installed = await Make.install?.(LOCAL).catch(() => false)
+      preparing.current = false
+      if (!installed) return setStopped(NOT_DOWNLOADED)
+      setStopped(null)
+    }
+    preparing.current = false
+    if (state === 'unavailable' || state === undefined) return setStopped(STOPPED.network)
+    begin(Make, true, 0)
+  }
+
+  /** One recognition session. On the device it can end "aborted" while its engine starts, so it tries again. */
+  function begin(Make: Recognizer, local: boolean, tries: number) {
     const r = new Make()
     r.lang = 'pt-BR'
     r.continuous = true
     r.interimResults = true
+    if (local) r.processLocally = true
+    let next: 'again' | 'device' | null = null
     r.onresult = (event) => {
       setStopped(null)
       onText(Array.from(event.results, (result) => result[0]?.transcript ?? '').join(''))
     }
     r.onerror = (event) => {
-      if (event.error !== 'aborted') setStopped(STOPPED[event.error] ?? 'O microfone parou. Toque nele para falar de novo.')
+      if (event.error === 'aborted' && !stopping.current && local && tries < 3) next = 'again'
+      else if (event.error === 'network' && !local && Make.available) next = 'device'
+      else if (event.error !== 'aborted') setStopped(STOPPED[event.error] ?? 'O microfone parou. Toque nele para falar de novo.')
     }
     r.onend = () => {
       recognition.current = null
+      stopping.current = false
+      if (next === 'again') {
+        retry.current = setTimeout(() => {
+          retry.current = null
+          begin(Make, true, tries + 1)
+        }, 1500)
+        return
+      }
+      if (next === 'device') {
+        remoteFailed.current = true
+        return void toDevice(Make)
+      }
       setListening(false)
     }
     recognition.current = r
-    setStopped(null)
     speechSynthesis?.cancel()
     r.start()
     setListening(true)
+  }
+
+  /** After the speech service failed: go on with the device's recognition if it is here, or say it can be downloaded. */
+  async function toDevice(Make: Recognizer) {
+    const state = await Make.available?.(LOCAL)
+    if (state === 'available') return begin(Make, true, 0)
+    setListening(false)
+    setStopped(state === 'downloadable' || state === 'downloading' ? DOWNLOAD : STOPPED.network)
   }
 
   function speak(text: string) {

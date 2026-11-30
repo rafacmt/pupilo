@@ -53,6 +53,10 @@ export default function Privacy() {
             campo, que você pode corrigir antes de enviar e que segue o mesmo caminho de uma mensagem digitada.
           </p>
           <p>
+            Se esse serviço não responder, o Pupilo passa a usar o reconhecimento de fala no próprio aparelho, quando o navegador tem um. Aí o áudio não sai do
+            aparelho. Se faltar o pacote de português, cerca de 300 MB, o navegador só o baixa depois que você toca no microfone.
+          </p>
+          <p>
             A voz do pupilo usa só vozes instaladas no seu aparelho. Se o navegador não tem uma voz em português do Brasil no aparelho, o pupilo não fala. A voz
             do pupilo começa desligada, e o botão que a liga guarda a sua escolha neste navegador.
           </p>
