@@ -4,8 +4,8 @@ import { isDrawing } from './drawing'
 import { COLORS, KNOWN, type PupilRecord } from './pupils'
 import { isObscene } from './topic'
 
-/** The largest file an import reads. The browser storage holds about 5 MB for every pupil together. */
-export const MAX_BYTES = 2_000_000
+/** Allows three UTF-8 bytes per UTF-16 code unit in a 5 Mi-unit browser store, plus the file envelope. */
+export const MAX_BYTES = 16 * 1024 * 1024
 
 const numbers = z.array(z.number().int())
 const question = z.object({
@@ -140,4 +140,15 @@ export function importPupil(text: string, id: string): PupilRecord | null {
   }
   const parsed = file.safeParse(data)
   return parsed.success ? ({ ...parsed.data.pupil, id } as PupilRecord) : null
+}
+
+export async function readPupilFile(file: Blob, id: string): Promise<PupilRecord | 'tooLarge' | 'unreadable' | 'notPupil'> {
+  if (file.size > MAX_BYTES) return 'tooLarge'
+  let text: string
+  try {
+    text = await file.text()
+  } catch {
+    return 'unreadable'
+  }
+  return importPupil(text, id) ?? 'notPupil'
 }
