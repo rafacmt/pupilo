@@ -1,4 +1,4 @@
-// Writes components/stationery/figures.ts, the stationery drawings as SVG strings. The kit's classes are resolved
+// Writes components/stationery/figures.ts, the stationery drawings as SVG strings, without the kit's ink outlines. The kit's classes are resolved
 // into inline styles that read --stationery-* variables, which components/stationery/Stationery.module.css sets
 // from app/tokens.css, so the markup needs no stylesheet of its own. Run with `npm run stationery`.
 import { execFileSync } from 'node:child_process'
@@ -12,7 +12,10 @@ const LINE = `fill:none;stroke-width:${v('weight')};stroke-linecap:round;stroke-
 const DOT_OPACITY = { hi: 0.85, mid: 0.45, lo: 0.22, faint: 0.12 }
 
 function resolve(svg) {
-  let out = svg.replace(/--anatomy-/g, '--stationery-').replace(/var\(--(deep|card)\)/g, 'var(--stationery-$1)')
+  let out = svg
+    .replace(/<path class="iso-line iso-(edge|crease|bevel)"[^>]*\/>/g, '')
+    .replace(/--anatomy-/g, '--stationery-')
+    .replace(/var\(--(deep|card)\)/g, 'var(--stationery-$1)')
   out = out.replace(
     /<path class="iso-halo"( style="([^"]*)")? d="([^"]*)"\/>/g,
     (_, _s, extra = '', d) =>

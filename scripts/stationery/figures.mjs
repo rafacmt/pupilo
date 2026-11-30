@@ -11,7 +11,8 @@ const D = (points, style) => k.dotsSvg(points, style)
 const tint = (token) => {
   const c = token.startsWith('--') ? `var(${token})` : token
   const mix = (n) => `color-mix(in oklch, ${c} ${100 - n}%, var(--deep))`
-  return `--anatomy-paper:${c};--anatomy-face:${c};--anatomy-top:${c};--anatomy-lit-top:${c};--anatomy-shade-3:${mix(7)};--anatomy-shade-2:${mix(13)};--anatomy-shade-1:${mix(19)};--anatomy-shade-0:${mix(26)};--anatomy-hi:${mix(70)};--anatomy-mid:${mix(52)};--anatomy-lo:${mix(38)};--anatomy-faint:${mix(24)}`
+  const lit = `color-mix(in oklch, ${c} 84%, var(--card))`
+  return `--anatomy-paper:${c};--anatomy-face:${c};--anatomy-top:${lit};--anatomy-lit-top:${lit};--anatomy-shade-3:${mix(7)};--anatomy-shade-2:${mix(13)};--anatomy-shade-1:${mix(19)};--anatomy-shade-0:${mix(26)};--anatomy-hi:${mix(70)};--anatomy-mid:${mix(52)};--anatomy-lo:${mix(38)};--anatomy-faint:${mix(24)}`
 }
 const colored = (token, svg) => `<g style="${tint(token)}">${svg}</g>`
 
@@ -118,8 +119,7 @@ function eraser(P) {
 function pupilParts(P, token = '--pupil-orange') {
   const COVER = { x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }
   const H = 58
-  const flat = (svg) =>
-    `<g style="${tint(token)};--anatomy-shade-0:var(${token});--anatomy-shade-1:var(${token});--anatomy-shade-2:var(${token});--anatomy-shade-3:var(${token})">${svg}</g>`
+  const flat = (svg) => colored(token, svg)
   const back =
     flat(S(k.slabOf({ ...COVER, d: 1.4 }, 0, H, P, 3), { tone: 'hi' })) +
     colored(
@@ -199,7 +199,7 @@ function reportCard(P) {
   return [
     colored('--pupil-blue', S(k.slabOf(FOLDER, 0, 6, P, 4, 0.5), { tone: 'hi', inner: L(k.sideSeam(FOLDER, 3, P, 4), { tone: 'faint' }) })),
     colored('--card', S(k.slabOf(CARD, 6, 2, P, 3), { tone: 'hi', crease: 'lo' }) + rows + marks),
-    `<g style="${tint('--pupil-yellow')}"><polygon points="${star}" style="fill:var(--anatomy-top);stroke:var(--anatomy-hi);stroke-width:var(--anatomy-weight);stroke-linejoin:round;vector-effect:non-scaling-stroke"/></g>`,
+    `<g style="${tint('--pupil-yellow')}"><polygon points="${star}" style="fill:var(--anatomy-top);stroke:var(--anatomy-top);stroke-width:1;stroke-linejoin:round"/></g>`,
   ].join('')
 }
 
@@ -323,17 +323,15 @@ export function icon(name, width = 72, height = width, token) {
     pupil: [{ x: -21, y: -4.2, w: 47, d: 8.4 }, 0, 58],
   }[name]
   const P = iconProjection(box, name, width, height)
-  const halo =
-    name === 'pupil'
-      ? `<path class="iso-halo" style="filter:blur(${Math.max(2, width / 24)}px)" d="${k.haloOf({ x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }, 0, 0.1, P)}"/>`
-      : ''
+  const foot = name === 'pupil' ? { x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 } : { ...box[0], r: 3 }
+  const halo = `<path class="iso-halo" style="filter:blur(${Math.max(2, width / 24)}px)" d="${k.haloOf(foot, 0, 0.1, P)}"/>`
   return k.figureSvg({ width, height, label: '', body: [halo + builders[name](P)], className: 'icon-fig' })
 }
 
 /** The pupil seen from the front, for places too small for the isometric notebook: cover, pages, tabs and face. */
 export function pupilFront() {
   const c = 'var(--pupil, var(--stationery-hi))'
-  const edge = `stroke:var(--stationery-hi);stroke-width:var(--stationery-weight);vector-effect:non-scaling-stroke;stroke-linejoin:round`
+  const edge = 'stroke:none'
   const shade = (n) => `color-mix(in oklch, ${c} ${100 - n}%, var(--stationery-deep))`
   const tabs = ['--section-facts', '--section-guesses', '--section-doubts', '--section-exam']
     .map((t, i) => `<rect x="25" y="${8 + i * 6.5}" width="4.5" height="4.6" rx="0.8" style="fill:var(${t});${edge}"/>`)
@@ -474,15 +472,12 @@ export function starSticker() {
       return `${(cx + Math.cos(a) * radius).toFixed(2)} ${(cy + Math.sin(a) * radius).toFixed(2)}`
     }).join(' ')
   const c = 'var(--pupil, var(--stationery-hi))'
-  const edge = 'stroke:var(--stationery-hi);stroke-width:var(--stationery-weight);vector-effect:non-scaling-stroke;stroke-linejoin:round'
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">',
     `<polygon points="${star(50, 60, 64)}" style="fill:var(--stationery-halo);opacity:var(--stationery-halo-opacity);filter:blur(5px);stroke:var(--stationery-halo);stroke-width:8;stroke-linejoin:round"/>`,
-    `<polygon points="${star(48)}" style="fill:var(--stationery-hi);stroke:var(--stationery-hi);stroke-width:10.6;stroke-linejoin:round"/>`,
     `<polygon points="${star(48)}" style="fill:var(--stationery-card);stroke:var(--stationery-card);stroke-width:9;stroke-linejoin:round"/>`,
     `<polygon points="${star(40, 60, 61)}" style="fill:color-mix(in oklch, ${c} 74%, var(--stationery-deep));stroke:color-mix(in oklch, ${c} 74%, var(--stationery-deep));stroke-width:4;stroke-linejoin:round"/>`,
     `<polygon points="${star(40)}" style="fill:${c};stroke:${c};stroke-width:4;stroke-linejoin:round"/>`,
-    `<polygon points="${star(42)}" style="fill:none;${edge}"/>`,
     '</svg>',
   ].join('')
 }

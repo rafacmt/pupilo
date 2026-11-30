@@ -42,9 +42,10 @@
   filter: blur(5px);
 }
 
+/* No ink outline: the paper rosette is a shade of the surface, and the halo under it gives the volume. */
 .tail,
 .edge {
-  stroke: var(--ink);
+  stroke: none;
   stroke-width: 0.9px;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -59,7 +60,7 @@
 }
 
 .edge {
-  fill: var(--surface);
+  fill: color-mix(in oklch, var(--surface) 90%, var(--ink));
 }
 
 .side {
