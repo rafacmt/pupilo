@@ -16,7 +16,7 @@ import { crop, type Stroke, WHAT_IS_THIS } from '../../lib/drawing'
 import { tap } from '../../lib/haptic'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
-import { type ExamQuestion, type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
+import { type ExamQuestion, type Message, type PupilRecord, sectionsOf, taughtAt } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
@@ -118,6 +118,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const log = useRef<HTMLDivElement>(null)
   const dock = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
+  /** The message to show once the notebook closes, chosen from one of its facts. */
+  const jump = useRef<number | null>(null)
   const room = useRef<HTMLElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const [shown, setShown] = useState(0)
@@ -579,7 +581,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               />
             ) : (
               // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
-              <div key={i} className={styles[m.from]} data-kind={m.from === 'noted' ? notedKind(m.text) : undefined}>
+              <div key={i} id={`message-${i}`} className={styles[m.from]} data-kind={m.from === 'noted' ? notedKind(m.text) : undefined}>
                 {m.steps && m.steps.length > 0 && (
                   <>
                     <StepTrail
@@ -830,7 +832,23 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         <Notebook
           pupil={pupil}
           fresh={fresh}
-          close={() => setReading(false)}
+          close={() => {
+            setReading(false)
+            const message = jump.current === null ? null : document.getElementById(`message-${jump.current}`)
+            jump.current = null
+            if (!message) return
+            message.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' })
+            message.removeAttribute('data-shown')
+            void message.offsetWidth
+            message.setAttribute('data-shown', '')
+          }}
+          seeLesson={(n) => {
+            const at = taughtAt(pupil.chat, n)
+            if (at >= 0)
+              return () => {
+                jump.current = at
+              }
+          }}
           voice={voice.canSpeak ? { muted: voice.muted, toggle: voice.toggleMute } : undefined}
           findSource={search ? () => findSource(pupil.topic) : undefined}
           openDoubt={(question) => {

@@ -61,6 +61,7 @@ export function Notebook({
   close,
   openDoubt,
   findSource,
+  seeLesson,
   voice,
 }: {
   pupil: PupilRecord
@@ -70,6 +71,8 @@ export function Notebook({
   voice?: { muted: boolean; toggle: () => void }
   openDoubt: (question: string) => void
   findSource?: () => void
+  /** Closes the notebook on the message that taught fact `n`; nothing when no lesson noted it. */
+  seeLesson?: (n: number) => (() => void) | undefined
 }) {
   const { dismiss, props, ref: sheet } = useDialog(close)
   const head = useRef<HTMLElement>(null)
@@ -105,22 +108,40 @@ export function Notebook({
   const facts = pupil.notebook.filter((f) => !f.from)
   const guesses = pupil.notebook.filter((f) => f.from)
   const sources = pupil.sources ?? []
-  const fact = (f: Fact): Entry => ({
-    key: f.n,
-    n: f.n,
-    body: f.how ? (
-      <>
+  const fact = (f: Fact): Entry => {
+    const go = seeLesson?.(f.n)
+    const text = go ? (
+      <button
+        type="button"
+        className={styles.plain}
+        data-tip="Ver na conversa"
+        onClick={() => {
+          go()
+          dismiss()
+        }}
+      >
         {f.text}
-        <small className={styles.origin}>
-          <OriginMark how={f.how} label />
-        </small>
-      </>
+      </button>
     ) : (
       f.text
-    ),
-    fresh: fresh.includes(f.n),
-    id: `fact-${f.n}`,
-  })
+    )
+    return {
+      key: f.n,
+      n: f.n,
+      body: f.how ? (
+        <>
+          {text}
+          <small className={styles.origin}>
+            <OriginMark how={f.how} label />
+          </small>
+        </>
+      ) : (
+        text
+      ),
+      fresh: fresh.includes(f.n),
+      id: `fact-${f.n}`,
+    }
+  }
   const sections: Section[] = [
     { key: 'facts', label: 'Fatos', color: 'var(--section-facts)', empty: 'Nenhum fato ensinado.', entries: facts.map((f) => fact(f)) },
     {

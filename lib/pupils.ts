@@ -104,6 +104,16 @@ export const newPupil = (id: string, name: string, topic: string, color: PupilCo
   doubts: [],
 })
 
+/**
+ * The line of the conversation where fact `n` was last noted: the user's message before its "Anotado no caderno" line,
+ * or that line when no message precedes it. -1 when no lesson noted it.
+ */
+export function taughtAt(chat: Message[], n: number) {
+  const named = new RegExp(`\\bfato ${n}\\b`, 'i')
+  const i = chat.findLastIndex((m) => m.from === 'noted' && named.test(m.text))
+  return chat[i - 1]?.from === 'me' ? i - 1 : i
+}
+
 /** The counts the character shows, derived from the record. */
 export const sectionsOf = (p: PupilRecord): Sections => ({
   facts: p.notebook.filter((f) => !f.from).length,

@@ -323,6 +323,19 @@ p.pupil,
   box-shadow: inset 0 0 0 1px var(--border);
 }
 
+/* A message reached from a fact in the notebook lights up once, as the fact does there. */
+@media (prefers-reduced-motion: no-preference) {
+  .log > [data-shown] {
+    animation: shown 1.6s var(--ease) both;
+  }
+}
+
+@keyframes shown {
+  from {
+    background: var(--pupil-tint);
+  }
+}
+
 /* The note chip belongs to the pupil's reply below it, so it sits closer to that reply than to the user's message. */
 .noted {
   align-self: flex-start;
