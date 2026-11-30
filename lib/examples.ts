@@ -23,8 +23,10 @@ type Words = { noted: string; fact: string; guess: string }
 const PT: Words = { noted: 'Anotado no caderno', fact: 'fato', guess: 'palpite' }
 const EN: Words = { noted: 'Noted in the notebook', fact: 'fact', guess: 'guess' }
 
-/** Whether `pupil` is one of the examples placed on a browser's first visit. Its id says so; an imported copy gets a new one. */
-export const isExample = (pupil: PupilRecord) => pupil.id.startsWith('exemplo-')
+/** Whether `pupil` is one of the examples placed on a browser's first visit. An imported copy keeps the example prefix on its new id. */
+export const isExample = (pupil: Pick<PupilRecord, 'id'>) => pupil.id.startsWith('exemplo-')
+
+export const personalPupils = (pupils: PupilRecord[]) => pupils.filter((pupil) => !isExample(pupil))
 
 function build(s: Script, w: Words): PupilRecord {
   const notebook: Fact[] = []

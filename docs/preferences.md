@@ -41,13 +41,15 @@ The four areas are those the BNCC uses for Ensino Médio. "Ciências Humanas" is
 
 ## What "Você como professor" shows
 
-"Você como professor", in Progresso, counts what the user did across every pupil:
+"Você como professor", in Progresso, counts activity from the user's own pupils. Example pupils keep their individual history and seals. They contribute to none of the personal counts:
 
 - how many of the pupils' "por quê" and "como" questions the user answered with a new fact;
 - facts taught, topics, exams taken, open doubts, facts corrected, and exam questions a pupil missed and later answered right;
 - how the facts were taught (spoken, typed, pasted);
 - facts and exams per study area, by suggested topic, with topics the user wrote under "Outros assuntos";
 - the days on which a lesson turn noted a fact.
+
+Older badge lists stored only badge IDs. The browser keeps those IDs under `pupilo.badges.legacy` and rebuilds active badges from its remaining personal pupils. For a pupil deleted before the migration, the old IDs carry no record of who earned them. Personal badges saved after migration survive the deletion of the pupil that earned them.
 
 Everything is computed in the browser from the records, and nothing is sent to a route. For the days, each record keeps the local date (YYYY-MM-DD, no time) of every lesson turn that noted a fact. Records from before this was kept have no dates and are left out of that count, and the page says so.
 

@@ -2,6 +2,7 @@ import { summarise } from '../components/insights/summary'
 import { QUESTIONS } from '../components/room/useExam'
 import type { Locale } from './core/locale'
 import { taught } from './core/notebook'
+import { personalPupils } from './examples'
 import { alone, knowledgeMap } from './map'
 import { documentLocale } from './preferences'
 import { areaOf, type PupilRecord } from './pupils'
@@ -222,8 +223,7 @@ export type Progress = {
   next: number | null
 }
 
-/** Every achievement's progress for `pupils`, in the order of `ACHIEVEMENTS`, named in `locale`. */
-export function progressOf(pupils: PupilRecord[], locale: Locale = 'pt'): Progress[] {
+function achievementsFor(pupils: PupilRecord[], locale: Locale): Progress[] {
   const summary = summarise(pupils)
   return ACHIEVEMENTS.map((a) => {
     const { id, tiers, value } = a
@@ -235,6 +235,10 @@ export function progressOf(pupils: PupilRecord[], locale: Locale = 'pt'): Progre
     return { id, name, description: told(tiers[Math.max(0, tier - 1)]), ask: next === null ? null : told(next), value: v, tier, tiers, next }
   })
 }
+
+export const progressOf = (pupils: PupilRecord[], locale: Locale = 'pt') => achievementsFor(personalPupils(pupils), locale)
+
+export const pupilAchievements = (pupil: PupilRecord, locale: Locale = 'pt') => achievementsFor([pupil], locale)
 
 /** The tiers reached in `after` that were not reached in `before`, each achievement at most once, at its new tier. */
 export const newlyEarned = (before: Progress[], after: Progress[]) => after.filter((a) => a.tier > (before.find((b) => b.id === a.id)?.tier ?? 0))
@@ -249,6 +253,6 @@ export const titleOf = (p: Progress, locale: Locale = 'pt') =>
  * being newer.
  */
 export const sealsOf = (pupil: PupilRecord) =>
-  progressOf([pupil], documentLocale())
+  pupilAchievements(pupil, documentLocale())
     .flatMap((p) => (p.tier > 0 ? [{ id: p.id, tier: p.tier as 1 | 2 | 3 }] : []))
     .sort((a, b) => b.tier - a.tier)

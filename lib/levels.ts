@@ -2,6 +2,7 @@ import { summarise, WHY_OR_HOW } from '../components/insights/summary'
 import { QUESTIONS } from '../components/room/useExam'
 import type { Locale } from './core/locale'
 import { taught } from './core/notebook'
+import { personalPupils } from './examples'
 import type { PupilRecord } from './pupils'
 
 /** A pupil's level, from what its exams show: created, tested once, at least 4 of 6 in a round, 6 of 6. `en` is the same in English. */
@@ -40,7 +41,7 @@ export const TITLES = [
 /** The title the user's pupils earn, and the next one, if any, named in `locale`. */
 export function titleFor(pupils: PupilRecord[], locale: Locale = 'pt') {
   const best = new Map<string, number>()
-  for (const p of pupils) {
+  for (const p of personalPupils(pupils)) {
     const topic = p.topic.trim().toLowerCase()
     best.set(topic, Math.max(best.get(topic) ?? 0, levelOf(p)))
   }

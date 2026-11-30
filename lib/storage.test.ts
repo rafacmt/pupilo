@@ -63,3 +63,32 @@ it("uses the browser's language until the user picks one", async () => {
   expect(currentLocale()).toBe('en')
   vi.unstubAllGlobals()
 })
+
+it.each([true, false])('rebuilds legacy badges, including after deleting all examples (still present: %s)', async (present) => {
+  const { EXAMPLES } = await import('./examples')
+  const { newPupil } = await import('./pupils')
+  const items = new Map([
+    ['pupilo.pupils', JSON.stringify(present ? EXAMPLES.pt : [])],
+    ['pupilo.badges', JSON.stringify(['facts-1', 'exams-1', 'passed-1'])],
+  ])
+  if (present) items.set('pupilo.examples', '1')
+  vi.stubGlobal('localStorage', { getItem: (key: string) => items.get(key) ?? null, setItem: (key: string, value: string) => items.set(key, value) })
+  vi.doMock('react', () => ({ useCallback: (f: unknown) => f, useSyncExternalStore: (_: unknown, read: () => unknown) => read() }))
+  try {
+    vi.resetModules()
+    const { useBadges: readBadges, usePupils: readPupils } = await import('./storage')
+    expect(readBadges()).toEqual([])
+    expect(JSON.parse(items.get('pupilo.badges.legacy') ?? 'null')).toEqual(['facts-1', 'exams-1', 'passed-1'])
+    const [, update] = readPupils()
+    const own = { ...newPupil('mine', 'Lume', 'Luz', 'blue'), scores: [5] }
+    update((pupils) => [...pupils, own])
+    expect(readBadges()).toEqual(['exams-1', 'passed-1'])
+    update((pupils) => pupils.filter((pupil) => pupil.id !== own.id))
+    vi.resetModules()
+    const { useBadges: reloaded } = await import('./storage')
+    expect(reloaded()).toEqual(['exams-1', 'passed-1'])
+  } finally {
+    vi.doUnmock('react')
+    vi.unstubAllGlobals()
+  }
+})

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { GLASSES, MAX_STICKERS, STICKERS, TAB_SHAPES } from './badges'
 import { isDrawing } from './drawing'
+import { isExample } from './examples'
 import { COLORS, KNOWN, type PupilRecord } from './pupils'
 import { isObscene } from './topic'
 
@@ -139,7 +140,9 @@ export function importPupil(text: string, id: string): PupilRecord | null {
     return null
   }
   const parsed = file.safeParse(data)
-  return parsed.success ? ({ ...parsed.data.pupil, id } as PupilRecord) : null
+  if (!parsed.success) return null
+  const record = parsed.data.pupil
+  return { ...record, id: isExample(record) ? `exemplo-${id}` : id } as PupilRecord
 }
 
 export async function readPupilFile(file: Blob, id: string): Promise<PupilRecord | 'tooLarge' | 'unreadable' | 'notPupil'> {
