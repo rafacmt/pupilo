@@ -716,6 +716,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             }
           : { examiner: live.examiner, tone: toneOf(live.examiner), question: live.question, alternatives: [], working: live.trail },
       )
+    else if (!item.result && exam.running && !pages.length) pages.push({ examiner: '', tone: 1, question: '', alternatives: [], working: [] })
     return (
       <ExamCard
         key={item.at}
