@@ -1,6 +1,12 @@
+import { useText } from '../../lib/i18n'
 import { Section } from '../shell/Section'
 import styles from './AchievementsPanel.module.css'
 import { Badge, type BadgeProps } from './Badge'
+
+const TEXT = {
+  pt: { earned: 'Conquistadas', toEarn: 'Para conquistar' },
+  en: { earned: 'Earned', toEarn: 'To earn' },
+}
 
 /**
  * Every achievement as a grid of medals under a `Section` heading, the earned ones first in their own group. `count` is
@@ -18,6 +24,7 @@ export function AchievementsPanel({
   badges: BadgeProps[]
   empty: { title: string; text: string }
 }) {
+  const t = useText(TEXT)
   const none = badges.every((b) => b.tier === 0)
   return (
     <Section title={heading} line={count && !none ? count : undefined}>
@@ -28,8 +35,8 @@ export function AchievementsPanel({
         </div>
       )}
       {[
-        { title: 'Conquistadas', list: badges.filter((b) => b.tier > 0) },
-        { title: 'Para conquistar', list: badges.filter((b) => b.tier === 0) },
+        { title: t.earned, list: badges.filter((b) => b.tier > 0) },
+        { title: t.toEarn, list: badges.filter((b) => b.tier === 0) },
       ].map(
         ({ title, list }) =>
           list.length > 0 && (

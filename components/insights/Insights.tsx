@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { progressOf, titleOf } from '../../lib/achievements'
-import { ACHIEVEMENTS as BADGES, progressOf as pointsOf, TIERS } from '../../lib/badges'
+import { ACHIEVEMENTS as BADGES, progressOf as pointsOf, tierName } from '../../lib/badges'
+import type { Locale } from '../../lib/core/locale'
+import { useLocale, useText } from '../../lib/i18n'
 import { titleFor } from '../../lib/levels'
 import type { Origin } from '../../lib/origin'
 import { AREAS, type PupilRecord } from '../../lib/pupils'
@@ -21,51 +23,151 @@ import styles from './Insights.module.css'
 import { type Insights as Summary, summarise } from './summary'
 
 const ORIGINS: Origin[] = ['spoken', 'typed', 'pasted']
-const WEEKDAYS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D']
-const dayName = (day: string) => {
+const dayName = (day: string, locale: Locale) => {
   const [y, m, d] = day.split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })
+  return new Date(y, m - 1, d).toLocaleDateString(locale === 'pt' ? 'pt-BR' : 'en-US', { day: 'numeric', month: 'long' })
 }
+
+const TEXT = {
+  pt: {
+    weekdays: ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'],
+    tiles: [
+      ['fato ensinado', 'fatos ensinados', 'Frases suas no caderno, sem os palpites do pupilo.'],
+      ['tema', 'temas', 'Assuntos diferentes entre os seus pupilos.'],
+      ['prova feita', 'provas feitas', 'Provas dos especialistas, de todas as rodadas.'],
+      ['dúvida aberta', 'dúvidas abertas', 'Perguntas de prova que ainda esperam uma explicação.'],
+      ['fato trocado', 'fatos trocados', 'Fatos que você trocou depois de ensinar.'],
+      ['dúvida resolvida', 'dúvidas resolvidas', 'Perguntas que o pupilo errou numa prova e acertou depois.'],
+    ],
+    youAre: (name: string) => `Você é ${name}`,
+    nextTitle: (name: string, line: string) => ` Próximo título: ${name}. ${line}`,
+    answeredTitle: 'Perguntas respondidas',
+    answeredLine: 'Vezes em que você respondeu a uma pergunta do pupilo e a resposta entrou no caderno.',
+    of: ' de ',
+    noneYet: 'Ainda nenhuma',
+    daysTitle: 'Dias com aula',
+    daysLine: 'Dias em que você ensinou pelo menos um fato novo a algum pupilo.',
+    days: (n: number): string => (n === 1 ? 'dia' : 'dias'),
+    weeks: 'Últimas quatro semanas.',
+    lessonOn: (day: string) => `Aula em ${day}`,
+    noLesson: 'Nenhum dia com aula nas últimas quatro semanas.',
+    undated: 'Pupilos criados antes desta versão não guardaram os dias de aula, por isso não entram nesta conta.',
+    numbers: 'Em números',
+    counted: 'Contado a partir do que está guardado neste navegador, somando todos os seus pupilos.',
+    howTitle: 'Como você ensina',
+    howLine: 'Somando todos os seus pupilos.',
+    howCard: 'Falado, digitado ou colado',
+    byArea: 'Por área',
+    byAreaLine: 'Um assunto que você mesmo escreveu conta em Outros assuntos.',
+    area: 'Área',
+    facts: 'Fatos',
+    exams: 'Provas',
+    other: 'Outros assuntos',
+    emptyTitle: 'Ainda não há nada para mostrar',
+    emptyText: 'Crie um pupilo e ensine um assunto. O que você ensinou aparece aqui.',
+    create: 'Criar um pupilo',
+    badgeDid: (did: string, reward: string) => `${did}. Liberou: ${reward}.`,
+    badgeHow: (how: string, reward: string) => `${how}. Libera: ${reward}.`,
+    badges: 'Insígnias',
+    badgesLine: (points: number, earned: number, all: number) =>
+      `${points} ${points === 1 ? 'ponto' : 'pontos'} · ${earned} de ${all} insígnias. Cada uma libera um acessório, que você põe num pupilo em “…” › Acessórios.`,
+    earned: 'Conquistadas',
+    toEarn: 'Para conquistar',
+    achievements: 'Conquistas',
+    achievementsCount: (earned: number, all: number) => `${earned} de ${all} conquistas`,
+    noAchievement: 'Nenhuma conquista ainda',
+    noAchievementText: 'A primeira chega quando você ensinar o primeiro fato a um pupilo.',
+  },
+  en: {
+    weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+    tiles: [
+      ['fact taught', 'facts taught', 'Your sentences in the notebook, without the pupil’s guesses.'],
+      ['topic', 'topics', 'Different subjects across your pupils.'],
+      ['exam taken', 'exams taken', 'Exams by the examiners, from every round.'],
+      ['open doubt', 'open doubts', 'Exam questions still waiting for an explanation.'],
+      ['fact changed', 'facts changed', 'Facts you changed after teaching them.'],
+      ['doubt solved', 'doubts solved', 'Questions the pupil got wrong in an exam and right later.'],
+    ],
+    youAre: (name: string) => `You are a ${name}`,
+    nextTitle: (name: string, line: string) => ` Next title: ${name}. ${line}`,
+    answeredTitle: 'Questions answered',
+    answeredLine: 'Times you answered a question from the pupil and the answer went into the notebook.',
+    of: ' of ',
+    noneYet: 'None yet',
+    daysTitle: 'Days with a lesson',
+    daysLine: 'Days you taught at least one new fact to a pupil.',
+    days: (n: number) => (n === 1 ? 'day' : 'days'),
+    weeks: 'Last four weeks.',
+    lessonOn: (day: string) => `Lesson on ${day}`,
+    noLesson: 'No day with a lesson in the last four weeks.',
+    undated: 'Pupils created before this version did not keep their lesson days, so they are not in this count.',
+    numbers: 'In numbers',
+    counted: 'Counted from what is stored in this browser, adding up all your pupils.',
+    howTitle: 'How you teach',
+    howLine: 'Adding up all your pupils.',
+    howCard: 'Spoken, typed or pasted',
+    byArea: 'By area',
+    byAreaLine: 'A topic you wrote yourself counts under Other topics.',
+    area: 'Area',
+    facts: 'Facts',
+    exams: 'Exams',
+    other: 'Other topics',
+    emptyTitle: 'Nothing to show yet',
+    emptyText: 'Create a pupil and teach it a topic. What you taught shows up here.',
+    create: 'Create a pupil',
+    badgeDid: (did: string, reward: string) => `${did}. Released: ${reward}.`,
+    badgeHow: (how: string, reward: string) => `${how}. Releases: ${reward}.`,
+    badges: 'Badges',
+    badgesLine: (points: number, earned: number, all: number) =>
+      `${points} ${points === 1 ? 'point' : 'points'} · ${earned} of ${all} badges. Each one releases an accessory, which you put on a pupil in “…” › Accessories.`,
+    earned: 'Earned',
+    toEarn: 'To earn',
+    achievements: 'Achievements',
+    achievementsCount: (earned: number, all: number) => `${earned} of ${all} achievements`,
+    noAchievement: 'No achievements yet',
+    noAchievementText: 'The first one comes when you teach a pupil its first fact.',
+  },
+}
+
+const FIGURES: StationeryName[] = ['cards', 'pencil', 'ruler', 'eraser', 'pencil', 'cards']
 
 /** The user as a teacher, across every pupil: counts only, with no goal, streak or score of their own. */
 function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
-  const { title, next } = titleFor(pupils)
+  const locale = useLocale()
+  const t = useText(TEXT)
+  const { title, next } = titleFor(pupils, locale)
   const { totals, teaching, learned, days } = summary
-  const tiles: [number, string, string, string, StationeryName][] = [
-    [totals.facts, 'fato ensinado', 'fatos ensinados', 'Frases suas no caderno, sem os palpites do pupilo.', 'cards'],
-    [totals.topics, 'tema', 'temas', 'Assuntos diferentes entre os seus pupilos.', 'pencil'],
-    [totals.exams, 'prova feita', 'provas feitas', 'Provas dos especialistas, de todas as rodadas.', 'ruler'],
-    [totals.doubts, 'dúvida aberta', 'dúvidas abertas', 'Perguntas de prova que ainda esperam uma explicação.', 'eraser'],
-    [teaching.corrected, 'fato trocado', 'fatos trocados', 'Fatos que você trocou depois de ensinar.', 'pencil'],
-    [learned, 'dúvida resolvida', 'dúvidas resolvidas', 'Perguntas que o pupilo errou numa prova e acertou depois.', 'cards'],
-  ]
+  const values = [totals.facts, totals.topics, totals.exams, totals.doubts, teaching.corrected, learned]
+  const tiles = t.tiles.map(([one, many, line], i) => [values[i], one, many, line, FIGURES[i]] as const)
   const inStrip = days.weeks.flat().filter((d) => d.taught)
 
   return (
-    <Section title={`Você é ${title.name}`} line={`${title.line}${next ? ` Próximo título: ${next.name}. ${next.line}` : ''}`}>
+    <Section title={t.youAre(title.name)} line={`${title.line}${next ? t.nextTitle(next.name, next.line) : ''}`}>
       <div className={styles.two}>
-        <Card title="Perguntas respondidas" line="Vezes em que você respondeu a uma pergunta do pupilo e a resposta entrou no caderno.">
+        <Card title={t.answeredTitle} line={t.answeredLine}>
           {teaching.asked ? (
             <>
               <div className={styles.figured}>
                 <p className={styles.big}>
-                  <b>{teaching.answered}</b> de {teaching.asked}
+                  <b>{teaching.answered}</b>
+                  {t.of}
+                  {teaching.asked}
                 </p>
                 <Stationery name="ruler" size={56} />
               </div>
               <span className={styles.bar} style={{ '--score': teaching.answered / teaching.asked } as CSSProperties} />
             </>
           ) : (
-            <p className={styles.big}>Ainda nenhuma</p>
+            <p className={styles.big}>{t.noneYet}</p>
           )}
         </Card>
 
-        <Card title="Dias com aula" line="Dias em que você ensinou pelo menos um fato novo a algum pupilo.">
+        <Card title={t.daysTitle} line={t.daysLine}>
           <p className={styles.big}>
-            <b>{days.taught}</b> {days.taught === 1 ? 'dia' : 'dias'}
+            <b>{days.taught}</b> {t.days(days.taught)}
           </p>
           <div className={styles.strip} aria-hidden="true">
-            {WEEKDAYS.map((w, i) => (
+            {t.weekdays.map((w, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: two weekdays share a letter, and the order never changes
               <span key={i} className={styles.weekday}>
                 {w}
@@ -75,15 +177,15 @@ function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
               <i key={d.day} data-taught={d.taught || undefined} data-later={d.later || undefined} />
             ))}
           </div>
-          <p className="muted small">Últimas quatro semanas.</p>
+          <p className="muted small">{t.weeks}</p>
           <ul className={styles.hidden}>
-            {inStrip.length ? inStrip.map((d) => <li key={d.day}>Aula em {dayName(d.day)}</li>) : <li>Nenhum dia com aula nas últimas quatro semanas.</li>}
+            {inStrip.length ? inStrip.map((d) => <li key={d.day}>{t.lessonOn(dayName(d.day, locale))}</li>) : <li>{t.noLesson}</li>}
           </ul>
-          {days.undated && <p className="muted small">Pupilos criados antes desta versão não guardaram os dias de aula, por isso não entram nesta conta.</p>}
+          {days.undated && <p className="muted small">{t.undated}</p>}
         </Card>
       </div>
 
-      <Card title="Em números">
+      <Card title={t.numbers}>
         <dl className={styles.totals}>
           {tiles.map(([value, one, many, line, figure]) => (
             <div key={many}>
@@ -99,18 +201,20 @@ function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
           ))}
         </dl>
       </Card>
-      <p className="muted small">Contado a partir do que está guardado neste navegador, somando todos os seus pupilos.</p>
+      <p className="muted small">{t.counted}</p>
     </Section>
   )
 }
 
 /** How the facts came and the study areas, across every pupil: "Como você ensina" in Progresso. */
 function HowYouTeach({ summary }: { summary: Summary }) {
+  const locale = useLocale()
+  const t = useText(TEXT)
   const { teaching, areas } = summary
   return (
-    <Section title="Como você ensina" line="Somando todos os seus pupilos.">
+    <Section title={t.howTitle} line={t.howLine}>
       <div className={styles.two}>
-        <Card title="Falado, digitado ou colado">
+        <Card title={t.howCard}>
           <ul className={styles.how}>
             {ORIGINS.map((how) => (
               <li key={how}>
@@ -123,23 +227,26 @@ function HowYouTeach({ summary }: { summary: Summary }) {
         </Card>
 
         {areas && (
-          <Card title="Por área" line="Um assunto que você mesmo escreveu conta em Outros assuntos.">
+          <Card title={t.byArea} line={t.byAreaLine}>
             <table className={styles.areas}>
               <thead>
                 <tr>
-                  <th scope="col">Área</th>
-                  <th scope="col">Fatos</th>
-                  <th scope="col">Provas</th>
+                  <th scope="col">{t.area}</th>
+                  <th scope="col">{t.facts}</th>
+                  <th scope="col">{t.exams}</th>
                 </tr>
               </thead>
               <tbody>
-                {areas.map((row) => (
-                  <tr key={row.area ?? 'other'}>
-                    <th scope="row">{AREAS.find((a) => a.value === row.area)?.label ?? 'Outros assuntos'}</th>
-                    <td>{row.facts}</td>
-                    <td>{row.exams}</td>
-                  </tr>
-                ))}
+                {areas.map((row) => {
+                  const area = AREAS.find((a) => a.value === row.area)
+                  return (
+                    <tr key={row.area ?? 'other'}>
+                      <th scope="row">{area ? (locale === 'pt' ? area.label : area.en) : t.other}</th>
+                      <td>{row.facts}</td>
+                      <td>{row.exams}</td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </Card>
@@ -149,25 +256,28 @@ function HowYouTeach({ summary }: { summary: Summary }) {
   )
 }
 
-const NONE = (
-  <Empty
-    icon={<Icon name="progress" />}
-    title="Ainda não há nada para mostrar"
-    text="Crie um pupilo e ensine um assunto. O que você ensinou aparece aqui."
-    action={
-      <Link className="primary" href="/app">
-        Criar um pupilo
-      </Link>
-    }
-  />
-)
+function None() {
+  const t = useText(TEXT)
+  return (
+    <Empty
+      icon={<Icon name="progress" />}
+      title={t.emptyTitle}
+      text={t.emptyText}
+      action={
+        <Link className="primary" href="/app">
+          {t.create}
+        </Link>
+      }
+    />
+  )
+}
 
 /** "Você como professor" in Progresso: the user as a teacher, from what the records in this browser say. */
 export function Overview() {
   const [pupils] = usePupils()
   const [preferences] = usePreferences()
   if (!pupils) return null
-  if (!pupils.length) return NONE
+  if (!pupils.length) return <None />
   return <You summary={summarise(pupils, preferences.areas)} pupils={pupils} />
 }
 
@@ -176,7 +286,7 @@ export function Teaching() {
   const [pupils] = usePupils()
   const [preferences] = usePreferences()
   if (!pupils) return null
-  if (!pupils.length) return NONE
+  if (!pupils.length) return <None />
   return <HowYouTeach summary={summarise(pupils, preferences.areas)} />
 }
 
@@ -185,42 +295,46 @@ export function Teaching() {
 export function Badges() {
   const badges = useBadges()
   const [pupils] = usePupils()
+  const locale = useLocale()
+  const t = useText(TEXT)
   const points = (pupils ?? []).reduce((sum, p) => sum + pointsOf(p).points, 0)
-  const row = (b: (typeof BADGES)[number], earned: boolean) => (
-    <ListRow
-      key={b.id}
-      title={b.title}
-      line={earned ? `${b.did}. Liberou: ${b.reward}.` : `${b.how}. Libera: ${b.reward}.`}
-      trailing={'tier' in b && b.tier ? <Pill>{TIERS[b.tier]}</Pill> : undefined}
-    />
-  )
+  const row = (b: (typeof BADGES)[number], earned: boolean) => {
+    const text = locale === 'pt' ? b : b.en
+    return (
+      <ListRow
+        key={b.id}
+        title={text.title}
+        line={earned ? t.badgeDid(text.did, text.reward) : t.badgeHow(text.how, text.reward)}
+        trailing={'tier' in b && b.tier ? <Pill>{tierName(b.tier, locale)}</Pill> : undefined}
+      />
+    )
+  }
   return (
-    <Section
-      title="Insígnias"
-      line={`${points} ${points === 1 ? 'ponto' : 'pontos'} · ${badges.length} de ${BADGES.length} insígnias. Cada uma libera um acessório, que você põe num pupilo em “…” › Acessórios.`}
-    >
-      {badges.length > 0 && <List label="Conquistadas">{BADGES.filter((b) => badges.includes(b.id)).map((b) => row(b, true))}</List>}
-      <List label="Para conquistar">{BADGES.filter((b) => !badges.includes(b.id)).map((b) => row(b, false))}</List>
+    <Section title={t.badges} line={t.badgesLine(points, badges.length, BADGES.length)}>
+      {badges.length > 0 && <List label={t.earned}>{BADGES.filter((b) => badges.includes(b.id)).map((b) => row(b, true))}</List>}
+      <List label={t.toEarn}>{BADGES.filter((b) => !badges.includes(b.id)).map((b) => row(b, false))}</List>
     </Section>
   )
 }
 
 export function Achievements() {
   const [pupils] = usePupils()
+  const locale = useLocale()
+  const t = useText(TEXT)
   if (!pupils) return null
-  const achievements = progressOf(pupils)
+  const achievements = progressOf(pupils, locale)
   return (
     <AchievementsPanel
-      heading="Conquistas"
-      count={`${achievements.filter((a) => a.tier > 0).length} de ${achievements.length} conquistas`}
+      heading={t.achievements}
+      count={t.achievementsCount(achievements.filter((a) => a.tier > 0).length, achievements.length)}
       badges={achievements.map((a) => ({
         id: a.id,
-        label: titleOf(a),
+        label: titleOf(a, locale),
         description: a.ask ?? a.description,
         tier: a.tier as Tier,
         progress: a.next !== null && a.next > 1 ? { value: Math.min(a.value, a.next), next: a.next } : undefined,
       }))}
-      empty={{ title: 'Nenhuma conquista ainda', text: 'A primeira chega quando você ensinar o primeiro fato a um pupilo.' }}
+      empty={{ title: t.noAchievement, text: t.noAchievementText }}
     />
   )
 }

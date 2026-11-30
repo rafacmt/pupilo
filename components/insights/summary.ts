@@ -58,7 +58,7 @@ function strip(taught: Set<string>, today: string): Day[][] {
   )
 }
 
-export const WHY_OR_HOW = /\b(por qu[eê]|como)\b[^?]*\?/i
+export const WHY_OR_HOW = /\b(por qu[eê]|como|why|how)\b[^?]*\?/i
 
 /**
  * Every exam of `pupil`, oldest first. Older records kept only scores and rounds, or only the result cards in the

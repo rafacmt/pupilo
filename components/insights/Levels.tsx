@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useLocale, useText } from '../../lib/i18n'
 import { LEVELS, levelOf, TITLES, titleFor } from '../../lib/levels'
 import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
@@ -10,54 +11,85 @@ import { List, ListRow } from '../shell/ListRow'
 import { Section } from '../shell/Section'
 import styles from './Levels.module.css'
 
+const TEXT = {
+  pt: {
+    emptyTitle: 'Nenhum pupilo para mostrar o nível',
+    emptyText: 'O nível aparece quando você criar um pupilo. O seu título começa em Monitor.',
+    create: 'Criar um pupilo',
+    title: 'Níveis e título',
+    line: 'O nível é de cada pupilo e vem das provas. O título é seu e vem dos níveis dos seus pupilos, um por assunto.',
+    titles: 'Títulos',
+    yours: ' · seu título',
+    levels: 'Níveis dos pupilos',
+    none: 'Nenhum pupilo aqui.',
+  },
+  en: {
+    emptyTitle: 'No pupil to show a level for',
+    emptyText: 'A level shows once you create a pupil. Your title starts at Tutor.',
+    create: 'Create a pupil',
+    title: 'Levels and title',
+    line: 'Each pupil has a level, and it comes from its exams. The title is yours, and it comes from your pupils’ levels, one per topic.',
+    titles: 'Titles',
+    yours: ' · your title',
+    levels: 'Pupil levels',
+    none: 'No pupil here.',
+  },
+}
+
 /** "Níveis e título" of Progresso: the user's title among the four, and each pupil at its level. */
 export function Levels() {
   const [pupils] = usePupils()
+  const locale = useLocale()
+  const t = useText(TEXT)
   if (!pupils) return null
   if (!pupils.length)
     return (
       <Empty
         icon={<Icon name="progress" />}
-        title="Nenhum pupilo para mostrar o nível"
-        text="O nível aparece quando você criar um pupilo. O seu título começa em Monitor."
+        title={t.emptyTitle}
+        text={t.emptyText}
         action={
           <Link className="primary" href="/app">
-            Criar um pupilo
+            {t.create}
           </Link>
         }
       />
     )
 
-  const { title } = titleFor(pupils)
+  const { at } = titleFor(pupils)
 
   return (
-    <Section title="Níveis e título" line="O nível é de cada pupilo e vem das provas. O título é seu e vem dos níveis dos seus pupilos, um por assunto.">
-      <Card title="Títulos">
+    <Section title={t.title} line={t.line}>
+      <Card title={t.titles}>
         <List divided>
-          {TITLES.map((t) => (
-            <ListRow
-              key={t.name}
-              title={
-                <>
-                  {t.name}
-                  {t === title && <span className={styles.here}> · seu título</span>}
-                </>
-              }
-              line={t.line}
-            />
-          ))}
+          {TITLES.map((title, i) => {
+            const named = locale === 'pt' ? title : title.en
+            return (
+              <ListRow
+                key={title.name}
+                title={
+                  <>
+                    {named.name}
+                    {i === at && <span className={styles.here}>{t.yours}</span>}
+                  </>
+                }
+                line={named.line}
+              />
+            )
+          })}
         </List>
       </Card>
-      <Card title="Níveis dos pupilos">
+      <Card title={t.levels}>
         <ol className={styles.rows}>
           {LEVELS.map((l, i) => {
             const here = pupils.filter((p) => levelOf(p) === i + 1)
+            const named = locale === 'pt' ? l : l.en
             return (
               <li key={l.name}>
                 <b>
-                  <LevelMark level={(i + 1) as 1 | 2 | 3 | 4} label={l.name} showLabel />
+                  <LevelMark level={(i + 1) as 1 | 2 | 3 | 4} label={named.name} showLabel />
                 </b>
-                <span>{l.line}</span>
+                <span>{named.line}</span>
                 {here.length ? (
                   <ul className={styles.pupils}>
                     {here.map((p) => (
@@ -70,7 +102,7 @@ export function Levels() {
                     ))}
                   </ul>
                 ) : (
-                  <span className="muted small">Nenhum pupilo aqui.</span>
+                  <span className="muted small">{t.none}</span>
                 )}
               </li>
             )

@@ -161,3 +161,12 @@ it('counts only the first attempt of each round, and every attempt as an exam ta
   expect(insight.pupils[0].history).toEqual(attempts)
   expect(insight.totals.exams).toBe(3)
 })
+
+it('counts an English "why" or "how" question from the pupil, and the fact that answered it', () => {
+  const chat = [
+    { from: 'pupil' as const, text: 'Why does the Moon change shape?' },
+    { from: 'me' as const, text: 'Because of the light.' },
+    { from: 'noted' as const, text: 'Noted' },
+  ]
+  expect(summarise([pupil('a', { chat })]).teaching).toMatchObject({ asked: 1, answered: 1 })
+})
