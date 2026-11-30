@@ -7,7 +7,7 @@ import { linesFor } from '../../lib/core/lines'
 import type { Locale } from '../../lib/core/locale'
 import { useLocale } from '../../lib/i18n'
 import { PASSED } from '../../lib/levels'
-import { type Attempt, authorOf, type ExamQuestion, localDay, type PupilRecord } from '../../lib/pupils'
+import { type Attempt, authorOf, type ExamQuestion, localDay, type Message, type PupilRecord } from '../../lib/pupils'
 import { withStep } from '../../lib/trail'
 import { summarise } from '../insights/summary'
 import type { PupilHandle } from '../pupil/Pupil'
@@ -61,7 +61,11 @@ export const isReview = (pupil: PupilRecord) => Boolean(pupil.sealed) && attempt
  * the answer gets its verdict, which stays a moment before the next question comes by itself. The record is saved
  * after every question, so the score tab grows as it goes.
  */
-export function useExam(save: (next: PupilRecord) => void, character: RefObject<PupilHandle | null>) {
+/**
+ * `write` applies a change to the pupil as it is stored now, so an exam writes only its own fields (the round, the
+ * sealed exam, its messages, the score and the attempt) and keeps anything saved meanwhile, such as a fact or a name.
+ */
+export function useExam(write: (id: string, change: (pupil: PupilRecord) => PupilRecord) => void, character: RefObject<PupilHandle | null>) {
   const [running, setRunning] = useState(false)
   const [live, setLive] = useState<LiveQuestion | null>(null)
   const locale = useLocale()
@@ -71,33 +75,30 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
     character.current?.play(['exam.started'])
     const round = pupil.round ?? 1
     const review = isReview(pupil)
-    let record: PupilRecord = {
-      ...pupil,
-      chat: [
-        ...pupil.chat,
-        {
-          from: 'system',
-          text:
-            locale === 'en'
-              ? review
-                ? `Review of round ${round} · the same 6 questions`
-                : `The exam has started. The experts ask and ${pupil.name} answers only with what is in the notebook.`
-              : review
-                ? `Repetição da rodada ${round} · as mesmas 6 perguntas`
-                : `A prova começou. Os especialistas perguntam e ${pupil.name} responde só com o que está no caderno.`,
-        },
-      ],
+    const opening: Message = {
+      from: 'system',
+      text:
+        locale === 'en'
+          ? review
+            ? `Review of round ${round} · the same 6 questions`
+            : `The exam has started. The experts ask and ${pupil.name} answers only with what is in the notebook.`
+          : review
+            ? `Repetição da rodada ${round} · as mesmas 6 perguntas`
+            : `A prova começou. Os especialistas perguntam e ${pupil.name} responde só com o que está no caderno.`,
     }
-    save(record)
+    const save = (change: (p: PupilRecord) => PupilRecord) => write(pupil.id, change)
+    const { invited, previous, visited } = pupil
+    let { sealed } = pupil
+    save((p) => ({ ...p, round, invited, previous, visited, sealed, chat: [...p.chat, opening] }))
     try {
-      const sealed =
-        record.sealed ?? (await post<{ sealed: string }>('answer-key', { topic: pupil.topic, round: pupil.round ?? 1, previous: pupil.previous ?? [] })).sealed
-      record = { ...record, sealed }
+      const key = sealed ?? (await post<{ sealed: string }>('answer-key', { topic: pupil.topic, round, previous: previous ?? [] })).sealed
+      sealed = key
+      save((p) => ({ ...p, sealed: key }))
       const asked: ExamQuestion[] = []
       for (let index = 0; index < QUESTIONS; index++) {
         let current: LiveQuestion = { step: index + 1, examiner: '', question: '', trail: [] }
         setLive(current)
-        const graded = await askOne(sealed, record, index, (step) => {
+        const graded = await askOne(key, pupil, index, (step) => {
           current =
             step.kind === 'asked'
               ? { ...current, examiner: step.examiner, question: step.question }
@@ -116,9 +117,9 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
         const question: ExamQuestion = { ...graded, index, answer: examAnswer(graded.answer, locale) }
         asked.push(question)
         character.current?.play([graded.right ? 'exam.answer.right' : 'exam.answer.wrong'])
-        record = { ...record, score: asked.filter((q) => q.right).length, chat: [...record.chat, { from: 'question', question }] }
+        const score = asked.filter((q) => q.right).length
+        save((p) => ({ ...p, score, chat: [...p.chat, { from: 'question', question }] }))
         setLive(null)
-        save(record)
         await wait(VERDICT_MS)
       }
       const failed = asked.filter((q) => !q.right)
@@ -131,15 +132,15 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
         author: round === 1 && pupil.author ? pupil.author : authorOf(pupil.topic, round),
         ...(predicted === undefined ? {} : { predicted }),
       }
-      record = {
-        ...record,
+      save((p) => ({
+        ...p,
         score,
-        attempts: [...attemptsOf(pupil), attempt],
+        attempts: [...attemptsOf(p), attempt],
         invited: true,
         failed,
         doubts: failed.map((q) => q.question),
         chat: [
-          ...record.chat,
+          ...p.chat,
           {
             from: 'result',
             results: asked.map((q) => q.right),
@@ -150,15 +151,14 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
             said: endLine(failed.length, locale),
           },
         ],
-      }
-      save(record)
+      }))
       character.current?.play([score >= PASSED ? 'exam.passed' : 'exam.failed'])
       return failed.length > 0
     } catch {
-      save({
-        ...record,
+      save((p) => ({
+        ...p,
         chat: [
-          ...record.chat,
+          ...p.chat,
           {
             from: 'system',
             text:
@@ -167,7 +167,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
                 : 'A prova parou no meio. As respostas que já saíram continuam salvas.',
           },
         ],
-      })
+      }))
       character.current?.play(['request.failed', 'rest'])
       return false
     } finally {

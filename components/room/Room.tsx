@@ -252,7 +252,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [choosing, setChoosing] = useState(false)
   const [writing, setWriting] = useState(false)
   const [slots, setSlots] = useState<{ pupil: HTMLElement | null; actions: HTMLElement | null }>({ pupil: null, actions: null })
-  const [starting, setStarting] = useState<PupilRecord | null>(null)
+  // What the exam about to start changes on the pupil, merged onto the pupil as it is when the exam starts.
+  const [starting, setStarting] = useState<Partial<PupilRecord> | null>(null)
   const before = useRef('')
   const voice = useVoice((text) => {
     setDraft(before.current ? `${before.current} ${text}` : text)
@@ -260,7 +261,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   })
   const character = useRef<PupilHandle>(null)
   const lessonTurns = useRef(0)
-  const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)
+  const exam = useExam((id, change) => update((all) => all.map((p) => (p.id === id ? change(p) : p))), character)
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [shown, setShown] = useState(0)
@@ -618,7 +619,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     'first-fact': { label: t.teach, onSelect: () => input.current?.focus() },
     'five-facts': { label: t.teach, onSelect: () => input.current?.focus() },
     'answer-why': { label: t.answer, onSelect: () => input.current?.focus() },
-    'first-exam': { label: t.test, onSelect: () => setStarting(pupil) },
+    'first-exam': { label: t.test, onSelect: () => setStarting({}) },
     'solve-doubt': {
       label: t.seeDoubt,
       onSelect: () => {
@@ -733,7 +734,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             <button
               type="button"
               className={pupil.invited || choosing || starting ? 'quiet' : 'primary'}
-              onClick={() => (isReview(pupil) ? setChoosing(true) : setStarting(pupil))}
+              onClick={() => (isReview(pupil) ? setChoosing(true) : setStarting({}))}
               disabled={busy || exam.running || Boolean(starting)}
             >
               {t.test}
@@ -977,7 +978,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               onClick={() => {
                 setChoosing(false)
                 setStarting({
-                  ...pupil,
                   invited: false,
                   sealed: null,
                   previous: [...(pupil.previous ?? []), ...(pupil.sealed ? [pupil.sealed] : [])],
@@ -994,7 +994,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                   type="button"
                   onClick={() => {
                     setChoosing(false)
-                    setStarting({ ...pupil, invited: false })
+                    setStarting({ invited: false })
                   }}
                 >
                   {t.repeat(pupil.round ?? 1)}
@@ -1020,7 +1020,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 aria-label={t.of6(n)}
                 onClick={() => {
                   setStarting(null)
-                  testPupil(starting, n)
+                  testPupil({ ...pupil, ...starting }, n)
                 }}
               >
                 {n}
@@ -1031,7 +1031,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               className="quiet"
               onClick={() => {
                 setStarting(null)
-                testPupil(starting)
+                testPupil({ ...pupil, ...starting })
               }}
             >
               {t.skip}
