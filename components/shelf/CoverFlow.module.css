@@ -195,3 +195,92 @@
     transition: none;
   }
 }
+
+/*
+ * The archive below the cover flow. A closed notebook takes only the room of its spine, `--spine`: the notebook is
+ * 1.86 wide in the scene and its spine `--thickness` plus 0.05 of cover, and a face-on notebook fills `--cover` of
+ * the slot. Its canvas stays a slot wide, centred on the spine, and lets clicks through to the spine's button.
+ */
+.heading {
+  padding-inline: var(--space-6);
+  font-weight: var(--weight-medium);
+}
+
+.archiveRow {
+  padding-top: var(--space-2);
+}
+
+.archived {
+  --cover: 0.62;
+  --spine: calc(var(--slot) * var(--cover) * (var(--thickness) + 0.05) / 1.86);
+  flex-basis: var(--spine);
+  margin-inline: var(--space-1);
+  transition: flex-basis var(--duration-base) var(--ease-out);
+}
+
+.archived[data-selected] {
+  flex-basis: var(--slot);
+}
+
+.archived .slot canvas {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--slot);
+  translate: -50% 0;
+  pointer-events: none;
+}
+
+.spineName {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--image) * 0.177);
+  height: calc(var(--image) * 0.6);
+  translate: calc(-50% - var(--spine) * 0.12) 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  color: var(--on-pupil);
+  font-size: var(--text-xs);
+  line-height: 1;
+  font-weight: var(--weight-semibold);
+  text-align: center;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.archived[data-selected] .spineName {
+  opacity: 0;
+}
+
+.label .unarchive {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control);
+  margin-top: var(--space-1);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.unarchive svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* On a phone the archive keeps a larger slot than the cover flow above it, so a spine holds a name. */
+@media (max-width: 720px) {
+  .archiveStage {
+    --slot: 128px;
+    --book: 172px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archived,
+  .spineName {
+    transition: none;
+  }
+}

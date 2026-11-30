@@ -10,7 +10,7 @@ import { Icon } from '../icon/Icon'
 import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
-import { CoverFlow } from './CoverFlow'
+import { ArchiveFlow, CoverFlow } from './CoverFlow'
 import styles from './Shelf.module.css'
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
@@ -133,6 +133,14 @@ export function Shelf() {
 
   const shelved = pupils.filter((p) => !p.archived)
   const archived = pupils.filter((p) => p.archived)
+  const unarchive = (id: string) =>
+    update((all) =>
+      all.map((p) => {
+        if (p.id !== id) return p
+        const { archived: _, ...rest } = p
+        return rest
+      }),
+    )
 
   return (
     <main className={styles.page}>
@@ -173,20 +181,7 @@ export function Shelf() {
         </div>
       )}
 
-      {archived.length > 0 && (
-        <Archive
-          pupils={archived}
-          unarchive={(id) =>
-            update((all) =>
-              all.map((p) => {
-                if (p.id !== id) return p
-                const { archived: _, ...rest } = p
-                return rest
-              }),
-            )
-          }
-        />
-      )}
+      {archived.length > 0 && (coverFlow ? <ArchiveFlow pupils={archived} unarchive={unarchive} /> : <Archive pupils={archived} unarchive={unarchive} />)}
 
       <footer className={`${styles.foot} small`}>
         <Link href="/about" className="tint">
