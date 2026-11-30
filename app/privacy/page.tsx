@@ -15,7 +15,12 @@ export default function Privacy() {
           <h2>O Que Fica no Seu Navegador</h2>
           <p>
             Os seus pupilos, os cadernos, as conversas e as provas ficam guardados só neste navegador, neste aparelho, no armazenamento local do site. Eles não
-            aparecem em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
+            aparecem sozinhos em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
+          </p>
+          <p>
+            Em Seu Conhecimento, “Exportar” baixa um arquivo com um pupilo: o caderno, a conversa e as provas dele. O arquivo não passa pelo servidor do Pupilo.
+            Quem abrir o arquivo lê o caderno e a conversa, então envie só para quem você quer que leia. “Importar Pupilo” lê um arquivo desses e guarda o
+            pupilo neste navegador.
           </p>
           <p>
             As suas preferências (a voz do pupilo, o movimento e o tamanho do texto) e a resposta a “Quanto você já sabe?” também ficam só aqui. Nenhuma delas

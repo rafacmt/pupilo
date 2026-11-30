@@ -192,7 +192,7 @@ The pieces every screen shares are global classes in `app/globals.css`. A compon
 | Composer | The field for teaching, with the send button inside. Enter sends and Shift+Enter starts a line. | Empty (the button listens), one line, several lines: it grows upward and the button stays on the last line. During an exam it is off and a status line above it says why. |
 | Notebook | A centered dialog: a still of the pupil, the title and counts, a row of named tabs, and one panel per section side by side, the next one cut at the edge. Each panel has its section colour on its top edge and a list with the number in a narrow column. | Panel in focus, neighbour, empty section. On a phone one panel fills the width, and the tab row scrolls sideways. |
 | Notice (`.notice`) | Something went wrong and the user can act on it: the text and a "Tentar de Novo" action. | Error. |
-| Notice that floats | What just happened, with its undo: "Pupilo apagado" and "Desfazer". It leaves on its own after about 8 seconds. | One at a time. |
+| Notice that floats | What just happened, with its undo: "Pupilo apagado" and "Desfazer". It leaves on its own after about 8 seconds. An import shows it with no action: "Pupilo importado", or why the file was not read. | One at a time. |
 | Empty state (`.empty`, `.empty-mark`) | A mark in a 64px circle, a title, one line and the action. Also the pages for an unknown address, a missing pupil and a screen that failed to draw. | One. |
 | Skeleton (`.skeleton`) | Blocks in the shape of the screen while the browser storage is read. | One. |
 | Tooltip (`data-tip`) | The full text of something cut short, or the name of an icon button. Frosted glass. | Hidden, shown after 400ms on hover or keyboard focus. |
@@ -249,7 +249,7 @@ With no pupil in the browser, the home screen is `FirstRun` (`components/onboard
 
 | Step | What it shows |
 | --- | --- |
-| 1 | A large pupil in the default colour with a blank notebook, the title "Este É um Pupilo", one line, "Começar" in ink, "Como Funciona" as a quiet button under it, the line "O pupilo é uma inteligência artificial. Você não precisa criar conta, e tudo fica guardado neste navegador.", and the links to "Preferências" and "Privacidade". |
+| 1 | A large pupil in the default colour with a blank notebook, the title "Este É um Pupilo", one line, "Começar" in ink, "Como Funciona" as a quiet button under it, the line "O pupilo é uma inteligência artificial. Você não precisa criar conta, e tudo fica guardado neste navegador.", and the links to "Importar Pupilo" (which opens "Seu Conhecimento", where a pupil file is read), "Preferências" and "Privacidade". |
 | 2 | The pupil's bubble, the name field and the colour swatches of the create dialog. |
 | 3 | The three prepared topics as full-width options, and the free field with its hint. Once a topic is set, the optional question "Quanto você já sabe sobre {topic}?" with three options, none chosen; pressing the chosen one again clears it. |
 | 4 | "Me conta a primeira coisa sobre {topic}.", a text field with the microphone button, and "Ensinar". No placeholder or example says anything about the topic. |
@@ -266,7 +266,7 @@ Four pages share one frame, `PageShell` (`components/onboarding/`): a round butt
 
 | Route | What it is | Built from |
 | --- | --- | --- |
-| `/me` | "Seu Conhecimento": what the records in the browser say about what the user taught and what is still open. | `Insights` and the pure function `summarise` (`components/insights/`) |
+| `/me` | "Seu Conhecimento": what the records in the browser say about what the user taught and what is still open. Each pupil's menu exports it to a file, and "Importar Pupilo" reads one. | `Insights` and the pure function `summarise` (`components/insights/`), with `lib/transfer.ts` for the file |
 | `/about` | "Como Funciona": the product in three steps shown one at a time, with a back and a forward button and three dots. A live pupil stays on the left of the stage and reacts, and the scene beside it changes: a sample message under the label "Você", in a bubble that points right, and the note under "Pupilo", in a bubble that points left at the pupil, the three examiners by name with what each asks, and a doubt card. The pieces of a scene enter once, one after another, and nothing loops or advances by itself. The sample topic is one with no prepared exam. | `HowItWorks` (`components/onboarding/`) |
 | `/privacy` | "Privacidade": four sections of plain text. | `PageShell` and its `prose` class |
 | `/preferences` | "Preferências": one card per category. "Aparência" holds the theme as a segmented control (Sistema, Claro, Escuro, each with an icon before its label) and text size as a slider with five marked positions, "Movimento" the animations as a segmented control, and "Som" the pupil's voice as a switch. Each setting sits under a title and one line that says what it changes. Every change applies at once. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |

@@ -6,6 +6,7 @@ import { tap } from '../../lib/haptic'
 import { knowledgeMap } from '../../lib/map'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
+import { exportPupil, fileName, importPupil, MAX_BYTES } from '../../lib/transfer'
 import { FactMap } from '../map/FactMap'
 import { PageShell } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
@@ -26,6 +27,37 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 function Still({ pupil }: { pupil: PupilRecord }) {
   // biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise
   return <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil))} alt="" />
+}
+
+function download(pupil: PupilRecord) {
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([exportPupil(pupil)], { type: 'application/json' }))
+  link.download = fileName(pupil)
+  link.click()
+  URL.revokeObjectURL(link.href)
+}
+
+/** The button that reads an exported file. `done` gets the pupil, or `null` when the file is not one. */
+function ImportPupil({ className, done }: { className: string; done: (pupil: PupilRecord | null) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        onChange={async (e) => {
+          const file = e.target.files?.[0]
+          e.target.value = ''
+          if (file) done(file.size > MAX_BYTES ? null : importPupil(await file.text(), crypto.randomUUID()))
+        }}
+      />
+      <button type="button" className={className} onClick={() => input.current?.click()}>
+        Importar Pupilo
+      </button>
+    </>
+  )
 }
 
 function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; insight: PupilInsight; rename: (name: string) => void; remove: () => void }) {
@@ -124,6 +156,17 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
                   <button
                     type="button"
                     role="menuitem"
+                    className={`tint ${styles.item}`}
+                    onClick={() => {
+                      setMenu(false)
+                      download(pupil)
+                    }}
+                  >
+                    Exportar
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
                     className={`tint ${styles.item} ${styles.destructive}`}
                     onClick={() => {
                       setMenu(false)
@@ -185,12 +228,27 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
 export function Insights() {
   const [pupils, update] = usePupils()
   const [removed, setRemoved] = useState<{ pupil: PupilRecord; index: number }>()
+  const [notice, setNotice] = useState<string>()
 
   useEffect(() => {
-    if (!removed) return
-    const id = setTimeout(() => setRemoved(undefined), UNDO_MS)
+    if (!removed && !notice) return
+    const id = setTimeout(() => {
+      setRemoved(undefined)
+      setNotice(undefined)
+    }, UNDO_MS)
     return () => clearTimeout(id)
-  }, [removed])
+  }, [removed, notice])
+
+  const imported = (pupil: PupilRecord | null) => {
+    setRemoved(undefined)
+    if (!pupil) return setNotice('Não deu para importar. Escolha um arquivo exportado pelo Pupilo.')
+    try {
+      update((all) => [...all, pupil])
+      setNotice('Pupilo importado')
+    } catch {
+      setNotice('Não coube neste navegador. Apague um pupilo e tente de novo.')
+    }
+  }
 
   if (!pupils)
     return (
@@ -205,7 +263,7 @@ export function Insights() {
       </PageShell>
     )
 
-  const toast = removed && (
+  const toast = removed ? (
     <div className={styles.toast} role="status">
       Pupilo apagado
       <button
@@ -220,6 +278,12 @@ export function Insights() {
         Desfazer
       </button>
     </div>
+  ) : (
+    notice && (
+      <div className={`${styles.toast} ${styles.plain}`} role="status">
+        {notice}
+      </div>
+    )
   )
   const { review, totals, pupils: each, teaching } = summarise(pupils)
   const reviewed = review && pupils.find((p) => p.id === review.id)
@@ -238,6 +302,7 @@ export function Insights() {
           <Link className="primary" href="/">
             Criar Pupilo
           </Link>
+          <ImportPupil className="quiet" done={imported} />
         </div>
         {toast}
       </PageShell>
@@ -288,6 +353,7 @@ export function Insights() {
               rename={(name) => update((all) => all.map((p) => (p.id === pupil.id ? { ...p, name } : p)))}
               remove={() => {
                 tap()
+                setNotice(undefined)
                 setRemoved({ pupil, index: pupils.findIndex((p) => p.id === pupil.id) })
                 update((all) => all.filter((p) => p.id !== pupil.id))
               }}
@@ -295,6 +361,8 @@ export function Insights() {
           )
         )
       })}
+
+      <ImportPupil className={`quiet ${styles.import}`} done={imported} />
 
       <section className={styles.teaching} aria-label="Como Você Ensina">
         <h2>Como Você Ensina</h2>
