@@ -39,6 +39,39 @@ export function paint(context: CanvasRenderingContext2D, strokes: Stroke[], w: n
 /** The pupil's fixed question beside a part of the drawing the text did not explain. It names nothing. */
 export const WHAT_IS_THIS: Record<Locale, string> = { pt: 'O que é isto aqui?', en: 'What is this here?' }
 
+/** The box of the inked pixels of an RGBA image on white paper, as shares of its size, with `pad` pixels around it; null when nothing is inked. */
+export function inked(data: Uint8ClampedArray, w: number, h: number, pad: number) {
+  let [left, top, right, bottom] = [w, h, -1, -1]
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4
+      if (Math.min(data[i], data[i + 1], data[i + 2]) > 235) continue
+      left = Math.min(left, x)
+      right = Math.max(right, x)
+      top = Math.min(top, y)
+      bottom = Math.max(bottom, y)
+    }
+  if (right < 0) return null
+  const [x0, y0] = [Math.max(0, left - pad), Math.max(0, top - pad)]
+  const [x1, y1] = [Math.min(w, right + 1 + pad), Math.min(h, bottom + 1 + pad)]
+  return { x: x0 / w, y: y0 / h, w: (x1 - x0) / w, h: (y1 - y0) / h }
+}
+
+/** The drawing cut to its strokes with a margin, so a thumbnail shows the strokes and not the empty paper; the drawing itself when nothing is inked. */
+export async function trim(drawing: string): Promise<string> {
+  const image = new Image()
+  image.src = drawing
+  await image.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = image.width
+  canvas.height = image.height
+  const context = canvas.getContext('2d')
+  if (!context) return drawing
+  context.drawImage(image, 0, 0)
+  const box = inked(context.getImageData(0, 0, image.width, image.height).data, image.width, image.height, Math.round(image.width * 0.04))
+  return box ? crop(drawing, box) : drawing
+}
+
 /** Cuts a part of a drawing, given as shares of its width and height, into a WebP of the same scale. */
 export async function crop(drawing: string, box: { x: number; y: number; w: number; h: number }): Promise<string> {
   const image = new Image()
