@@ -17,6 +17,10 @@ it('keeps the stored choices', () => {
   })
 })
 
+it('keeps the cover flow off once it was turned off', () => {
+  expect(parsePreferences('{"coverFlow":false}').coverFlow).toBe(false)
+})
+
 it('takes only a position of the text sizes', () => {
   for (const text of [5, -1, 1.5, '2']) expect(parsePreferences(JSON.stringify({ text }))).toEqual(DEFAULTS)
 })
