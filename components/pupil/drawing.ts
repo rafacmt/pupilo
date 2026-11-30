@@ -350,7 +350,56 @@ export function coverMarkup(seals: Seal[], face: Face | null, lid = 0, worn: Wor
   return sealsMarkup(seals) + hat(worn.hat) + (face ? faceMarkup(face, lid, worn, motion) + note(face.note, motion.t) + snore(face.asleep, motion.t) : '')
 }
 
-/** The notebook's markup in a 128 by 172 box: back, tabs, front cover, what is on the cover, then the calculator in front. */
-export function pupilMarkup(sections: Sections, seals: Seal[], face: Face | null, lid = 0, worn: Worn = BARE, motion: Motion = STILL) {
-  return `${LIVE.back}${tabsMarkup(sections)}${LIVE.front}<g transform="${LIVE.plane}">${coverMarkup(seals, face, lid, worn, motion)}</g>${face ? calculatorMarkup(face.calculator) : ''}`
+/** What the pupil is doing in its head, shown as an icon in a thought bubble beside it; the names are the 3D pupil's. */
+export type Thought = 'dots' | 'link' | 'sum' | 'question' | 'doubt' | 'scribble' | 'gear' | 'lock'
+
+const SIGNS = ['+', '−', '×', '÷', '=']
+const CLOUD =
+  'M72 10A16.5 16.5 0 0 1 97.7 17A13.9 13.9 0 0 1 111.4 34.8A12.9 12.9 0 0 1 106.6 55A15.4 15.4 0 0 1 85.7 68.2A17 17 0 0 1 58.3 68.2A15.4 15.4 0 0 1 37.4 55A12.9 12.9 0 0 1 32.6 34.8A13.9 13.9 0 0 1 46.3 17A16.5 16.5 0 0 1 72 10Z'
+const glyph = (text: string, size = 22) =>
+  `<text x="12" y="20" text-anchor="middle" style="font:600 ${size}px var(--font, system-ui);fill:currentColor">${text}</text>`
+const ICONS: Record<Thought, { color: string; icon: (t: number) => string }> = {
+  dots: { color: 'var(--section-facts)', icon: () => [5, 12, 19].map((x) => `<circle cx="${x}" cy="13" r="2.4"/>`).join('') },
+  link: {
+    color: 'var(--section-guesses)',
+    icon: () => '<circle cx="5" cy="12" r="3.4"/><circle cx="19" cy="12" r="3.4"/><rect x="6" y="10.6" width="12" height="2.8" rx="1.4"/>',
+  },
+  sum: { color: 'var(--section-facts)', icon: (t) => glyph(SIGNS[Math.floor(t / 0.6) % SIGNS.length], 24) },
+  question: { color: 'var(--section-doubts)', icon: (t) => `<g transform="translate(0 ${f(Math.sin(t * 2.4) * 1.2)})">${glyph('?')}</g>` },
+  doubt: { color: 'var(--section-doubts)', icon: (t) => `<g transform="rotate(-18 12 12) translate(0 ${f(Math.sin(t * 2.4) * 1.2)})">${glyph('?', 20)}</g>` },
+  scribble: {
+    color: 'var(--danger)',
+    icon: () =>
+      '<path d="M3 11c2-5 3 5 5 0s3 5 5 0 3 5 5 0 2 3 3 1M5 17c3-2 6 2 9 0s4 1 5 0" style="fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round"/>',
+  },
+  gear: {
+    color: 'var(--section-facts)',
+    icon: () =>
+      '<path fill-rule="evenodd" d="M18.3 9.9L20.9 10.5L20.9 13.5L18.3 14.1L17.9 14.9L19.4 17.2L17.2 19.4L14.9 17.9L14.1 18.3L13.5 20.9L10.5 20.9L9.9 18.3L9.1 17.9L6.8 19.4L4.6 17.2L6.1 14.9L5.7 14.1L3.1 13.5L3.1 10.5L5.7 9.9L6.1 9.1L4.6 6.8L6.8 4.6L9.1 6.1L9.9 5.7L10.5 3.1L13.5 3.1L14.1 5.7L14.9 6.1L17.2 4.6L19.4 6.8L17.9 9.1ZM12 9.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z"/>',
+  },
+  lock: {
+    color: 'var(--section-doubts)',
+    icon: () =>
+      '<path d="M8 11V8a4 4 0 0 1 8 0v3" style="fill:none;stroke:currentColor;stroke-width:2.6"/><rect x="4.5" y="10.5" width="15" height="11" rx="2.5"/>',
+  },
+}
+
+/** The thought bubble above the notebook's right corner, in the 128 by 172 box: two puffs rising to a cloud with the icon in a section colour. `t` moves the signs of a sum and the floating question marks. */
+export function thoughtMarkup(thought: Thought | null, t = 0) {
+  if (!thought) return ''
+  const puff = 'fill:var(--surface);stroke:var(--border);stroke-width:1.5'
+  return `<g transform="translate(70 -24) scale(0.46)"><circle cx="13" cy="92" r="5" style="${puff}"/><circle cx="27" cy="77" r="8" style="${puff}"/><path d="${CLOUD}" style="${puff}"/><g transform="translate(44.4 12.4) scale(2.3)" style="color:${ICONS[thought].color};fill:currentColor">${ICONS[thought].icon(t)}</g></g>`
+}
+
+/** The notebook's markup in a 128 by 172 box: back, tabs, front cover, what is on the cover, then the calculator in front and the thought bubble. */
+export function pupilMarkup(
+  sections: Sections,
+  seals: Seal[],
+  face: Face | null,
+  lid = 0,
+  worn: Worn = BARE,
+  motion: Motion = STILL,
+  thought: Thought | null = null,
+) {
+  return `${LIVE.back}${tabsMarkup(sections)}${LIVE.front}<g transform="${LIVE.plane}">${coverMarkup(seals, face, lid, worn, motion)}</g>${face ? calculatorMarkup(face.calculator) + thoughtMarkup(thought, motion.t) : ''}`
 }

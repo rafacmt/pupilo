@@ -5,11 +5,11 @@ import type { PupilEvent } from '../../lib/core/events'
 import { reducedMotion } from '../../lib/preferences'
 import { LIVE } from '../stationery/figures'
 import stationery from '../stationery/Stationery.module.css'
-import { BARE, calculatorMarkup, coverMarkup, type Seal, sealsMarkup, tabsMarkup, type Worn } from './drawing'
+import { BARE, calculatorMarkup, coverMarkup, type Seal, sealsMarkup, type Thought, tabsMarkup, thoughtMarkup, type Worn } from './drawing'
 import styles from './Pupil.module.css'
 import { ARRIVAL_SECONDS, chatter, EXPRESSIONS, type Expression, easeFace, NEUTRAL, REACTIONS, type Sections, WAKE_SECONDS } from './reactions'
 
-export type { Seal, Worn } from './drawing'
+export type { Seal, Thought, Worn } from './drawing'
 
 const NONE: Seal[] = []
 const BLINK_MS = 140
@@ -46,6 +46,8 @@ export type PupilHandle = {
   look(point: { x: number; y: number } | null): void
   /** Moves the mouth as if talking, while `on`. */
   talk(on: boolean): void
+  /** Shows a thought bubble with this icon beside the pupil; `null` closes it. */
+  think(thought: Thought | null): void
 }
 
 /** The parts of a face that keep moving while they show: the search, the shaped eyes, the note and the breath. */
@@ -89,6 +91,7 @@ export function Pupil({
     rest: 0,
     look: { x: 0, y: 0 },
     talking: false,
+    thought: null as Thought | null,
   })
 
   const move = (name: keyof typeof MOTIONS) => {
@@ -109,10 +112,10 @@ export function Pupil({
       const t = still ? 0 : now / 1000
       const motion = { look: s.look, talk: s.talking && !still ? chatter(t) : 0, t }
       if (face.current) face.current.innerHTML = coverMarkup(NONE, s.awake ? s.shown : null, lid, wearing.current, motion)
-      if (held.current) held.current.innerHTML = s.awake ? calculatorMarkup(s.shown.calculator) : ''
+      if (held.current) held.current.innerHTML = s.awake ? calculatorMarkup(s.shown.calculator) + thoughtMarkup(s.thought, t) : ''
       const target = { ...NEUTRAL, ...EXPRESSIONS[s.expression] }
       const moving = (Object.keys(NEUTRAL) as (keyof typeof NEUTRAL)[]).some((k) => Math.abs(target[k] - s.shown[k]) > 0.01)
-      const alive = !still && s.awake && (s.talking || ALIVE.some((k) => s.shown[k] > 0.02))
+      const alive = !still && s.awake && (s.talking || ['sum', 'question', 'doubt'].includes(s.thought ?? '') || ALIVE.some((k) => s.shown[k] > 0.02))
       if (moving || alive || s.wokeAt || now < s.blinkUntil) s.frame = requestAnimationFrame(tick)
     }
     tick()
@@ -178,6 +181,10 @@ export function Pupil({
     },
     talk(on) {
       state.current.talking = on
+      draw()
+    },
+    think(thought) {
+      state.current.thought = thought
       draw()
     },
   }))

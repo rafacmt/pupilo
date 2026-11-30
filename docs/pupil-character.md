@@ -20,6 +20,7 @@ Every visible part carries one piece of state. Nothing is decoration.
 | Four side tabs | Which sections of the notebook have content | `sections` |
 | Face | What the pupil is feeling right now, and where it looks | `react`, `setExpression`, `look`, `talk` |
 | Calculator, note, Z's | A sum in progress, a whistle, sleep | the expression |
+| Thought bubble | What the pupil is doing in its head, as an icon in a section colour: three dots (`dots`), two linked dots (`link`), the signs of arithmetic taking turns (`sum`), a question mark (`question`), a tilted one (`doubt`), a scribble (`scribble`, in `--danger`), a gear (`gear`) or a lock (`lock`); the names are the 3D pupil's | `think` |
 | Glasses, patch, teeth, hat | Items the user's badges released, worn by this pupil | `worn` |
 | Magnifier and flying pages | The pupil is looking something up | `react`, `setActivity` |
 | Seals pressed into the cover | Achievements this pupil's record earns on its own, three at most, each with one ring per tier | `seals` |
