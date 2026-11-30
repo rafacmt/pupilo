@@ -522,18 +522,22 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </>,
           slots.actions,
         )}
-      {moment[0] && settled && (
-        <div className={styles.toast}>
-          <AchievementMoment
-            key={moment[0].id}
-            id={moment[0].id}
-            tier={moment[0].tier as Tier}
-            title={titleOf(moment[0])}
-            detail={moment[0].description}
-            onDone={nextMoment}
-          />
-        </div>
-      )}
+      {moment[0] &&
+        settled &&
+        slots.pupil &&
+        createPortal(
+          <div className={styles.toast}>
+            <AchievementMoment
+              key={moment[0].id}
+              id={moment[0].id}
+              tier={moment[0].tier as Tier}
+              title={titleOf(moment[0])}
+              detail={moment[0].description}
+              onDone={nextMoment}
+            />
+          </div>,
+          slots.pupil,
+        )}
       {big ? (
         <div className={styles.hero}>
           <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} seals={sealsOf(pupil)} className={styles.view} />

@@ -70,6 +70,7 @@
 }
 
 .still {
+  position: relative;
   width: 56px;
 }
 

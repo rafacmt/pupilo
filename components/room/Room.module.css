@@ -373,10 +373,24 @@
 
 .toast {
   position: absolute;
-  inset: 0 0 auto;
+  top: 50%;
+  left: 0;
   z-index: 2;
-  height: 120px;
+  width: 360px;
+  height: 112px;
+  translate: 0 -50%;
   pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .toast {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: calc(var(--control) + var(--space-5));
+    width: auto;
+    translate: none;
+  }
 }
 
 .room[data-exam] .log {
