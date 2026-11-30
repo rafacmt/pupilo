@@ -291,7 +291,7 @@ Each page is a `Page` (`components/shell/`): under 900px a top row with the bran
 | `/settings/privacy` | "Privacidade e dados": four sections of plain text. | Its `prose` class, in the page's own module |
 | `/settings/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
 
-A pupil's pages, under `/pupils/[id]/` (`PupilFrame` in `components/shell/`), carry the pupil's `data-pupil` on the content, never on the menu. Their header is a 56 by 76px still of the pupil, its name as the `h1` with `LevelMark` and its level, the topic and the count of facts, and "Ensinar", the one primary button of every pupil page, which opens the lesson; under 900px it goes full width under the name, and the top row holds the round button back to the shelf. The tabs are "Caderno", "Provas", "Diploma" and "Gerenciar". An unknown id shows "Esse pupilo não mora neste navegador." and a way to the shelf.
+A pupil's pages, under `/pupils/[id]/` (`PupilFrame` in `components/shell/`), carry the pupil's `data-pupil` on the content, never on the menu. Their header is a 56 by 76px still of the pupil, its name as the `h1` with `LevelMark` and its level, the topic and the count of facts, and "Ensinar", which opens the lesson: the one primary button of every pupil page but the diploma, where it is quiet so "Imprimir" is the primary one; under 900px it goes full width under the name, and the top row holds the round button back to the shelf. The tabs are "Caderno", "Provas", "Diploma" and "Gerenciar". An unknown id shows "Esse pupilo não mora neste navegador." and a way to the shelf.
 
 | Route | What it is | Built from |
 | --- | --- | --- |

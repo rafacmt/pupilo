@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { sealsOf } from '../../lib/achievements'
 import { taught } from '../../lib/core/notebook'
@@ -13,9 +14,13 @@ import { stillOf } from '../pupil/stills'
 import { Page } from './Page'
 import styles from './Page.module.css'
 
-/** The pages of one pupil: its header with "Ensinar", its tabs, in its colour; or a notice when this browser has no such pupil. */
+/**
+ * The pages of one pupil: its header with "Ensinar", its tabs, in its colour; or a notice when this browser has no
+ * such pupil. On the diploma page "Ensinar" is quiet, so printing is the page's one primary action.
+ */
 export function PupilFrame({ id, children }: { id: string; children: ReactNode }) {
   const [pupils] = usePupils()
+  const path = usePathname()
   if (!pupils) return null
   const pupil = pupils.find((p) => p.id === id)
   if (!pupil)
@@ -48,7 +53,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
         }
         line={`${pupil.topic} · ${facts} ${facts === 1 ? 'fato' : 'fatos'}`}
         action={
-          <Link className="primary" href={base}>
+          <Link className={path === `${base}/diploma` ? 'quiet' : 'primary'} href={base}>
             Ensinar
           </Link>
         }
