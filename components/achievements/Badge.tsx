@@ -16,7 +16,7 @@ export type BadgeProps = {
 }
 
 /**
- * One achievement as its medal. Not earned: a paper cut-out. In progress: an arc in the medal's colour round the
+ * One achievement as a row: its medal, then its name, what earns it and how far along it is. Not earned: a paper cut-out. In progress: an arc in the medal's colour round the
  * disc. Earned: the medal in its colour, with the tier's finish. The state is also written out for screen readers.
  */
 export function Badge({ id, label, description, tier, progress, compact }: BadgeProps) {
@@ -30,9 +30,7 @@ export function Badge({ id, label, description, tier, progress, compact }: Badge
       <div className={compact ? seal.hidden : styles.text}>
         <b>{label}</b>
         <span className={seal.hidden}>{tier > 0 ? '. Conquistada. ' : state === 'progress' ? '. Em andamento. ' : '. Ainda não conquistada. '}</span>
-        <span className={styles.description} title={description}>
-          {description}
-        </span>
+        <span className={styles.description}>{description}</span>
         {count && (
           <span className={styles.count}>
             <span className={seal.hidden}> Progresso: </span>

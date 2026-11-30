@@ -1,13 +1,12 @@
 .badge {
   display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: var(--space-2);
-  text-align: center;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
 }
 
 .disc {
-  width: 64px;
+  width: 48px;
 }
 
 .badge[data-compact] .disc {
@@ -17,10 +16,9 @@
 .text {
   display: grid;
   gap: 2px;
+  padding-top: var(--space-1);
   font-size: var(--text-xs);
   line-height: 1.35;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 
 .text b {
@@ -33,19 +31,8 @@
   color: var(--muted);
 }
 
-/* One line under each medal, so a row of medals stays one height; the whole text shows on hover and in the tooltip. */
 .description {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
   color: var(--muted);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .badge:hover .description {
-    -webkit-line-clamp: unset;
-  }
 }
 
 .count {
