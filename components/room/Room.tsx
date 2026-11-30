@@ -174,6 +174,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   // The pupil's header, drawn by the pupil frame around the lesson, holds the live pupil and the lesson's actions.
   useEffect(() => setSlots({ pupil: document.getElementById('lesson-pupil'), actions: document.getElementById('lesson-actions') }), [])
+  // The pupil, its name and its topic in the bar open the notebook too, as a pointer shortcut; the notebook button stays the keyboard's way.
+  useEffect(() => {
+    const open = () => setReading((now) => now || { section: 'facts', focus: true })
+    const places = [document.getElementById('lesson-pupil'), document.getElementById('lesson-who')]
+    for (const place of places) place?.addEventListener('click', open)
+    return () => {
+      for (const place of places) place?.removeEventListener('click', open)
+    }
+  }, [])
 
   const pinned = useRef(true)
   // A card under the conversation, or a line that settles its height, changes the sizes after the scroll above ran,

@@ -48,7 +48,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
               <PupilFront />
             </span>
           )}
-          <div className={styles.who}>
+          <div id={lesson ? 'lesson-who' : undefined} className={styles.who}>
             <h1 tabIndex={-1}>{pupil.name}</h1>
             <Pill>
               <LevelMark level={level} label={LEVELS[level - 1].name} showLabel />

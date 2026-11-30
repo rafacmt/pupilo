@@ -16,6 +16,11 @@
   place-items: center;
 }
 
+.bar > :global(#lesson-pupil),
+.bar > :global(#lesson-who) {
+  cursor: pointer;
+}
+
 .who {
   flex: 1;
   min-width: 0;
