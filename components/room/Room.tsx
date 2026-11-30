@@ -782,7 +782,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 exam.running
                   ? 'Prova em andamento'
                   : voice.listening
-                    ? 'Ouvindo…'
+                    ? voice.hearing
+                      ? 'Ouvindo…'
+                      : 'Ligando o microfone…'
                     : drawing
                       ? `Explique o desenho para ${pupil.name}…`
                       : open
@@ -808,10 +810,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               <button
                 type="button"
                 className={`round ${styles.send}`}
-                data-listening={voice.listening || undefined}
+                data-listening={voice.hearing || undefined}
                 disabled={busy || exam.running}
                 onClick={() => {
-                  before.current = draft.trim()
+                  if (!voice.listening) before.current = draft.trim()
                   voice.listen()
                 }}
                 aria-pressed={voice.listening}
