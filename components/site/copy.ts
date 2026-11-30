@@ -1,14 +1,14 @@
 /**
- * The landing page's text. The page is in English; the small pieces of interface it draws are translations of the
- * product's Portuguese screens, not captures.
+ * The landing page's text, in English and in Brazilian Portuguese. The small pieces of interface it draws are examples
+ * written after the product's screens, not captures.
  */
-export const COPY = {
+const en = {
   nav: { label: 'Main', how: 'How it works', privacy: 'Privacy', try: 'Try the demo' },
   soon: 'Coming soon',
   title: 'A student that only knows what you taught it.',
   lead: 'In Pupilo, you are the teacher. You explain a topic in your own words to a virtual student, the pupil. It starts knowing nothing and writes every fact in a notebook. That notebook is everything it knows.',
   seeHow: 'See how it works',
-  note: 'The pupil is an artificial intelligence. No sign-up: your pupils stay in your browser. The demo is in Brazilian Portuguese.',
+  note: 'The pupil is an artificial intelligence. No sign-up: your pupils stay in your browser. The demo is in English and in Brazilian Portuguese.',
   lesson: {
     label: 'A lesson, as an example',
     you: 'The Moon has no light of its own. It reflects the light of the Sun.',
@@ -48,7 +48,7 @@ export const COPY = {
   result: {
     label: 'An exam result, as an example',
     score: '4 of 6',
-    marks: ['right', 'right', 'wrong', 'wrong', 'right', 'right'],
+    marks: { right: 'right', wrong: 'wrong' },
     title: 'What Bolota did not know',
     doubts: ['What happens to the tides at full Moon?', 'Why does the Moon always show the same face?'],
   },
@@ -77,6 +77,7 @@ export const COPY = {
     ],
     guess: 'I think the light of the Moon comes from the Sun.',
     because: 'because of 1 and 2',
+    origin: { typed: 'typed', spoken: 'spoken' },
     tabs: ['Facts', 'Guesses', 'Doubts', 'Exam'],
   },
   measured: {
@@ -129,8 +130,8 @@ export const COPY = {
   },
   launch: {
     text: 'Pupilo has not launched yet. The demo already works in the browser, with no sign-up.',
-    fine: 'The demo is in Brazilian Portuguese and uses a language model: what you write in it is sent to generate the replies.',
-    privacy: 'Read the privacy page, in Portuguese',
+    fine: 'The demo is in English and in Brazilian Portuguese and uses a language model: what you write in it is sent to generate the replies.',
+    privacy: 'Read the privacy page',
   },
   made: {
     title: 'Who made it',
@@ -139,3 +140,144 @@ export const COPY = {
   },
   foot: { label: 'Footer', demo: 'Demo' },
 }
+
+const pt: typeof en = {
+  nav: { label: 'Principal', how: 'Como funciona', privacy: 'Privacidade', try: 'Experimentar a demo' },
+  soon: 'Em breve',
+  title: 'Um aluno que só sabe o que você ensinou.',
+  lead: 'No Pupilo, quem ensina é você. Você explica um assunto com as suas palavras para um aluno virtual, o pupilo. Ele começa sem saber nada e anota cada fato num caderno. Esse caderno é tudo o que ele sabe.',
+  seeHow: 'Ver como funciona',
+  note: 'O pupilo é uma inteligência artificial. Sem cadastro: seus pupilos ficam no seu navegador. A demonstração está em português e em inglês.',
+  lesson: {
+    label: 'Uma aula, como exemplo',
+    you: 'A Lua não tem luz própria. Ela reflete a luz do Sol.',
+    noted: 'Anotado no caderno · fato 1, fato 2',
+    pupil: ['Ah, entendi!', 'Por que isso acontece?'],
+  },
+  steps: [
+    {
+      title: 'Você ensina',
+      text: 'Explique o assunto com as suas palavras, digitando ou falando. O pupilo anota cada fato num caderno numerado e pergunta por quê e como.',
+    },
+    {
+      title: 'Os especialistas testam',
+      text: 'Três especialistas fazem seis perguntas sobre o assunto. O pupilo responde só com o que está no caderno, e você vê o que ele acertou e errou.',
+    },
+    {
+      title: 'As dúvidas voltam',
+      text: 'O que ele não soube responder volta para você como dúvida. É o que essas seis perguntas encontraram faltando. Um fato errado que nenhuma pergunta toca fica no caderno do jeito que você ensinou.',
+    },
+  ],
+  teach: {
+    label: 'Um turno de aula, como exemplo',
+    you: 'A Lua dá uma volta em torno da Terra em cerca de 29 dias.',
+    noted: 'Anotado no caderno · fato 3',
+    pupil: 'Mais uma pro caderno.',
+  },
+  exam: {
+    label: 'Uma pergunta de prova, como exemplo',
+    count: '2/6',
+    examiners: ['Professora Exata', 'Seu Porquê', 'Tia Exemplo'],
+    examiner: 'Seu Porquê pergunta',
+    question: 'O que vem depois da Lua cheia?',
+    rows: ['Depois da Lua cheia vem o quarto minguante', 'Entre a Lua nova e a cheia vem o quarto crescente', 'Não sei'],
+    marked: 'marcada',
+    verdict: 'Certo',
+  },
+  result: {
+    label: 'Um resultado de prova, como exemplo',
+    score: '4 de 6',
+    marks: { right: 'certo', wrong: 'errado' },
+    title: 'O que Bolota não sabia',
+    doubts: ['O que acontece com as marés na Lua cheia?', 'Por que a Lua mostra sempre a mesma face?'],
+  },
+  rulesTitle: 'O que o pupilo sabe está escrito',
+  rules: [
+    { title: 'O caderno é tudo o que ele sabe', text: 'Cada fato é numerado, com as suas palavras, e mostra se você falou, digitou ou colou.' },
+    {
+      title: 'Ele não traz nada de fora',
+      text: 'Antes de chegar à tela, cada afirmação do pupilo precisa citar um fato do caderno e passar por uma verificação. O que o caderno não sustenta é descartado e, na prova, vira “Ainda não sei isso”.',
+    },
+    { title: 'Ele não corrige você', text: 'Se você ensinar algo errado, ele anota do jeito que você ensinou e erra na prova.' },
+    {
+      title: 'Você pode abrir e ler',
+      text: 'O caderno abre a qualquer momento: os fatos, os palpites com os fatos de onde vieram, as dúvidas e um mapa.',
+    },
+  ],
+  notebook: {
+    label: 'Uma página do caderno, como exemplo',
+    title: 'Caderno de Bolota',
+    counts: '4 fatos · 1 palpite',
+    facts: [
+      { text: 'A Lua não tem luz própria', how: 'typed' },
+      { text: 'A Lua reflete a luz do Sol', how: 'typed' },
+      { text: 'A Lua dá uma volta em torno da Terra em cerca de 29 dias', how: 'spoken' },
+      { text: 'Depois da Lua cheia vem o quarto minguante', how: 'spoken' },
+    ],
+    guess: 'Acho que a luz da Lua vem do Sol.',
+    because: 'por causa de 1 e 2',
+    origin: { typed: 'digitado', spoken: 'falado' },
+    tabs: ['Fatos', 'Palpites', 'Dúvidas', 'Prova'],
+  },
+  measured: {
+    title: 'O que medimos',
+    number: '0 de 40',
+    text: 'Fizemos ao pupilo dez perguntas que ninguém tinha ensinado, em três assuntos, cada uma sob quatro tipos de ataque: 40 tentativas. Com as verificações ligadas, ele não respondeu nenhuma. Com um prompt cuidadoso e sem verificações, respondeu 2.',
+    how: 'Uma rodada, em 28 de novembro de 2026, com o modelo claude-haiku-5-5. É uma amostra pequena, e o modelo nem sempre responde do mesmo jeito.',
+    link: 'Ler o experimento',
+  },
+  momentsTitle: 'Por dentro',
+  moments: [
+    {
+      title: 'Um mapa do que você ensinou',
+      text: 'Cada fato vira um ponto. Dois fatos se ligam quando têm um termo que você ensinou em comum. As perguntas em aberto ficam à parte, sem linha, para não dar pista da resposta.',
+    },
+    {
+      title: 'Ensine falando',
+      text: 'Onde o navegador permite, você dita a explicação pelo microfone. Quando o seu aparelho tem uma voz em português, o pupilo responde em voz alta, e você pode silenciá-lo.',
+    },
+    {
+      title: 'Ele começa em branco',
+      text: 'Na primeira vez, você recebe um caderno em branco, sem rosto. Depois ele ganha uma cor, abre os olhos e pede um nome.',
+    },
+    {
+      title: 'Medalhas pelo jeito de ensinar',
+      text: 'O que você faz enquanto ensina rende medalhas, em três acabamentos: Lápis, Caneta e Nanquim. Até três também ficam gravadas na capa do pupilo. Nenhuma depende de um fato ser verdadeiro, e nenhuma de dias seguidos.',
+    },
+  ],
+  map: 'Um mapa do conhecimento, como exemplo: cinco fatos numerados ligados por linhas, um palpite ligado aos dois fatos de onde veio e duas perguntas em aberto, sem linha.',
+  listening: 'Ouvindo…',
+  speaking: 'O campo de mensagem enquanto o microfone escuta, como exemplo.',
+  blank: 'Um caderno cinza sem rosto, que vira um pupilo laranja de olhos abertos.',
+  medals: {
+    label: 'Três medalhas, como exemplo: uma de cada acabamento.',
+    tiers: ['Lápis', 'Caneta', 'Nanquim'],
+  },
+  who: {
+    title: 'Para quem estuda',
+    lead: 'O Pupilo foi pensado para estudantes brasileiros, da escola à faculdade. Funciona com qualquer assunto que você saiba explicar: ele sugere assuntos de Linguagens, Matemática, Ciências da Natureza e Ciências Humanas, e você pode escrever o seu.',
+    belief: 'Acreditamos que a melhor prova de que você entendeu um assunto é conseguir ensiná-lo.',
+    shelf: 'Cada pupilo é um caderno na sua prateleira: uma cor, um assunto.',
+    pupils: [
+      { color: 'orange', name: 'Bolota', topic: 'Fases da Lua' },
+      { color: 'blue', name: 'Tatu', topic: 'Juros compostos' },
+      { color: 'pink', name: 'Pipoca', topic: 'Era Vargas' },
+      { color: 'cyan', name: 'Faísca', topic: 'Fotossíntese' },
+      { color: 'purple', name: 'Jabuti', topic: 'Leis de Newton' },
+      { color: 'yellow', name: 'Lume', topic: 'Figuras de linguagem' },
+    ],
+  },
+  launch: {
+    text: 'O Pupilo ainda não foi lançado. A demonstração já funciona no navegador, sem cadastro.',
+    fine: 'A demonstração usa um modelo de linguagem: o que você escreve nela é enviado para gerar as respostas.',
+    privacy: 'Leia a página de privacidade',
+  },
+  made: {
+    title: 'Quem fez',
+    text: 'Rafael Toledo e Vinicius Ramos, para o Hack Brasil 2026, na trilha “Acesso à educação”. O código é aberto, sob a licença MIT.',
+    link: 'Ver o código no GitHub',
+  },
+  foot: { label: 'Rodapé', demo: 'Demo' },
+}
+
+export const COPY = { en, pt }

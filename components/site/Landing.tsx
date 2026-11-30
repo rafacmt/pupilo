@@ -1,10 +1,13 @@
+'use client'
+
 import Link from 'next/link'
-import type { CSSProperties, ReactNode } from 'react'
+import { type CSSProperties, type ReactNode, useSyncExternalStore } from 'react'
+import { useLocale } from '../../lib/i18n'
 import { Medal } from '../achievements/Medal'
 import { type ICONS, Icon as SharedIcon } from '../icons'
 import { SHELF } from '../stationery/figures'
 import { PupilBook, PupilFront, ShelfBoard, ShelfBook, Stationery } from '../stationery/Stationery'
-import { COPY as t } from './copy'
+import { COPY } from './copy'
 import styles from './Landing.module.css'
 import { LivePupil } from './LivePupil'
 import { Reveal } from './Reveal'
@@ -18,7 +21,7 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
 /** The position of an item in its group, for a staggered entrance. */
 const nth = (i: number) => ({ '--i': i }) as CSSProperties
 
-/** A small piece of the product's interface, drawn here in English as an example. */
+/** A small piece of the product's interface, drawn here as an example. */
 function Piece({ label, children }: { label: string; children: ReactNode }) {
   return (
     <figure className={styles.piece} aria-label={label}>
@@ -33,7 +36,10 @@ const TABS = ['facts', 'guesses', 'doubts', 'exam']
 const TAB_WIDTHS = [3, 2, 3, 4]
 const tabColor = (i: number) => ({ '--tab': `var(--section-${TABS[i]})`, '--w': `var(--space-${TAB_WIDTHS[i]})` }) as CSSProperties
 
-const PIECES = [
+type Copy = (typeof COPY)['en']
+const MARKS = ['right', 'right', 'wrong', 'wrong', 'right', 'right'] as const
+
+const pieces = (t: Copy) => [
   <Piece key="teach" label={t.teach.label}>
     <p className={styles.bubble} style={nth(0)}>
       {t.teach.you}
@@ -80,10 +86,10 @@ const PIECES = [
         <p className={styles.score}>{t.result.score}</p>
       </div>
       <ul className={styles.marks}>
-        {t.result.marks.map((mark, i) => (
+        {MARKS.map((mark, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list of six marks
           <li key={i} data-mark={mark} style={nth(i)}>
-            <span className={styles.hidden}>{mark}</span>
+            <span className={styles.hidden}>{t.result.marks[mark]}</span>
           </li>
         ))}
       </ul>
@@ -123,9 +129,9 @@ const MAP = {
 }
 const at = (n: number) => MAP.facts.find((f) => f.n === n) ?? MAP.facts[0]
 
-function KnowledgeMap() {
+function KnowledgeMap({ label }: { label: string }) {
   return (
-    <svg className={styles.map} viewBox="0 0 300 250" role="img" aria-label={t.map}>
+    <svg className={styles.map} viewBox="0 0 300 250" role="img" aria-label={label}>
       {MAP.lines.map(([a, b], i) => (
         <line key={`${a}-${b}`} x1={at(a).x} y1={at(a).y} x2={at(b).x} y2={at(b).y} style={nth(i)} />
       ))}
@@ -158,8 +164,8 @@ function KnowledgeMap() {
   )
 }
 
-const MOMENTS = [
-  <KnowledgeMap key="map" />,
+const moments = (t: Copy) => [
+  <KnowledgeMap key="map" label={t.map} />,
   <Piece key="voice" label={t.speaking}>
     <div className={styles.composer}>
       <span>{t.listening}</span>
@@ -183,10 +189,25 @@ const MOMENTS = [
   </Piece>,
 ]
 
-/** The public page that presents Pupilo before launch. Static: it reads nothing from the browser and calls no route. */
+const noSubscription = () => () => {}
+
+/**
+ * The public page that presents Pupilo before launch, in the language of the `locale` preference. It calls no route.
+ * The server and the first render are in English; the page turns to the chosen language as soon as it hydrates.
+ */
 export function Landing() {
+  const hydrated = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  )
+  const locale = useLocale()
+  const language = hydrated ? locale : 'en'
+  const t = COPY[language]
+  const PIECES = pieces(t)
+  const MOMENTS = moments(t)
   return (
-    <div className={styles.site} lang="en" data-pupil="orange" data-site>
+    <div className={styles.site} lang={language === 'pt' ? 'pt-BR' : 'en'} data-pupil="orange" data-site>
       <Reveal />
       <header className={styles.top}>
         <Link className={styles.brand} href="/">
@@ -255,7 +276,7 @@ export function Landing() {
           </h2>
           <ol className={styles.steps}>
             {t.steps.map((step, i) => (
-              <li key={step.title} data-reveal style={nth(i)}>
+              <li key={STEP_OBJECTS[i]} data-reveal style={nth(i)}>
                 <div className={styles.well}>{PIECES[i]}</div>
                 <Stationery name={STEP_OBJECTS[i]} size={64} />
                 <h3>
@@ -295,7 +316,7 @@ export function Landing() {
                         {fact.text}
                         <small>
                           <Icon name={fact.how as 'spoken' | 'typed'} />
-                          {fact.how}
+                          {t.notebook.origin[fact.how as 'spoken' | 'typed']}
                         </small>
                       </li>
                     ))}
@@ -344,7 +365,7 @@ export function Landing() {
           </h2>
           <ul className={styles.moments}>
             {t.moments.map((moment, i) => (
-              <li key={moment.title} data-reveal style={nth(i % 2)}>
+              <li key={MOMENTS[i].key} data-reveal style={nth(i % 2)}>
                 <div className={styles.well}>{MOMENTS[i]}</div>
                 <h3>{moment.title}</h3>
                 <p className="muted">{moment.text}</p>
