@@ -243,7 +243,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [folded, setFolded] = useState(false)
   const [explained, setExplained] = useState<number | undefined>(undefined)
   const [query, setQuery] = useState<string | undefined>(undefined)
-  const [scrolled, setScrolled] = useState(false)
   const [pasted, setPasted] = useState(0)
   const [spokenDraft, setSpokenDraft] = useState(false)
   const [drawing, setDrawing] = useState<string | null>(null)
@@ -810,10 +809,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         ref={log}
         aria-live="polite"
         hidden={welcome && !failed}
-        data-scrolled={scrolled || undefined}
         onScroll={(e) => {
           const box = e.currentTarget
-          setScrolled(box.scrollTop > 0)
           pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 8
         }}
       >

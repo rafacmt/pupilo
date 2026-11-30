@@ -127,11 +127,13 @@
   cursor: default;
 }
 
+/* The conversation scrolls under the pupil's bar with no scrollbar of its own; the wheel, touch and keys still scroll it. */
 .log {
   position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  scrollbar-width: none;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -139,13 +141,8 @@
   text-align: left;
 }
 
-.log {
-  --fade: var(--space-7);
-  padding-top: var(--fade);
-}
-
-.log[data-scrolled] {
-  mask-image: linear-gradient(to bottom, transparent, black var(--fade));
+.log::-webkit-scrollbar {
+  display: none;
 }
 
 .log[hidden] {

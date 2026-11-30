@@ -1,6 +1,6 @@
 /*
  * The notebook beside the lesson, flush like a chat app's side panel: full height against the right edge, a 1px
- * divider, no card around it. From 1280px it sits beside the conversation, which keeps a readable width centred in
+ * divider, no card around it. From 1280px it sits beside the conversation, which is centred at a readable width in
  * what is left; from 900px to 1280px it opens over the lesson; below 900px it is a bottom sheet.
  */
 .panel {
@@ -29,20 +29,21 @@
 
 @media (min-width: 1280px) {
   /*
-   * The pupil screen keeps the page container's left edge, so its name sits where every page's title sits, and ends a
-   * gutter before the panel; only the conversation keeps its readable 680px, centred in that. 400px is the panel's
-   * --width, which is set on the panel and so cannot be read here.
+   * The pupil screen is centred in the space between the menu and the panel, and the conversation keeps its readable
+   * 680px, centred in that. 400px is the panel's --width, which is set on the panel and so cannot be read here.
    */
   :global(#content):has(.panel) {
-    width: calc(100% - 400px - (100% - min(var(--page-width), 100%)) / 2);
-    margin-right: 0;
-    margin-left: calc((100% - min(var(--page-width), 100%)) / 2);
+    --free: calc(100% - 400px - min(var(--page-width), 100% - 400px));
+    width: min(var(--page-width), 100% - 400px);
+    margin-left: calc(var(--free) / 2);
+    margin-right: calc(var(--free) / 2 + 400px);
   }
+}
 
-  :global(#content):has(.panel) > :last-child {
-    width: min(680px, 100%);
-    margin-inline: auto;
-  }
+/* The conversation keeps its readable 680px, centred, with the notebook open or closed. */
+:global(#content[data-fill]) > :last-child {
+  width: min(680px, 100%);
+  margin-inline: auto;
 }
 
 .handle {
