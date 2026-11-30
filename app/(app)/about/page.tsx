@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { HowItWorks } from '../../../components/onboarding/HowItWorks'
 import { Localized } from '../../../components/shell/Localized'
 import { Page } from '../../../components/shell/Page'
+import { WatchTour } from '../../../components/tour/Tour'
 
 export const metadata = { title: 'Como funciona · Pupilo' }
 
@@ -17,8 +18,9 @@ export default function About() {
       }
     >
       <HowItWorks />
-      <div>
-        <Link className="primary" href="/app">
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
+        <WatchTour />
+        <Link className="quiet" href="/app">
           <Localized pt="Ir para a prateleira" en="Go to the shelf" />
         </Link>
       </div>
