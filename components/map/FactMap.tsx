@@ -31,7 +31,7 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
   const dense = map.edges.length > 2 * map.facts.length
   const pick = (key: number | string) => setSelected(selected === key ? null : key)
 
-  if (!map.facts.length && !map.open.length) return <p className="muted">O mapa aparece quando você ensinar o primeiro fato.</p>
+  if (!map.facts.length && !map.open.length) return <p className="muted">Nenhum fato ensinado.</p>
 
   return (
     <figure className={styles.map}>
@@ -87,7 +87,9 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
             aria-label={`Pergunta em aberto: ${q.text}`}
             onClick={() => pick(q.text)}
           >
-            ?
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9.5 9a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 3.5M12 17h.01" />
+            </svg>
           </button>
         ))}
       </div>
@@ -96,7 +98,7 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
         {fact ? (
           <>
             <span className={styles.kind}>
-              {fact.from ? 'Palpite' : fact.prior ? 'Já sabia' : 'Fato'} {fact.n}
+              {fact.from ? 'Palpite' : fact.prior ? 'Já Sabia' : 'Fato'} {fact.n}
               {fact.how && <OriginMark how={fact.how} label />}
             </span>
             <p>{fact.from ? `Acho que ${fact.text}.` : fact.text}</p>
@@ -113,21 +115,21 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
           </>
         ) : question ? (
           <>
-            <span className={styles.kind}>Pergunta em aberto</span>
+            <span className={styles.kind}>Pergunta em Aberto</span>
             <p>{question}</p>
           </>
         ) : (
           <p className="muted">
-            {taught} {taught === 1 ? 'fato' : 'fatos'} · {map.edges.length} {map.edges.length === 1 ? 'ligação' : 'ligações'}. Toque em um número para ler.
+            {taught} {taught === 1 ? 'fato' : 'fatos'} · {map.edges.length} {map.edges.length === 1 ? 'ligação' : 'ligações'}
           </p>
         )}
       </figcaption>
 
       <ul className={`${styles.legend} small muted`}>
         <li data-kind="taught">Ensinado</li>
-        <li data-kind="prior">Já sabia</li>
+        <li data-kind="prior">Já Sabia</li>
         <li data-kind="guess">Palpite</li>
-        <li data-kind="open">Pergunta em aberto</li>
+        <li data-kind="open">Pergunta em Aberto</li>
         <li data-kind="taught" data-how="spoken">
           Falado
         </li>
