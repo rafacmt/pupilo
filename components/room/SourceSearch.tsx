@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { post } from '../../lib/api'
 import type { PupilRecord } from '../../lib/pupils'
-import type { Source } from '../../lib/sources'
+import { SITES, type Source } from '../../lib/sources'
 import { useDialog } from '../dialog/useDialog'
 import { StepTrail } from '../exam/StepTrail'
 import { Icon } from '../icon/Icon'
@@ -67,7 +67,7 @@ export function SourceSearch({
           </button>
         </form>
         <div className={styles.results} aria-live="polite">
-          {found === 'searching' && <StepTrail steps={[{ label: 'Buscando fontes nos sites da lista', state: 'active' }]} />}
+          {found === 'searching' && <StepTrail steps={[{ label: 'Buscando em', aside: <Scanning />, state: 'active' }]} />}
           {Array.isArray(found) && (
             <StepTrail
               steps={[
@@ -102,5 +102,24 @@ export function SourceSearch({
         </div>
       </div>
     </dialog>
+  )
+}
+
+const NAMES = Object.values(SITES)
+
+/** The allowed sites, one name at a time while the search runs. A screen reader hears the whole list once. */
+function Scanning() {
+  const [index, setIndex] = useState(0)
+  useEffect(() => {
+    const timer = setInterval(() => setIndex((i) => (i + 1) % NAMES.length), 800)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <>
+      <span key={index} className={styles.site} aria-hidden="true">
+        {NAMES[index]}
+      </span>
+      <span className={styles.hidden}>{NAMES.join(', ')}</span>
+    </>
   )
 }
