@@ -36,3 +36,8 @@ it('reads the old larger size as 120%, and an index outside the list as 100%', (
   expect(parsePreferences('{"text":5}').text).toBe(0)
   expect(parsePreferences('{"text":1.5}').text).toBe(0)
 })
+
+it('opens the shelf as the cover flow unless the user turned it off', () => {
+  expect(parsePreferences(null).coverFlow).toBe(true)
+  expect(parsePreferences('{"coverFlow":false}').coverFlow).toBe(false)
+})

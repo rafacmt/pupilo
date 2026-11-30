@@ -21,7 +21,7 @@ export type Preferences = {
   settingsOffered: boolean
   /** "Modo Desenho": whether the lesson shows the button that attaches a drawing to a message. */
   drawing: boolean
-  /** "Prateleira em cover flow", a Dev Tools choice: the shelf as a row that turns toward the chosen pupil. */
+  /** "Prateleira em cover flow", on unless the user turned it off in Dev Tools: the shelf as a row that turns toward the chosen pupil. */
   coverFlow: boolean
 }
 
@@ -33,7 +33,7 @@ export const DEFAULTS: Preferences = {
   teach: 'writing',
   settingsOffered: false,
   drawing: false,
-  coverFlow: false,
+  coverFlow: true,
 }
 
 /** The stored preferences over the defaults. A missing, broken or unknown value gives its default. */
@@ -50,7 +50,7 @@ export function parsePreferences(raw: string | null): Preferences {
       teach: stored.teach === 'speaking' ? 'speaking' : 'writing',
       settingsOffered: stored.settingsOffered === true,
       drawing: stored.drawing === true,
-      coverFlow: stored.coverFlow === true,
+      coverFlow: stored.coverFlow !== false,
     }
   } catch {
     return DEFAULTS
