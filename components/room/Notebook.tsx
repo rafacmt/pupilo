@@ -154,6 +154,23 @@ export function Notebook({
     }
   }, [])
 
+  // Below the docking width the panel covers the lesson, so Tab goes round inside it instead of behind it.
+  const trap = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key !== 'Tab' || !matchMedia('(max-width: 1279px)').matches) return
+    const inside = [...event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, textarea, [tabindex]')].filter(
+      (el) => el.tabIndex >= 0 && el.getClientRects().length > 0,
+    )
+    const [first, last] = [inside[0], inside.at(-1)]
+    if (!first || !last) return
+    if (event.shiftKey && (document.activeElement === first || document.activeElement === title.current)) {
+      event.preventDefault()
+      last.focus()
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault()
+      first.focus()
+    }
+  }
+
   const keys = (event: KeyboardEvent) => {
     const i = sections.indexOf(current)
     const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: sections.length - 1 }[event.key]
@@ -167,7 +184,7 @@ export function Notebook({
   return (
     <>
       <div className={styles.backdrop} aria-hidden="true" onClick={close} />
-      <section className={styles.panel} role="dialog" aria-labelledby="notebook-title">
+      <section className={styles.panel} role="dialog" aria-labelledby="notebook-title" onKeyDown={trap}>
         <i className={styles.handle} aria-hidden="true" />
         <header className={styles.head}>
           <Stationery name="cards" size={40} />
