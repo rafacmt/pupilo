@@ -169,8 +169,8 @@ export function VoiceSettings() {
             { value: 'on', label: 'Ligada' },
             { value: 'off', label: 'Desligada' },
           ]}
-          value={voice.muted ? 'off' : 'on'}
-          choose={(value) => (value === 'off') !== voice.muted && voice.toggleMute()}
+          value={voice.on ? 'on' : 'off'}
+          choose={(value) => (value === 'on') !== voice.on && voice.toggleOn()}
         />
         {voice.canListen && (
           <Setting

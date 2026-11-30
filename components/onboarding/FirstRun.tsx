@@ -347,17 +347,17 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
               <button
                 type="button"
                 className={`quiet ${styles.speak}`}
-                data-listening={voice.listening || undefined}
+                data-listening={voice.hearing || undefined}
                 onClick={() => {
-                  before.current = draft.trim()
+                  if (!voice.listening) before.current = draft.trim()
                   voice.listen()
                 }}
                 aria-pressed={voice.listening}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  {voice.listening ? <rect x="7" y="7" width="10" height="10" rx="2" /> : <path d={MIC} />}
+                  {voice.listening ? <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" /> : <path d={MIC} />}
                 </svg>
-                {voice.listening ? 'Parar de ouvir' : 'Toque e fale'}
+                {voice.listening ? (voice.hearing ? 'Parar de ouvir' : 'Ligando o microfone…') : 'Toque e fale'}
               </button>
             )}
             {failed && (

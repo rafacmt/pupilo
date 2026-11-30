@@ -182,7 +182,7 @@ Viewed as screenshots only.
 - Duolingo, [adding the math course](https://mobbin.com/flows/590c9eaf-9037-40c1-acf7-7c0cfcbcefe9). Taken: the user does the product's main action before any explanation.
 - Quizlet, [onboarding](https://mobbin.com/flows/2327db2e-02f8-41d5-9ce3-4d19bf2a8816). Left out: the sign-up wall, the paid plan screen, and the questions about the user (age, goal).
 
-Left out of all three: streaks, points and praise for a right answer, because the pupil never signals whether a fact is true.
+Left out of all three: streaks and praise for a right answer, because the pupil never signals whether a fact is true. Points were left out at first and added later in a form that keeps that rule: they count facts and exam scores, never whether a fact is right ([accessories](pupil-character.md#accessories)).
 
 ### Achievements: AllTrails, Reddit, stoic., Cal AI and ClassPass, viewed on Mobbin and in the owner's uistash library, November 2026
 
@@ -237,4 +237,4 @@ Flows: [onboarding](https://mobbin.com/flows/b0b4f93f-5637-46ec-9d77-49ecda6b991
 
 Taken: one question per screen asked by the character, with "start from scratch" as the recommended option; a verdict band at the bottom after each answer; a missed item returning with a "previous mistake" tag; a closing screen with three numbers and a line that varies with the result; feedback attached to the message it refers to; a "time to review" card at the top of the practice area.
 
-Left out: showing the correct answer after a mistake, which is the opposite of Pupilo's rule; hearts, gems, leagues and streaks, because the reward here is the pupil knowing more and an error is material to work with, not something to punish.
+Left out: showing the correct answer after a mistake, which is the opposite of Pupilo's rule; hearts, gems, leagues and streaks, because an error is material to work with, not something to punish, and nothing here rewards time of use. What the pupil earns is tied to what it holds and to its exams. Nothing is taken away for a mistake, and an achievement stays once it is earned.

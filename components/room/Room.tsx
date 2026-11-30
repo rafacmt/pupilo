@@ -549,7 +549,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             </button>
             <PupilMenu
               pupil={pupil}
-              voice={voice.canSpeak ? { muted: voice.muted, toggle: voice.toggleMute } : undefined}
+              voice={voice.canSpeak && voice.on ? { muted: voice.muted, toggle: voice.toggleMute } : undefined}
               findSource={search && !closedBook ? () => findSource(pupil.topic) : undefined}
               printSheet={() => {
                 setReading({ section: reading ? reading.section : 'facts', focus: false })
@@ -862,7 +862,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               exam.running
                 ? `${pupil.name} está fazendo a prova. Você volta a ensinar no fim.`
                 : voice.listening
-                  ? 'Ouvindo…'
+                  ? voice.hearing
+                    ? 'Ouvindo…'
+                    : 'Ligando o microfone…'
                   : drawing
                     ? `Explique o desenho para ${pupil.name}…`
                     : open
@@ -895,11 +897,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             <button
               type="button"
               className={voice.listening ? `round ${styles.send}` : `icon ${styles.mic}`}
-              data-listening={voice.listening || undefined}
+              data-listening={voice.hearing || undefined}
               data-mic
               disabled={busy || exam.running}
               onClick={() => {
-                before.current = draft.trim()
+                if (!voice.listening) before.current = draft.trim()
                 voice.listen()
               }}
               aria-pressed={voice.listening}
@@ -907,7 +909,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 {voice.listening ? (
-                  <rect x="7" y="7" width="10" height="10" rx="2" />
+                  <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
                 ) : (
                   <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
                 )}
