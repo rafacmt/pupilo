@@ -174,8 +174,8 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | sad | | until the next event |
 | `exam.passed` | the exam ended at or above the pass mark | starry | yes | 4 s |
 | `exam.failed` | the exam ended below the pass mark | verySad | | 4 s |
-| `request.failed` | a request failed and the screen shows an error (noting the first fact, a lesson turn, asking a doubt again, the exam) | upset | | until the next event, which is the user's next action: sending again, starting the exam again, or leaving |
-| `request.failed.again` | shown by `Pupil.tsx` in place of `request.failed` when no request ended well since the last failure | frustrated, thought: scribble | | until the next event |
+| `request.failed` | a request failed and the screen shows an error (noting the first fact, a lesson turn, asking a doubt again, the exam) | upset | | 6 s, then `rest`, so the face does not stay upset while the user reads the error |
+| `request.failed.again` | shown by `Pupil.tsx` in place of `request.failed` when no request ended well since the last failure | frustrated, thought: scribble | | 6 s, then `rest`, which closes the bubble |
 | `pupil.idle` | 45 s in the room with no pointer, key or wheel input, and no request, exam or error on screen | whistling, speech bubble with a note | | 5 s, then `rest`; again at 90 s and 135 s, three times in all; any input other than a poke on the pupil ends it sooner and starts the count again |
 | `pupil.sleepy` | 3 min with no input under the same conditions | sleepy, Z's drifting out of the mouth | | until any input, which plays `rest` |
 | `pupil.named` | the user names the pupil in the first run, before it asks what it will learn | smitten | | 1.8 s |
