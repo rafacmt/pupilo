@@ -27,15 +27,14 @@ it('leaves room for a node between any two entries of a full notebook', () => {
   expect(nearest).toBeGreaterThan(0.17)
 })
 
-it('tells what the pupil already knew, what was taught and what it guessed', () => {
+it('tells what was taught from what the pupil guessed', () => {
   const { nodes } = layoutOf(
     mapOf([
-      { n: 1, text: 'a', prior: true },
-      { n: 2, text: 'b' },
-      { n: 3, text: 'c', from: [1, 2] },
+      { n: 1, text: 'a' },
+      { n: 2, text: 'b', from: [1] },
     ]),
   )
-  expect(nodes.map((p) => p.kind)).toEqual(['prior', 'taught', 'guess'])
+  expect(nodes.map((p) => p.kind)).toEqual(['taught', 'guess'])
 })
 
 it('puts open questions on the rim, outside every fact and apart from each other', () => {

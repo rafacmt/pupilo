@@ -3,7 +3,7 @@ import { alone, knowledgeMap } from './map'
 
 const notebook = [
   { n: 1, text: 'A Lua não tem luz própria.' },
-  { n: 2, text: 'A Lua reflete a luz do Sol.', prior: true as const },
+  { n: 2, text: 'A Lua reflete a luz do Sol.' },
   { n: 3, text: 'Uma rotação dura um dia.' },
   { n: 4, text: 'A Terra rotaciona sobre o próprio eixo.' },
   { n: 5, text: 'O eclipse é raro.' },
@@ -13,7 +13,7 @@ const notebook = [
 describe('knowledgeMap', () => {
   const map = knowledgeMap(notebook, ['Por que a Lua muda de forma?'])
 
-  it('joins taught facts that share a term, the one the user already knew included', () => {
+  it('joins taught facts that share a term', () => {
     expect(map.edges).toContainEqual({ from: 1, to: 2, kind: 'term', terms: ['lua', 'luz'] })
   })
 

@@ -549,3 +549,18 @@
     translate: 0 100%;
   }
 }
+
+.context {
+  white-space: pre-wrap;
+}
+
+.contextForm {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.contextActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

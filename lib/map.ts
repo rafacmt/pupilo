@@ -19,7 +19,7 @@ function terms(fact: Fact) {
 }
 
 /**
- * The notebook as a map. Taught facts, those the pupil already knew included, are joined when they share a
+ * The notebook as a map. Taught facts are joined when they share a
  * taught term, matched the way the word check matches them. From six taught facts up, a term in more than half
  * of them (usually the topic's own word) joins nothing. A guess is joined to the facts it came from.
  * `open` are the questions of the last exam still unanswered, shown by their text only.

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { stream } from '../../lib/api'
+import { post, stream } from '../../lib/api'
 import { type PupilEvent, stepEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
 import { type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
@@ -13,10 +13,11 @@ import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { dayBreaks } from '../../lib/day'
 import { crop, type Stroke, WHAT_IS_THIS } from '../../lib/drawing'
+import { withContext } from '../../lib/firstRun'
 import { tap } from '../../lib/haptic'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
-import { type ExamQuestion, type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
+import { type ExamQuestion, type Message, type PupilRecord, sectionsOf, taughtAt } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
@@ -76,11 +77,7 @@ const TAUGHT_ONLY = 'Seu pupilo só aprende o que você explicar com as suas pal
 const greeting = (p: PupilRecord) => [
   `Oi! Eu sou ${p.name}.`,
   `Quero virar especialista em ${p.topic}.`,
-  p.notebook.some((f) => f.prior)
-    ? 'Já sei um pouco, mas falta muito. Me ensina?'
-    : p.notebook.length
-      ? 'Tudo o que eu sei veio de você. Me ensina mais?'
-      : 'Ainda não sei nada. Me ensina?',
+  p.notebook.length ? 'Tudo o que eu sei veio de você. Me ensina mais?' : 'Ainda não sei nada. Me ensina?',
 ]
 
 /** The classroom: a conversation with one pupil, its notebook in a drawer, and the exam. */
@@ -122,6 +119,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const log = useRef<HTMLDivElement>(null)
   const dock = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
+  /** The message to show once the notebook closes, chosen from one of its facts. */
+  const jump = useRef<number | null>(null)
   const room = useRef<HTMLElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const [shown, setShown] = useState(0)
@@ -583,7 +582,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               />
             ) : (
               // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
-              <div key={i} className={styles[m.from]} data-kind={m.from === 'noted' ? notedKind(m.text) : undefined}>
+              <div key={i} id={`message-${i}`} className={styles[m.from]} data-kind={m.from === 'noted' ? notedKind(m.text) : undefined}>
                 {m.steps && m.steps.length > 0 && (
                   <>
                     <StepTrail
@@ -834,7 +833,35 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         <Notebook
           pupil={pupil}
           fresh={fresh}
-          close={() => setReading(false)}
+          close={() => {
+            setReading(false)
+            const message = jump.current === null ? null : document.getElementById(`message-${jump.current}`)
+            jump.current = null
+            if (!message) return
+            message.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' })
+            message.removeAttribute('data-shown')
+            void message.offsetWidth
+            message.setAttribute('data-shown', '')
+          }}
+          rewriteContext={async (text) => {
+            try {
+              const { notebook } = await post<{ notebook: Fact[] }>('notes', { topic: pupil.topic, text })
+              if (!notebook.length) return false
+              const next = withContext(pupil, text, notebook)
+              save(next)
+              setFresh(next.context?.facts ?? [])
+              return true
+            } catch {
+              return false
+            }
+          }}
+          seeLesson={(n) => {
+            const at = taughtAt(pupil.chat, n)
+            if (at >= 0)
+              return () => {
+                jump.current = at
+              }
+          }}
           voice={voice.canSpeak ? { muted: voice.muted, toggle: voice.toggleMute } : undefined}
           findSource={search ? () => findSource(pupil.topic) : undefined}
           openDoubt={(question) => {

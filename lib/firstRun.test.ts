@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { firstLesson, notedLine } from './firstRun'
+import { contextOf, firstLesson, notedLine, withContext } from './firstRun'
 import { newPupil } from './pupils'
 
 it('counts the noted facts in the singular and the plural', () => {
@@ -10,8 +10,8 @@ it('counts the noted facts in the singular and the plural', () => {
 it('keeps the first message as a lesson turn with taught facts marked by origin', () => {
   const pupil = newPupil('p', 'Bia', 'Fases da Lua', 'blue')
   const facts = [
-    { n: 1, text: 'A Lua não tem luz própria.', prior: true as const },
-    { n: 2, text: 'Ela reflete a luz do Sol.', prior: true as const },
+    { n: 1, text: 'A Lua não tem luz própria.' },
+    { n: 2, text: 'Ela reflete a luz do Sol.' },
   ]
   const record = firstLesson(pupil, 'A Lua não tem luz própria, ela reflete a luz do Sol.', facts, 'spoken')
   expect(record.notebook).toEqual([
@@ -24,4 +24,43 @@ it('keeps the first message as a lesson turn with taught facts marked by origin'
     { from: 'pupil', text: 'Anotei. Agora eu sei 2 coisas.' },
   ])
   expect(record).toMatchObject({ turn: 1, taughtTurns: 1, name: 'Bia', topic: 'Fases da Lua' })
+  expect(record.context).toEqual({ text: 'A Lua não tem luz própria, ela reflete a luz do Sol.', facts: [1, 2] })
+})
+
+it('reads the context of a pupil made before the field existed from its first lesson', () => {
+  const pupil = {
+    ...newPupil('p', 'Bia', 'Fases da Lua', 'blue'),
+    chat: [
+      { from: 'me' as const, text: 'a' },
+      { from: 'noted' as const, text: 'Anotado no caderno · Fato 1, Palpite 3 e Fato 2' },
+    ],
+  }
+  expect(contextOf(pupil)).toEqual({ text: 'a', facts: [1, 2] })
+  expect(contextOf(newPupil('p', 'Bia', 'Fases da Lua', 'blue'))).toEqual({ text: '', facts: [] })
+})
+
+it('swaps the facts of the old context for those of the new one and drops the guesses that rested on them', () => {
+  const pupil = {
+    ...newPupil('p', 'Bia', 'Fases da Lua', 'blue'),
+    notebook: [
+      { n: 1, text: 'A', how: 'typed' as const },
+      { n: 2, text: 'B', how: 'spoken' as const },
+      { n: 3, text: 'C', how: 'spoken' as const },
+      { n: 4, text: 'D', from: [1, 3] },
+    ],
+    pending: { text: 'E', from: [1] },
+    context: { text: 'A', facts: [1] },
+  }
+  const record = withContext(pupil, 'X e Y', [
+    { n: 1, text: 'X' },
+    { n: 2, text: 'Y' },
+  ])
+  expect(record.notebook).toEqual([
+    { n: 2, text: 'B', how: 'spoken' },
+    { n: 3, text: 'C', how: 'spoken' },
+    { n: 5, text: 'X', how: 'typed' },
+    { n: 6, text: 'Y', how: 'typed' },
+  ])
+  expect(record.pending).toBeNull()
+  expect(record.context).toEqual({ text: 'X e Y', facts: [5, 6] })
 })

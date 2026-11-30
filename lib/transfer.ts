@@ -50,7 +50,6 @@ const pupil: z.ZodType<PupilRecord> = z.object({
     guess.extend({
       n: z.number().int().positive(),
       from: numbers.optional(),
-      prior: z.literal(true).optional(),
       how: z.enum(['spoken', 'typed', 'pasted']).optional(),
     }),
   ),
@@ -67,6 +66,7 @@ const pupil: z.ZodType<PupilRecord> = z.object({
   corrected: z.number().int().optional(),
   doubts: z.array(z.string()),
   failed: z.array(question).optional(),
+  context: z.object({ text: z.string().max(1000), facts: numbers }).optional(),
   // A source is shown as a link with its host name, so only a whole https address may come in.
   sources: z.array(z.object({ title: z.string(), url: z.url({ protocol: /^https$/ }), snippet: z.string() })).optional(),
   taughtTurns: z.number().int().optional(),

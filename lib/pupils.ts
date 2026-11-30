@@ -85,6 +85,8 @@ export type PupilRecord = {
   /** The answer to "Quanto você já sabe?", and whether the room already offered a source search for it. */
   known?: Known
   offered?: true
+  /** The user's first message to the pupil and the facts noted from it, kept so the user can rewrite it. */
+  context?: { text: string; facts: number[] }
   /** What the user wrote in the first run when it could not be noted. The room puts it back in the field until a message is sent. */
   unsent?: { text: string; pasted: number; spoken: boolean }
 }
@@ -103,6 +105,16 @@ export const newPupil = (id: string, name: string, topic: string, color: PupilCo
   score: null,
   doubts: [],
 })
+
+/**
+ * The line of the conversation where fact `n` was last noted: the user's message before its "Anotado no caderno" line,
+ * or that line when no message precedes it. -1 when no lesson noted it.
+ */
+export function taughtAt(chat: Message[], n: number) {
+  const named = new RegExp(`\\bfato ${n}\\b`, 'i')
+  const i = chat.findLastIndex((m) => m.from === 'noted' && named.test(m.text))
+  return chat[i - 1]?.from === 'me' ? i - 1 : i
+}
 
 /** The counts the character shows, derived from the record. */
 export const sectionsOf = (p: PupilRecord): Sections => ({

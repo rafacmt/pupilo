@@ -113,12 +113,6 @@
   filter: brightness(0.85);
 }
 
-.node[data-kind="prior"],
-.legend [data-kind="prior"]::before {
-  --mark: inset 0 0 0 2px var(--section-facts);
-  background: var(--surface);
-}
-
 .node[data-kind="guess"],
 .legend [data-kind="guess"]::before {
   background: var(--section-guesses);
