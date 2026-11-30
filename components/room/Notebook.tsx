@@ -15,7 +15,7 @@ import { OriginMark } from '../voice/OriginMark'
 import styles from './Notebook.module.css'
 
 type Entry = { key: string | number; n: number | string; body: React.ReactNode; fresh?: boolean; id?: string }
-type Section = { key: string; label: string; color: string; empty: string; entries: Entry[]; body?: React.ReactNode }
+type Section = { key: string; label: string; color: string; empty: string; entries: Entry[]; body?: React.ReactNode; action?: React.ReactNode }
 
 const STAGGERED = 'notebook-staggered'
 const order = (i: number) => ({ '--i': i }) as CSSProperties
@@ -62,11 +62,13 @@ export function Notebook({
   fresh,
   close,
   openDoubt,
+  findSource,
 }: {
   pupil: PupilRecord
   fresh: number[]
   close: () => void
   openDoubt: (question: string) => void
+  findSource?: () => void
 }) {
   const { dismiss, props } = useDialog(close)
   const title = useRef<HTMLHeadingElement>(null)
@@ -171,6 +173,12 @@ export function Notebook({
           </>
         ),
       })),
+      action: findSource && (
+        <button type="button" className={`quiet ${styles.find}`} onClick={findSource}>
+          <Icon name="travel_explore" />
+          Buscar Fontes
+        </button>
+      ),
     },
   ]
 
@@ -316,6 +324,7 @@ export function Notebook({
               ) : (
                 <p className="muted">{s.empty}</p>
               ))}
+            {s.action}
           </section>
         ))}
       </div>
