@@ -889,8 +889,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             </button>
           )}
         </form>
-        <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined}>
-          {closedBook ? 'O caderno e as fontes ficam fechados enquanto você escreve.' : 'Ele só aprende o que você explicar.'}{' '}
+        <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined} aria-live="polite">
+          {voice.stopped ?? (closedBook ? 'O caderno e as fontes ficam fechados enquanto você escreve.' : 'Ele só aprende o que você explicar.')}{' '}
           <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
             Aula de cabeça
           </button>

@@ -53,6 +53,10 @@ export default function Privacy() {
           campo, que você pode corrigir antes de enviar e que segue o mesmo caminho de uma mensagem digitada.
         </p>
         <p>
+          Se esse serviço não responde, o microfone passa a usar o reconhecimento de fala do próprio aparelho, quando o navegador tem um. O navegador pode pedir
+          para baixá-lo uma vez; com ele, o áudio não sai do aparelho.
+        </p>
+        <p>
           A voz do pupilo usa só vozes instaladas no seu aparelho. Se o navegador não tem uma voz em português do Brasil no aparelho, o pupilo não fala. O botão
           de silenciar guarda a sua escolha neste navegador.
         </p>
