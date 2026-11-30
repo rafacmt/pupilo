@@ -93,6 +93,18 @@ On the character, each tab has a thin edge in a darker shade of its own colour. 
 
 The order is the order of `EXAMINERS` in `lib/core/exam.ts`. Each value is used only as an 8px dot beside the examiner's name. The three are muted on purpose, so the pupil stays the only saturated colour on the screen. The name carries the meaning; the dot helps tell three people apart at a glance.
 
+### Medal
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--medal-light` | `#fff1b8` | The highlight on the face of an earned badge. |
+| `--medal` | `#f2b632` | Its face. |
+| `--medal-shade` | `#9a6410` | Its edge and the mark pressed on it. |
+| `--silver-light`, `--silver`, `--silver-shade` | `#f6f8fb`, `#b7bfcc`, `#68707e` | The same three for a silver badge. |
+| `--bronze-light`, `--bronze`, `--bronze-shade` | `#f4c9a0`, `#cd7f3c`, `#7c4416` | The same three for a bronze badge. |
+
+A badge is a medal (`components/badge/`): a hexagonal prism, made of two faces and the six strips between them, with a raised rim and the badge's mark pressed on both faces. It is in the metal of its level, bronze, silver or gold, and gold when the badge has no level. It turns once every 6 s and a band of light crosses its front on each turn; with reduced motion it stands still, turned a little so its edge shows. A badge not earned is not a medal yet: only a flat hexagon in `--fill`, with no mark. The three metals are used nowhere else. In the grid a badge with a level names it under its title.
+
 ### Contrast
 
 Ratios are WCAG 2 contrast ratios computed from the token values, with each translucent colour first blended over the background it sits on. Text needs 4.5:1.
@@ -269,7 +281,7 @@ Four pages share one frame, `PageShell` (`components/onboarding/`): a round butt
 
 | Route | What it is | Built from |
 | --- | --- | --- |
-| `/me` | "Seu Conhecimento": what the records in the browser say about what the user taught and what is still open. Each pupil's menu exports it to a file, and "Importar Pupilo" reads one. | `Insights` and the pure function `summarise` (`components/insights/`), with `lib/transfer.ts` for the file |
+| `/me` | "Seu Conhecimento": what the records in the browser say about what the user taught and what is still open. Each pupil's menu exports it to a file, and "Importar Pupilo" reads one. "Suas Conquistas" shows the user's three latest badges in a row, newest first, and "Ver Todas" opens a dialog with all fifteen in a grid; on a phone the dialog is a sheet that rises from the bottom edge, as the notebook's is, without its pull to close. An earned badge shows its medal and what the user did to earn it; one still ahead shows the outline of a medal and how to earn it. Neither says what the badge releases: that is shown when it is earned and in "Editar". Each pupil shows its points, and "Editar" in its menu opens a dialog for its name, its cover colour and the items it wears, with a still of the result. In the room, a dialog names a badge the moment it is earned (`components/badge/`). | `Insights` and the pure function `summarise` (`components/insights/`), with `lib/transfer.ts` for the file and `lib/achievements.ts` for the points |
 | `/about` | "Como Funciona": the product in three steps shown one at a time, with a back and a forward button and three dots. The stage takes the height the page leaves, and the pupil grows with it up to 360px. A live pupil stays on the left of the stage and reacts, and the scene beside it changes: a sample message under the label "Você" and the note under "Pupilo", in the same bubbles as the conversation, the three examiners by name with what each asks, and a doubt card. With the examiners the pupil makes its thinking face and looks at each card in turn, then back at the user, and does it again every 7.5 s. The pieces of a scene enter once, one after another, and no step advances by itself. The sample topic is one with no prepared exam. | `HowItWorks` (`components/onboarding/`) |
 | `/privacy` | "Privacidade": four sections of plain text. | `PageShell` and its `prose` class |
 | `/preferences` | "Preferências": one card per category. "Aparência" holds the theme as a segmented control (Sistema, Claro, Escuro, each with an icon before its label) and text size as a slider with five marked positions, "Movimento" the animations as a segmented control, and "Som" the pupil's voice as a switch. Each setting sits under a title and one line that says what it changes. Every change applies at once. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
@@ -293,7 +305,7 @@ Rules:
 - The running text of `/privacy` is at most 66 characters wide.
 - The text of `/privacy` comes from the branding draft, with each statement checked against the code: what the browser stores, what each route receives, what the logs keep, and what goes to the model provider and to the search service.
 
-Checked on the development server with a headless browser, at 1280px and 390px, with invented pupils: no horizontal overflow and no console error on the three routes, the menu, the delete and its undo, and the rename.
+Checked on the development server with a headless browser, at 1280px and 390px, with invented pupils: no horizontal overflow and no console error on the three routes, the menu, the delete and its undo, and the rename. "Editar", which replaced the rename, and "Suas Conquistas" were checked later the same way at 1100px and 390px, with one edit saved and one pupil deleted. At 390px the "Importar Pupilo" button in the page header reaches 34px past the screen; it was found in that check and not fixed.
 
 ## The knowledge map and the origin mark
 

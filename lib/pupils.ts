@@ -1,4 +1,5 @@
 import type { Sections } from '../components/pupil/reactions'
+import type { Wearing } from './achievements'
 import type { Temperament } from './core/moves'
 import type { Fact, Guess } from './core/notebook'
 import type { Source } from './sources'
@@ -36,6 +37,10 @@ export type Message = (
   | { from: 'question'; question: ExamQuestion }
   | { from: 'result'; results: boolean[]; known: string[]; rejected?: string[]; unknown: string[] }
 ) & { at?: number }
+
+/** How many questions an exam asks, and how many right answers pass it. */
+export const QUESTIONS = 6
+export const PASS = 5
 
 /** One exam question as it was asked and answered. `alternatives` are the user's facts shown as options. */
 export type ExamQuestion = {
@@ -91,6 +96,8 @@ export type PupilRecord = {
   unsent?: { text: string; pasted: number; spoken: boolean }
   /** Put away on the archive shelf, out of the main shelf, until the user takes it back. */
   archived?: true
+  /** The items the user put on this pupil. `wornBy` in `lib/achievements.ts` limits them to what the user's badges released. */
+  wearing?: Wearing
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({

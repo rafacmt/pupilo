@@ -3,9 +3,10 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { wornBy } from '../../lib/achievements'
 import { tap } from '../../lib/haptic'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
-import { usePreferences, usePupils } from '../../lib/storage'
+import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { Icon } from '../icon/Icon'
 import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
@@ -17,6 +18,7 @@ const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas
 const doubtBadge = (n: number) => (n === 1 ? '1 dúvida' : `${n} dúvidas`)
 
 function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
+  const badges = useBadges()
   return (
     <button
       type="button"
@@ -28,7 +30,7 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
       aria-label={`Abrir ${pupil.name}, ${pupil.topic}${pupil.doubts.length ? `, ${doubtLabel(pupil.doubts.length)}` : ''}`}
     >
       {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
-      <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil))} alt="" />
+      <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil), wornBy(pupil, badges))} alt="" />
     </button>
   )
 }
@@ -38,6 +40,7 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
  * pupil to show its cover and the "Desarquivar" button; one pupil is shown at a time.
  */
 function Archive({ pupils, unarchive }: { pupils: PupilRecord[]; unarchive: (id: string) => void }) {
+  const badges = useBadges()
   const [shown, setShown] = useState<string | null>(null)
   return (
     <section className={styles.shelf} aria-label="Arquivados">
@@ -61,7 +64,7 @@ function Archive({ pupils, unarchive }: { pupils: PupilRecord[]; unarchive: (id:
             >
               {open ? (
                 // biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise
-                <img src={stillOf(coverColor(p.color), sectionsOf(p))} alt="" />
+                <img src={stillOf(coverColor(p.color), sectionsOf(p), wornBy(p, badges))} alt="" />
               ) : (
                 <span>{p.name}</span>
               )}

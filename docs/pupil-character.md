@@ -24,9 +24,48 @@ Every visible part carries one piece of state. Nothing is decoration.
 | Thought bubble | What the pupil is doing in its head, as an icon: three dots (thinking), two linked dots (joining facts), plus and minus (a sum), a question mark (asking), a tilted question mark (not knowing), a scribble (frustrated), a gear or a lock | `react` |
 | Sleeping Z's | Three Z's that drift out of the mouth one after another while the pupil sleeps, growing and fading as they rise | `react` |
 | Speech bubble | The whistle: a bubble whose tail comes out of the corner of the mouth, with two Material Symbols `music_note` icons taking turns leaving it | `react` |
+| The shape of the tabs' ends, glasses, sunglasses, stickers on the back cover, leather cover | Items the user put on this pupil. Each is released by one badge of the user, listed in [Accessories](#accessories). | `setAccessories` |
 | Grain, groove on the cover, page lines | Nothing. They make it read as a real notebook. | fixed |
 
 The grain and the pressed groove are one bump map on the cover material, so they take the cover colour by themselves. Any future pressed or embossed detail should be added to that map, not drawn in a fixed colour.
+
+## Accessories
+
+A pupil earns points from its own record. When a pupil reaches an achievement's mark, the user earns a badge, and the badge releases one item that every pupil of that user may wear. The badges are the user's and the items are the pupils': `lib/achievements.ts` derives both, the browser keeps the user's badges under their own key, and each record keeps the items put on that pupil.
+
+| Badge | Level | The user earns it when one pupil has | Item it releases | How it is drawn |
+| --- | --- | --- | --- | --- |
+| Primeiras Linhas | Bronze | 5 facts taught | Ribbon | A band the whole height of the front cover near its right edge, where a notebook's band sits, in a darker shade of the cover |
+| Caderno Recheado | Silver | 20 facts taught | Glasses | Round ink frames |
+| Enciclopédia Viva | Gold | 40 facts taught | Space stickers | A set of eight emoji for the back cover |
+| Frio na Barriga | Bronze | one exam finished | Tab shapes | The outer end of the four side tabs cut in a V, in a point or round, instead of straight. The tabs stay on the right, with the same colours and lengths |
+| Casca Grossa | Silver | 5 exams finished | Pirate eye patch | A dark patch over the right eye, on a strap across the face |
+| Lenda da Sala | Gold | 15 exams finished | Juliet glasses | Angular lenses with an orange tint in a steel frame |
+| Passou de Ano | Bronze | one exam with 5 of 6 | Stickers | Up to three emoji, each on a round paper sticker on the back cover; this badge releases the first set of eight |
+| Mão Quente | Silver | 3 exams with 5 of 6 or more | Christmas hat | A red cone with a white brim and a white ball, straight on the top edge |
+| Orgulho do Mestre | Gold | 6 exams with 5 of 6 or more | Leather cover | Soft creases and a row of stitches added to the cover's bump map, so they take the cover colour |
+| Agora Vai | Bronze | one question missed in an exam and answered right later | Heart glasses | Heart-shaped lenses with a pink tint in a red frame |
+| Desata-Nós | Silver | 3 such questions | Cat-eye glasses | A purple frame with the outer corners swept up |
+| Sem Pontas Soltas | Gold | 6 such questions | Sunglasses | Dark tinted lenses in a thick ink frame |
+| Papo Reto | | 5 facts taught by speaking | Vampire teeth | Two white fangs hanging from the line of the mouth |
+| Ligou os Pontos | | 3 conclusions of its own kept | Animal stickers | A set of eight |
+| Pensando Melhor | | 3 facts replaced by the user | Food stickers | A set of eight |
+
+Four tasks have three levels, bronze, silver and gold: the same task done more with the same pupil. Each level is a badge of its own, with its own name and a medal in its metal, and releases its own item. The three badges with no level have a gold medal.
+
+A pupil wears one pair of glasses at a time. What is worn is drawn as flat illustration, not as ink lines: a thick frame in one colour with one darker shade on its lower half, a tinted lens with two slanted bands of light, and a soft shadow on the cover under it. Every lens is half transparent, so the expressions still show through, and the eyes are drawn 15% smaller behind glasses; the eye patch is the one item that hides an eye. Glasses, patch and teeth are on the face texture and move with the face.
+
+Points: 1 for each taught fact up to 40, where the facts tab is full; 10 for each exam finished, 10 more for 5 of 6 and 10 more again for 6 of 6; 5 for each question missed in one exam and answered right later. A pasted fact earns no point and counts for no achievement.
+
+The rules these keep:
+
+- Points count facts, never whether a fact is true. A wrong fact earns what a right one earns. The exam score they reward is already on screen.
+- Nothing rewards time of use: there is no streak, no daily goal and no reminder.
+- A badge earned during a conversation opens a dialog in the room that shows one badge at a time: the badge, the item it releases and a still of this pupil wearing that item alone. With two or more the user steps through them with "Próxima" or the dots. It opens for any new badge, whether it came from an exam or from the number of facts, and a wrong fact brings it as a right one does. A badge earned in an exam is also named in one line of the conversation, after the score, and the pupil that earned it puts the item on; for one earned in the lesson the dialog offers to put it on.
+- A sticker is paper stuck on the cover, not pressed into it, so it keeps the emoji's own colours. The stickers, the hat, the steel of the Juliet frame and the tint of the lenses are the parts that do not derive from the cover colour: none of them is pressed into the cover.
+- A badge still ahead shows how to earn it and never the item it releases: its medal is an outline with no mark, and no screen lists the items not released yet.
+- A badge is never taken back, whether facts are removed or the pupil that earned it is deleted. Points are counted from the records as they are, so they fall when facts are removed.
+- "Editar" on "Seu Conhecimento" changes a pupil's name, its cover colour and the items it wears, with a still of the result before anything is saved. An item no badge released is not offered, and a record that claims one is drawn without it. Badges come from the records, so importing a pupil that reaches a mark earns its badge, and a file edited by hand can claim one.
 
 ## The four tabs
 
@@ -55,6 +94,7 @@ const pupil = PupilNotebook.create(container, { color, sections })
 | --- | --- |
 | `setColor(color)` | Cover colour, any CSS colour string. |
 | `setSections({ facts, guesses, doubts, exam })` | Counts for the tabs and the thickness. Pass only what changed. |
+| `setAccessories({ glasses, leather, stickers, tabs, ribbon, teeth, patch, hat })` | What the pupil wears, as `wornBy` in `lib/achievements.ts` returns it. |
 | `react(event)` | Tell the pupil something happened. It picks the expression, the hop and how long to hold it. This is the call the app should use. |
 | `setExpression(name)` | Force an expression. For tools and tests. |
 | `setActivity(name)` | `idle`, `reading` or `searching`. |
@@ -214,3 +254,7 @@ When one turn produces two events (a fact was added and the pupil asks a questio
 - The face is redrawn every frame, including when nothing changes.
 - The canvas has no accessible name of its own. The app must describe the pupil's state in text next to it.
 - `searching` is staged. No search runs.
+- A tab's length is its scale, so a cut end is shallower on a short tab.
+- The top of the hat leaves the canvas for a moment at the height of a hop.
+- The stickers are drawn with the system's emoji font, so the same sticker looks different on another system. The flat drawing used without WebGL shows no accessory.
+- The accessories were checked in headless Chromium only, with invented pupils: in the room from the front and from the back, on the shelf and on "Seu Conhecimento".

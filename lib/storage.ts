@@ -1,10 +1,13 @@
 'use client'
 
 import { useCallback, useSyncExternalStore } from 'react'
+import { type AchievementId, badgesOf } from './achievements'
 import { DEFAULTS, PREFERENCES_KEY, type Preferences, parsePreferences } from './preferences'
 import type { PupilRecord } from './pupils'
 
 const KEY = 'pupilo.pupils'
+const BADGES_KEY = 'pupilo.badges'
+const NO_BADGES: AchievementId[] = []
 const listeners = new Set<() => void>()
 let cached: { raw: string | null; pupils: PupilRecord[] } = { raw: null, pupils: [] }
 
@@ -12,6 +15,21 @@ function read(): PupilRecord[] {
   const raw = localStorage.getItem(KEY)
   if (raw !== cached.raw) cached = { raw, pupils: raw ? JSON.parse(raw) : [] }
   return cached.pupils
+}
+
+let cachedBadges: { kept: string | null; pupils: PupilRecord[]; badges: AchievementId[] } = { kept: null, pupils: cached.pupils, badges: NO_BADGES }
+
+function readBadges(): AchievementId[] {
+  const kept = localStorage.getItem(BADGES_KEY)
+  const pupils = read()
+  if (kept !== cachedBadges.kept || pupils !== cachedBadges.pupils) {
+    let before: unknown
+    try {
+      before = JSON.parse(kept ?? '[]')
+    } catch {}
+    cachedBadges = { kept, pupils, badges: badgesOf(pupils, before) }
+  }
+  return cachedBadges.badges
 }
 
 const subscribe = (listener: () => void) => {
@@ -23,11 +41,18 @@ const subscribe = (listener: () => void) => {
   }
 }
 
+/** The user's badges: the ones stored in this browser and the ones a pupil reaches now. */
+export const useBadges = () => useSyncExternalStore(subscribe, readBadges, () => NO_BADGES)
+
 /** The pupils saved in this browser. `null` until the browser storage has been read. */
 export function usePupils(): [PupilRecord[] | null, (change: (pupils: PupilRecord[]) => PupilRecord[]) => void] {
   const pupils = useSyncExternalStore(subscribe, read, () => null)
   const update = useCallback((change: (pupils: PupilRecord[]) => PupilRecord[]) => {
-    localStorage.setItem(KEY, JSON.stringify(change(read())))
+    // The badges are read before the change and stored after it, so deleting the pupil that earned one keeps it.
+    const badges = readBadges()
+    const next = change(read())
+    localStorage.setItem(KEY, JSON.stringify(next))
+    localStorage.setItem(BADGES_KEY, JSON.stringify(badgesOf(next, badges)))
     for (const listener of listeners) listener()
   }, [])
   return [pupils, update]

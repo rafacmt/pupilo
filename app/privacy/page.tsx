@@ -15,8 +15,8 @@ export default function Privacy() {
         <section>
           <h2>O Que Fica no Seu Navegador</h2>
           <p>
-            Os seus pupilos, os cadernos, as conversas e as provas ficam guardados só neste navegador, neste aparelho, no armazenamento local do site. Eles não
-            aparecem sozinhos em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
+            Os seus pupilos, os cadernos, as conversas, as provas e as suas conquistas ficam guardados só neste navegador, neste aparelho, no armazenamento
+            local do site. Eles não aparecem sozinhos em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
           </p>
           <p>Um desenho que você anexa a uma mensagem fica guardado na conversa, neste navegador.</p>
           <p>
@@ -67,9 +67,9 @@ export default function Privacy() {
         <section>
           <h2>Como Apagar</h2>
           <p>
-            Em Seu Conhecimento você apaga um pupilo por vez. O caderno, a conversa e as provas dele somem deste navegador, e por alguns segundos você pode
-            desfazer com “Desfazer”. Apagar os dados deste site nas configurações do navegador apaga tudo de uma vez. Como nada fica guardado no servidor do
-            Pupilo, depois disso não há cópia para recuperar.
+            Em Seu Conhecimento você apaga um pupilo por vez. O caderno, a conversa e as provas dele somem deste navegador, e as conquistas que você ganhou com
+            ele continuam. Por alguns segundos você pode desfazer com “Desfazer”. Apagar os dados deste site nas configurações do navegador apaga tudo de uma
+            vez. Como nada fica guardado no servidor do Pupilo, depois disso não há cópia para recuperar.
           </p>
         </section>
         <section>
