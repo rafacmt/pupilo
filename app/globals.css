@@ -151,6 +151,36 @@ dialog::backdrop {
   }
 }
 
+/* On navigation inside the menu the page that leaves fades out first, then the next one fades in, so the two never overlap. The menu stays. Each page's own rise runs as it mounts. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page) {
+  animation: page-out var(--duration-fast) var(--ease-out) both;
+}
+
+::view-transition-new(.page) {
+  animation: page-in var(--duration-base) var(--ease-out) var(--duration-fast) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+:root[data-motion="reduce"]::view-transition-old(.page),
+:root[data-motion="reduce"]::view-transition-new(.page) {
+  animation: none;
+}
+
 /* "Reduzir" on the preferences page, for a system that does not ask for reduced motion itself. */
 :root[data-motion="reduce"] *,
 :root[data-motion="reduce"] ::before,
