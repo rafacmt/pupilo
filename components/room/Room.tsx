@@ -689,9 +689,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           <img src={drawing} alt="Desenho anexado" />
           <p className="muted small">Escreva ou fale o que o desenho mostra. O pupilo aprende só com as suas palavras.</p>
           <button type="button" className="close" aria-label="Tirar o desenho" data-tip="Tirar" onClick={() => setDrawing(null)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <Icon name="close" />
           </button>
         </div>
       )}
@@ -726,9 +724,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             aria-label={drawing ? 'Trocar o desenho' : 'Desenhar'}
             data-tip={drawing ? 'Trocar o desenho' : 'Desenhar'}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3" />
-            </svg>
+            <Icon name="edit" />
           </button>
         )}
         {voice.canListen && (voice.listening || !draft.trim()) ? (
