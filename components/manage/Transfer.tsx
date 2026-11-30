@@ -3,13 +3,16 @@
 import { type ChangeEvent, useRef, useState } from 'react'
 import { useText } from '../../lib/i18n'
 import { usePupils } from '../../lib/storage'
-import { exportPupil, fileName, importPupil, MAX_BYTES } from '../../lib/transfer'
+import { exportPupil, fileName, readPupilFile } from '../../lib/transfer'
 import { PupilAvatar } from '../pupil/Still'
 import { List, ListRow } from '../shell/ListRow'
 import styles from './ManagePage.module.css'
 
 const TEXT = {
   pt: {
+    tooLarge: 'O arquivo passa do limite de 16 MiB para importação.',
+    unreadable: 'Não deu para ler o arquivo. Selecione-o novamente.',
+    storageFailed: 'Não deu para guardar o pupilo neste navegador.',
     notPupil: 'Esse arquivo não é um pupilo exportado do Pupilo.',
     arrived: (name: string) => `${name} chegou à prateleira.`,
     full: 'Não coube neste navegador. Apague um pupilo e tente de novo.',
@@ -19,6 +22,9 @@ const TEXT = {
     import: 'Importar um pupilo',
   },
   en: {
+    tooLarge: 'This file exceeds the 16 MiB import limit.',
+    unreadable: 'The file could not be read. Select it again.',
+    storageFailed: 'The pupil could not be saved in this browser.',
     notPupil: "This file isn't a pupil exported from Pupilo.",
     arrived: (name: string) => `${name} is on the shelf.`,
     full: "It didn't fit in this browser. Delete a pupil and try again.",
@@ -50,13 +56,13 @@ export function Transfer() {
     const chosen = event.target.files?.[0]
     event.target.value = ''
     if (!chosen) return
-    const pupil = chosen.size <= MAX_BYTES ? importPupil(await chosen.text(), crypto.randomUUID()) : null
-    if (!pupil) return setSaid(t.notPupil)
+    const pupil = await readPupilFile(chosen, crypto.randomUUID())
+    if (typeof pupil === 'string') return setSaid(t[pupil])
     try {
       update((all) => [...all, pupil])
       setSaid(t.arrived(pupil.name))
-    } catch {
-      setSaid(t.full)
+    } catch (error) {
+      setSaid(error instanceof DOMException && error.name === 'QuotaExceededError' ? t.full : t.storageFailed)
     }
   }
 

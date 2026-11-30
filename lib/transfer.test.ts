@@ -1,6 +1,6 @@
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { newPupil, type PupilRecord } from './pupils'
-import { exportPupil, fileName, importPupil } from './transfer'
+import { exportPupil, fileName, importPupil, MAX_BYTES, readPupilFile } from './transfer'
 
 const nina: PupilRecord = {
   ...newPupil('a', 'Nina', 'Fases da Lua', 'blue'),
@@ -55,3 +55,27 @@ it('refuses a file that is not a pupil, or that brings a sealed exam, a bad draw
 })
 
 it('names the file after the pupil', () => expect(fileName({ ...nina, name: 'Nina Lua!' })).toBe('pupilo-Nina-Lua-.json'))
+
+it('reads a pupil exported with more than two megabytes of lesson history', async () => {
+  const record = {
+    ...newPupil('p', 'N', 'T', 'blue'),
+    chat: Array.from({ length: 4210 }, () => ({ from: 'me' as const, text: 'a'.repeat(490) })),
+  }
+  const file = new File([exportPupil(record)], fileName(record))
+  expect(file.size).toBeGreaterThan(2_000_000)
+  expect(await readPupilFile(file, 'imported')).toEqual({ ...record, id: 'imported' })
+})
+
+it('refuses a file over the read limit before reading its contents', async () => {
+  const file = new File([new Uint8Array(MAX_BYTES + 1)], 'large.json')
+  const read = vi.spyOn(file, 'text')
+  expect(await readPupilFile(file, 'b')).toBe('tooLarge')
+  expect(read).not.toHaveBeenCalled()
+})
+
+it('distinguishes an unreadable file from an invalid pupil', async () => {
+  const file = new File(['{}'], 'pupil.json')
+  expect(await readPupilFile(file, 'b')).toBe('notPupil')
+  vi.spyOn(file, 'text').mockRejectedValue(new DOMException('File unavailable', 'NotReadableError'))
+  expect(await readPupilFile(file, 'b')).toBe('unreadable')
+})
