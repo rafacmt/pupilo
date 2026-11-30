@@ -287,7 +287,7 @@ export function FirstRun({ start, leave }: { start: (pupil: PupilRecord) => void
                 }}
                 rows={1}
                 maxLength={500}
-                placeholder={voice.listening ? 'Ouvindo…' : `Ensine algo para ${pupilName}…`}
+                placeholder={voice.listening ? (voice.hearing ? 'Ouvindo…' : 'Ligando o microfone…') : `Ensine algo para ${pupilName}…`}
                 aria-label={`O que ${pupilName} vai aprender primeiro`}
                 aria-describedby="say-hint"
               />
@@ -295,9 +295,9 @@ export function FirstRun({ start, leave }: { start: (pupil: PupilRecord) => void
                 <button
                   type="button"
                   className={`round ${styles.mic}`}
-                  data-listening={voice.listening || undefined}
+                  data-listening={voice.hearing || undefined}
                   onClick={() => {
-                    before.current = draft.trim()
+                    if (!voice.listening) before.current = draft.trim()
                     voice.listen()
                   }}
                   aria-pressed={voice.listening}
