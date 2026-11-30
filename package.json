@@ -15,6 +15,7 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
+    "prepare": "git config core.hooksPath .githooks || true",
     "chat": "tsx --env-file=.env.local scripts/chat.ts",
     "eval:hints": "tsx --env-file=.env.local scripts/eval-hints.ts",
     "eval:leakage": "tsx --env-file=.env.local scripts/eval-leakage.ts",

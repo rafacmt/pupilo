@@ -111,6 +111,7 @@ A commit is ready only when all of this is true:
 | `scripts/` | Command-line tools that call the model. `chat.ts` is a teaching conversation in the terminal; `eval-hints.ts` checks that the hint check finds planted hints and none in the prepared exams; `eval-leakage.ts` is the knowledge-leakage eval and its ablation; `eval-red-team.ts` attacks the untaught questions; `eval-explain.ts` checks that requests to explain back cover what was taught in taught words; `eval-conversation.ts` checks the pupil's voice in a lesson: short reactions, follow-up questions, confirmations, questions about itself, and that its questions bring no new name; `eval-tone.ts` teaches pairs of a right and a wrong fact in the same turn and compares how each reply opens. |
 | `experiments/` | What was measured, how, and the numbers. |
 | `.github/workflows/ci.yml` | Type check, lint, unit tests and build on every push and pull request. It calls no model. |
+| `.githooks/pre-push` | Type check, lint and unit tests before every `git push`; a failure stops the push. `npm install` points git at this folder. |
 
 ## Commands
 
