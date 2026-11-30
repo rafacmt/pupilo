@@ -147,7 +147,7 @@ export function Preferences() {
           role="switch"
           aria-checked={voice.canSpeak && !voice.muted}
           disabled={!voice.canSpeak}
-          className={styles.voice}
+          className={styles.toggle}
           onClick={() => {
             tap()
             voice.toggleMute()
@@ -160,6 +160,25 @@ export function Preferences() {
                 ? 'O pupilo fala as respostas em voz alta, com uma voz do seu aparelho.'
                 : 'Não há voz em português do Brasil instalada neste aparelho, por isso o pupilo não fala.'}
             </span>
+          </span>
+          <span className={styles.switch} />
+        </button>
+      </Card>
+
+      <Card title="Aula">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={preferences.drawing}
+          className={styles.toggle}
+          onClick={() => {
+            tap()
+            set({ drawing: !preferences.drawing })
+          }}
+        >
+          <span className={styles.setting}>
+            <span className={styles.title}>Modo Desenho</span>
+            <span className="muted small">Mostra um lápis na aula para anexar um desenho à mensagem. O pupilo aprende só com o texto.</span>
           </span>
           <span className={styles.switch} />
         </button>
