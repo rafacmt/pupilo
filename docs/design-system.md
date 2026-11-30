@@ -279,8 +279,8 @@ Four pages share one frame, `PageShell` (`components/onboarding/`): a round butt
 | --- | --- | --- |
 | Review card | The topic of the pupil with the most open doubts, and one button that opens its classroom. | In that pupil's tint. Left out when nobody has a doubt. |
 | Totals | Four numbers: topics, facts taught, exams taken, open doubts. | The label comes before the number. Tabular figures. Four columns, two on a phone. |
-| One block per pupil | Name, topic, the score of each exam in order, and the examiners' questions in four groups: "Já Sabe", "Aprendeu Depois", "Respondeu e Não Foi Aceito", "Ainda em Aberto". | Questions only. Each group has a marker and a count; an empty group is left out. |
-| Rename and delete | A "⋯" menu beside "Abrir" in each block. | Rename edits the name in place. Delete removes the pupil at once and shows a notice with "Desfazer" for about 8 seconds; the removed record is kept in memory only until then. |
+| One card per pupil | A `--surface` card with the same padding on all four sides: name and topic, then "Ensinar", which opens the classroom, and a round book button that opens the pupil's notebook in its modal, where the knowledge map is; a doubt pressed there opens the classroom, which shows that pupil's doubt cards. Below them, the score of each exam in order, and the examiners' questions in four groups: "Já Sabe", "Aprendeu Depois", "Respondeu e Não Foi Aceito", "Ainda em Aberto". | Questions only. Each group has a marker and a count; an empty group is left out. |
+| Rename, export and delete | A "⋯" menu after the notebook button in each card, its dots drawn at 24px. Each item has an icon: `edit`, `download`, `delete`. | Rename edits the name in place. Delete removes the pupil at once and shows a notice with "Desfazer" for about 8 seconds; the removed record is kept in memory only until then. |
 | "Como Você Ensina" | Facts taught, facts corrected, and in how many of the pupil's "why" and "how" questions the user's reply added a fact. | |
 
 Rules:

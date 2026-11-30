@@ -1,17 +1,17 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { tap } from '../../lib/haptic'
-import { knowledgeMap } from '../../lib/map'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName, importPupil, MAX_BYTES } from '../../lib/transfer'
 import { Icon } from '../icon/Icon'
-import { FactMap } from '../map/FactMap'
 import { PageShell } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
+import { Notebook } from '../room/Notebook'
 import { QUESTIONS } from '../room/useExam'
 import styles from './Insights.module.css'
 import { type PupilInsight, type QuestionStatus, summarise } from './summary'
@@ -64,6 +64,8 @@ function ImportPupil({ className, done }: { className: string; done: (pupil: Pup
 function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; insight: PupilInsight; rename: (name: string) => void; remove: () => void }) {
   const [renaming, setRenaming] = useState(false)
   const [menu, setMenu] = useState(false)
+  const [reading, setReading] = useState(false)
+  const router = useRouter()
   const [name, setName] = useState(pupil.name)
   const trigger = useRef<HTMLButtonElement>(null)
   const more = useRef<HTMLDivElement>(null)
@@ -123,8 +125,11 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
               </p>
             </div>
             <Link className="quiet" href={`/pupils/${pupil.id}`}>
-              Abrir
+              Ensinar
             </Link>
+            <button type="button" className="round" onClick={() => setReading(true)} aria-label={`Caderno de ${pupil.name}`} data-tip="Caderno">
+              <Icon name="menu_book" />
+            </button>
             <div className={styles.more} ref={more}>
               <button
                 type="button"
@@ -151,6 +156,7 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
                       setRenaming(true)
                     }}
                   >
+                    <Icon name="edit" />
                     Renomear
                   </button>
                   <button
@@ -162,6 +168,7 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
                       download(pupil)
                     }}
                   >
+                    <Icon name="download" />
                     Exportar
                   </button>
                   <button
@@ -173,6 +180,7 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
                       remove()
                     }}
                   >
+                    <Icon name="delete" />
                     Apagar
                   </button>
                 </div>
@@ -199,8 +207,6 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
         <p className="muted small">Ainda sem prova</p>
       )}
 
-      {pupil.notebook.length > 0 && <FactMap map={knowledgeMap(pupil.notebook, pupil.doubts)} />}
-
       {asked && (
         <div className={styles.groups}>
           {GROUPS.map(
@@ -220,6 +226,8 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
           )}
         </div>
       )}
+
+      {reading && <Notebook pupil={pupil} fresh={[]} close={() => setReading(false)} openDoubt={() => router.push(`/pupils/${pupil.id}`)} />}
     </section>
   )
 }

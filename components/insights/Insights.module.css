@@ -89,11 +89,15 @@
 .pupil {
   display: grid;
   gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 .who {
   display: grid;
-  grid-template-columns: var(--control) minmax(0, 1fr) auto auto;
+  grid-template-columns: var(--control) minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: var(--space-3);
 }
@@ -120,6 +124,12 @@
 
 .trigger[aria-expanded="true"]::after {
   display: none;
+}
+
+/* At 20px the three dots are 2px wide and read as broken; at 24px they hold. */
+.trigger svg {
+  width: 24px;
+  height: 24px;
 }
 
 .menu {
@@ -151,6 +161,15 @@
   line-height: var(--lh-xs);
   font-weight: var(--weight-medium);
   text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.item svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
 }
 
 .destructive {
