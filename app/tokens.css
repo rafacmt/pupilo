@@ -45,6 +45,8 @@
 
   --font: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   /* Each size has its line height. Set both wherever a size is set. */
+  --text-2xs: 0.75rem;
+  --lh-2xs: 1rem;
   --text-xs: 0.875rem;
   --lh-xs: 1.25rem;
   --text-md: 1rem;

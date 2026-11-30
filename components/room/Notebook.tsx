@@ -5,12 +5,10 @@ import type { Fact } from '../../lib/core/notebook'
 import { tap } from '../../lib/haptic'
 import { knowledgeMap } from '../../lib/map'
 import { reducedMotion } from '../../lib/preferences'
-import { type PupilRecord, sectionsOf } from '../../lib/pupils'
+import type { PupilRecord } from '../../lib/pupils'
 import { useDialog } from '../dialog/useDialog'
 import { Icon } from '../icon/Icon'
 import { FactMap } from '../map/FactMap'
-import { coverColor } from '../pupil/color'
-import { stillOf } from '../pupil/stills'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './Notebook.module.css'
 
@@ -27,7 +25,7 @@ function Guess({ guess, facts, show }: { guess: Fact; facts: Fact[]; show: (n: n
     <div onPointerEnter={() => setPointed(true)} onPointerLeave={() => setPointed(false)}>
       <button
         type="button"
-        className={styles.plain}
+        className={`${styles.plain} ${styles.guess}`}
         aria-pressed={pointed}
         onClick={() => setPointed(!pointed)}
         onFocus={() => setPointed(true)}
@@ -77,7 +75,6 @@ export function Notebook({
   const drag = useRef<{ x: number; left: number } | null>(null)
   const [dragging, setDragging] = useState(false)
   const [at, setAt] = useState(0)
-  const [cover, setCover] = useState('')
   const [stagger] = useState(() => {
     try {
       return !sessionStorage.getItem(STAGGERED)
@@ -93,8 +90,6 @@ export function Notebook({
       sessionStorage.setItem(STAGGERED, '1')
     } catch {}
   }, [])
-
-  useEffect(() => setCover(stillOf(coverColor(pupil.color), sectionsOf(pupil))), [pupil])
 
   useEffect(() => {
     const box = tabs.current
@@ -187,8 +182,9 @@ export function Notebook({
     setAt(next)
     const panel = track.current?.children[next] as HTMLElement | undefined
     const smooth = !reducedMotion()
+    const first = track.current?.firstElementChild as HTMLElement | undefined
     track.current?.scrollTo({
-      left: (panel?.offsetLeft ?? 0) - ((track.current?.clientWidth ?? 0) - (panel?.clientWidth ?? 0)) / 2,
+      left: (panel?.offsetLeft ?? 0) - (first?.offsetLeft ?? 0),
       behavior: smooth ? 'smooth' : 'auto',
     })
   }
@@ -211,13 +207,9 @@ export function Notebook({
   function settle() {
     const box = track.current
     if (!box || drag.current) return
-    const middle = box.scrollLeft + box.clientWidth / 2
     const panels = [...box.children] as HTMLElement[]
-    const nearest = panels.reduce(
-      (best, p, i) =>
-        Math.abs(p.offsetLeft + p.clientWidth / 2 - middle) < Math.abs(panels[best].offsetLeft + panels[best].clientWidth / 2 - middle) ? i : best,
-      0,
-    )
+    const left = (p: HTMLElement) => Math.abs(p.offsetLeft - panels[0].offsetLeft - box.scrollLeft)
+    const nearest = panels.reduce((best, p, i) => (left(p) < left(panels[best]) ? i : best), 0)
     if (nearest !== at) setAt(nearest)
   }
 
@@ -247,14 +239,20 @@ export function Notebook({
   return (
     <dialog {...props} className={styles.dialog} aria-labelledby="notebook-title">
       <header className={styles.head}>
-        <div className={styles.cover}>
-          {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
-          {cover && <img src={cover} alt="" />}
-        </div>
+        <span className={styles.cover} style={{ color: `var(--pupil-${pupil.color})` }}>
+          <Icon name="book_2_filled" />
+        </span>
         <h2 id="notebook-title" ref={title} tabIndex={-1}>
           Caderno de {pupil.name}
         </h2>
-        <button type="button" className={`close ${styles.close}`} aria-label="Imprimir folha" data-tip="Imprimir" onClick={() => print()}>
+        <button
+          type="button"
+          className={`close ${styles.close}`}
+          aria-label="Imprimir folha"
+          data-tip="Imprimir"
+          data-tip-place="below"
+          onClick={() => print()}
+        >
           <Icon name="print" />
         </button>
         <button type="button" className={`close ${styles.close}`} aria-label="Fechar" onClick={dismiss}>

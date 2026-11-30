@@ -36,6 +36,18 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
 
   return (
     <figure className={styles.map}>
+      <ul className={`${styles.legend} muted`}>
+        <li data-kind="taught">Ensinado</li>
+        <li data-kind="prior">Já Sabia</li>
+        <li data-kind="guess">Palpite</li>
+        <li data-kind="open">Pergunta em Aberto</li>
+        <li data-kind="taught" data-how="spoken">
+          Falado
+        </li>
+        <li data-kind="taught" data-how="pasted">
+          Colado
+        </li>
+      </ul>
       <div className={styles.field} data-capacity={capacity} data-dense={dense || undefined}>
         <svg viewBox="-1 -1 2 2" aria-hidden="true">
           {map.edges.map((e) => {
@@ -123,19 +135,6 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
           </p>
         )}
       </figcaption>
-
-      <ul className={`${styles.legend} small muted`}>
-        <li data-kind="taught">Ensinado</li>
-        <li data-kind="prior">Já Sabia</li>
-        <li data-kind="guess">Palpite</li>
-        <li data-kind="open">Pergunta em Aberto</li>
-        <li data-kind="taught" data-how="spoken">
-          Falado
-        </li>
-        <li data-kind="taught" data-how="pasted">
-          Colado
-        </li>
-      </ul>
     </figure>
   )
 }
