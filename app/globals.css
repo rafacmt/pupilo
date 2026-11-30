@@ -445,6 +445,33 @@ dialog[data-closing]::backdrop {
   }
 }
 
+/* On navigation the page that leaves fades out first, then the next one fades in and rises, so the two never overlap. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page) {
+  animation: page-out var(--duration-fast) var(--ease) both;
+}
+
+::view-transition-new(.page) {
+  animation:
+    fade var(--duration-base) var(--ease) var(--duration-fast) both,
+    page-rise var(--duration-base) var(--ease-bounce) var(--duration-fast) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-rise {
+  from {
+    translate: 0 8px;
+  }
+}
+
 @keyframes fade {
   from {
     opacity: 0;
@@ -456,10 +483,6 @@ dialog[data-closing]::backdrop {
  * Its two boxes have different shapes and the pupil is as tall as its box in both, so each picture keeps its own
  * proportions and takes the height of the moving box: the two pupils stay the same size while one fades into the other.
  */
-::view-transition {
-  pointer-events: none;
-}
-
 ::view-transition-group(.pupil) {
   animation-duration: 360ms;
   animation-timing-function: var(--ease-out);
@@ -493,6 +516,10 @@ dialog[data-closing]::backdrop {
   .appear,
   [data-tip]::after {
     transition: none;
+  }
+
+  ::view-transition-new(.page) {
+    animation: fade var(--duration-base) var(--ease) var(--duration-fast) both;
   }
 }
 

@@ -7,6 +7,7 @@ it('names the facts a step touched', () => {
   expect(stepLabel({ kind: 'looked', facts: [2] })).toBe('Achou o fato 2')
   expect(stepLabel({ kind: 'looked', facts: [] })).toBe('Não achou nada no caderno')
   expect(stepLabel({ kind: 'premises', facts: [1, 2, 3] })).toBe('Juntou os fatos 1, 2 e 3')
+  expect(stepLabel({ kind: 'calculated' })).toBe('Fez uma conta')
 })
 
 it('reads a message with nothing to note the same way whatever it said', () => {

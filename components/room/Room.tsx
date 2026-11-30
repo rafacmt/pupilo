@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { stream } from '../../lib/api'
-import type { PupilEvent } from '../../lib/core/events'
+import { type PupilEvent, stepEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
 import { type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
 import type { Move } from '../../lib/core/moves'
@@ -29,6 +29,7 @@ import { Notebook } from './Notebook'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
 import { askOne, examAnswer, QUESTIONS, useExam } from './useExam'
+import { useIdle } from './useIdle'
 import { useVoice } from './useVoice'
 
 type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[] }
@@ -58,6 +59,8 @@ const verdictOf = (q: ExamQuestion): Verdict => (q.ungraded ? 'none' : q.right ?
 
 /** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
 const INTRO = [1300, 1900, 2500, 3100]
+/** Every this many lesson turns in one visit, the pupil shows it is tired. */
+const TIRED_EVERY = 30
 
 const greeting = (p: PupilRecord) => [
   `Oi! Eu sou ${p.name}.`,
@@ -95,6 +98,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setSpokenDraft(true)
   })
   const character = useRef<PupilHandle>(null)
+  const lessonTurns = useRef(0)
   const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
@@ -179,6 +183,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     addEventListener('keydown', byNumber)
     return () => removeEventListener('keydown', byNumber)
   })
+
+  useIdle(character, !pupil || busy || exam.running || failed)
 
   if (!pupils)
     return (
@@ -266,6 +272,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       const reply = await stream<TurnReply>('turn', body, (step) => {
         steps = withStep(steps, step)
         setTrail(steps)
+        const event = stepEvent(step)
+        if (event) character.current?.play([event])
         if (step.kind === 'noted' && step.added.length && !step.conflict) {
           shownNote = true
           save({ ...asked, notebook: marked(pupil.notebook, step.notebook, step.added, how) })
@@ -287,7 +295,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       voice.speak(spoken(reply.lines))
       setFresh(reply.added)
       if (open && reply.added.length) setExplained(reply.added[0])
-      character.current?.play(reply.events.filter((e) => !(shownNote && e === 'fact.added')))
+      lessonTurns.current++
+      const events = reply.events.filter((e) => !(shownNote && e === 'fact.added'))
+      character.current?.play(lessonTurns.current % TIRED_EVERY ? events : [...events, 'pupil.tired'])
       const visiting = taughtFact && !open && introduced ? visitQuestion(replied, replied.taughtTurns ?? 0) : null
       if (visiting !== null) await visit(replied, visiting)
     } catch {
@@ -296,7 +306,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       setPasted(pastedPart)
       setSpokenDraft(how === 'spoken')
       setFailed(true)
-      character.current?.play(['rest'])
+      character.current?.play(['request.failed'])
     } finally {
       setBusy(false)
     }
@@ -325,6 +335,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         ],
       })
       if (!graded.marked.length) {
+        character.current?.play(['question.unknown'])
         setFolded(false)
         setDoubt((record.failed ?? []).findIndex((q) => q.index === index))
       }
@@ -365,6 +376,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       else setExplained(undefined)
     } catch {
       setFailed(true)
+      character.current?.play(['request.failed'])
     } finally {
       setBusy(false)
     }

@@ -325,6 +325,7 @@ Rules:
 - Hover and press are a tint of the element's own text colour, 10% on hover and 16% while pressed, drawn as an inner layer by the `.tint` class and by every button class. Only the strength of the tint animates (`--tint`, a registered property), so the fade is visible and never lags (R36, R63). Nothing lifts on hover.
 - A pressed control shrinks to 0.96. A control wider than about 200px sets `--press` near 1, so it never shrinks more than 8px in all (R54).
 - A change of state (selected, current, disabled) changes colour over `--duration-base` (R70).
+- On navigation the page that leaves fades out over `--duration-fast`, and only then the next one fades in over `--duration-base` and rises 8px with `--ease-bounce`, so the two never overlap. It uses React's `<ViewTransition>` in `app/template.tsx` and `::view-transition` rules in `globals.css`. With `prefers-reduced-motion` only the fades stay; "Reduzir" turns them off. The browser's own back button and a browser without the View Transitions API change the page at once.
 - A dialog enters with a fade, an 8px move and a scale from 0.96, and leaves the same way before it closes. Nothing enters from scale 0.
 - Something that mounts after the screen is drawn takes the `.appear` class and opens its own height, so it does not push the rest at once (R32). This relies on `interpolate-size` and `@starting-style`; a browser without them shows the element at once.
 - Only `transform` properties, `opacity`, colours and the height of an `.appear` element are animated.

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { type FormEvent, useEffect, useRef, useState, ViewTransition } from 'react'
 import { post } from '../../lib/api'
+import type { PupilEvent } from '../../lib/core/events'
 import { DIDNT_GET, OWN_WORDS } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
 import { firstLesson, notedLine } from '../../lib/firstRun'
@@ -95,7 +96,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
       voice.speak(notedLine(notebook.length))
     } catch {
       setFailed(true)
-      pupil.current?.play(['rest'])
+      pupil.current?.play(['request.failed'])
     } finally {
       setNoting(false)
     }
@@ -103,7 +104,10 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    if (step === 1) return go(2)
+    if (step === 1) {
+      pupil.current?.play(['rest'])
+      return go(2)
+    }
     if (step === 2 && pupilName) {
       pupil.current?.play(['question.asked'])
       return go(3)
@@ -121,6 +125,8 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
   const ready = [true, pupilName, subject, draft.trim() && !noting, true, true][step - 1]
   const asking = step === 2 || step === 3 || (step === 4 && !noting)
+  const hover = (event: PupilEvent) =>
+    step === 1 ? { onPointerEnter: () => pupil.current?.play([event]), onPointerLeave: () => pupil.current?.play(['rest']) } : {}
   const action = ['Começar', 'Continuar', 'Continuar', noting ? 'Anotando…' : 'Ensinar', 'Continuar', 'Continuar a Aula'][step - 1]
 
   return (
@@ -338,18 +344,22 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
       </div>
 
       <footer className={styles.foot}>
-        <button type="submit" className="primary" disabled={!ready}>
+        <button type="submit" className="primary" disabled={!ready} {...hover('hover.start')}>
           {action}
         </button>
         {step === 1 && (
           <>
-            <Link href="/about" className="quiet">
+            <Link href="/about" className="quiet" {...hover('hover.about')}>
               Como Funciona
             </Link>
             <p className="muted small">O pupilo é uma inteligência artificial. Você não precisa criar conta, e tudo fica guardado neste navegador.</p>
             <nav className={`small ${styles.links}`}>
-              <Link href="/preferences">Preferências</Link>
-              <Link href="/privacy">Privacidade</Link>
+              <Link href="/preferences" {...hover('hover.preferences')}>
+                Preferências
+              </Link>
+              <Link href="/privacy" {...hover('hover.privacy')}>
+                Privacidade
+              </Link>
             </nav>
           </>
         )}

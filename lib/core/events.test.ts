@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { turnEvents } from './events'
+import { stepEvent, turnEvents } from './events'
 import type { Turn } from './turn'
 
 const turn = (over: Partial<Turn>): Turn => ({ notebook: [], added: [], removed: false, conflict: null, move: 'repeat', verdict: null, lines: [], ...over })
@@ -22,4 +22,11 @@ it('reports the yes and the no to a guess', () => {
 })
 it('reports a message it did not understand, without a question', () => {
   expect(turnEvents(turn({ move: 'unclear', lines: [{ text: 'Me explica de outro jeito?', fact: null }] }))).toEqual(['message.unclear'])
+})
+
+it('shows reasoning when facts are joined and calculating when a sum was done', () => {
+  expect(stepEvent({ kind: 'premises', facts: [1, 2] })).toBe('turn.reasoning')
+  expect(stepEvent({ kind: 'premises', facts: [] })).toBeNull()
+  expect(stepEvent({ kind: 'calculated' })).toBe('turn.calculating')
+  expect(stepEvent({ kind: 'checked' })).toBeNull()
 })
