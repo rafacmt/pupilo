@@ -158,6 +158,15 @@
   font-weight: var(--weight-medium);
 }
 
+.label span.mission {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  margin-top: var(--space-1);
+  color: var(--ink);
+  white-space: normal;
+}
+
 .label .doubt {
   display: inline-block;
   max-width: 100%;
