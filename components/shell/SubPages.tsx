@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { type ReactNode, useEffect } from 'react'
 import { Icon } from '../icons'
@@ -14,7 +13,7 @@ export type SubPage = { href: string; label: string; line: string; figure: Stati
 /**
  * A page split into short sub-pages, like a chat app's settings: the title, then a narrow list of the sub-pages, the
  * current one filled, beside the one being read. On `base` the first sub-page shows. Below 900px `base` is the list
- * alone, each row with its drawing and `line`, and a sub-page shows alone, with a way back to the list. An old address's
+ * alone, each row with its drawing and `line`, and a sub-page shows alone, with the way back to the list in the page's top row. An old address's
  * `#anchor` opens its sub-page.
  */
 export function SubPages({ title, base, pages, children }: { title: string; base: string; pages: SubPage[]; children: ReactNode }) {
@@ -29,7 +28,7 @@ export function SubPages({ title, base, pages, children }: { title: string; base
   }, [pages, router])
 
   return (
-    <Page title={title}>
+    <Page title={title} up={index ? undefined : { href: base, label: title }}>
       <div className={styles.split} data-index={index || undefined}>
         <nav className={styles.nav} aria-label={title}>
           <List>
@@ -52,13 +51,7 @@ export function SubPages({ title, base, pages, children }: { title: string; base
             ))}
           </List>
         </nav>
-        <div className={styles.pane}>
-          <Link className={`quiet ${styles.back}`} href={base}>
-            <Icon name="back" />
-            {title}
-          </Link>
-          {children}
-        </div>
+        <div className={styles.pane}>{children}</div>
       </div>
     </Page>
   )

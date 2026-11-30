@@ -150,6 +150,36 @@
     display: none;
   }
 
+  .toprow a.up {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: calc(-1 * var(--space-3));
+    padding-inline: var(--space-3) var(--space-4);
+    font-size: var(--text-md);
+    font-weight: var(--weight-medium);
+  }
+
+  .up svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The way back already names the page above; the sub-page's own heading names this one. */
+  .head[data-up] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .head[data-pupil-head] {
     flex-wrap: wrap;
   }

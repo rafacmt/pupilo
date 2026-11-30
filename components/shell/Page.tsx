@@ -11,7 +11,7 @@ const TEXT = { pt: { back: 'Voltar para a prateleira' }, en: { back: 'Back to th
 
 /**
  * A page inside the shell: under 900px a top row with the brand (or, on a pupil's pages, the way back to the
- * shelf), then the header with the title, one optional line and the page's action, the section's tabs, and the
+ * shelf, or with `up` the way back to the page above, which then names the page on screen in place of the title), then the header with the title, one optional line and the page's action, the section's tabs, and the
  * content in one column. Header, tabs and content rise once when the section is entered.
  */
 export function Page({
@@ -20,6 +20,7 @@ export function Page({
   action,
   still,
   back,
+  up,
   tabs,
   fill,
   children,
@@ -29,6 +30,7 @@ export function Page({
   action?: ReactNode
   still?: ReactNode
   back?: boolean
+  up?: { href: string; label: string }
   tabs?: { label: string; items: Tab[] }
   /** Fill the column's height, with the content taking what the header and tabs leave, as the lesson does. */
   fill?: boolean
@@ -42,6 +44,11 @@ export function Page({
           <Link className="round" href="/app" aria-label={t.back}>
             <Icon name="back" />
           </Link>
+        ) : up ? (
+          <Link className={`quiet ${styles.up}`} href={up.href}>
+            <Icon name="back" />
+            {up.label}
+          </Link>
         ) : (
           <Link className={styles.brand} href="/app">
             Pupilo
@@ -49,7 +56,7 @@ export function Page({
         )}
         {!back && action}
       </div>
-      <header className={styles.head} data-pupil-head={back || undefined}>
+      <header className={styles.head} data-pupil-head={back || undefined} data-up={up ? true : undefined}>
         {still}
         <div>
           <h1 tabIndex={-1}>{title}</h1>
