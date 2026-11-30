@@ -9,6 +9,7 @@ import type { Fact } from '../../lib/core/notebook'
 import { firstLesson, notedLine } from '../../lib/firstRun'
 import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
 import { COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, TOPICS } from '../../lib/pupils'
+import { isObscene } from '../../lib/topic'
 import { Icon } from '../icon/Icon'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
@@ -56,6 +57,7 @@ export function FirstRun({ start, leave }: { start: (pupil: PupilRecord) => void
   const facts = taught?.facts ?? []
   const pupilName = name.trim()
   const subject = topic.trim()
+  const refused = isObscene(subject)
   const bubble = noting
     ? 'Anotando…'
     : [
@@ -120,13 +122,13 @@ export function FirstRun({ start, leave }: { start: (pupil: PupilRecord) => void
       pupil.current?.play(['pupil.named', 'question.asked'])
       return go(3)
     }
-    if (step === 3 && subject) return go(4)
+    if (step === 3 && subject && !refused) return go(4)
     if (step === 4) return void teach()
     if (step === 5) return go(6)
     if (step === 6) finish()
   }
 
-  const ready = [true, pupilName, subject, draft.trim() && !noting, true, true][step - 1]
+  const ready = [true, pupilName, subject && !refused, draft.trim() && !noting, true, true][step - 1]
   const asking = step === 2 || step === 3 || (step === 4 && !noting)
   const hover = (event: PupilEvent) =>
     step === 1 ? { onPointerEnter: () => pupil.current?.play([event]), onPointerLeave: () => pupil.current?.play(['rest']) } : {}
@@ -233,9 +235,15 @@ export function FirstRun({ start, leave }: { start: (pupil: PupilRecord) => void
                 autoComplete="off"
                 placeholder="Um assunto que você estuda"
               />
-              <p className="muted small">Prefira um assunto pequeno, como um capítulo, em vez da matéria inteira.</p>
+              {refused ? (
+                <p className="small" role="alert">
+                  Escolha outro assunto para o seu pupilo.
+                </p>
+              ) : (
+                <p className="muted small">Prefira um assunto pequeno, como um capítulo, em vez da matéria inteira.</p>
+              )}
             </div>
-            {subject && (
+            {subject && !refused && (
               <fieldset className="field">
                 <legend className="label">
                   Quanto você já sabe sobre {subject}? <span className="muted">Opcional</span>

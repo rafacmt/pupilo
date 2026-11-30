@@ -11,6 +11,10 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 - **The last change to the lesson fallback was not run against the model.** It is checked by unit tests only. ([lesson replies](../experiments/lesson-replies.md), fifth pass)
 - **No learning gain was measured.** No study with students was run, and the repository does not claim that teaching the pupil improves what a student learns. ([sources](sources.md))
 
+## The topic
+
+- **An obscene topic is refused by a word list only.** `lib/topic.ts` matches whole words, so a disguised spelling or a phrase with no listed word passes. No model reads the topic for this, and the check does not read the facts the user teaches.
+
 ## The lesson
 
 - A question of the pupil's that the user never answered does not come back later in the conversation. ([lesson replies](../experiments/lesson-replies.md), third pass)

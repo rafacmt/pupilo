@@ -97,6 +97,7 @@ A commit is ready only when all of this is true:
 | `lib/preferences.ts`, `components/preferences/` | The preferences of this browser (theme, motion, text size, drawing mode, the shelf's cover flow), the script that applies them before the first paint, and the "Preferências" page, which also holds the pupil's voice through the mute choice of `useVoice`. |
 | `lib/drawing.ts` | The strokes of a drawing, how they are painted, the check that only a small inline WebP or PNG is kept, imported or sent, the crop of the part the pupil asks about and its fixed question. |
 | `lib/transfer.ts` | The file that carries one pupil to another browser: "Exportar" on "Seu Conhecimento" downloads the record as JSON, and "Importar Pupilo" checks a file against the record's shape before storing it under a new id. Sealed exams stay sealed, so they open only on the site that sealed them. |
+| `lib/topic.ts` | The check that refuses an obscene topic: a list of vulgar and pornographic words, matched as whole words without case or accents. The route schema, the first run and the import all use it. |
 | `lib/firstRun.ts` | The pupil the first run creates from its first fact, the pupil's fixed line once it is noted, and the context: the user's first message, which the notebook's "Contexto" panel rewrites, noting its facts again in place of the old ones. |
 | `lib/trail.ts` | The line each finished step shows in the trail on screen. |
 | `lib/day.ts` | The day pills of the conversation: where a new day starts and its label ("Hoje", "Ontem", "12 de novembro"). |

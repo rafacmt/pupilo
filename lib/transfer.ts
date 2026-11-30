@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { isDrawing } from './drawing'
 import { COLORS, KNOWN, type PupilRecord } from './pupils'
+import { isObscene } from './topic'
 
 /** The largest file an import reads. The browser storage holds about 5 MB for every pupil together. */
 export const MAX_BYTES = 2_000_000
@@ -44,7 +45,12 @@ const pupil: z.ZodType<PupilRecord> = z.object({
   id: z.string(),
   name: z.string().trim().min(1).max(16),
   color: z.enum(COLORS.map((c) => c.name)),
-  topic: z.string().trim().min(1).max(80),
+  topic: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .refine((t) => !isObscene(t)),
   temperament: z.enum(['curious', 'wary', 'hasty']),
   notebook: z.array(
     guess.extend({
