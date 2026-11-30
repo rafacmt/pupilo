@@ -34,6 +34,25 @@ it('places the example pupils once per browser, in the chosen language, after th
   vi.doUnmock('react')
 })
 
+it('shows an untouched example pupil in the current language, and a changed one as it is', async () => {
+  vi.doMock('react', () => ({ useCallback: (f: unknown) => f, useSyncExternalStore: (_: unknown, read: () => unknown) => read() }))
+  const { EXAMPLES } = await import('./examples')
+  const changed = { ...EXAMPLES.en[1], name: 'Mine' }
+  const store: Record<string, string> = {
+    'pupilo.preferences': '{"locale":"pt"}',
+    'pupilo.examples': '1',
+    'pupilo.pupils': JSON.stringify([EXAMPLES.en[0], changed]),
+  }
+  Object.defineProperty(store, 'getItem', { value: (key: string) => store[key] ?? null, enumerable: false })
+  vi.stubGlobal('localStorage', store)
+  vi.resetModules()
+  const { usePupils: readPupils } = await import('./storage')
+  const [pupils] = readPupils()
+  expect(pupils?.map((p) => p.name)).toEqual([EXAMPLES.pt[0].name, 'Mine'])
+  vi.unstubAllGlobals()
+  vi.doUnmock('react')
+})
+
 it("uses the browser's language until the user picks one", async () => {
   const store: Record<string, string> = {}
   Object.defineProperty(store, 'getItem', { value: (key: string) => store[key] ?? null, enumerable: false })

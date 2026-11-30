@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react'
 import { type AchievementId, badgesOf } from './badges'
+import type { Locale } from './core/locale'
 import { EXAMPLES, isExample } from './examples'
 import { DEFAULTS, PREFERENCES_KEY, type Preferences, parsePreferences } from './preferences'
 import type { PupilRecord } from './pupils'
@@ -11,7 +12,7 @@ const BADGES_KEY = 'pupilo.badges'
 const EXAMPLES_KEY = 'pupilo.examples'
 const NO_BADGES: AchievementId[] = []
 const listeners = new Set<() => void>()
-let cached: { raw: string | null; pupils: PupilRecord[] } = { raw: null, pupils: [] }
+let cached: { raw: string | null; locale: Locale | null; pupils: PupilRecord[] } = { raw: null, locale: null, pupils: [] }
 let seeded = false
 
 /**
@@ -26,10 +27,21 @@ function seed() {
   if (!kept.some(isExample)) localStorage.setItem(KEY, JSON.stringify([...kept, ...EXAMPLES[currentLocale()]]))
 }
 
+/** An example the user never changed follows the language: it is swapped for the same example in the current one. */
+function inLocale(pupils: PupilRecord[], locale: Locale): PupilRecord[] {
+  const other = EXAMPLES[locale === 'pt' ? 'en' : 'pt']
+  return pupils.map((p) => {
+    if (!isExample(p)) return p
+    const i = other.findIndex((e) => e.id === p.id)
+    return i >= 0 && JSON.stringify(other[i]) === JSON.stringify(p) ? EXAMPLES[locale][i] : p
+  })
+}
+
 function read(): PupilRecord[] {
   if (!seeded) seed()
   const raw = localStorage.getItem(KEY)
-  if (raw !== cached.raw) cached = { raw, pupils: raw ? JSON.parse(raw) : [] }
+  const locale = currentLocale()
+  if (raw !== cached.raw || locale !== cached.locale) cached = { raw, locale, pupils: inLocale(raw ? JSON.parse(raw) : [], locale) }
   return cached.pupils
 }
 
