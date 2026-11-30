@@ -83,17 +83,17 @@
   }
 }
 
-/* The whistle's bubble sits by the mouth: the scene keeps --mouth-x and --mouth-y on the corner of the mouth,
-   and the bottom left corner of the view box sits there, with the bubble up and to the side, its short tail pointing back. */
+/* The whistle's bubble sits by the mouth: the scene keeps --mouth-y at the height of the mouth and --speech-x on the
+   cover beside it, and the tip of the tail (73 of the view box's 160) stands over that point, the bubble up and to the side. */
 .speech {
   position: absolute;
-  left: var(--mouth-x, 54%);
+  left: var(--speech-x, 78%);
   top: var(--mouth-y, 62%);
   width: 40cqh;
   overflow: visible;
   pointer-events: none;
-  translate: 0 -100%;
-  transform-origin: 0 100%;
+  translate: -45.625% -100%;
+  transform-origin: 45.625% 67%;
   opacity: 0;
   scale: 0.3;
   transition:

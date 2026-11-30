@@ -122,7 +122,7 @@ export function ThoughtBubble({ open, icon }: { open: boolean; icon: Thought | n
   )
 }
 
-/** The whistle's speech bubble, closed unless `open`. Its parent must be a size container that holds `--mouth-x` and `--mouth-y`. */
+/** The whistle's speech bubble, closed unless `open`. Its parent must be a size container that holds `--speech-x` and `--mouth-y`. */
 export function Whistle({ open }: { open: boolean }) {
   return (
     <svg className={styles.speech} data-open={open || undefined} viewBox="0 0 160 100" aria-hidden="true">
@@ -136,7 +136,7 @@ export function Whistle({ open }: { open: boolean }) {
   )
 }
 
-/** The Z's of a sleeping pupil, hidden unless `open`. Its parent is as for `Whistle`. */
+/** The Z's of a sleeping pupil, hidden unless `open`. Its parent must be a size container that holds `--mouth-x` and `--mouth-y`. */
 export function Snore({ open }: { open: boolean }) {
   return (
     <svg className={styles.sleep} data-open={open || undefined} viewBox="0 0 60 60" aria-hidden="true">

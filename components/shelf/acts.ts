@@ -30,9 +30,12 @@ export function pickAct(pupils: { id: string; doubts: number }[], busy: Record<s
   return choices[Math.floor(random() * choices.length)] ?? null
 }
 
+/** How long a pupil rests after an act before it can start another, in ms, so its acts never follow one another. */
+const REST = 30000
+
 /**
- * The act of each pupil on the shelf that is doing one, by id. After 1 to 4 s one pupil starts an act, then every
- * 4 to 9 s another. With reduced motion nobody does.
+ * The act of each pupil on the shelf that is doing one, by id. After 3 to 8 s one pupil starts an act, then every
+ * 10 to 20 s another, by a pupil that has rested `REST` since its last act. With reduced motion nobody does.
  */
 export function useActs(pupils: PupilRecord[]): Record<string, Act> {
   const [acts, setActs] = useState<Record<string, Act>>({})
@@ -41,6 +44,7 @@ export function useActs(pupils: PupilRecord[]): Record<string, Act> {
     if (!key || reducedMotion()) return
     const list = key.split(',').map((entry) => ({ id: entry.slice(0, entry.lastIndexOf(':')), doubts: Number(entry.slice(entry.lastIndexOf(':') + 1)) }))
     let busy: Record<string, Act> = {}
+    const restsUntil: Record<string, number> = {}
     const timers = new Set<ReturnType<typeof setTimeout>>()
     const later = (run: () => void, ms: number) => {
       const timer = setTimeout(() => {
@@ -50,18 +54,24 @@ export function useActs(pupils: PupilRecord[]): Record<string, Act> {
       timers.add(timer)
     }
     const start = () => {
-      const pick = pickAct(list, busy, Math.random)
+      const now = Date.now()
+      const pick = pickAct(
+        list.filter((p) => !(restsUntil[p.id] > now)),
+        busy,
+        Math.random,
+      )
       if (pick) {
         busy = { ...busy, [pick.id]: pick.act }
         setActs(busy)
+        restsUntil[pick.id] = now + ACTS[pick.act].lasts + REST
         later(() => {
           busy = Object.fromEntries(Object.entries(busy).filter(([id]) => id !== pick.id))
           setActs(busy)
         }, ACTS[pick.act].lasts)
       }
-      later(start, 4000 + Math.random() * 5000)
+      later(start, 10000 + Math.random() * 10000)
     }
-    later(start, 1000 + Math.random() * 3000)
+    later(start, 3000 + Math.random() * 5000)
     return () => {
       for (const timer of timers) clearTimeout(timer)
       setActs({})

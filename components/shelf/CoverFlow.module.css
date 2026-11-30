@@ -149,6 +149,17 @@
   opacity: 0;
 }
 
+/* With a mouse every name is in ink; while the pointer is on a notebook, the other names fade to half. */
+@media (hover: hover) and (pointer: fine) {
+  .row:not([data-sliding], [data-crowded]) .label {
+    color: inherit;
+  }
+
+  .row:not([data-sliding], [data-crowded]):has(.slot:hover) .item:not(:has(.slot:hover)) .label {
+    opacity: 0.5;
+  }
+}
+
 .label b,
 .label span {
   display: block;
