@@ -92,7 +92,7 @@ function apply(p: Preferences) {
 }
 
 const preferenceListeners = new Set<() => void>()
-let cachedPreferences: { raw: string | null; preferences: Preferences } = { raw: null, preferences: DEFAULTS }
+let cachedPreferences: { raw: string | null | undefined; preferences: Preferences } = { raw: undefined, preferences: DEFAULTS }
 
 function readPreferences(): Preferences {
   let raw: string | null = null
