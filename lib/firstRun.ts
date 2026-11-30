@@ -1,5 +1,5 @@
 import type { Locale } from './core/locale'
-import { type Fact, nextNumber, prune } from './core/notebook'
+import { type Fact, NOTEBOOK_LIMIT, nextNumber, prune } from './core/notebook'
 import { marked, type Origin } from './origin'
 import { localDay, type PupilRecord } from './pupils'
 
@@ -61,6 +61,7 @@ export function withContext(p: PupilRecord, text: string, noted: Fact[]): PupilR
   const first = nextNumber(p.notebook)
   const fresh = noted.filter((f) => !f.from).map((f, i) => ({ n: first + i, text: f.text }))
   const after = prune(p.notebook, [...p.notebook.filter((f) => f.from || !old.includes(f.n)), ...fresh])
+  if (after.length > NOTEBOOK_LIMIT) throw new RangeError('Notebook is full')
   const added = fresh.map((f) => f.n)
   const kept = (n: number) => after.some((f) => f.n === n)
   return {
