@@ -29,7 +29,7 @@ This page is not legal advice. Where it quotes a law it says only what the text 
 | Animações | Sistema, Reduzir | "Reduzir" stops the animations of the pupil and of the screens even when the system does not ask for reduced motion. |
 | Tamanho do Texto | 100, 110, 120, 130, 140% (a slider) | Every text size, as a percentage of the size set in the browser. |
 | Modo Desenho | On, off (a switch); off by default | Whether the room shows the button that attaches a drawing to a message. The facts still come only from the text; the drawing lets the pupil point at a part the text did not explain and ask what it is. |
-| Prateleira em Cover Flow | On, off (a switch, in the "Dev Tools" card); off by default | Whether the shelf is a cover flow: every pupil in one row that turns toward the selected one, which comes forward and shows its name, and a pupil with an open doubt now and then shows a "?" bubble, one pupil at a time. Off, the shelf is a flat row with a "Novo Pupilo" slot. The "Dev Tools" card holds ideas under test, which may change or go. |
+| Prateleira em Cover Flow | On, off (a switch, in the "Dev Tools" card); on by default | Whether the shelf is a cover flow: every pupil in one row that turns toward the selected one, which comes forward and shows its name, and a pupil with an open doubt now and then shows a "?" bubble, one pupil at a time. Off, the shelf is a flat row with a "Novo Pupilo" slot. The "Dev Tools" card holds ideas under test, which may change or go. |
 
 ## What the product infers
 
