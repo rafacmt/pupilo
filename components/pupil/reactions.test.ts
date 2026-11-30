@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { afterFailures, arrival, bounce, EXPRESSIONS, eased, easeFace, hop, NEUTRAL, pageThickness, pokedFace, REACTIONS, tabLength } from './reactions'
+import { afterFailures, arrival, blink, bounce, EXPRESSIONS, eased, easeFace, hop, NEUTRAL, pageThickness, pokedFace, REACTIONS, tabLength } from './reactions'
 
 const empty = { facts: 0, guesses: 0, doubts: 0, exam: null }
 
@@ -72,6 +72,15 @@ it('hops from a crouch, through a symmetric arc, to a deeper squash on landing, 
     expect(hop(p).lift).toBeCloseTo(0)
     expect(hop(p).stretch).toBeCloseTo(0)
   }
+})
+
+it('blinks shut in the first third and takes the rest to open', () => {
+  expect(blink(0)).toBe(1)
+  expect(blink(1 / 3)).toBeCloseTo(0)
+  expect(blink(1)).toBe(1)
+  expect(blink(1 / 6)).toBeGreaterThan(0.5)
+  expect(blink(0.5)).toBeGreaterThan(0.4)
+  expect(blink(0.5)).toBeLessThan(1)
 })
 
 it('shows frustration at a second failure in a row, until something else ends a request', () => {

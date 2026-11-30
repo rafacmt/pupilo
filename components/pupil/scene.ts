@@ -4,6 +4,8 @@ import { reducedMotion } from '../../lib/preferences'
 import {
   ARRIVAL_SECONDS,
   arrival,
+  BLINK_SECONDS,
+  blink,
   bounce,
   DIZZY_WHIRL,
   type Expression,
@@ -580,8 +582,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     notebook.rotation.set(tilt + lean.y * 0.08, -0.4 + spin + turn + lean.x * 0.25, 0)
     ground.rotation.y = notebook.rotation.y
     if (!still && t > nextBlink) {
-      const phase = (t - nextBlink) / 0.16
-      eyelid = phase < 1 ? Math.abs(1 - phase * 2) : 1
+      const phase = (t - nextBlink) / BLINK_SECONDS
+      eyelid = blink(phase)
       if (phase >= 1) nextBlink = t + 2.4 + Math.random() * 2.6
     }
     if (wink) {
@@ -622,8 +624,10 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     react(event) {
       const reaction = REACTIONS[event]
       clearTimeout(restTimer)
+      // A change of face starts with a blink, unless one is already playing.
+      const now = performance.now() / 1000
+      if (!still && reaction.expression !== expression && now < nextBlink) nextBlink = now
       expression = reaction.expression
-      eyelid = 1
       if (reaction.hop && !still) startHop()
       if (reaction.entrance && !still) arrivedAt = performance.now() / 1000
       if (reaction.hold)

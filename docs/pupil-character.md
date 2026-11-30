@@ -66,7 +66,7 @@ The user can drag the notebook to turn it, double-click to face it front, and pr
 
 ## Expressions
 
-The face is two eyes and a mouth in one ink colour, printed on the cover. An expression is a set of numbers (eye size, top lid, lid tilt, cheek, glint position, mouth curve and width). Changing expression eases every number toward the new set, so one shape morphs into the next. Every ease in the scene is stepped by the time since the last frame, so a reaction lasts the same on a 60 Hz and on a 120 Hz screen.
+The face is two eyes and a mouth in one ink colour, printed on the cover. An expression is a set of numbers (eye size, top lid, lid tilt, cheek, glint position, mouth curve and width). Changing expression eases every number toward the new set, so one shape morphs into the next. A blink lasts 0.2 s: the lid shuts in the first third and opens over the rest. The pupil blinks every 2.4 to 5 s, and when `react` changes its expression, so the new face opens with the eyes. Every ease in the scene is stepped by the time since the last frame, so a reaction lasts the same on a 60 Hz and on a 120 Hz screen.
 
 | Name | Reads as | Shape |
 | --- | --- | --- |

@@ -154,6 +154,14 @@ export function arrival(progress: number) {
   return { rise: (1 - settle) * -1.8, turn: (1 - p) ** 3 * -2 * Math.PI }
 }
 
+export const BLINK_SECONDS = 0.2
+
+/** How open the eyelid is during a blink, from 1 to 0 and back: it shuts in the first third, gathering speed, and opens over the rest, slowing down. */
+export function blink(progress: number) {
+  const p = Math.min(1, Math.max(0, progress))
+  return p < 1 / 3 ? 1 - (p * 3) ** 2 : 1 - (1.5 - p * 1.5) ** 2
+}
+
 export const HOP_SECONDS = 0.7
 const TAKE_OFF = 0.18
 const LANDING = 0.7
