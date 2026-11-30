@@ -17,6 +17,7 @@ const question = z.object({
   learned: z.boolean().optional(),
   ungraded: z.literal(true).optional(),
 })
+const at = z.number().optional()
 const message = z.union([
   z.object({
     from: z.enum(['me', 'pupil', 'noted', 'system']),
@@ -24,14 +25,16 @@ const message = z.union([
     steps: z.array(z.string()).optional(),
     seconds: z.number().optional(),
     drawing: z.string().refine(isDrawing).optional(),
+    at,
   }),
-  z.object({ from: z.literal('question'), question }),
+  z.object({ from: z.literal('question'), question, at }),
   z.object({
     from: z.literal('result'),
     results: z.array(z.boolean()),
     known: z.array(z.string()),
     rejected: z.array(z.string()).optional(),
     unknown: z.array(z.string()),
+    at,
   }),
 ])
 const guess = z.object({ text: z.string(), from: numbers })

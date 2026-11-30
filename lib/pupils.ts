@@ -29,11 +29,13 @@ export type Known = (typeof KNOWN)[number]['value']
 /**
  * A line of the conversation. A pupil reply keeps the steps the pipeline finished for it and how long it took. A message
  * of the user may carry a drawing as a data URL: it is shown in the conversation and never sent to the server.
+ * `at` is set on the message that starts an exchange; the lines that follow it belong to its day.
  */
-export type Message =
+export type Message = (
   | { from: 'me' | 'pupil' | 'noted' | 'system'; text: string; steps?: string[]; seconds?: number; drawing?: string }
   | { from: 'question'; question: ExamQuestion }
   | { from: 'result'; results: boolean[]; known: string[]; rejected?: string[]; unknown: string[] }
+) & { at?: number }
 
 /** One exam question as it was asked and answered. `alternatives` are the user's facts shown as options. */
 export type ExamQuestion = {

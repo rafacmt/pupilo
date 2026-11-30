@@ -23,8 +23,8 @@ export function firstLesson(pupil: PupilRecord, message: string, facts: Fact[], 
     turn: 1,
     taughtTurns: 1,
     chat: [
-      { from: 'me', text: message },
-      { from: 'noted', text: `Anotado no caderno · ${notebook.map((f) => `fato ${f.n}`).join(', ')}` },
+      { from: 'me', text: message, at: Date.now() },
+      { from: 'noted', text: `Anotado no caderno · ${new Intl.ListFormat('pt-BR').format(notebook.map((f) => `Fato ${f.n}`))}` },
       { from: 'pupil', text: notedLine(notebook.length) },
     ],
   }

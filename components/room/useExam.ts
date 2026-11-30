@@ -48,7 +48,10 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
     character.current?.play(['exam.started'])
     let record: PupilRecord = {
       ...pupil,
-      chat: [...pupil.chat, { from: 'system', text: `A prova começou. Os especialistas perguntam e ${pupil.name} responde só com o que está no caderno.` }],
+      chat: [
+        ...pupil.chat,
+        { from: 'system', text: `A prova começou. Os especialistas perguntam e ${pupil.name} responde só com o que está no caderno.`, at: Date.now() },
+      ],
     }
     save(record)
     try {
@@ -112,7 +115,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
       character.current?.play([score >= PASS ? 'exam.passed' : 'exam.failed'])
       return failed.length > 0
     } catch {
-      save({ ...record, chat: [...record.chat, { from: 'system', text: 'Os especialistas se atrasaram. Tente de novo daqui a pouco.' }] })
+      save({ ...record, chat: [...record.chat, { from: 'system', text: 'Os especialistas se atrasaram. Tente de novo daqui a pouco.', at: Date.now() }] })
       character.current?.play(['request.failed'])
       return false
     } finally {

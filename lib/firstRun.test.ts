@@ -19,8 +19,8 @@ it('keeps the first message as a lesson turn with taught facts marked by origin'
     { n: 2, text: 'Ela reflete a luz do Sol.', how: 'spoken' },
   ])
   expect(record.chat).toEqual([
-    { from: 'me', text: 'A Lua não tem luz própria, ela reflete a luz do Sol.' },
-    { from: 'noted', text: 'Anotado no caderno · fato 1, fato 2' },
+    { from: 'me', text: 'A Lua não tem luz própria, ela reflete a luz do Sol.', at: expect.any(Number) },
+    { from: 'noted', text: 'Anotado no caderno · Fato 1 e Fato 2' },
     { from: 'pupil', text: 'Anotei. Agora eu sei 2 coisas.' },
   ])
   expect(record).toMatchObject({ turn: 1, taughtTurns: 1, name: 'Bia', topic: 'Fases da Lua' })
