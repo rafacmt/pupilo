@@ -153,7 +153,6 @@ One family, six sizes, three weights, two line heights. Five sizes form a scale;
 | Token | Value | Use |
 | --- | --- | --- |
 | `--font` | the system font stack | Everything. Provisional. |
-| `--text-display` | `clamp(40px, 9vw, 64px)` | Unused: counts and scores, the exam's included, are `--text-lg` with tabular figures. |
 | `--text-xl` | 24px | Screen titles and exam questions. |
 | `--text-lg` | 20px | The product name, dialog and drawer titles, the pupil's name. |
 | `--text-speech` | 18px | What the pupil says, in the classroom and in the exam. |
@@ -163,7 +162,7 @@ One family, six sizes, three weights, two line heights. Five sizes form a scale;
 | `--leading-tight`, `--leading` | 1.15, 1.5 | Headings; running text. |
 | `--tracking`, `--tracking-tight` | -0.01em, -0.03em | All text, set on `body`; every `h1`. Taken from Agenti-quette, a uistash reference, which tracks its 24px titles at -0.03em and its 16px rows at -0.01em. |
 
-The text size on the preferences page, 100% to 140%, sets `--text-scale` on the root (`data-text` 1 to 4 in `tokens.css`), and every size above but `--text-display` is its base times that scale. Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
+The text size on the preferences page, 100% to 140%, sets `--text-scale` on the root (`data-text` 1 to 4 in `tokens.css`), and every size above is its base times that scale. Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
 
 ## Space, size and radius
 
@@ -294,9 +293,8 @@ The components are in `components/achievements/`: `Medal`, `SealMark`, `Badge`, 
 
 - **Cover.** `sealsMarkup` presses up to `COVER_SEALS` (3) seals into the cover, in one centred row under the face: a shallow floor and the rings and glyph, in the cover colour mixed toward ink. They are the pupil's highest tiers first, then in list order, since the record keeps no date per achievement. They show on the live pupil and in its still (the notebook modal and the diploma). The shelf, the review card and a pupil's header draw `PupilBook`, which has no seals.
 - **Moment.** `AchievementMoment` sits over the pupil header's name, beside the pupil from 900px up and at the top of the screen beside the back button below, so it covers no control and stays away from the result; it takes no clicks and leaves by itself after 3.6 s. It shows one earned achievement at a time, once, after the pupil's reply has finished and never while an exam or its verdict is on screen.
-- **Panel.** `AchievementsPanel` is the "Conquistas" section of `/progress`, with every achievement as a `Badge`: an 88px medal over its name and text, the earned ones first under "Conquistadas" and the rest under "Para conquistar". A badge being worked towards shows the next tier's text and "N de M".
+- **Panel.** `AchievementsPanel` is the body of the "Conquistas" page of `/progress`, a `Section` titled "Conquistas" whose line is the count of earned achievements, with every achievement as a `Badge`: an 88px medal over its name and text, the earned ones first under "Conquistadas" and the rest under "Para conquistar". A badge being worked towards shows the next tier's text and "N de M".
 - **Level.** `LevelMark` shows a pupil's level, a ring of four parts: before its name on the shelf, on the name's line (the level's name hidden for screen readers), with its name in the room and in a pupil's header, and in Progresso's "Níveis e título" beside each level, with the pupils at that level. The parts reached are the pupil's colour mixed 65% with ink, so the lightest cover (yellow) keeps 3.3:1 on the page, where plain yellow has 1.55:1 (WCAG relative luminance, the mix computed in OKLab); inside `.stage` they are the plain colour. Outside a pupil's scope, as in Progresso, they are ink. The others stay `--shelf-edge`. Levels: Calouro (created), Aprendiz (took an exam), Veterano (at least 4 of 6 in a round), Especialista (6 of 6).
-- **Title.** `TeacherTitle` opens `/progress`, once: "Você é {title}", its line, and the next title with what it takes. The title comes from exam results, not from achievements (see `docs/preferences.md`).
 - **Blank notebook.** Before it wakes it stands still: no breathing and no lean toward the pointer, so its first movement is the waking.
 - **Mission.** `MissionCard` sits above the room's composer with the pupil's next step and one action, only when no doubt card, invite, source offer, exam or achievement is on screen. It blocks nothing.
 - **Diploma.** The notebook panel's "Diploma" section shows the design system's `Diploma` canvas with an optional name field, "Imprimir" and "Salvar imagem". Printing hides everything but the sheet.
@@ -342,9 +340,9 @@ The sub-pages of "Ajustes" share one page titled "Ajustes". The old `/preference
 
 | Part | What it shows | Notes |
 | --- | --- | --- |
-| "Você como professor" | The user across every pupil, in this order. "Perguntas que viraram fato": how many of the pupil's "por quê" and "como" questions the user answered with a new fact, as "N de M" with a bar, in a `--subtle` card. Six tiles: facts taught, topics, exams taken, open doubts, facts corrected, doubts resolved. How the facts reached the notebook (spoken, typed, pasted) with `OriginMark`, a bar and a count. Facts and exams per study area, as a table, when areas were chosen. Days with a lesson that noted a fact, as a count and a strip of the last four weeks from Monday. | Each item has one muted line saying what it counts. Zero values read as zeros. The strip is `aria-hidden`, and a visually hidden list names the days. Old records with no days are left out of that count, with one line saying so. It opens with `TeacherTitle`, a title from the levels the user's pupils reached. No streak, goal, points or ranking, and nothing counts days in a row. |
+| "Você como professor" | The user across every pupil, in this order. "Perguntas que viraram fato": how many of the pupil's "por quê" and "como" questions the user answered with a new fact, as "N de M" with a bar, in a `--subtle` card. Six tiles: facts taught, topics, exams taken, open doubts, facts corrected, doubts resolved. How the facts reached the notebook (spoken, typed, pasted) with `OriginMark`, a bar and a count. Facts and exams per study area, as a table, when areas were chosen. Days with a lesson that noted a fact, as a count and a strip of the last four weeks from Monday. | Each item has one muted line saying what it counts. Zero values read as zeros. The strip is `aria-hidden`, and a visually hidden list names the days. Old records with no days are left out of that count, with one line saying so. It opens with the user's title, from the levels their pupils reached, as the heading of its first section. No streak, goal, points or ranking, and nothing counts days in a row. |
 
-The cards are, in order: `TeacherTitle`; "Perguntas que viraram fato" and "Dias com aula", side by side from 840px of content; the six tiles in a card "Em números"; "Como os fatos chegaram ao caderno" and "Por área", side by side. "Níveis e título" lists the four titles with the current one marked (`aria-current="step"`, on `--subtle`), and the four levels, each with the pupils at it as links to their notebook pages, or "Nenhum pupilo aqui.". With no pupil, each tab is an empty state with "Criar um pupilo".
+The cards are, in order, under the title's section: "Perguntas que viraram fato" and "Dias com aula", side by side from 840px of content; the six tiles in a card "Em números"; "Como os fatos chegaram ao caderno" and "Por área", side by side. "Níveis e título" lists the four titles with the current one marked (`aria-current="step"`, on `--subtle`), and the four levels, each with the pupils at it as links to their notebook pages, or "Nenhum pupilo aqui.". With no pupil, each tab is an empty state with "Criar um pupilo".
 
 Rules:
 
@@ -440,7 +438,7 @@ The prototype defines the structure of the screens, and that structure does not 
 | `--shadow` is a colour; the composer's shadow is a literal | `--shadow-overlay` and `--shadow`, both complete values. |
 | One `--duration` | `--duration-fast` for hover and press, `--duration-base` for entering. |
 | A literal 18px for the pupil's speech | `--text-speech`. No existing size token was renamed. |
-| Score size as a literal `clamp()` | `--text-display`, same value. |
+| Score size as a literal `clamp()` | `--text-lg` with tabular figures, the size of a count inside a card. |
 | Composer radius 28px | Computed, 30px. |
 | Bubble radius 20px, tail 6px | `--radius-lg`, tail `--radius-xs`. |
 | Markers 10px in the drawer, 8px in the note chip | 8px in both. |
