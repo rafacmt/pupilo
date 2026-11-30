@@ -59,9 +59,9 @@ it('arrives from below, turned away, and ends exactly in place', () => {
 it('eases the face toward an expression, or jumps at rate 1', () => {
   const shown = { ...NEUTRAL }
   easeFace(shown, 'proud', 0.5)
-  expect(shown.mouthWidth).toBe(29)
+  expect(shown.mouthWidth).toBe(21)
   easeFace(shown, 'proud', 1)
-  expect(shown.mouthWidth).toBe(34)
+  expect(shown.mouthWidth).toBe(18)
 })
 
 it('covers the same distance in two frames at 120 Hz as in one at 60 Hz', () => {

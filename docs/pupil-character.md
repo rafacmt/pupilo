@@ -67,22 +67,22 @@ The user can drag the notebook to turn it, double-click to face it front, and pr
 
 ## Expressions
 
-The face is two eyes and a mouth in one ink colour, printed on the cover. An expression is a set of numbers (eye size, top lid, lid tilt, glint position, mouth curve and width). Changing expression eases every number toward the new set, so one shape morphs into the next. A blink lasts 0.2 s: the lid shuts in the first third and opens over the rest. The pupil blinks every 2.4 to 5 s, and when `react` changes its expression, so the new face opens with the eyes. Every ease in the scene is stepped by the time since the last frame, so a reaction lasts the same on a 60 Hz and on a 120 Hz screen.
+The face is two eyes and a mouth in one ink colour, printed on the cover. An expression is a set of numbers (eye size and place, top lid, lid tilt, glint position, mouth curve, width and place). Changing expression eases every number toward the new set, so one shape morphs into the next. A blink lasts 0.2 s: the lid shuts in the first third and opens over the rest. The pupil blinks every 2.4 to 5 s, and when `react` changes its expression, so the new face opens with the eyes. Every ease in the scene is stepped by the time since the last frame, so a reaction lasts the same on a 60 Hz and on a 120 Hz screen.
 
 | Name | Reads as | Shape |
 | --- | --- | --- |
-| `attentive` | listening, at rest | round eyes, short smile |
+| `attentive` | listening, at rest | round eyes set wide apart and close to the mouth, short smile |
 | `understood` | "got it" | eyes shut as arcs bowing up, smile |
-| `curious` | has a question | both eyes larger, looking from one side to the other every 2.6 s as if searching, small round mouth |
+| `curious` | has a question | eyes as at rest, looking from one side to the other every 2.6 s as if searching, the mouth an O far to one side |
 | `confused` | two things do not fit | one eye half closed, mouth slightly down |
 | `unsure` | "I don't know that yet" | eyes open, looking aside, small flat mouth |
-| `thinking` | working something out | both eyes open, looking up and aside, small mouth off-centre |
+| `thinking` | working something out | both eyes open and moved up and to one side, small mouth off-centre to the other |
 | `pondering` | weighing the exam ahead | the right brow arched up and the left one level, both eyes wide open and the right a little larger, small flat mouth off-centre |
-| `proud` | did well | eyes shut as arcs bowing up, open smile |
+| `proud` | did well | chin up: the whole face lifted and a little to one side, eyes shut as arcs bowing up, a small open mouth |
 | `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
 | `angry` | four pokes within two seconds | lids lowered and tilted inward, frown, a hop, and the top of the cover flushed a dark red that fades out by the middle (`--pupil-red` mixed with ink, so it shows on the red cover too) |
-| `smitten` | was just given a name | red heart eyes that beat, smile |
-| `starry` | passed the exam | yellow star eyes that sway and twinkle, open smile |
+| `smitten` | was just given a name | large red heart eyes that beat, closer together than the plain eyes, the face lifted a little, short smile |
+| `starry` | passed the exam | yellow star eyes that sway and twinkle, the face lifted a little, a wide open mouth |
 | `dizzy` | was spun round fast | swirl eyes that keep turning, small open mouth |
 | `reasoning` | joining facts into a conclusion | both lids lowered and level, looking aside, flat mouth off-centre |
 | `calculating` | doing a sum | eyes open, looking up to the other side, small mouth, a calculator in front |

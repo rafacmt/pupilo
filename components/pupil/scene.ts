@@ -36,8 +36,10 @@ const FLOOR = -HEIGHT / 2
 const SIZE = 0.6
 const TAB = 0.5
 const FACE = 1.84
-const LEFT_EYE = [162, 220] as const
-const RIGHT_EYE = [350, 220] as const
+const LEFT_EYE = [142, 246] as const
+const RIGHT_EYE = [370, 246] as const
+/** How far toward the middle a shaped eye sits from the plain eye's place, and its size. */
+const SHAPES = { heart: { inward: 20, size: 78 }, star: { inward: 6, size: 58 }, swirl: { inward: 0, size: 58 } }
 const MOUTH = [256, 346] as const
 /** Seconds between two puffs of a whistle: the mouth puckers once per note in the speech bubble. */
 const WHISTLE_BEAT = 0.8
@@ -267,7 +269,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     if (color === INK && shown.glint > 0.05 && h > 20) {
       ec.fillStyle = '#fff'
       ec.beginPath()
-      ec.arc(-w * 0.3 + shown.glintX + scan * 8, -h * 0.32 + shown.glintY, w * 0.22 * shown.glint, 0, 7)
+      ec.arc(-w * 0.3 + shown.glintX + scan * 8, -h * 0.27 + shown.glintY, w * 0.22 * shown.glint, 0, 7)
       ec.fill()
     }
     ec.globalCompositeOperation = 'destination-out'
@@ -280,7 +282,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     }
     ec.restore()
     ec.globalCompositeOperation = 'source-over'
-    ink.drawImage(eyeCanvas, x - 110 + gaze.x + scan * 12, y - 110 + drop + gaze.y)
+    const ex = x + shown.eyeX + gaze.x
+    const ey = y + shown.eyeY + drop + gaze.y
+    ink.drawImage(eyeCanvas, ex - 110 + scan * 12, ey - 110)
     // A closed eye is an arc that fades in as the lid covers the open eye: bowing down asleep, up in joy.
     for (const [alpha, up] of [
       [shown.asleep, -1],
@@ -295,7 +299,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.lineCap = 'round'
       ink.beginPath()
       const from = Math.PI * (up > 0 ? 1.2 : 0.2)
-      ink.arc(x + gaze.x, y + drop + gaze.y + up * r * 0.55, r, from, from + Math.PI * 0.6)
+      ink.arc(ex, ey + (up > 0 ? 0.89 : -0.55) * r, r, from, from + Math.PI * 0.6)
       ink.stroke()
       ink.restore()
     }
@@ -306,7 +310,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   function drawShaped([x, y]: readonly [number, number], side: -1 | 1, light: string | null, drop: number, t: number) {
     if (!eyeShape || eyeSize < 0.02) return
     if (eyeShape !== 'swirl' && light) return
-    const r = 58 * eyeSize
+    const r = SHAPES[eyeShape].size * eyeSize
     const fill = ([color, other]: string[]) => {
       // On a cover of its own colour a shape takes its second colour, so it still shows.
       ink.fillStyle = ink.strokeStyle = color.toLowerCase() === cover ? other : color
@@ -324,7 +328,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.stroke()
     }
     ink.save()
-    ink.translate(x + gaze.x, y + drop + gaze.y)
+    ink.translate(x - side * SHAPES[eyeShape].inward + shown.eyeX + gaze.x, y + shown.eyeY + drop + gaze.y)
     ink.lineCap = ink.lineJoin = 'round'
     if (eyeShape === 'heart') {
       const beat = 1 + 0.12 * Math.max(0, Math.sin(t * 9))
@@ -364,7 +368,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   }
   function drawMouth(color: string, drop: number, pucker: number, breath: number) {
     const x = MOUTH[0] + shown.mouthX + gaze.x
-    const y = MOUTH[1] + drop + gaze.y
+    const y = MOUTH[1] + shown.mouthY + drop + gaze.y
     ink.save()
     if (shown.asleep > 0.01) {
       // Asleep, the mouth is a circle that grows and shrinks with each breath.
@@ -375,11 +379,11 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.fill()
     }
     if (shown.round > 0.01) {
-      // Whistling, the mouth is an O that widens with each note.
+      // The mouth as an O, which widens with each note of a whistle.
       ink.globalAlpha = shown.round
       ink.fillStyle = color
       ink.beginPath()
-      ink.ellipse(x, y + 8, 12 + 3 * pucker, 15 + 4 * pucker, 0, 0, Math.PI * 2)
+      ink.arc(x, y + 6, 17 + 3 * pucker, 0, Math.PI * 2)
       ink.fill()
     }
     ink.globalAlpha = 1 - Math.max(shown.asleep, shown.round)
@@ -409,10 +413,10 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ink.lineWidth = 11
     ink.lineCap = 'round'
     ink.beginPath()
-    ink.moveTo(...at(LEFT_EYE[0] - 40, LEFT_EYE[1] - 92))
-    ink.lineTo(...at(LEFT_EYE[0] + 36, LEFT_EYE[1] - 86))
-    ink.moveTo(...at(RIGHT_EYE[0] - 40, RIGHT_EYE[1] - 84 - lift))
-    ink.quadraticCurveTo(...at(RIGHT_EYE[0], RIGHT_EYE[1] - 118 - lift), ...at(RIGHT_EYE[0] + 42, RIGHT_EYE[1] - 92 - lift))
+    ink.moveTo(...at(LEFT_EYE[0] - 40, LEFT_EYE[1] - 78))
+    ink.lineTo(...at(LEFT_EYE[0] + 36, LEFT_EYE[1] - 72))
+    ink.moveTo(...at(RIGHT_EYE[0] - 40, RIGHT_EYE[1] - 70 - lift))
+    ink.quadraticCurveTo(...at(RIGHT_EYE[0], RIGHT_EYE[1] - 104 - lift), ...at(RIGHT_EYE[0] + 42, RIGHT_EYE[1] - 78 - lift))
     ink.stroke()
     ink.restore()
   }
@@ -420,7 +424,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   function drawTear() {
     const r = 15 * shown.tear
     const x = LEFT_EYE[0] + 30 + gaze.x
-    const y = LEFT_EYE[1] + 92 + gaze.y
+    const y = LEFT_EYE[1] + 74 + gaze.y
     ink.fillStyle = TEAR
     ink.beginPath()
     ink.moveTo(x, y - r * 2.2)
@@ -678,7 +682,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     // The whistle's bubble and the sleeping Z's are HTML over the canvas: they follow the corner of the mouth on screen.
     if (acting === 'whistling' || acting === 'sleepy') {
       const corner = (MOUTH[0] + shown.mouthX + gaze.x + shown.mouthWidth) / 512
-      mouth.set((corner - 0.5) * FACE, (0.5 - (MOUTH[1] + gaze.y) / 512) * FACE, 0)
+      mouth.set((corner - 0.5) * FACE, (0.5 - (MOUTH[1] + shown.mouthY + gaze.y) / 512) * FACE, 0)
       face.localToWorld(mouth).project(camera)
       host.style.setProperty('--mouth-x', `${((mouth.x + 1) / 2) * 100}%`)
       host.style.setProperty('--mouth-y', `${((1 - mouth.y) / 2) * 100}%`)
