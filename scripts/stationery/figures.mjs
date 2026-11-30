@@ -7,9 +7,9 @@ const S = (paths, style) => k.solidSvg(paths, style)
 const L = (d, style) => k.lineSvg(d, style)
 const D = (points, style) => k.dotsSvg(points, style)
 
-/** The variables that paint a solid in one token colour: the top is the colour itself, the sides go toward ink. */
+/** The variables that paint a solid in one token colour, or a colour made from tokens: the top is the colour itself, the sides go toward ink. */
 const tint = (token) => {
-  const c = `var(${token})`
+  const c = token.startsWith('--') ? `var(${token})` : token
   const mix = (n) => `color-mix(in oklch, ${c} ${100 - n}%, var(--deep))`
   return `--anatomy-paper:${c};--anatomy-face:${c};--anatomy-top:${c};--anatomy-lit-top:${c};--anatomy-shade-3:${mix(7)};--anatomy-shade-2:${mix(13)};--anatomy-shade-1:${mix(19)};--anatomy-shade-0:${mix(26)};--anatomy-hi:${mix(70)};--anatomy-mid:${mix(52)};--anatomy-lo:${mix(38)};--anatomy-faint:${mix(24)}`
 }
@@ -185,6 +185,87 @@ function reportCard(P) {
   ].join('')
 }
 
+const chalk = (d) =>
+  `<path style="fill:none;stroke:var(--card);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke" d="${d}"/>`
+
+/** A slate for the class: a wooden frame, a board in a deep green, two lines of chalk writing and a stick of chalk on the rail. */
+function slate(P) {
+  const FRAME = { x: -30, y: -20, w: 60, d: 40, r: 2.5 }
+  const BOARD = k.insetPlan(FRAME, 4)
+  const top = 4.3
+  const squiggle = (y, from, to) =>
+    k.onTop(
+      Array.from({ length: 25 }, (_, i) => [from + ((to - from) * i) / 24, y + Math.sin(i * 1.3) * 1.3]),
+      top,
+      P,
+    )
+  return [
+    colored('--pupil-orange', S(k.slabOf(FRAME, 0, 4, P, 4, 0.4), { tone: 'hi', inner: L(k.sideSeam(FRAME, 2, P, 4), { tone: 'faint' }) })),
+    colored('color-mix(in oklch, var(--section-exam) 42%, var(--deep))', S(k.slabOf(BOARD, 4, 0.3, P, 2), { tone: 'mid', crease: 'none' })),
+    chalk(squiggle(-7, BOARD.x + 5, BOARD.x + 34)),
+    chalk(squiggle(1, BOARD.x + 5, BOARD.x + 24)),
+    chalk(k.lineOnTop([BOARD.x + 5, 8], [BOARD.x + 14, 8], top, P)),
+    colored('--card', S(k.slabOf({ x: 6, y: 16.6, w: 12, d: 2.6, r: 1.2 }, 4, 2.4, P, 4), { tone: 'hi', crease: 'lo' })),
+  ].join('')
+}
+
+/**
+ * A guidebook lying open on its back: a purple cover, two blocks of pages that rise from the gutter to thick outer
+ * edges, a question mark on the left page, ruled lines on the right one and a ribbon over the front edge.
+ */
+function guidebook(P) {
+  const { at } = world(P)
+  const [EDGE, NEAR, FAR, BASE, TOP] = [26, 15, -15, 2, 15]
+  const lift = (x) => BASE + 0.6 + (TOP - BASE - 0.6) * (Math.abs(x) / EDGE) ** 0.55
+  const surface = ([x, y]) => at([x, y, lift(x)])
+  const span = (from, to, n = 16) => Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n)
+  const poly = (points, fill) =>
+    `<path style="fill:var(--anatomy-${fill});stroke:var(--anatomy-hi);stroke-width:var(--anatomy-weight);stroke-linejoin:round;vector-effect:non-scaling-stroke" d="${k.pathOf(points, true)}"/>`
+  const line = (points, extra) =>
+    `<path style="fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;${extra}" d="${k.pathOf(points)}"/>`
+  const half = (side) => {
+    const xs = span(0, side * EDGE)
+    const top = poly([...xs.map((x) => surface([x, FAR])), ...xs.reverse().map((x) => surface([x, NEAR]))], 'top')
+    xs.reverse()
+    const front = poly([...xs.map((x) => surface([x, NEAR])), at([side * EDGE, NEAR, BASE]), at([0, NEAR, BASE])], 'shade-2')
+    const leaves = [0.35, 0.65]
+      .map((f) =>
+        line(
+          xs.slice(4).map((x) => at([x, NEAR, BASE + (lift(x) - BASE) * f])),
+          'stroke:var(--anatomy-faint);stroke-width:0.8',
+        ),
+      )
+      .join('')
+    const edge = side > 0 ? poly([surface([EDGE, FAR]), surface([EDGE, NEAR]), at([EDGE, NEAR, BASE]), at([EDGE, FAR, BASE])], 'shade-1') : ''
+    return top + edge + front + leaves
+  }
+  const rows = [-9, -4, 1, 6]
+    .map((y) =>
+      line(
+        span(5, y === 6 ? 14 : 22, 8).map((x) => surface([x, y])),
+        'stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)',
+      ),
+    )
+    .join('')
+  const ink = 'color-mix(in oklch, var(--pupil-purple) 80%, var(--deep))'
+  const upright = ([u, v]) => surface([-13 + v * 0.7, -u + v * 0.6])
+  const hook = Array.from({ length: 19 }, (_, i) => {
+    const a = Math.PI + (i / 18) * 1.5 * Math.PI
+    return [Math.cos(a) * 4.4, -3 + Math.sin(a) * 4.4]
+  })
+  const mark = line([...hook, [0, 3.4]].map(upright), `stroke:${ink};stroke-width:1.6`)
+  const [dx, dy] = upright([0, 7.6])
+  const dot = `<circle cx="${dx.toFixed(2)}" cy="${dy.toFixed(2)}" r="1.1" style="fill:${ink}"/>`
+  return [
+    colored('--pupil-purple', S(k.slabOf({ x: -29, y: -17, w: 58, d: 34, r: 2 }, 0, BASE, P, 4, 0.3), { tone: 'hi' })),
+    colored('--pupil-pink', S(k.slabOf({ x: -1.4, y: 15, w: 2.8, d: 7, r: 0.2 }, BASE, 0.4, P, 2), { tone: 'hi', crease: 'none' })),
+    colored('--card', half(-1)),
+    mark,
+    dot,
+    colored('--card', half(1) + rows),
+  ].join('')
+}
+
 const ICON_BOXES = {}
 const iconProjection = (box, name, width, height) => {
   ICON_BOXES[name] = box
@@ -208,6 +289,8 @@ export function icon(name, width = 72, height = width, token) {
     stamp: (P) => stamp(P),
     eraser: (P) => eraser(P),
     report: (P) => reportCard(P),
+    slate: (P) => slate(P),
+    guide: (P) => guidebook(P),
     pupil: (P) => pupilBook(P, token),
   }
   const box = {
@@ -217,6 +300,8 @@ export function icon(name, width = 72, height = width, token) {
     stamp: [{ x: -20, y: -13, w: 40, d: 26 }, 0, 24.4],
     eraser: [{ x: -11, y: -7.4, w: 22, d: 14.8 }, 0, 7.4],
     report: [{ x: -26, y: -20, w: 52, d: 40 }, 0, 9],
+    slate: [{ x: -30, y: -20, w: 60, d: 40 }, 0, 6.4],
+    guide: [{ x: -29, y: -17, w: 58, d: 39 }, 0, 15],
     pupil: [{ x: -21, y: -4.2, w: 47, d: 8.4 }, 0, 58],
   }[name]
   const P = iconProjection(box, name, width, height)
@@ -245,6 +330,17 @@ export function pupilFront() {
     '<ellipse cx="10.4" cy="17.2" rx="2.6" ry="3.5"/><ellipse cx="18.2" cy="17.2" rx="2.6" ry="3.5"/>',
     '<circle class="glint" cx="11.2" cy="15.9" r="0.9"/><circle class="glint" cx="19" cy="15.9" r="0.9"/>',
     `<path d="M12 24q2.3 2.1 4.6 0" style="fill:none;stroke:var(--stationery-deep);stroke-width:1.2;stroke-linecap:round"/>`,
+    '</svg>',
+  ].join('')
+}
+
+/** The empty place for a new pupil, from the front: the outline of the notebook in dashes, with a plus on its cover. */
+export function pupilFrontGhost() {
+  const dash = 'fill:none;stroke:var(--stationery-lo);stroke-width:1.2;stroke-dasharray:2.6 2;stroke-linejoin:round;vector-effect:non-scaling-stroke'
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40">',
+    `<rect x="2" y="3" width="23.4" height="35.4" rx="2.4" style="${dash}"/>`,
+    `<path d="M13.7 15.6v10M8.7 20.6h10" style="fill:none;stroke:var(--stationery-mid);stroke-width:1.4;stroke-linecap:round;vector-effect:non-scaling-stroke"/>`,
     '</svg>',
   ].join('')
 }

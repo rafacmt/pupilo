@@ -2,7 +2,10 @@ import type { CSSProperties } from 'react'
 import { FIGURES, SEAT, SHELF } from './figures'
 import styles from './Stationery.module.css'
 
-export type StationeryName = Exclude<keyof typeof FIGURES, 'pupil' | 'front' | 'shelfLeft' | 'shelfMiddle' | 'shelfRight' | 'shelfBook' | 'shelfGhost'>
+export type StationeryName = Exclude<
+  keyof typeof FIGURES,
+  'pupil' | 'front' | 'frontGhost' | 'shelfLeft' | 'shelfMiddle' | 'shelfRight' | 'shelfBook' | 'shelfGhost'
+>
 
 const LOWEST = Math.min(...Object.values(SEAT))
 
@@ -34,13 +37,13 @@ export function PupilBook({ className }: { className?: string }) {
   )
 }
 
-/** The pupil from the front, cover, pages, tabs and face, in the colour of the nearest `data-pupil` scope. */
-export function PupilFront({ className }: { className?: string }) {
+/** The pupil from the front, cover, pages, tabs and face, in the colour of the nearest `data-pupil` scope; `ghost` is the dashed outline with a plus, for a new pupil. */
+export function PupilFront({ ghost, className }: { ghost?: boolean; className?: string }) {
   return (
     <span
       className={`${styles.figure} ${className ?? ''}`}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
-      dangerouslySetInnerHTML={{ __html: FIGURES.front }}
+      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.frontGhost : FIGURES.front }}
     />
   )
 }
