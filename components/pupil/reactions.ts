@@ -37,7 +37,7 @@ export type Face = typeof NEUTRAL
 export const EXPRESSIONS = {
   attentive: {},
   understood: { lid: 1, glint: 0, happy: 1, smile: 1, mouthWidth: 28 },
-  curious: { smile: 0, mouthOpen: 1, mouthWidth: 10, mouthX: 50, round: 1 },
+  curious: { smile: 0, mouthOpen: 1, mouthWidth: 10, mouthX: 49.5, round: 1 },
   confused: { rightLid: 0.5, lidTilt: -0.18, smile: -0.35, mouthWidth: 22, mouthX: 8 },
   unsure: { width: 44, height: 43, lid: 0.1, lidTilt: -0.12, glintX: -12, glintY: 4, smile: -0.18, mouthWidth: 13, mouthX: -8 },
   thinking: { eyeX: -6, eyeY: -20, smile: 0.25, mouthWidth: 12, mouthX: 14 },
@@ -55,7 +55,7 @@ export const EXPRESSIONS = {
   sleepy: { lid: 1, glint: 0, smile: 0, mouthOpen: 0.5, mouthWidth: 9, asleep: 1 },
   whistling: { glintX: 14, glintY: -10, smile: 0, mouthOpen: 1, mouthWidth: 7, mouthX: 18, round: 1 },
   smitten: { eyeY: -28, mouthY: -28 },
-  starry: { eyeY: -26, smile: -0.15, mouthOpen: 0.72, mouthWidth: 32, mouthY: -26 },
+  starry: { eyeY: -24, smile: -0.15, mouthOpen: 0.72, mouthWidth: 32, mouthY: -26 },
   dizzy: { smile: -0.15, mouthOpen: 0.4, mouthWidth: 18, mouthX: 6 },
 } satisfies Record<string, Partial<Face>>
 export type Expression = keyof typeof EXPRESSIONS

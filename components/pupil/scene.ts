@@ -39,7 +39,10 @@ const FACE = 1.84
 const LEFT_EYE = [142, 246] as const
 const RIGHT_EYE = [370, 246] as const
 /** How far toward the middle a shaped eye sits from the plain eye's place, and its size. */
-const SHAPES = { heart: { inward: 20, size: 78 }, star: { inward: 6, size: 58 }, swirl: { inward: 0, size: 58 } }
+const SHAPES = { heart: { inward: 20, size: 77.7 }, star: { inward: 5.5, size: 58 }, swirl: { inward: 0, size: 58 } }
+/** The star as the owner drew it, around its centre, with rounded tips. */
+const STAR_OUTLINE =
+  'M-4.6 -61.2C-2.8 -65.1 2.8 -65.1 4.5 -61.2L18.5 -30.6C19.2 -29 20.8 -27.9 22.5 -27.7L55.9 -23.9C60.2 -23.4 61.9 -18.1 58.8 -15.2L33.9 7.5C32.6 8.7 32 10.5 32.4 12.2L39.1 45.2C40 49.4 35.5 52.7 31.8 50.6L2.5 34C0.9 33.1 -0.9 33.1 -2.5 34L-31.8 50.6C-35.5 52.7 -40 49.4 -39.1 45.2L-32.4 12.2C-32 10.5 -32.6 8.7 -33.9 7.5L-58.7 -15.2C-61.9 -18.1 -60.2 -23.4 -55.9 -23.9L-22.5 -27.7C-20.7 -27.9 -19.2 -29 -18.5 -30.6L-4.6 -61.2Z'
 const MOUTH = [256, 346] as const
 /** Seconds between two puffs of a whistle: the mouth puckers once per note in the speech bubble. */
 const WHISTLE_BEAT = 0.8
@@ -175,6 +178,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const STAR = [token('--pupil-yellow'), token('--pupil-orange')]
   const TEAR = token('--section-facts')
   let cover = ''
+  const star = new Path2D(STAR_OUTLINE)
   const counts: Sections = { facts: 0, guesses: 0, doubts: 0, exam: null }
   const tabs = SECTIONS.map((section, i) => {
     const color = token(`--section-${section.key}`)
@@ -269,7 +273,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     if (color === INK && shown.glint > 0.05 && h > 20) {
       ec.fillStyle = '#fff'
       ec.beginPath()
-      ec.arc(-w * 0.3 + shown.glintX + scan * 8, -h * 0.27 + shown.glintY, w * 0.22 * shown.glint, 0, 7)
+      ec.arc(-w * 0.3026 + shown.glintX + scan * 8, -h * 0.2713 + shown.glintY, w * 0.2174 * shown.glint, 0, 7)
       ec.fill()
     }
     ec.globalCompositeOperation = 'destination-out'
@@ -311,20 +315,22 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     if (!eyeShape || eyeSize < 0.02) return
     if (eyeShape !== 'swirl' && light) return
     const r = SHAPES[eyeShape].size * eyeSize
-    const fill = ([color, other]: string[]) => {
+    const fill = ([color, other]: string[], path?: Path2D) => {
       // On a cover of its own colour a shape takes its second colour, so it still shows.
       ink.fillStyle = ink.strokeStyle = color.toLowerCase() === cover ? other : color
       ink.shadowColor = 'rgba(24,24,50,.34)'
       ink.shadowBlur = 12 * eyeSize
       ink.shadowOffsetY = 7 * eyeSize
-      ink.fill()
+      if (path) ink.fill(path)
+      else ink.fill()
       ink.shadowColor = 'transparent'
     }
-    const shine = (cx: number, cy: number, radius: number) => {
-      ink.strokeStyle = 'rgba(255,255,255,.7)'
-      ink.lineWidth = r * 0.13
+    // The light a shape catches: a line a little lighter than its colour, whatever that is.
+    const shine = (draw: () => void) => {
+      ink.strokeStyle = 'rgba(255,255,255,.2)'
+      ink.lineWidth = 9
       ink.beginPath()
-      ink.arc(cx * r, cy * r, radius * r, Math.PI * 1.05, Math.PI * 1.5)
+      draw()
       ink.stroke()
     }
     ink.save()
@@ -338,21 +344,22 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.bezierCurveTo(-r * 1.35, -r * 0.05, -r * 0.65, -r * 1.15, 0, -r * 0.42)
       ink.bezierCurveTo(r * 0.65, -r * 1.15, r * 1.35, -r * 0.05, 0, r * 0.85)
       fill(HEART)
-      shine(-0.45, -0.3, 0.3)
+      shine(() => {
+        ink.moveTo(-0.525 * r, -0.482 * r)
+        ink.bezierCurveTo(-0.64 * r, -0.344 * r, -0.663 * r, -0.161 * r, -0.594 * r, 0.08 * r)
+      })
     } else if (eyeShape === 'star') {
       ink.rotate(Math.sin(t * 2) * 0.35 * side)
-      const twinkle = 1 + 0.1 * Math.sin(t * 7 + side)
-      ink.beginPath()
-      for (let i = 0; i < 10; i++) {
-        const a = -Math.PI / 2 + (i * Math.PI) / 5
-        const d = r * twinkle * (i % 2 ? 0.5 : 1.05)
-        ink.lineTo(Math.cos(a) * d, Math.sin(a) * d)
-      }
-      ink.closePath()
-      fill(STAR)
+      const twinkle = eyeSize * (1 + 0.1 * Math.sin(t * 7 + side))
+      ink.scale(twinkle, twinkle)
+      fill(STAR, star)
       ink.lineWidth = 8
-      ink.stroke()
-      shine(0, 0, 0.32)
+      ink.stroke(star)
+      shine(() => {
+        ink.moveTo(-27, 32.7)
+        ink.lineTo(-19.9, 6.5)
+        ink.lineTo(-41.4, -7.6)
+      })
     } else {
       const throb = 1 + 0.08 * Math.sin(t * 5)
       ink.strokeStyle = light ?? INK
@@ -383,7 +390,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.globalAlpha = shown.round
       ink.fillStyle = color
       ink.beginPath()
-      ink.arc(x, y + 6, 17 + 3 * pucker, 0, Math.PI * 2)
+      ink.arc(x, y + 5.65, 17 + 3 * pucker, 0, Math.PI * 2)
       ink.fill()
     }
     ink.globalAlpha = 1 - Math.max(shown.asleep, shown.round)
