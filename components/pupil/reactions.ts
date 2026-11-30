@@ -27,13 +27,13 @@ export const NEUTRAL = {
 }
 export type Face = typeof NEUTRAL
 
-// Both eyes share the same lid, except in `confused` and `curious`: one narrowed eye reads as a facial droop.
+// Both eyes share the same lid, except in `confused`: one narrowed eye reads as a facial droop.
 // Lids tilt inward (that reads as angry) only in `annoyed` and `angry`, which come from the user poking an eye, never from
 // what was taught. `unsure` never droops (not knowing is a pupil's normal state).
 export const EXPRESSIONS = {
   attentive: {},
   understood: { lid: 1, glint: 0, happy: 1, smile: 1, mouthWidth: 28 },
-  curious: { rightScale: 1.28, glintY: -6, smile: 0, mouthOpen: 1, mouthWidth: 10 },
+  curious: { width: 52, height: 68, glintY: -6, smile: 0, mouthOpen: 1, mouthWidth: 10 },
   confused: { rightLid: 0.5, lidTilt: -0.18, smile: -0.35, mouthWidth: 22, mouthX: 8 },
   unsure: { width: 44, height: 56, lid: 0.1, lidTilt: -0.12, glintX: -12, glintY: 4, smile: -0.18, mouthWidth: 13, mouthX: -8 },
   thinking: { glintX: 14, glintY: -8, smile: 0.25, mouthWidth: 12, mouthX: 14 },

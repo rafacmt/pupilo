@@ -219,6 +219,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let eyeSince = 0
   let eyeLeave = 1
   let eyeSize = 0
+  // Curious, the eyes look from one side to the other, as if searching: `scan` runs from -1 to 1 and rests at 0.
+  let searching = 0
+  let scan = 0
 
   // Each eye is an ellipse cut by a top lid, so one set of numbers morphs into another.
   function drawEye([x, y]: readonly [number, number], side: -1 | 1, color: string, drop: number) {
@@ -237,7 +240,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     if (color === INK && shown.glint > 0.05 && h > 20) {
       ec.fillStyle = '#fff'
       ec.beginPath()
-      ec.arc(-w * 0.3 + shown.glintX, -h * 0.32 + shown.glintY, w * 0.22 * shown.glint, 0, 7)
+      ec.arc(-w * 0.3 + shown.glintX + scan * 8, -h * 0.32 + shown.glintY, w * 0.22 * shown.glint, 0, 7)
       ec.fill()
     }
     ec.globalCompositeOperation = 'destination-out'
@@ -250,7 +253,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     }
     ec.restore()
     ec.globalCompositeOperation = 'source-over'
-    ink.drawImage(eyeCanvas, x - 110 + gaze.x, y - 110 + drop + gaze.y)
+    ink.drawImage(eyeCanvas, x - 110 + gaze.x + scan * 12, y - 110 + drop + gaze.y)
     // A closed eye is an arc that fades in as the lid covers the open eye: bowing down asleep, up in joy.
     for (const [alpha, up] of [
       [shown.asleep, -1],
@@ -391,6 +394,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     if (posed) Object.assign(shown, posed.face)
     else easeFace(shown, expression, still ? 1 : eased(0.22, frames))
     const clock = posed ? posed.t : still ? null : t
+    const acting = posed?.expression ?? expression
+    searching += ((acting === 'curious' && clock !== null ? 1 : 0) - searching) * eased(0.1, frames)
+    scan = searching * Math.sin((clock ?? 0) * 2.4)
     const wanted = EYES[expression] ?? null
     if (eyeShape) eyeLeave = Math.min(1, eyeLeave + (wanted === eyeShape ? 1 : -1) * (still ? 1 : 0.16 * frames))
     if (eyeShape && eyeLeave <= 0) eyeShape = null
@@ -400,7 +406,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       eyeLeave = 1
     }
     eyeSize = eyeShape ? (still ? 1 : bounce((t - eyeSince) / EYE_BOUNCE_SECONDS)) * Math.max(0, eyeLeave) : 0
-    const pucker = (posed?.expression ?? expression) === 'whistling' && clock !== null ? Math.max(0, Math.sin((clock * Math.PI * 2) / WHISTLE_BEAT)) : 0
+    const pucker = acting === 'whistling' && clock !== null ? Math.max(0, Math.sin((clock * Math.PI * 2) / WHISTLE_BEAT)) : 0
     const breath = clock === null ? 0.5 : 0.5 + 0.5 * Math.sin((clock * Math.PI * 2) / SLEEP_BREATH)
     ink.clearRect(0, 0, 512, 512)
     // A faint light copy below the ink reads as the edge of a pressed shape.

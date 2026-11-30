@@ -72,7 +72,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | --- | --- | --- |
 | `attentive` | listening, at rest | round eyes, short smile |
 | `understood` | "got it" | eyes shut as arcs bowing up, smile |
-| `curious` | has a question | one eye larger, small round mouth |
+| `curious` | has a question | both eyes larger, looking from one side to the other every 2.6 s as if searching, small round mouth |
 | `confused` | two things do not fit | one eye half closed, mouth slightly down |
 | `unsure` | "I don't know that yet" | eyes open, looking aside, small flat mouth |
 | `thinking` | working something out | both eyes open, looking up and aside, small mouth off-centre |
