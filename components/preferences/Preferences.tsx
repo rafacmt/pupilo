@@ -145,12 +145,12 @@ export function Preferences() {
         <button
           type="button"
           role="switch"
-          aria-checked={voice.canSpeak && !voice.muted}
+          aria-checked={voice.canSpeak && voice.on}
           disabled={!voice.canSpeak}
           className={styles.toggle}
           onClick={() => {
             tap()
-            voice.toggleMute()
+            voice.toggleOn()
           }}
         >
           <span className={styles.setting}>
