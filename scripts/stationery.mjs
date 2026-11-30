@@ -52,6 +52,7 @@ const figures = {
   eraser: F.icon('eraser', 72),
   pupil: F.icon('pupil', 128, 172, '--pupil'),
   front: F.pupilFront(),
+  star: F.starSticker(),
   shelfLeft: F.shelfPiece('left'),
   shelfMiddle: F.shelfPiece('middle'),
   shelfRight: F.shelfPiece('right'),

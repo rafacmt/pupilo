@@ -240,3 +240,28 @@ export function shelfPiece(part) {
   }
   return k.figureSvg({ width, height, label: '', body: [`<g style="${tint('--shelf')}">${out.join('')}</g>`] })
 }
+
+/**
+ * A star sticker, the kind put on a notebook page when the work is done: a die-cut paper edge, a raised star in the
+ * pupil's colour with its side shaded toward ink, and a soft shadow. The same sticker at any score.
+ */
+export function starSticker() {
+  const star = (r, cx = 60, cy = 58) =>
+    Array.from({ length: 10 }, (_, i) => {
+      const a = (Math.PI / 5) * i - Math.PI / 2
+      const radius = i % 2 ? r * 0.48 : r
+      return `${(cx + Math.cos(a) * radius).toFixed(2)} ${(cy + Math.sin(a) * radius).toFixed(2)}`
+    }).join(' ')
+  const c = 'var(--pupil, var(--stationery-hi))'
+  const edge = 'stroke:var(--stationery-hi);stroke-width:var(--stationery-weight);vector-effect:non-scaling-stroke;stroke-linejoin:round'
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">',
+    `<polygon points="${star(50, 60, 64)}" style="fill:var(--stationery-halo);opacity:var(--stationery-halo-opacity);filter:blur(5px);stroke:var(--stationery-halo);stroke-width:8;stroke-linejoin:round"/>`,
+    `<polygon points="${star(48)}" style="fill:var(--stationery-hi);stroke:var(--stationery-hi);stroke-width:10.6;stroke-linejoin:round"/>`,
+    `<polygon points="${star(48)}" style="fill:var(--stationery-card);stroke:var(--stationery-card);stroke-width:9;stroke-linejoin:round"/>`,
+    `<polygon points="${star(40, 60, 61)}" style="fill:color-mix(in oklch, ${c} 74%, var(--stationery-deep));stroke:color-mix(in oklch, ${c} 74%, var(--stationery-deep));stroke-width:4;stroke-linejoin:round"/>`,
+    `<polygon points="${star(40)}" style="fill:${c};stroke:${c};stroke-width:4;stroke-linejoin:round"/>`,
+    `<polygon points="${star(42)}" style="fill:none;${edge}"/>`,
+    '</svg>',
+  ].join('')
+}

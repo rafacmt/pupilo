@@ -26,7 +26,7 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 - `PupilBook` and `PupilFront`, the pupil seen from the front, take the colour of the nearest `data-pupil` scope.
 - An object is the same for every topic and carries no meaning about it. Nothing about an object says whether something taught is right.
 - No object is drawn under 40px: below that the small parts blur. `PupilFront` has no small parts and is the one exception: 24px in the menu, 36px in "Próximo passo".
-- The stamp appears only on an exam result.
+- The stamp appears only on an exam result. `star`, a star sticker in the pupil's colour with a die-cut paper edge, is drawn to replace it there; it is the same at any score, so it never rewards one.
 
 | Place | Objects |
 | --- | --- |
