@@ -22,6 +22,11 @@ describe('verdict', () => {
   it.each([
     ['Sim!', 'yes'],
     ['Isso mesmo', 'yes'],
+    ['Isso!', 'yes'],
+    ['Isso, certinho', 'yes'],
+    ['Isso está errado', 'no'],
+    ['Isso não está certo', 'no'],
+    ['Isso acontece todo mês', null],
     ['Tá certo', 'yes'],
     ['Sim, não tem erro', 'yes'],
     ['Não.', 'no'],
@@ -88,6 +93,15 @@ describe('teach', () => {
     const turn = await teach('Juros', facts, 'Sim!', '', 1, 'curious', { text: 'x', from: [9] })
     expect(turn.verdict).toBeNull()
     expect(turn.move).toBe('chat')
+  })
+
+  it('keeps a guess out of the notebook when the user says it is wrong', async () => {
+    noted.mockImplementation(async (_topic, notebook) => ({ notebook, added: [], removed: false, kind: 'chat' }))
+    const pending = { text: 'ela tem 1.100 reais', from: [1, 2] }
+    const turn = await teach('Juros', facts, 'Isso está errado.', '', 1, 'curious', pending)
+    expect(turn.verdict).toBe('no')
+    expect(turn.notebook).toEqual(facts)
+    expect(turn.added).toEqual([])
   })
 
   it('asks which of the joined facts it misread when the user says a guess is wrong', async () => {

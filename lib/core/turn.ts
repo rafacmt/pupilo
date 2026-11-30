@@ -20,7 +20,8 @@ export type Turn = {
 }
 
 const NO = /\b(nao|errado|errada|errou|nada a ver)\b/
-const YES = /^(sim|isso|certo|exato|exatamente|correto|aham|acertou|claro|verdade|(ta|esta|e) (certo|isso|verdade))\b/
+const YES =
+  /^(sim|isso($| (mesmo|ai|sim|certinho))|certo|exato|exatamente|correto|aham|acertou|claro|verdade|(isso )?(ta|esta|e) (certo|correto|isso|verdade))\b/
 
 /** Reads a yes or a no to the pupil's guess. A message that opens with yes is a yes even if it says "não" later. */
 const NO_EN = /\b(no|nope|not|wrong|incorrect)\b/
