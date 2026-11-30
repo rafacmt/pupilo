@@ -97,7 +97,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 
 | Name | What happens |
 | --- | --- |
-| `idle` | Blinks, breathes, and looks at the mouse pointer anywhere on the page: the eyes and the mouth follow it, the body leans only slightly. A screen can point its gaze at a place on the page instead (`look`), as "Como Funciona" does with the examiners' cards. |
+| `idle` | Blinks, breathes, and looks at the mouse pointer anywhere on the page: the eyes and the mouth follow it, the body leans only slightly and after them: the face is there in about a quarter of a second, the body in about 0.7 s. A screen can point its gaze at a place on the page instead (`look`), as "Como Funciona" does with the examiners' cards. |
 | `reading` | Lids lower in focus and the eyes run along a line and jump back, about 2.6 lines per second. |
 | `searching` | A magnifier sits over one eye, which appears larger, and small web pages fly in and into the notebook. |
 

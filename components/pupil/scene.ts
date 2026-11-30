@@ -544,11 +544,13 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     const frames = drawnAt < 0 ? 1 : Math.min(3, (t - drawnAt) * 60)
     drawnAt = t
     const target = aim ?? (pointer.active && !drag ? pointer : null)
-    const follow = eased(0.1, frames)
+    // The face gets there first and the body follows it.
+    const glance = eased(0.2, frames)
+    const follow = eased(0.07, frames)
+    gaze.x += ((target?.x ?? 0) * 50 - gaze.x) * glance
+    gaze.y += ((target?.y ?? 0) * 36 - gaze.y) * glance
     lean.x += ((target?.x ?? 0) - lean.x) * follow
     lean.y += ((target?.y ?? 0) - lean.y) * follow
-    gaze.x = lean.x * 50
-    gaze.y = lean.y * 36
     const { lift, stretch } = hop((t - hopAt) / HOP_SECONDS)
     const breath = still ? 0 : Math.sin(t * 1.6) * 0.004
     // Taller means narrower, so the notebook keeps its volume, and its foot stays on the floor.
