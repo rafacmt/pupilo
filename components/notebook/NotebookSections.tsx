@@ -23,7 +23,7 @@ function Lines({ items, fresh = [] }: { items: { n: number; text: ReactNode; not
   return (
     <ol className={styles.lines}>
       {items.map((item) => (
-        <li key={item.n} data-fresh={fresh.includes(item.n) || undefined}>
+        <li key={item.n} id={`fact-${item.n}`} data-fresh={fresh.includes(item.n) || undefined}>
           <span>{item.n}</span>
           <p>
             {item.text}

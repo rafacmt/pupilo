@@ -56,11 +56,11 @@ const noted = (reply: TurnReply): Message[] =>
       ]
     : []
 
-/** The reply as chat lines: an opening reaction in its own bubble, then the rest. The first carries the steps. */
-function replyMessages(lines: Line[], steps: string[], seconds: number): Message[] {
+/** The reply as chat lines: an opening reaction in its own bubble, then the rest. */
+function replyMessages(lines: Line[]): Message[] {
   const split = lines.length > 1 && isReaction(lines[0])
   const parts = split ? [lines.slice(0, 1), lines.slice(1)] : [lines]
-  return parts.map((part, i) => ({ from: 'pupil', text: spoken(part), ...(i === 0 ? { steps, seconds } : {}) }))
+  return parts.map((part) => ({ from: 'pupil', text: spoken(part) }))
 }
 
 /** The rows a question card marks: the marked facts, or "Não sei", which is the last row. */
@@ -94,7 +94,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [fresh, setFresh] = useState<number[]>([])
   const [keyboard, setKeyboard] = useState(false)
   const [trail, setTrail] = useState<string[]>([])
-  const [opened, setOpened] = useState<number | null>(null)
   const [doubt, setDoubt] = useState<number | null>(null)
   const [folded, setFolded] = useState(false)
   const [explained, setExplained] = useState<number | undefined>(undefined)
@@ -286,7 +285,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setBusy(true)
     character.current?.play(['turn.waiting'])
     setTrail([])
-    const started = Date.now()
     let steps: string[] = []
     let shownNote = false
     try {
@@ -333,7 +331,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         chat: [
           ...asked.chat,
           ...noted(reply),
-          ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000)),
+          ...replyMessages(reply.lines),
           ...(asking ? [{ from: 'pupil' as const, text: WHAT_IS_THIS, drawing: asking }] : []),
         ],
       }
@@ -628,28 +626,29 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               answer={m.question.answer}
               verdict={verdictOf(m.question)}
             />
-          ) : m.from === 'result' ? null : (
+          ) : m.from === 'result' ? null : m.from === 'noted' ? (
+            <button
+              key={i}
+              id={`message-${i}`}
+              type="button"
+              className={styles.noted}
+              aria-haspopup="dialog"
+              onClick={() => {
+                const named = (m.text.match(/\d+/g) ?? []).map(Number)
+                setFresh(named)
+                setReading({ section: 'facts', focus: true })
+                requestAnimationFrame(() => document.getElementById(`fact-${named[0]}`)?.scrollIntoView({ block: 'center' }))
+              }}
+            >
+              <Pill tone="pupil" dot="var(--pupil)">
+                {m.text}
+              </Pill>
+            </button>
+          ) : (
             <div key={i} id={`message-${i}`} className={styles[m.from]}>
-              {m.steps && m.steps.length > 0 && (
-                <>
-                  <StepTrail
-                    steps={[]}
-                    collapsed
-                    summary={`${m.steps.length} ${m.steps.length === 1 ? 'passo' : 'passos'} · ${m.seconds} s`}
-                    onToggle={() => setOpened(opened === i ? null : i)}
-                  />
-                  {opened === i && <StepTrail steps={m.steps.map((label) => ({ label, state: 'done' }))} />}
-                </>
-              )}
               {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
               {m.drawing && <img className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? 'Seu desenho' : 'Parte do seu desenho'} />}
-              {m.from === 'noted' ? (
-                <Pill tone="pupil" dot="var(--pupil)">
-                  {m.text}
-                </Pill>
-              ) : (
-                <p>{m.text}</p>
-              )}
+              <p>{m.text}</p>
             </div>
           )
         })}
