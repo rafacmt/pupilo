@@ -76,13 +76,18 @@
   display: none;
 }
 
+/* The slot shrinks, down to 80px, so a row of up to seven fits the page with the bookend in view; a longer row scrolls. */
 .shelf {
-  --slot: 128px;
-  --unit: calc(var(--slot) / var(--book));
+  container-type: inline-size;
   position: relative;
   display: flex;
   flex-direction: column;
   overflow-x: auto;
+}
+
+.shelf > * {
+  --slot: clamp(80px, (100cqi - 2 * var(--space-4) - (var(--count) - 1) * var(--space-3)) / var(--count), 128px);
+  --unit: calc(var(--slot) / var(--book));
 }
 
 .books,
@@ -247,7 +252,7 @@
 }
 
 @media (max-width: 720px) {
-  .shelf {
+  .shelf > * {
     --slot: 96px;
   }
 
