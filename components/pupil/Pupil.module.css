@@ -159,6 +159,40 @@
   }
 }
 
+/* While it does a sum, a calculator pops up in front of the notebook, low and to one side, as if held up. */
+.calculator {
+  position: absolute;
+  left: calc(50% + 6cqh);
+  top: 66%;
+  width: 17cqh;
+  overflow: visible;
+  pointer-events: none;
+  rotate: -8deg;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    scale var(--duration-base) var(--ease-bounce);
+}
+
+.calculator[data-open] {
+  opacity: 1;
+  scale: 1;
+}
+
+.screen {
+  fill: var(--section-facts);
+}
+
+.key {
+  fill: var(--border);
+}
+
+.key[data-equals] {
+  fill: var(--section-doubts);
+}
+
 /* A question mark floats like a balloon tied to the floor: it sways around its foot and bobs up a little. */
 .float {
   transform-box: fill-box;
@@ -184,7 +218,8 @@
   .thought > *,
   .icon,
   .speech,
-  .sleep {
+  .sleep,
+  .calculator {
     transition: none;
   }
 

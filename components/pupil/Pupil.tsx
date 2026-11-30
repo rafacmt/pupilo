@@ -139,6 +139,21 @@ export function Snore({ open }: { open: boolean }) {
   )
 }
 
+const KEYS = [0, 1, 2].flatMap((row) => [0, 1, 2].map((column) => ({ x: 7 + column * 13, y: 26 + row * 11 })))
+
+/** A calculator held up in front of the pupil while it does a sum, hidden unless `open`. Its parent must be a size container. */
+function Calculator({ open }: { open: boolean }) {
+  return (
+    <svg className={styles.calculator} data-open={open || undefined} viewBox="0 0 48 62" aria-hidden="true">
+      <rect className={styles.bubble} x="1" y="1" width="46" height="60" rx="8" />
+      <rect className={styles.screen} x="7" y="7" width="34" height="13" rx="3" />
+      {KEYS.map((key, i) => (
+        <rect key={`${key.x}-${key.y}`} className={styles.key} data-equals={i === 8 || undefined} x={key.x} y={key.y} width="8" height="7" rx="2" />
+      ))}
+    </svg>
+  )
+}
+
 /** The live 3D pupil. The canvas and its thought bubble are decorative: the screen states the pupil's state in text beside it. */
 export function Pupil({ color, sections, ref, className }: { color: string; sections: Sections; ref?: Ref<PupilHandle>; className?: string }) {
   const host = useRef<HTMLDivElement>(null)
@@ -204,6 +219,7 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
       <ThoughtBubble open={bubble.open} icon={bubble.icon} />
       <Whistle open={mouth === 'whistling'} />
       <Snore open={mouth === 'sleepy'} />
+      <Calculator open={mouth === 'calculating'} />
     </div>
   )
 }

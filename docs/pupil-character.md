@@ -22,6 +22,7 @@ Every visible part carries one piece of state. Nothing is decoration.
 | Face | What the pupil is feeling right now | `react`, `setExpression` |
 | Magnifier and flying pages | The pupil is looking something up | `react`, `setActivity` |
 | Thought bubble | What the pupil is doing in its head, as an icon: three dots (thinking), two linked dots (joining facts), plus and minus (a sum), a question mark (asking), a tilted question mark (not knowing), a scribble (frustrated), a gear or a lock | `react` |
+| Calculator | The pupil is doing a sum: a small calculator pops up in front of the notebook, low and to one side, as if held up, with `--ease-bounce`, and goes when the face changes. Only the live pupil shows it. With reduced motion it appears and goes at once | `react` |
 | Sleeping Z's | Three Z's that drift out of the mouth one after another while the pupil sleeps, growing and fading as they rise | `react` |
 | Speech bubble | The whistle: a round bubble beside the mouth, with a short tail that points at the pupil and a Material Symbols `music_note` icon floating in its middle | `react` |
 | Grain, groove on the cover, page lines | Nothing. They make it read as a real notebook. | fixed |
@@ -84,7 +85,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `starry` | passed the exam | yellow star eyes that sway and twinkle, open smile |
 | `dizzy` | was spun round fast | swirl eyes that keep turning, small open mouth |
 | `reasoning` | joining facts into a conclusion | both lids lowered and level, looking aside, flat mouth off-centre |
-| `calculating` | doing a sum | eyes open, looking up to the other side, small mouth |
+| `calculating` | doing a sum | eyes open, looking up to the other side, small mouth, a calculator in front |
 | `upset` | a little annoyed that something failed | lids half lowered and level, mouth slightly down and off-centre |
 | `frustrated` | failed again | eyes squeezed, wide flat mouth |
 | `sad` | got an exam answer wrong | lids drooping outward, mouth turned down |
@@ -112,7 +113,7 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `pupil.arrived` | the user opens a new pupil's room for the first time | curious, then attentive with a hop | yes | 1.8 s |
 | `turn.waiting` | a request is in flight | thinking, thought: three dots | | until the next event |
 | `turn.reasoning` | the request reported the premises it joined (step `premises`) | reasoning, thought: linked dots | | until the next event |
-| `turn.calculating` | the request reported that a conclusion used a sum done by code (step `calculated`) | calculating, thought: plus and minus | | until the next event |
+| `turn.calculating` | the request reported that a conclusion used a sum done by code (step `calculated`) | calculating, thought: plus and minus, a calculator in front | | until the next event |
 | `fact.added` | the note step stored a new fact | understood | yes | 1.6 s |
 | `fact.removed` | the user asked to drop or replace a fact | attentive | yes | 0.8 s |
 | `fact.conflict` | a new fact contradicts an older one | confused | | 4 s |
