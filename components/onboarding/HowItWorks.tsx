@@ -9,9 +9,18 @@ import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import styles from './HowItWorks.module.css'
 
 const STEPS = [
-  { title: 'Você Ensina', text: 'Explique o assunto com as suas palavras. O pupilo anota cada fato num caderno e não sabe nada além do que está lá.' },
-  { title: 'Os Especialistas Testam', text: 'Três especialistas fazem duas perguntas cada, e o pupilo responde só com o que está no caderno.' },
-  { title: 'As Dúvidas Voltam', text: 'O que ele não soube responder volta para você como dúvida, e você vê o que ainda falta ensinar.' },
+  {
+    title: 'Você Ensina',
+    text: 'Para ensinar o seu pupilo, basta conversar com ele. Você pode falar ou escrever. Ele aprende só com você e não consulta nada além do que você explicar.',
+  },
+  {
+    title: 'Os Especialistas Testam',
+    text: 'Para saber se você ensinou tudo, três especialistas conversam com o seu pupilo e encontram o que ficou faltando ou pode ser mais bem explicado.',
+  },
+  {
+    title: 'As Dúvidas Voltam',
+    text: 'O que o pupilo não souber responder volta para você como dúvida. Assim você explica o que faltou e descobre o que reforçar no seu próprio conhecimento do assunto.',
+  },
 ]
 
 /** What each examiner asks, in the order of `EXAMINERS`. It matches the roles the exam prompt gives them. */

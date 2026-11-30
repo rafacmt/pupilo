@@ -159,9 +159,18 @@
   background: var(--ink);
 }
 
+/* On a phone the tallest scene and the longest text set the heights, so the buttons stay where they are between steps. */
 @media (max-width: 480px) {
+  .stage {
+    min-height: 336px;
+  }
+
   .view {
     height: 152px;
+  }
+
+  .text {
+    min-height: 176px;
   }
 }
 
