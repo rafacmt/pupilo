@@ -55,7 +55,7 @@
   --text-lg: calc(20px * var(--text-scale));
   --text-xl: calc(24px * var(--text-scale));
   --text-sm: var(--text-xs);
-  --text-display: var(--text-xl);
+  --text-display: calc(clamp(32px, 5vw, 52px) * var(--text-scale));
   --leading-tight: 1.15;
   --tracking: -0.01em;
   --tracking-tight: -0.03em;
