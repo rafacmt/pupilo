@@ -4,11 +4,12 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { tap } from '../../lib/haptic'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
-import { usePupils } from '../../lib/storage'
+import { usePreferences, usePupils } from '../../lib/storage'
 import { Icon } from '../icon/Icon'
 import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
+import { CoverFlow } from './CoverFlow'
 import styles from './Shelf.module.css'
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
@@ -34,6 +35,7 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
 /** The home screen: every pupil in this browser, standing on a shelf. */
 export function Shelf() {
   const [pupils, update] = usePupils()
+  const [{ coverFlow }] = usePreferences()
   const router = useRouter()
   if (!pupils) {
     return (
@@ -78,26 +80,30 @@ export function Shelf() {
         </nav>
       </header>
 
-      <div className={styles.shelf}>
-        <div className={styles.books}>
-          {pupils.map((p) => (
-            <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
-          ))}
-          <Link href="/pupils/new" className={`tint ${styles.new}`} aria-label="Criar um pupilo">
-            <Icon name="add" />
-          </Link>
+      {coverFlow ? (
+        <CoverFlow pupils={pupils} open={(id) => router.push(`/pupils/${id}`)} />
+      ) : (
+        <div className={styles.shelf}>
+          <div className={styles.books}>
+            {pupils.map((p) => (
+              <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
+            ))}
+            <Link href="/pupils/new" className={`tint ${styles.new}`} aria-label="Criar um pupilo">
+              <Icon name="add" />
+            </Link>
+          </div>
+          <div className={styles.labels}>
+            {pupils.map((p) => (
+              <div key={p.id} className={`${styles.label} small`}>
+                <b>{p.name}</b>
+                <span className={`muted ${styles.topic}`}>{p.topic}</span>
+                {p.doubts.length > 0 && <span className={styles.doubt}>{doubtBadge(p.doubts.length)}</span>}
+              </div>
+            ))}
+            <div className={`${styles.label} small muted`}>Novo Pupilo</div>
+          </div>
         </div>
-        <div className={styles.labels}>
-          {pupils.map((p) => (
-            <div key={p.id} className={`${styles.label} small`}>
-              <b>{p.name}</b>
-              <span className={`muted ${styles.topic}`}>{p.topic}</span>
-              {p.doubts.length > 0 && <span className={styles.doubt}>{doubtBadge(p.doubts.length)}</span>}
-            </div>
-          ))}
-          <div className={`${styles.label} small muted`}>Novo Pupilo</div>
-        </div>
-      </div>
+      )}
 
       <footer className={`${styles.foot} small`}>
         <Link href="/about" className="tint">
