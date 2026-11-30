@@ -5,7 +5,9 @@ import { ask } from './model'
 
 vi.mock('./model', () => ({ ask: vi.fn() }))
 const model = vi.mocked(ask)
-beforeEach(() => model.mockReset())
+beforeEach(() => {
+  model.mockReset()
+})
 
 const question: Question = { id: 1, examiner: 'Seu Porquê', question: 'Por que a Lua brilha?', criterion: 'Porque reflete a luz do Sol.' }
 
@@ -44,6 +46,54 @@ describe('generateAnswerKey', () => {
     model.mockResolvedValueOnce(exam('Por que a Lua muda de forma?'))
     await generateAnswerKey('Lua', ['Por que a Lua brilha?'])
     expect(model.mock.calls.filter((c) => String(c[1]).startsWith('Você monta'))).toHaveLength(1)
+  })
+  it('rejects an error from the hint checker', async () => {
+    model.mockResolvedValueOnce(exam('Primeira?')).mockRejectedValue(new Error('unavailable'))
+    await expect(generateAnswerKey('Tema')).rejects.toThrow()
+  })
+
+  it('rejects an incomplete hint check at the deadline', async () => {
+    vi.useFakeTimers()
+    try {
+      model.mockResolvedValueOnce(exam('Primeira?')).mockImplementation(() => new Promise(() => {}))
+      const rejected = expect(generateAnswerKey('Tema')).rejects.toThrow()
+      await vi.advanceTimersByTimeAsync(40_001)
+      await rejected
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it.each(['Outra rodada?', 'Pergunta 1?'])('rejects a duplicate after the second draft: %s', async (first) => {
+    model.mockResolvedValue(exam(first))
+    await expect(generateAnswerKey('Tema', ['Outra rodada?'])).rejects.toThrow()
+    expect(model).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([true, false])('checks all six questions after mixing replacements: final hint %s', async (hint) => {
+    const key = exam('Trocar A.')
+    key.questoes[1].pergunta = 'Trocar B.'
+    model.mockResolvedValueOnce(key).mockImplementation(async (_, system, prompt) => {
+      if (system.startsWith('Você troca'))
+        return { trocas: ['A', 'B'].map((n) => ({ pergunta: `Nova ${n}?`, reserva: `Reserva ${n}?`, criterio: 'c', criterioReserva: 'c' })) }
+      if (system.startsWith('Você corrige')) return { nota: 'certo' }
+      const flagsFirst = prompt.endsWith('Pergunta a responder: Nova A?')
+      const flagsMix = hint && prompt.includes('Reserva A?') && prompt.includes('Nova B?') && prompt.endsWith('Pergunta a responder: Pergunta 2?')
+      return { resposta: flagsFirst || flagsMix ? 'a' : null }
+    })
+    if (hint) await expect(generateAnswerKey('Tema')).rejects.toThrow()
+    else expect((await generateAnswerKey('Tema')).questions.map((q) => q.question).slice(0, 2)).toEqual(['Reserva A?', 'Nova B?'])
+  })
+
+  it('rejects a replacement that repeats an earlier round', async () => {
+    model
+      .mockResolvedValueOnce(exam('Trocar.'))
+      .mockImplementation(async (_, system) =>
+        system.startsWith('Você troca')
+          ? { trocas: [{ pergunta: 'Já perguntada?', criterio: 'c', reserva: 'Reserva?', criterioReserva: 'c' }] }
+          : { resposta: null },
+      )
+    await expect(generateAnswerKey('Tema', ['Já perguntada?'])).rejects.toThrow()
   })
 })
 

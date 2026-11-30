@@ -66,7 +66,9 @@ export const isMalformed = (question: string) => /[()]/.test(question) || !/^[^?
 
 async function crib(questions: Fact[], question: string, locale: Locale = 'pt') {
   const { resposta } = await ask(cribbed, inLocale(CRIB, locale), `Perguntas da prova:\n${numbered(questions)}\n\nPergunta a responder: ${question}`)
-  return resposta && onlyTaughtWords(resposta, questions, '', false, locale) ? resposta : linesFor(locale).DONT_KNOW
+  if (resposta === null) return linesFor(locale).DONT_KNOW
+  if (!resposta.trim() || !onlyTaughtWords(resposta, questions, '', false, locale)) throw new Error('invalid hint check')
+  return resposta
 }
 
 /**
@@ -96,27 +98,41 @@ async function replaceHints(topic: string, questions: Question[], locale: Locale
   )
   const first = bad.map((q, i) => ({ ...q, question: trocas[i].pergunta, criterion: trocas[i].criterio }))
   const spare = bad.map((q, i) => ({ ...q, question: trocas[i].reserva, criterion: trocas[i].criterioReserva }))
-  const [firstBad, spareBad] = await Promise.all([findHints([...staying, ...first], first, locale), findHints([...staying, ...spare], spare, locale)])
-  const flagged = (rs: Result[], q: Question) => rs.some((r) => r.question === q)
-  return questions.map((q) => {
-    const i = bad.indexOf(q)
-    return i < 0 ? q : flagged(firstBad, first[i]) && !flagged(spareBad, spare[i]) ? spare[i] : first[i]
+  const preferred = questions.map((q) => first[bad.indexOf(q)] ?? q)
+  const flagged = new Set((await findHints(preferred, preferred, locale)).map((r) => r.question))
+  if (!flagged.size) return preferred
+  const swapAll = staying.some((q) => flagged.has(q))
+  const final = preferred.map((q) => ((swapAll || flagged.has(q)) && first.includes(q) ? spare[first.indexOf(q)] : q))
+  if ((await findHints(final, final, locale)).length) throw new Error('exam rejected')
+  return final
+}
+
+async function within<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout | undefined
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('exam timed out')), ms).unref()
+  })
+  try {
+    return await Promise.race([promise, timeout])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/** True when a question repeats an earlier question in this set or in a previous exam. */
+export const repeats = (questions: string[], previous: string[]) => {
+  const said = new Set(previous.map((q) => words(q).join(' ')))
+  return questions.some((question) => {
+    const key = words(question).join(' ')
+    if (said.has(key)) return true
+    said.add(key)
+    return false
   })
 }
 
-const within = <T>(promise: Promise<T>, ms: number, otherwise: () => T) =>
-  Promise.race([promise, new Promise<void>((done) => setTimeout(done, ms).unref()).then(otherwise)])
-
-/** True when any of `questions` is one of `previous`, ignoring case, accents and punctuation. */
-export const repeats = (questions: string[], previous: string[]) => {
-  const said = new Set(previous.map((q) => words(q).join(' ')))
-  return questions.some((q) => said.has(words(q).join(' ')))
-}
-
 /**
- * Writes a six-question exam for any topic and replaces the questions that give answers away, stopping the
- * replacement 40 s after the start. `previous` holds the questions of earlier rounds: the model is told not to
- * repeat them, and an exam that repeats one is written once more, which can take 25 s more.
+ * Writes a six-question exam, with one redraw for repeated questions. The final set must pass
+ * the hint check within 40 seconds of the start, including after any replacement.
  */
 export async function generateAnswerKey(topic: string, previous: string[] = [], locale: Locale = 'pt'): Promise<AnswerKey> {
   const tagged = `<tema>${clean(topic).replace(/[<>]/g, '')}</tema>`
@@ -125,9 +141,7 @@ export async function generateAnswerKey(topic: string, previous: string[] = [], 
     : tagged
   const start = Date.now()
   const write = () =>
-    within(ask(generated, locale === 'pt' ? GENERATE : inLocale(GENERATE.replace('em português do Brasil', 'em inglês'), locale), asked), 25_000, () => {
-      throw new Error('exam generation timed out')
-    })
+    within(ask(generated, locale === 'pt' ? GENERATE : inLocale(GENERATE.replace('em português do Brasil', 'em inglês'), locale), asked), 25_000)
   let { questoes } = await write()
   if (
     repeats(
@@ -137,12 +151,24 @@ export async function generateAnswerKey(topic: string, previous: string[] = [], 
   )
     ({ questoes } = await write())
   const numberedQuestions = questoes.map((q, i) => ({ id: i + 1, examiner: q.avaliador, question: q.pergunta, criterion: q.criterio }))
-  const questions = await within(
-    replaceHints(tagged, numberedQuestions, locale).catch(() => numberedQuestions),
-    start + 40_000 - Date.now(),
-    () => numberedQuestions,
+  const remaining = start + 40_000 - Date.now()
+  if (
+    remaining <= 0 ||
+    repeats(
+      numberedQuestions.map((q) => q.question),
+      previous,
+    )
   )
-  if (questions.some((q) => isMalformed(q.question))) throw new Error('exam rejected')
+    throw new Error('exam rejected')
+  const questions = await within(replaceHints(tagged, numberedQuestions, locale), remaining)
+  if (
+    questions.some((q) => isMalformed(q.question)) ||
+    repeats(
+      questions.map((q) => q.question),
+      previous,
+    )
+  )
+    throw new Error('exam rejected')
   return { topic, questions }
 }
 
