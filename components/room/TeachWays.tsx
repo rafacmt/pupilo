@@ -2,7 +2,6 @@
 
 import type { CSSProperties } from 'react'
 import { useText } from '../../lib/i18n'
-import { Icon } from '../icons'
 import { Stationery, type StationeryName } from '../stationery/Stationery'
 import styles from './TeachWays.module.css'
 
@@ -16,7 +15,7 @@ const TEXT: { pt: Text; en: Text } = {
       { figure: 'eraser', label: 'Dê um exemplo', start: () => 'Um exemplo é ' },
       { figure: 'pencil', label: 'Conte por que acontece', start: () => 'Isso acontece porque ' },
       { figure: 'ruler', label: 'Compare com outra coisa', start: () => 'É parecido com ' },
-      { figure: 'pencil', label: 'Conte o passo a passo', start: () => 'Primeiro, ' },
+      { figure: 'steps', label: 'Conte o passo a passo', start: () => 'Primeiro, ' },
     ],
     speak: 'Ensine falando',
     speakLine: 'O que você falar aparece no campo.',
@@ -28,7 +27,7 @@ const TEXT: { pt: Text; en: Text } = {
       { figure: 'eraser', label: 'Give an example', start: () => 'One example is ' },
       { figure: 'pencil', label: 'Tell why it happens', start: () => 'This happens because ' },
       { figure: 'ruler', label: 'Compare it with something else', start: () => "It's like " },
-      { figure: 'pencil', label: 'Go step by step', start: () => 'First, ' },
+      { figure: 'steps', label: 'Go step by step', start: () => 'First, ' },
     ],
     speak: 'Teach by speaking',
     speakLine: 'What you say shows up in the field.',
@@ -60,7 +59,7 @@ export function TeachWays({ topic, canListen, onPick, onSpeak }: { topic: string
         {canListen && (
           <li style={{ '--i': t.ways.length } as CSSProperties}>
             <button type="button" onClick={onSpeak}>
-              <Icon name="speak" />
+              <Stationery name="mic" className={styles.figure} />
               <span>
                 <b>{t.speak}</b>
                 <span className="muted small">{t.speakLine}</span>

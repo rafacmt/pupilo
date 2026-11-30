@@ -40,16 +40,6 @@
   scale: 0.98;
 }
 
-.ways button > svg {
-  width: 32px;
-  height: 32px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .figure {
   width: 44px;
 }
@@ -102,12 +92,6 @@
     align-items: center;
     align-content: center;
     padding: var(--space-2) var(--space-3);
-  }
-
-  .ways button > svg {
-    width: 24px;
-    height: 24px;
-    stroke-width: 2;
   }
 
   .figure {

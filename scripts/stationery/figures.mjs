@@ -114,6 +114,31 @@ function eraser(P) {
   )
 }
 
+/** A desk microphone for teaching by speaking: a round base and a thin stem in purple, and a rounded grey head with grille rings. */
+function microphone(P) {
+  const disc = (r) => ({ x: -r, y: -r, w: 2 * r, d: 2 * r, r })
+  const HEAD = disc(7)
+  const metal = 'color-mix(in oklch, var(--card) 72%, var(--deep))'
+  return [
+    colored('--pupil-purple', S(k.slabOf(disc(11), 0, 3, P, 16, 0.6), { tone: 'hi' })),
+    colored('--pupil-purple', S(k.slabOf(disc(1.6), 3, 15, P, 8), { tone: 'hi' })),
+    colored(
+      metal,
+      S(k.slabOf(HEAD, 18, 16, P, 16, 3), {
+        tone: 'hi',
+        inner: L([22, 25, 28, 31].map((z) => k.sideSeam(HEAD, z, P, 16)).join(''), { tone: 'mid' }),
+      }),
+    ),
+  ].join('')
+}
+
+/** Three blocks as a staircase that climbs away from the viewer, one step each: the way of teaching step by step. */
+function steps(P) {
+  return ['--section-facts', '--section-guesses', '--section-exam']
+    .map((token, i) => colored(token, S(k.slabOf({ x: -21 + i * 14, y: -9, w: 14, d: 18, r: 1.2 }, 0, 18 - i * 6, P, 3, 0.4), { tone: 'hi' })))
+    .join('')
+}
+
 /** The pupil as a standing notebook in the stationery style: two covers in its colour, the block of pages, the four section tabs, an elastic and its face. */
 /** The notebook's parts, back to front: the back cover and pages, the four section tabs, the front cover with its cloth spine band down the left edge, and the transform of the front cover's plane. */
 function pupilParts(P, token = '--pupil-orange', pages = '--card') {
@@ -314,6 +339,8 @@ export function icon(name, width = 72, height = width, token) {
     report: (P) => reportCard(P),
     slate: (P) => slate(P),
     guide: (P) => guidebook(P),
+    mic: (P) => microphone(P),
+    steps: (P) => steps(P),
     pupil: (P) => pupilBook(P, token),
   }
   const box = {
@@ -325,6 +352,8 @@ export function icon(name, width = 72, height = width, token) {
     report: [{ x: -20, y: -10, w: 40, d: 11.5 }, 0, 40],
     slate: [{ x: -25, y: -12, w: 50, d: 16 }, 0, 44],
     guide: [{ x: -29, y: -17, w: 58, d: 39 }, 0, 15],
+    mic: [{ x: -11, y: -11, w: 22, d: 22 }, 0, 34],
+    steps: [{ x: -21, y: -9, w: 42, d: 18 }, 0, 18],
     pupil: [{ x: -21, y: -4.2, w: 47, d: 8.4 }, 0, 58],
   }[name]
   const P = iconProjection(box, name, width, height)
