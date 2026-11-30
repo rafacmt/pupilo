@@ -35,3 +35,24 @@ A case that should ask passes when the centre of the returned box falls inside t
 - The drawings are clean shapes with typed labels. Handwriting, messy sketches and drawings by students were not tried.
 - Ten cases in one run do not give a rate. A rerun can differ.
 - The run went through the CLI, not the API. Both send the same system prompt, image and schema to the same model, but the API path was not run.
+
+## Second run, through the API
+
+Run on 2026-11-30 at 18:12 UTC on the `integrate` branch (the redesign with the drawing merged), model `claude-haiku-5-5` through the API with the key in `.env.local`. The look prompt is the one pinned in `lib/core/__snapshots__/prompts.test.ts.snap`. One run, 10 requests, counted by a wrapper on `fetch` that refused any eleventh; no call was retried. 29 seconds in all.
+
+| Drawing | Expected | Returned box (x, y, w, h) | Pass |
+| --- | --- | --- | --- |
+| sun-earth-labelled | no question | 0.33 0.26 0.46 0.27 (the arrow from "Sol" to "Terra") | no |
+| sun-earth-bare | ask | 0.04 0.27 0.42 0.53 (the larger circle) | yes |
+| circle-and-square | ask | 0.54 0.26 0.41 0.51 (the square) | yes |
+| one-circle | no question | none | yes |
+| one-line | no question | none | yes |
+| water-vapour-labelled | no question | none | yes |
+| water-vapour-cloud | ask | 0.55 0.06 0.41 0.43 (the cloud) | yes |
+| numbers | no question | none | yes |
+| triangle-unrelated | ask | 0.17 0.14 0.66 0.74 (the triangle) | yes |
+| a-bigger-b | no question | none | yes |
+
+9 of 10 passed. The one failure asked about the arrow between the two labelled circles. The text, "A Terra gira em volta do Sol.", does not say what the arrow means, and the prompt only exempts an arrow with nothing at its ends, so the question can be defended; the case counts it as a failure because both shapes are named. In the first run the same case passed, so this is the variation the first run warned of, not a measured rate.
+
+What the run says about outside knowledge: the look step's answer has only a yes or no and four numbers (`answer` in `lib/core/look.ts`), and the pupil shows the crop with the fixed line "O que é isto aqui?". No word the model produced reached the pupil or the notebook in any case, so no untaught term could appear. A wrong box only makes the pupil ask about a part the user already explained.
