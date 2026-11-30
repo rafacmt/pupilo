@@ -4,13 +4,13 @@ import { DEFAULTS, parsePreferences } from './preferences'
 it('gives the defaults for nothing stored, broken JSON or unknown values', () => {
   expect(parsePreferences(null)).toEqual(DEFAULTS)
   expect(parsePreferences('{')).toEqual(DEFAULTS)
-  expect(parsePreferences('{"theme":"blue","motion":"fast","text":"huge","areas":"math","teach":"singing"}')).toEqual(DEFAULTS)
+  expect(parsePreferences('{"theme":"blue","motion":"fast","text":"huge","areas":"math","teach":"singing","sidebar":"hidden"}')).toEqual(DEFAULTS)
 })
 
 it('keeps the stored choices', () => {
   expect(
     parsePreferences(
-      '{"theme":"dark","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"coverFlow":true,"pupilStyle":"drawn"}',
+      '{"theme":"dark","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"coverFlow":true,"pupilStyle":"drawn","sidebar":"rail"}',
     ),
   ).toEqual({
     theme: 'dark',
@@ -22,6 +22,7 @@ it('keeps the stored choices', () => {
     drawing: true,
     coverFlow: true,
     pupilStyle: 'drawn',
+    sidebar: 'rail',
   })
 })
 
@@ -49,4 +50,10 @@ it('shows the 3D pupil unless the user chose the drawn one', () => {
   expect(parsePreferences(null).pupilStyle).toBe('3d')
   expect(parsePreferences('{"pupilStyle":"drawn"}').pupilStyle).toBe('drawn')
   expect(parsePreferences('{"pupilStyle":"flat"}').pupilStyle).toBe('3d')
+})
+
+it('opens the sidebar unless the user collapsed it to the rail', () => {
+  expect(parsePreferences(null).sidebar).toBe('open')
+  expect(parsePreferences('{"sidebar":"rail"}').sidebar).toBe('rail')
+  expect(parsePreferences('{"sidebar":true}').sidebar).toBe('open')
 })

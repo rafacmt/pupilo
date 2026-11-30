@@ -37,11 +37,17 @@
   list-style: none;
 }
 
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
 .brand {
   min-height: var(--control);
   display: flex;
   align-items: center;
-  margin-bottom: var(--space-4);
   padding-inline: var(--space-3);
   color: inherit;
   font-size: var(--text-lg);
@@ -248,7 +254,7 @@
       var(--shadow);
   }
 
-  .brand,
+  .top,
   .pupils,
   .menu > .create,
   .help {
@@ -370,6 +376,58 @@
     place-items: center;
     color: var(--ink);
     text-decoration: none;
+  }
+}
+
+/* The rail: the same rows with only their icons, each keeping its name for a screen reader. */
+@media (min-width: 900px) {
+  .menu {
+    overflow: hidden;
+  }
+
+  .label {
+    white-space: nowrap;
+  }
+
+  .shell[data-rail] {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .shell[data-rail] .menu {
+    padding-inline: var(--space-2);
+  }
+
+  .shell[data-rail] .top {
+    justify-content: center;
+  }
+
+  .shell[data-rail] :is(.brand, .group, .help) {
+    display: none;
+  }
+
+  .shell[data-rail] .row,
+  .shell[data-rail] .pupils li > :first-child {
+    gap: 0;
+    padding-inline: var(--space-2);
+  }
+
+  .shell[data-rail] .pupils li {
+    gap: 0;
+    padding-inline: 0;
+  }
+
+  .shell[data-rail] :is(.label, .count) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .shell {
+    transition: grid-template-columns var(--duration-base) var(--ease-out);
   }
 }
 

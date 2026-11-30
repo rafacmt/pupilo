@@ -25,6 +25,8 @@ export type Preferences = {
   coverFlow: boolean
   /** "Estilo do pupilo": Vini's 3D notebook or the drawn one. Every pupil on screen follows it. */
   pupilStyle: '3d' | 'drawn'
+  /** The menu from 900px up: the full sidebar, or its rail of icons only. */
+  sidebar: 'open' | 'rail'
 }
 
 export const DEFAULTS: Preferences = {
@@ -37,6 +39,7 @@ export const DEFAULTS: Preferences = {
   drawing: false,
   coverFlow: true,
   pupilStyle: '3d',
+  sidebar: 'open',
 }
 
 /** The stored preferences over the defaults. A missing, broken or unknown value gives its default. */
@@ -55,6 +58,7 @@ export function parsePreferences(raw: string | null): Preferences {
       drawing: stored.drawing === true,
       coverFlow: typeof stored.coverFlow === 'boolean' ? stored.coverFlow : DEFAULTS.coverFlow,
       pupilStyle: stored.pupilStyle === '3d' || stored.pupilStyle === 'drawn' ? stored.pupilStyle : DEFAULTS.pupilStyle,
+      sidebar: stored.sidebar === 'rail' ? 'rail' : 'open',
     }
   } catch {
     return DEFAULTS
