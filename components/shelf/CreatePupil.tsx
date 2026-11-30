@@ -83,6 +83,7 @@ const TEXT = {
 export function CreatePupil({ close, create }: { close: () => void; create: (pupil: PupilRecord) => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const pupil = useRef<PupilHandle>(null)
+  const request = useRef<AbortController | null>(null)
   const [step, setStep] = useState(1)
   const [preferences] = usePreferences()
   const locale = useLocale()
@@ -96,7 +97,10 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
   const [noting, setNoting] = useState(false)
   const [failed, setFailed] = useState(false)
 
-  useEffect(() => dialog.current?.showModal(), [])
+  useEffect(() => {
+    dialog.current?.showModal()
+    return () => request.current?.abort()
+  }, [])
   // biome-ignore lint/correctness/useExhaustiveDependencies: each new step puts the cursor in its field
   useEffect(() => dialog.current?.querySelector<HTMLElement>('input:not([type=radio]), textarea')?.focus(), [step])
   useEffect(() => setCover(coverColor(color)), [color])
@@ -105,16 +109,31 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
   const ready = [name.trim(), topic.trim() && !refused, !knows || prior.trim()][step - 1]
   const bubble = [t.askName, t.askTopic(name.trim()), t.askStart(topic.trim())][step - 1]
 
+  function finish(record: PupilRecord) {
+    dialog.current?.close()
+    create(record)
+  }
+
+  function back() {
+    request.current?.abort()
+    request.current = null
+    setNoting(false)
+    if (step > 1) setStep(step - 1)
+    else dialog.current?.close()
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault()
-    if (!ready) return
+    if (!ready || !dialog.current?.open || request.current) return
     if (step < STEPS) {
       setStep(step + 1)
       pupil.current?.play(['question.asked'])
       return
     }
     const fresh = newPupil(crypto.randomUUID(), name.trim(), topic.trim(), color)
-    if (!knows) return create(fresh)
+    if (!knows) return finish(fresh)
+    const controller = new AbortController()
+    request.current = controller
     setNoting(true)
     setFailed(false)
     try {
@@ -124,12 +143,15 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
         .filter(Boolean)
         .map((l) => (/[.!?]$/.test(l) ? l : `${l}.`))
         .join(' ')
-      const { notebook } = await post<{ notebook: Fact[] }>('notes', { topic: fresh.topic, text })
-      create({ ...fresh, notebook })
+      const { notebook } = await post<{ notebook: Fact[] }>('notes', { topic: fresh.topic, text }, controller.signal)
+      if (!controller.signal.aborted && dialog.current?.open) finish({ ...fresh, notebook })
     } catch {
-      setFailed(true)
+      if (!controller.signal.aborted) setFailed(true)
     } finally {
-      setNoting(false)
+      if (request.current === controller) {
+        request.current = null
+        setNoting(false)
+      }
     }
   }
 
@@ -207,7 +229,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
         )}
 
         {step === 3 && (
-          <fieldset className={styles.field}>
+          <fieldset className={styles.field} disabled={noting}>
             <legend>{t.knows}</legend>
             <div className={styles.options}>
               <label>
@@ -240,7 +262,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
         )}
 
         <footer>
-          <button type="button" className="quiet" onClick={() => (step > 1 ? setStep(step - 1) : dialog.current?.close())}>
+          <button type="button" className="quiet" onClick={back}>
             {step > 1 ? t.back : t.cancel}
           </button>
           <button type="submit" className="primary" disabled={!ready || noting}>
