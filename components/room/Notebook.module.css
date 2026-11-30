@@ -219,13 +219,14 @@
 
 /* "Imprimir folha de estudo": only what the user taught and the sources, on paper. */
 @media print {
-  :global(body):has(.panel) * {
-    visibility: hidden;
+  :global(body):has(.panel) :has(.panel) {
+    position: static;
+    height: auto;
+    overflow: visible;
   }
 
-  :global(body):has(.panel) .panel,
-  :global(body):has(.panel) .panel * {
-    visibility: visible;
+  :global(body):has(.panel) :has(.panel) > :not(:has(.panel), .panel) {
+    display: none;
   }
 
   .panel {
@@ -237,6 +238,15 @@
     box-shadow: none;
     overflow: visible;
     animation: none;
+  }
+
+  :global(body):has(.panel) * {
+    visibility: hidden;
+  }
+
+  :global(body):has(.panel) .panel,
+  :global(body):has(.panel) .panel * {
+    visibility: visible;
   }
 
   .handle,
