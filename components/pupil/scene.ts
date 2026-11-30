@@ -422,7 +422,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let spin = 0
   let tilt = 0
   let momentum = 0
-  let drag: { x: number; y: number } | null = null
+  let drag: { x: number; y: number; at: number } | null = null
   const raycaster = new THREE.Raycaster()
   const element = renderer.domElement
   element.style.cssText = 'display:block;width:100%;height:100%;touch-action:none'
@@ -462,15 +462,17 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       if (expression === 'angry' && !still) startHop()
       return
     }
-    drag = { x: e.clientX, y: e.clientY }
+    drag = { x: e.clientX, y: e.clientY, at: e.timeStamp }
     momentum = 0
   }
   const onMove = (e: PointerEvent) => {
     if (drag) {
-      momentum = (e.clientX - drag.x) * 0.01
-      spin += momentum
+      const turned = (e.clientX - drag.x) * 0.01
+      spin += turned
+      // The speed it coasts at on release, per 1/60 s, however often the pointer reports.
+      momentum = turned / Math.max(0.25, (e.timeStamp - drag.at) * 0.06)
       tilt = Math.max(-0.5, Math.min(0.5, tilt + (e.clientY - drag.y) * 0.006))
-      drag = { x: e.clientX, y: e.clientY }
+      drag = { x: e.clientX, y: e.clientY, at: e.timeStamp }
     }
   }
   // The whole page is watched, so the pupil follows the mouse anywhere on screen, not only over its canvas.
