@@ -95,7 +95,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
       voice.speak(notedLine(notebook.length))
     } catch {
       setFailed(true)
-      pupil.current?.play(['rest'])
+      pupil.current?.play(['request.failed'])
     } finally {
       setNoting(false)
     }

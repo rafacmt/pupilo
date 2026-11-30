@@ -19,6 +19,7 @@ export type PupilEvent =
   | 'exam.answer.wrong'
   | 'exam.passed'
   | 'exam.failed'
+  | 'request.failed'
   | 'hover.start'
   | 'hover.about'
   | 'hover.preferences'

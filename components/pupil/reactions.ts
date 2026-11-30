@@ -33,6 +33,7 @@ export const EXPRESSIONS = {
   proud: { cheek: 0.5, glint: 0, smile: 1, mouthOpen: 1, mouthWidth: 34 },
   annoyed: { lid: 0.2, lidTilt: 0.1, smile: -0.35, mouthWidth: 16, mouthX: 6 },
   angry: { lid: 0.32, lidTilt: 0.34, glint: 0.5, smile: -0.9, mouthWidth: 22 },
+  upset: { height: 54, lid: 0.22, lidTilt: -0.22, glintY: 6, smile: -0.55, mouthWidth: 18 },
 } satisfies Record<string, Partial<Face>>
 export type Expression = keyof typeof EXPRESSIONS
 
@@ -60,6 +61,7 @@ export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boole
   'exam.answer.wrong': { expression: 'unsure' },
   'exam.passed': { expression: 'proud', hop: true, hold: 4000 },
   'exam.failed': { expression: 'unsure', hold: 4000 },
+  'request.failed': { expression: 'upset' },
   'hover.start': { expression: 'understood' },
   'hover.about': { expression: 'thinking', thought: 'question' },
   'hover.preferences': { expression: 'thinking', thought: 'gear' },

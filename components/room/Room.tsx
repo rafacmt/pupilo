@@ -278,7 +278,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       setPasted(pastedPart)
       setSpokenDraft(how === 'spoken')
       setFailed(true)
-      character.current?.play(['rest'])
+      character.current?.play(['request.failed'])
     } finally {
       setBusy(false)
     }
@@ -347,6 +347,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       else setExplained(undefined)
     } catch {
       setFailed(true)
+      character.current?.play(['request.failed'])
     } finally {
       setBusy(false)
     }

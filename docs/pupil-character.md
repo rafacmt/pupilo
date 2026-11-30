@@ -78,6 +78,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `proud` | did well | half-moon eyes, open smile |
 | `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
 | `angry` | four pokes within two seconds | lids lowered and tilted inward, frown, a hop |
+| `upset` | a little sad that something failed | both lids lowered and drooping outward, mouth turned down |
 
 ## Activities
 
@@ -112,6 +113,7 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | unsure | | until the next event |
 | `exam.passed` | the exam ended at or above the pass mark | proud | yes | 4 s |
 | `exam.failed` | the exam ended below the pass mark | unsure | | 4 s |
+| `request.failed` | a request failed and the screen shows an error (noting the first fact, a lesson turn, asking a doubt again, the exam) | upset | | until the next event, which is the user's next action: sending again, starting the exam again, or leaving |
 | `hover.start` | the pointer is over "Começar" on the first run's welcome | understood | | until the next event |
 | `hover.about` | the pointer is over "Como Funciona" on the welcome | thinking, thought: question mark | | until the next event |
 | `hover.preferences` | the pointer is over "Preferências" on the welcome | thinking, thought: gear | | until the next event |

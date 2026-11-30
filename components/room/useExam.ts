@@ -120,7 +120,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
       return failed.length > 0
     } catch {
       save({ ...record, chat: [...record.chat, { from: 'system', text: 'Os especialistas se atrasaram. Tente de novo daqui a pouco.' }] })
-      character.current?.play(['rest'])
+      character.current?.play(['request.failed'])
       return false
     } finally {
       setLive(null)
