@@ -489,7 +489,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </div>
       </header>
 
-      {/* On a phone a tap on the pupil opens its notebook; a drag still turns it. */}
+      {/* A tap on the pupil opens its notebook; a drag still turns it. */}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: the name beside it is the button for keyboards and screen readers */}
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: the name beside it is the button for keyboards and screen readers */}
       <div
@@ -499,7 +499,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         }}
         onClick={(e) => {
           const from = pressed.current
-          if (!from || !(e.target instanceof HTMLCanvasElement) || !matchMedia('(max-width: 480px)').matches) return
+          if (!from || !(e.target instanceof HTMLCanvasElement)) return
           if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < 8) setReading(true)
         }}
       >
@@ -521,7 +521,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               {voice.canSpeak && voice.on && (
                 <button
                   type="button"
-                  className="close"
+                  className={`tint ${styles.mute}`}
                   onClick={voice.toggleMute}
                   aria-pressed={!voice.muted}
                   aria-label={voice.muted ? 'Ligar Voz' : 'Desligar Voz'}
@@ -532,7 +532,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               )}
             </div>
             <span className={`muted small ${styles.topic}`}>
-              Aprendendo {pupil.topic}
+              <button type="button" className={styles.who} onClick={() => setReading(true)} aria-haspopup="dialog" data-tip="Abrir Caderno">
+                Aprendendo {pupil.topic}
+              </button>
               <button type="button" className={`tint ${styles.info}`} aria-label={TAUGHT_ONLY} data-tip={TAUGHT_ONLY} data-tip-place="end">
                 <Icon name="info" />
               </button>
