@@ -277,8 +277,9 @@ export function FirstRun({ start, leave }: { start: (pupil: PupilRecord) => void
                     e.currentTarget.form?.requestSubmit()
                   }
                 }}
-                rows={3}
+                rows={1}
                 maxLength={500}
+                placeholder={voice.listening ? 'Ouvindo…' : `Ensine algo para ${pupilName}…`}
                 aria-label={`O que ${pupilName} vai aprender primeiro`}
                 aria-describedby="say-hint"
               />
