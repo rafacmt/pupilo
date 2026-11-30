@@ -7,11 +7,12 @@ import { ACHIEVEMENTS as BADGES, personalPoints, tierName } from '../../lib/badg
 import type { Locale } from '../../lib/core/locale'
 import { personalPupils } from '../../lib/examples'
 import { useLocale, useText } from '../../lib/i18n'
-import { titleFor } from '../../lib/levels'
+import { TITLES, titleFor } from '../../lib/levels'
 import type { Origin } from '../../lib/origin'
 import { AREAS, type PupilRecord } from '../../lib/pupils'
 import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { AchievementsPanel } from '../achievements/AchievementsPanel'
+import { Badge } from '../achievements/Badge'
 import type { Tier } from '../achievements/seal'
 import { Icon } from '../icons'
 import { Card, Empty } from '../shell/Card'
@@ -40,8 +41,18 @@ const TEXT = {
       ['fato trocado', 'fatos trocados', 'Fatos que você trocou depois de ensinar.'],
       ['dúvida resolvida', 'dúvidas resolvidas', 'Perguntas que o pupilo errou numa prova e acertou depois.'],
     ],
-    youAre: (name: string) => `Você é ${name}`,
-    nextTitle: (name: string, line: string) => ` Próximo título: ${name}. ${line}`,
+    yourTitle: 'Seu título',
+    firstTitle: 'Seu primeiro título',
+    next: (name: string) => `Próximo: ${name}.`,
+    top: 'É o título mais alto.',
+    teach: 'Ensinar um pupilo',
+    goalLine: 'Nada conquistado ainda. Estas são as primeiras metas, e tudo aqui conta só os pupilos que você criar.',
+    seeAll: 'Ver todas',
+    achievementsLine: (earned: number, all: number) => `${earned} de ${all} conquistas. As próximas mostram o que falta.`,
+    badgesShort: (points: number, earned: number, all: number) =>
+      `${points} ${points === 1 ? 'ponto' : 'pontos'} · ${earned} de ${all} insígnias. Cada uma libera um acessório.`,
+    releases: (reward: string) => `Libera: ${reward}`,
+    released: (reward: string) => `Liberou: ${reward}`,
     answeredTitle: 'Perguntas respondidas',
     answeredLine: 'Vezes em que você respondeu a uma pergunta do pupilo e a resposta entrou no caderno.',
     of: ' de ',
@@ -89,8 +100,18 @@ const TEXT = {
       ['fact changed', 'facts changed', 'Facts you changed after teaching them.'],
       ['question solved', 'questions solved', 'Questions the pupil got wrong in an exam and right later.'],
     ],
-    youAre: (name: string) => `You are a ${name}`,
-    nextTitle: (name: string, line: string) => ` Next title: ${name}. ${line}`,
+    yourTitle: 'Your title',
+    firstTitle: 'Your first title',
+    next: (name: string) => `Next: ${name}.`,
+    top: 'It is the highest title.',
+    teach: 'Teach a pupil',
+    goalLine: 'Nothing earned yet. These are the first goals, and everything here counts only the pupils you create.',
+    seeAll: 'See all',
+    achievementsLine: (earned: number, all: number) => `${earned} of ${all} achievements. The next ones show what is left.`,
+    badgesShort: (points: number, earned: number, all: number) =>
+      `${points} ${points === 1 ? 'point' : 'points'} · ${earned} of ${all} badges. Each one releases an accessory.`,
+    releases: (reward: string) => `Releases: ${reward}`,
+    released: (reward: string) => `Released: ${reward}`,
     answeredTitle: 'Questions answered',
     answeredLine: 'Times you answered a question from the pupil and the answer went into the notebook.',
     of: ' of ',
@@ -131,19 +152,135 @@ const TEXT = {
 }
 
 const FIGURES: StationeryName[] = ['cards', 'pencil', 'ruler', 'eraser', 'pencil', 'cards']
+const SHOWN = 3
 
-/** The user as a teacher, across every pupil: counts only, with no goal, streak or score of their own. */
-function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
+/** The user's title on the ladder of the four, what the next one takes, and, before a pupil of their own, the one call to teach. */
+function Hero({ pupils, started }: { pupils: PupilRecord[]; started: boolean }) {
   const locale = useLocale()
   const t = useText(TEXT)
-  const { title, next } = titleFor(pupils, locale)
+  const { at, title, next } = titleFor(pupils, locale)
+  const named = TITLES.map((x) => (locale === 'pt' ? x : x.en))
+  return (
+    <section className={styles.hero}>
+      <Stationery name="steps" size={64} />
+      <div className={styles.heroText}>
+        <span className={styles.eyebrow}>{started ? t.yourTitle : t.firstTitle}</span>
+        <h2>{title.name}</h2>
+        <p>{!started ? title.goal : next ? `${t.next(next.name)} ${next.goal}` : t.top}</p>
+      </div>
+      <ol className={styles.ladder}>
+        {named.map((x, i) => (
+          <li key={x.name} data-on={(started && i <= at) || undefined} aria-current={started && i === at ? 'step' : undefined}>
+            {x.name}
+          </li>
+        ))}
+      </ol>
+      {!started && (
+        <Link className={`primary ${styles.teach}`} href="/app">
+          {t.teach}
+        </Link>
+      )}
+    </section>
+  )
+}
+
+/** The medals earned, highest tier first, then the next few to earn, nearest first, each with what earns it. */
+function Medals({ pupils }: { pupils: PupilRecord[] }) {
+  const locale = useLocale()
+  const t = useText(TEXT)
+  const all = progressOf(pupils, locale)
+  const earned = all.filter((a) => a.tier > 0).sort((a, b) => b.tier - a.tier)
+  const near = (a: (typeof all)[number]) => (a.next ? a.value / a.next : 0)
+  const toEarn = all
+    .filter((a) => a.tier === 0)
+    .sort((a, b) => near(b) - near(a))
+    .slice(0, SHOWN)
+  return (
+    <Section
+      title={t.achievements}
+      line={t.achievementsLine(earned.length, all.length)}
+      action={
+        <Link className="quiet" href="/progress/achievements">
+          {t.seeAll}
+        </Link>
+      }
+    >
+      <ul className={styles.strip}>
+        {[...earned.slice(0, SHOWN * 2), ...toEarn].map((a) => (
+          <li key={a.id}>
+            <Badge
+              id={a.id}
+              label={titleOf(a, locale)}
+              description={a.tier > 0 ? a.description : (a.ask ?? a.description)}
+              tier={a.tier as Tier}
+              progress={a.tier === 0 && a.next !== null && a.next > 1 ? { value: Math.min(a.value, a.next), next: a.next } : undefined}
+            />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  )
+}
+
+/** The badges earned, then the next of each task to earn: a task's higher level waits for the one below it. */
+function BadgeStrip({ pupils }: { pupils: PupilRecord[] }) {
+  const badges = useBadges()
+  const locale = useLocale()
+  const t = useText(TEXT)
+  const earned = BADGES.filter((b) => badges.includes(b.id))
+  const toEarn = BADGES.filter((b, i) => !badges.includes(b.id) && (!('tier' in b) || b.tier === 'bronze' || badges.includes(BADGES[i - 1].id))).slice(0, SHOWN)
+  return (
+    <Section
+      title={t.badges}
+      line={t.badgesShort(personalPoints(pupils), earned.length, BADGES.length)}
+      action={
+        <Link className="quiet" href="/progress/badges">
+          {t.seeAll}
+        </Link>
+      }
+    >
+      <ul className={styles.strip}>
+        {[...earned.slice(-SHOWN * 2), ...toEarn].map((b) => {
+          const text = locale === 'pt' ? b : b.en
+          const on = badges.includes(b.id)
+          return (
+            <li key={b.id} className={styles.badge} data-earned={on || undefined}>
+              <b>{text.title}</b>
+              {'tier' in b && b.tier && <Pill>{tierName(b.tier, locale)}</Pill>}
+              <span className={styles.line}>{on ? text.did : text.how}.</span>
+              <span className={styles.reward}>{on ? t.released(text.reward) : t.releases(text.reward)}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </Section>
+  )
+}
+
+/** The user as a teacher, across their own pupils: the title, the medals and badges, then the counts, with no streak or score of their own. */
+function You({ summary, pupils }: { summary: Summary | null; pupils: PupilRecord[] }) {
+  const locale = useLocale()
+  const t = useText(TEXT)
+  return (
+    <div className={styles.home}>
+      <Hero pupils={pupils} started={summary !== null} />
+      {!summary && <p className="muted small">{t.goalLine}</p>}
+      <Medals pupils={pupils} />
+      <BadgeStrip pupils={pupils} />
+      {summary && <Counts summary={summary} locale={locale} />}
+    </div>
+  )
+}
+
+function Counts({ summary, locale }: { summary: Summary; locale: Locale }) {
+  const t = useText(TEXT)
   const { totals, teaching, learned, days } = summary
   const values = [totals.facts, totals.topics, totals.exams, totals.doubts, teaching.corrected, learned]
   const tiles = t.tiles.map(([one, many, line], i) => [values[i], one, many, line, FIGURES[i]] as const)
   const inStrip = days.weeks.flat().filter((d) => d.taught)
 
   return (
-    <Section title={t.youAre(title.name)} line={`${title.line}${next ? t.nextTitle(next.name, next.line) : ''}`}>
+    <>
       <div className={styles.two}>
         <Card title={t.answeredTitle} line={t.answeredLine}>
           {teaching.asked ? (
@@ -167,7 +304,7 @@ function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
           <p className={styles.big}>
             <b>{days.taught}</b> {t.days(days.taught)}
           </p>
-          <div className={styles.strip} aria-hidden="true">
+          <div className={styles.days} aria-hidden="true">
             {t.weekdays.map((w, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: two weekdays share a letter, and the order never changes
               <span key={i} className={styles.weekday}>
@@ -196,14 +333,14 @@ function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
               </dt>
               <dd>{value}</dd>
               <span className={styles.glyph}>
-                <Stationery name={figure} size={32} />
+                <Stationery name={figure} size={28} />
               </span>
             </div>
           ))}
         </dl>
       </Card>
       <p className="muted small">{t.counted}</p>
-    </Section>
+    </>
   )
 }
 
@@ -273,13 +410,13 @@ function None() {
   )
 }
 
-/** "Você como professor" in Progresso: the user as a teacher, from what the records in this browser say. */
+/** "Visão geral" in Progresso: the user as a teacher, from their own pupils in this browser; before one, the first goals. */
 export function Overview() {
   const [pupils] = usePupils()
   const [preferences] = usePreferences()
   if (!pupils) return null
-  if (!pupils.length) return <None />
-  return <You summary={summarise(personalPupils(pupils), preferences.areas)} pupils={pupils} />
+  const own = personalPupils(pupils)
+  return <You summary={own.length ? summarise(own, preferences.areas) : null} pupils={own} />
 }
 
 /** "Como você ensina" in Progresso: how the facts came to the notebooks, and the study areas. */
