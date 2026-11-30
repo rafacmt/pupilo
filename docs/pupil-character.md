@@ -60,7 +60,7 @@ const pupil = PupilNotebook.create(container, { color, sections })
 
 `PupilNotebook.EXPRESSIONS`, `PupilNotebook.EVENTS` and `PupilNotebook.SECTIONS` list the valid names. An unknown expression or event throws, so a typo fails loudly during development.
 
-The user can drag the notebook to turn it, double-click to face it front, and press an eye to make the pupil shut it: the eye closes at once, stays shut while held and opens on release. A poke annoys it and several quick pokes make it angry; these two faces come only from poking, never from what was taught. That needs no code from the app.
+The user can drag the notebook to turn it, double-click to face it front, and press an eye to make the pupil shut it: the eye closes at once, stays shut while held and opens on release. A poke annoys it and several quick pokes make it angry; these two faces come only from poking, never from what was taught. That needs no code from the app. Spinning it about two full turns in quick succession, by dragging or by letting it coast, makes it dizzy for 2.6 s; spinning on keeps it dizzy.
 
 ## Expressions
 
@@ -74,10 +74,13 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `confused` | two things do not fit | one eye half closed, mouth slightly down |
 | `unsure` | "I don't know that yet" | eyes open, looking aside, small flat mouth |
 | `thinking` | working something out | both eyes open, looking up and aside, small mouth off-centre |
-| `focused` | concentrating before a test | both lids slightly lowered and level, looking ahead, small firm mouth |
 | `proud` | did well | half-moon eyes, open smile |
 | `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
 | `angry` | four pokes within two seconds | lids lowered and tilted inward, frown, a hop |
+| `smitten` | was just given a name | filled heart eyes that beat, smile |
+| `starry` | passed the exam | filled star eyes that sway and twinkle, open smile |
+| `dizzy` | was spun round fast | swirl eyes that keep turning, small open mouth |
+| `fired` | ready for the exam | flame eyes that keep flickering, small grin |
 | `reasoning` | joining facts into a conclusion | both lids lowered and level, looking aside, flat mouth off-centre |
 | `calculating` | doing a sum | eyes open, looking up to the other side, small mouth |
 | `upset` | a little annoyed that something failed | lids half lowered and level, mouth slightly down and off-centre |
@@ -118,15 +121,16 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `guess.proposed` | the pupil offers a conclusion and asks if it is right | curious | yes | 5 s |
 | `guess.confirmed` | the user said yes; the guess is stored | proud | yes | 2 s |
 | `guess.rejected` | the user said no; the guess is dropped | unsure | | 1.8 s |
-| `exam.started` | the exam begins | focused | | until the next event |
+| `exam.started` | the exam begins | fired | | 2.5 s |
 | `exam.answer.right` | an answer was graded right | proud | yes | until the next event |
 | `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | sad | | until the next event |
-| `exam.passed` | the exam ended at or above the pass mark | proud | yes | 4 s |
+| `exam.passed` | the exam ended at or above the pass mark | starry | yes | 4 s |
 | `exam.failed` | the exam ended below the pass mark | verySad | | 4 s |
 | `request.failed` | a request failed and the screen shows an error (noting the first fact, a lesson turn, asking a doubt again, the exam) | upset | | until the next event, which is the user's next action: sending again, starting the exam again, or leaving |
 | `request.failed.again` | shown by `Pupil.tsx` in place of `request.failed` when no request ended well since the last failure | frustrated, thought: scribble | | until the next event |
 | `pupil.idle` | 45 s in the room with no pointer, key or wheel input, and no request, exam or error on screen | whistling, thought: note | | until any input other than a poke on the pupil, which plays `rest` |
 | `pupil.sleepy` | 3 min with no input under the same conditions | sleepy, thought: Z z | | until any input, which plays `rest` |
+| `pupil.named` | the user names the pupil in the first run, before it asks what it will learn | smitten | | 1.8 s |
 | `pupil.tired` | after every 30th lesson turn in one visit to the room, once that turn's events have played | tired | | 4 s |
 | `hover.start` | the pointer is over "Começar" on the first run's welcome | understood | | until the next event |
 | `hover.about` | the pointer is over "Como Funciona" on the welcome | thinking, thought: question mark | | until the next event |
@@ -137,6 +141,8 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `rest` | nothing is happening | attentive, activity: idle | | |
 
 After the hold time the face returns to `attentive`.
+
+The four shaped eyes (heart, star, swirl, flame) replace both eyes. A shape bounces in over 0.9 s, overshooting and settling like a spring, and shrinks out when the expression changes; a new shape waits until the old one has gone. They are filled in ink like the plain eyes, so they read on every cover: the heart and the star with the same white glint, the flame with a yellow core. The heart beats and the star sways and twinkles; the swirl turns and throbs and the flame flickers in a loop for as long as they show. With reduced motion they appear and go at once and hold still.
 
 The thought bubble is an SVG drawn by `Pupil.tsx` over the canvas, beside the notebook's head: two small puffs and a translucent cloud, with a solid icon in one of the notebook's section colours. It stays until the next event; any event without a thought removes it. The puffs and the cloud appear one after another, from the head outward, and leave in the reverse order. They are CSS transitions, so a new thought reverses them midway, and the old icon fades into the new one, as when the pointer moves from "Como Funciona" to "Preferências". Leaving one of the welcome's links plays `rest`, and so does pressing "Começar", so a tap on a touch screen does not carry the smile into the next step. The live pupil is only on the welcome, so the same links on the shelf have no reaction.
 

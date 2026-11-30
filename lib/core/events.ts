@@ -27,6 +27,7 @@ export type PupilEvent =
   | 'pupil.idle'
   | 'pupil.sleepy'
   | 'pupil.tired'
+  | 'pupil.named'
   | 'hover.start'
   | 'hover.about'
   | 'hover.preferences'

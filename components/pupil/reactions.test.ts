@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { afterFailures, arrival, EXPRESSIONS, easeFace, NEUTRAL, pageThickness, pokedFace, REACTIONS, tabLength } from './reactions'
+import { afterFailures, arrival, bounce, EXPRESSIONS, easeFace, NEUTRAL, pageThickness, pokedFace, REACTIONS, tabLength } from './reactions'
 
 const empty = { facts: 0, guesses: 0, doubts: 0, exam: null }
 
@@ -54,4 +54,12 @@ it('shows frustration at a second failure in a row, until something else ends a 
   expect(afterFailures('turn.waiting', 1)).toEqual(['turn.waiting', 1])
   expect(afterFailures('request.failed', 1)).toEqual(['request.failed.again', 2])
   expect(afterFailures('fact.added', 2)).toEqual(['fact.added', 0])
+})
+
+it('bounces a shaped eye in from nothing, past full size and back', () => {
+  expect(bounce(0)).toBeCloseTo(0)
+  expect(bounce(1)).toBe(1)
+  const sizes = [0.1, 0.2, 0.3, 0.4, 0.5].map(bounce)
+  expect(Math.max(...sizes)).toBeGreaterThan(1.1)
+  expect(Math.min(...sizes.slice(2))).toBeLessThan(1)
 })
