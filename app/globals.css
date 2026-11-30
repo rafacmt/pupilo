@@ -445,6 +445,33 @@ dialog[data-closing]::backdrop {
   }
 }
 
+/* On navigation the page that leaves fades out first, then the next one fades in and rises, so the two never overlap. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(.page) {
+  animation: page-out var(--duration-fast) var(--ease) both;
+}
+
+::view-transition-new(.page) {
+  animation:
+    fade var(--duration-base) var(--ease) var(--duration-fast) both,
+    page-rise var(--duration-base) var(--ease-bounce) var(--duration-fast) both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-rise {
+  from {
+    translate: 0 8px;
+  }
+}
+
 @keyframes fade {
   from {
     opacity: 0;
@@ -466,12 +493,19 @@ dialog[data-closing]::backdrop {
   [data-tip]::after {
     transition: none;
   }
+
+  ::view-transition-new(.page) {
+    animation: fade var(--duration-base) var(--ease) var(--duration-fast) both;
+  }
 }
 
 /* "Reduzir" on the preferences page, for a system that does not ask for reduced motion itself. */
 :root[data-motion="reduce"] *,
 :root[data-motion="reduce"] ::before,
-:root[data-motion="reduce"] ::after {
+:root[data-motion="reduce"] ::after,
+:root[data-motion="reduce"]::view-transition-group(*),
+:root[data-motion="reduce"]::view-transition-old(*),
+:root[data-motion="reduce"]::view-transition-new(*) {
   /* biome-ignore lint/complexity/noImportantStyles: it has to win over every component's own animation */
   animation: none !important;
   /* biome-ignore lint/complexity/noImportantStyles: it has to win over every component's own transition */
