@@ -98,23 +98,26 @@ export const COPY = {
     },
     {
       title: 'It starts blank',
-      text: 'The first time, you get a blank notebook with no face. When it gets a name and a colour, it opens its eyes.',
+      text: 'The first time, you get a blank notebook with no face. Then it takes a colour, opens its eyes and asks you for a name.',
     },
     {
-      title: 'Seals pressed into the cover',
-      text: 'What you do while teaching earns seals, pressed into the pupil’s cover with no colour of their own. None depends on whether a fact is true, and none on days in a row.',
+      title: 'Medals for how you teach',
+      text: 'What you do while teaching earns medals, in three finishes: Lápis, Caneta and Nanquim (pencil, pen and India ink). Up to three are also pressed into the pupil’s cover. None depends on whether a fact is true, and none on days in a row.',
     },
   ],
   map: 'A knowledge map, as an example: five numbered facts joined by lines, one guess joined to the two facts it came from, and two open questions with no line.',
   listening: 'Listening…',
   speaking: 'The message field while the microphone listens, as an example.',
   blank: 'A grey notebook with no face, which becomes an orange pupil with open eyes.',
-  seals: 'Three seals pressed into an orange cover, as an example: a notebook, a microphone and linked facts.',
+  medals: {
+    label: 'Three medals, as an example: one in each finish.',
+    tiers: ['Lápis', 'Caneta', 'Nanquim'],
+  },
   who: {
     title: 'For people who study',
     lead: 'Pupilo was designed for Brazilian students, from school to university. It works for any topic you can explain: it suggests topics in Languages, Mathematics, Natural Sciences and Humanities, and you can write your own.',
     belief: 'We believe the best proof that you understood a topic is being able to teach it.',
-    shelf: 'Each pupil is a notebook: one colour, one topic. The tabs on the side show what is already inside.',
+    shelf: 'Each pupil is a notebook on your shelf: one colour, one topic.',
     pupils: [
       { color: 'orange', name: 'Bolota', topic: 'Phases of the Moon' },
       { color: 'blue', name: 'Tatu', topic: 'Compound interest' },
