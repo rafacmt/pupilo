@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { afterFailures, arrival, bounce, EXPRESSIONS, easeFace, NEUTRAL, pageThickness, pokedFace, REACTIONS, tabLength } from './reactions'
+import { afterFailures, arrival, bounce, EXPRESSIONS, eased, easeFace, NEUTRAL, pageThickness, pokedFace, REACTIONS, tabLength } from './reactions'
 
 const empty = { facts: 0, guesses: 0, doubts: 0, exam: null }
 
@@ -47,6 +47,12 @@ it('eases the face toward an expression, or jumps at rate 1', () => {
   expect(shown.mouthWidth).toBe(29)
   easeFace(shown, 'proud', 1)
   expect(shown.mouthWidth).toBe(34)
+})
+
+it('covers the same distance in two frames at 120 Hz as in one at 60 Hz', () => {
+  expect(eased(0.22, 1)).toBeCloseTo(0.22)
+  const half = eased(0.22, 0.5)
+  expect(half + (1 - half) * half).toBeCloseTo(0.22)
 })
 
 it('shows frustration at a second failure in a row, until something else ends a request', () => {

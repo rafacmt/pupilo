@@ -154,6 +154,9 @@ export function arrival(progress: number) {
   return { rise: (1 - settle) * -1.8, turn: (1 - p) ** 3 * -2 * Math.PI }
 }
 
+/** The share of the way covered in `frames` frames of 1/60 s by an ease that covers `rate` of it in one, so motion lasts the same at any refresh rate. */
+export const eased = (rate: number, frames: number) => 1 - (1 - rate) ** frames
+
 /** Moves the shown face a step toward an expression. `rate` 1 jumps straight to it. */
 export function easeFace(shown: Face, expression: Expression, rate: number) {
   const target: Face = { ...NEUTRAL, ...EXPRESSIONS[expression] }

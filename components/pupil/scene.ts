@@ -10,6 +10,7 @@ import {
   EYE_BOUNCE_SECONDS,
   EYES,
   type EyeShape,
+  eased,
   easeFace,
   NEUTRAL,
   POKE_WINDOW,
@@ -365,10 +366,10 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ink.quadraticCurveTo(x - r * 1.1, y - r * 0.6, x, y - r * 2.2)
     ink.fill()
   }
-  function drawFace(t: number) {
-    easeFace(shown, expression, still ? 1 : 0.22)
+  function drawFace(t: number, frames: number) {
+    easeFace(shown, expression, still ? 1 : eased(0.22, frames))
     const wanted = EYES[expression] ?? null
-    if (eyeShape) eyeLeave = Math.min(1, eyeLeave + (wanted === eyeShape ? 1 : -1) * (still ? 1 : 0.16))
+    if (eyeShape) eyeLeave = Math.min(1, eyeLeave + (wanted === eyeShape ? 1 : -1) * (still ? 1 : 0.16 * frames))
     if (eyeShape && eyeLeave <= 0) eyeShape = null
     if (!eyeShape && wanted) {
       eyeShape = wanted
@@ -529,14 +530,19 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let arrivedAt = -1
   let nextBlink = 2.2
   let frame = 0
+  let drawnAt = -1
   let restTimer: ReturnType<typeof setTimeout> | undefined
   function draw(t: number) {
+    // Frames of 1/60 s since the last draw, so every ease below lasts the same at any refresh rate. A tab left in the background resumes as one slow frame.
+    const frames = drawnAt < 0 ? 1 : Math.min(3, (t - drawnAt) * 60)
+    drawnAt = t
     const target = aim ?? (pointer.active && !drag ? pointer : null)
-    lean.x += ((target?.x ?? 0) - lean.x) * 0.1
-    lean.y += ((target?.y ?? 0) - lean.y) * 0.1
+    const follow = eased(0.1, frames)
+    lean.x += ((target?.x ?? 0) - lean.x) * follow
+    lean.y += ((target?.y ?? 0) - lean.y) * follow
     gaze.x = lean.x * 50
     gaze.y = lean.y * 36
-    hop *= 0.9
+    hop *= 0.9 ** frames
     const jump = Math.sin(hop * Math.PI) * 0.3
     const breath = still ? 0 : Math.sin(t * 1.6) * 0.004
     shadowMaterial.opacity = 1 - jump * 1.6
@@ -544,10 +550,10 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     notebook.scale.set(SIZE * (1 - breath), SIZE * (1 + breath - jump * 0.06), SIZE)
     notebook.position.y = FLOOR * (1 - SIZE) + jump * 0.6 + (SIZE * HEIGHT * (breath - jump * 0.06)) / 2
     if (!drag) {
-      spin += momentum
-      momentum *= 0.94
+      spin += momentum * frames
+      momentum *= 0.94 ** frames
     }
-    whirl = whirl * 0.985 + Math.abs(spin - lastSpin)
+    whirl = whirl * 0.985 ** frames + Math.abs(spin - lastSpin)
     lastSpin = spin
     if (whirl > DIZZY_WHIRL) {
       whirl = 0
@@ -570,15 +576,15 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     }
     if (wink) {
       const shut = wink.held || t < wink.until
-      winkLid += ((shut ? 0 : 1) - winkLid) * (still ? 1 : 0.55)
+      winkLid += ((shut ? 0 : 1) - winkLid) * (still ? 1 : eased(0.55, frames))
       if (!shut && winkLid > 0.98) wink = null
     }
     tabs.forEach((tab, i) => {
-      tab.scale.x += (tabLength(SECTIONS[i].key, counts) - tab.scale.x) * (still ? 1 : 0.18)
+      tab.scale.x += (tabLength(SECTIONS[i].key, counts) - tab.scale.x) * (still ? 1 : eased(0.18, frames))
       tab.visible = tab.scale.x > 0.02
       tab.position.x = WIDTH / 2 - 0.08 + (TAB * tab.scale.x) / 2
     })
-    drawFace(t)
+    drawFace(t, frames)
     renderer.render(scene, camera)
     // The whistle's bubble and the sleeping Z's are HTML over the canvas: they follow the corner of the mouth on screen.
     if (expression === 'whistling' || expression === 'sleepy') {
