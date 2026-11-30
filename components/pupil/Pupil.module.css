@@ -9,31 +9,55 @@
   top: 0;
   left: calc(50% + 10cqh);
   width: 32cqh;
+  overflow: visible;
   pointer-events: none;
+}
+
+/* Each part fades and grows in after the one before it, from the small puff by the head to the cloud,
+   and leaves in the reverse order. They are transitions, so a new thought can reverse them midway. */
+.thought > * {
+  opacity: 0;
+  transform: scale(0.4);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+  transition-delay: calc((2 - var(--i)) * 70ms);
+}
+
+.thought[data-open] > * {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i) * 70ms);
+}
+
+.cloud {
+  transform-origin: 0 100%;
+}
+
+.puff {
   fill: var(--surface);
+  fill-opacity: 0.72;
   stroke: var(--border);
   stroke-width: 1.5;
-  transform-origin: 0 100%;
-  animation: think var(--duration-base) var(--ease-out);
 }
 
 .icon {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: currentColor;
+  font-family: var(--font);
+  font-weight: var(--weight-semibold);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
 }
 
-@keyframes think {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
+.icon[data-on] {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .thought {
-    animation: none;
+  .thought > *,
+  .icon {
+    transition: none;
   }
 }
