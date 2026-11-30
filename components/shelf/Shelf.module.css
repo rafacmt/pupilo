@@ -19,28 +19,33 @@
 
 .brand {
   font-size: var(--text-lg);
+  line-height: var(--lh-lg);
+  letter-spacing: var(--tracking-title);
   font-weight: var(--weight-semibold);
 }
 
+/* The top padding leaves room for a book's tooltip inside the scroll area, taken back from the gap above. */
 .shelf {
   display: flex;
   flex-direction: column;
   overflow-x: auto;
+  padding-top: var(--space-6);
+  margin-top: calc(-1 * var(--space-6));
 }
 
 .books,
 .labels {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding-inline: var(--space-4);
 }
 
 .books {
   align-items: flex-end;
   min-height: 184px;
-  border-bottom: 10px solid var(--shelf);
-  box-shadow: 0 2px 0 var(--shelf-edge);
+  border-bottom: 12px solid var(--shelf);
   border-radius: 0 0 var(--radius-xs) var(--radius-xs);
+  background: linear-gradient(var(--shelf-edge), var(--shelf-edge)) bottom / 100% 2px no-repeat border-box;
 }
 
 .labels {
@@ -55,17 +60,31 @@
   border: 0;
   background: none;
   border-radius: var(--radius-md);
-  transition: translate var(--duration-base) var(--ease-out);
+  transition:
+    filter var(--duration-fast) ease-out,
+    scale var(--duration-fast) var(--ease-out);
+}
+
+.slot[data-tip]::after {
+  left: 0;
+  translate: 0 var(--space-1);
+  max-width: 200px;
+  text-align: left;
+}
+
+.slot[data-tip]:is(:hover, :focus-visible)::after {
+  translate: 0 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .slot:hover {
-    translate: 0 -4px;
+    filter: brightness(1.06);
   }
+}
 
-  .new:hover {
-    background: var(--subtle);
-  }
+.slot:active {
+  filter: brightness(0.96);
+  scale: 0.96;
 }
 
 .slot img {
@@ -75,13 +94,26 @@
   object-position: bottom;
 }
 
+.wait {
+  flex: 0 0 var(--slot);
+  height: 152px;
+  margin-bottom: var(--space-2);
+}
+
+.waitNav {
+  width: 160px;
+  height: var(--control);
+  border-radius: var(--radius-full);
+}
+
 .new {
   flex: 0 0 var(--slot);
-  height: 150px;
+  height: 152px;
   margin-bottom: var(--space-2);
   display: grid;
   place-items: center;
-  border: 1.5px dashed var(--shelf-edge);
+  padding: 0;
+  border: 1px dashed var(--shelf-edge);
   border-radius: var(--radius-md);
   background: none;
   color: var(--muted);
@@ -92,15 +124,15 @@
   height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .label {
   flex: 0 0 var(--slot);
   min-width: 0;
   text-align: center;
-  line-height: var(--leading-tight);
 }
 
 .label b,
@@ -124,19 +156,13 @@
 
 .label .doubt {
   display: inline-block;
+  max-width: 100%;
   margin-top: var(--space-1);
   padding: 0 var(--space-2);
   border-radius: var(--radius-full);
   background: var(--section-doubts);
   color: var(--on-pupil);
-}
-
-.empty {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  text-align: center;
-  padding-block: var(--space-5);
+  vertical-align: top;
 }
 
 @media (max-width: 720px) {
@@ -146,7 +172,6 @@
 
   .books {
     min-height: 148px;
-    gap: var(--space-2);
   }
 
   .slot {
@@ -154,7 +179,11 @@
   }
 
   .new {
-    height: 118px;
+    height: 120px;
+  }
+
+  .wait {
+    height: 120px;
   }
 }
 
@@ -162,12 +191,16 @@
   .slot {
     transition: none;
   }
+
+  .slot:active {
+    scale: none;
+  }
 }
 
 .nav {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-2);
 }
 
 .nav a,
@@ -175,16 +208,11 @@
   min-height: var(--control);
   display: inline-flex;
   align-items: center;
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
   color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .nav a:hover,
-  .foot a:hover {
-    color: var(--ink);
-  }
 }
 
 .foot {
@@ -194,8 +222,13 @@
 
 @media (max-width: 720px) {
   .nav {
-    gap: var(--space-3);
+    gap: var(--space-1);
     font-size: var(--text-xs);
+    line-height: var(--lh-xs);
+  }
+
+  .nav a {
+    padding-inline: var(--space-2);
   }
 }
 
