@@ -14,7 +14,7 @@ import { tap } from '../../lib/haptic'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
-import { usePupils } from '../../lib/storage'
+import { usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
 import { useDialog } from '../dialog/useDialog'
@@ -27,6 +27,7 @@ import { Icon } from '../icon/Icon'
 import { BackArrow } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import { Drawing } from './Drawing'
 import { Notebook } from './Notebook'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
@@ -95,6 +96,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [scrolled, setScrolled] = useState(false)
   const [pasted, setPasted] = useState(0)
   const [spokenDraft, setSpokenDraft] = useState(false)
+  const [drawing, setDrawing] = useState<string | null>(null)
+  const [drawingOpen, setDrawingOpen] = useState(false)
+  const [{ drawing: canDraw }] = usePreferences()
   const [ownWords, setOwnWords] = useState<string | null>(null)
   const before = useRef('')
   const voice = useVoice((text) => {
@@ -243,12 +247,13 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     const asked: PupilRecord = {
       ...pupil,
       unsent: undefined,
-      chat: [...pupil.chat, { from: 'me', text: message }],
+      chat: [...pupil.chat, { from: 'me', text: message, ...(drawing && { drawing }) }],
       ...(pupil.known === 'starting' && { offered: true }),
     }
     setDraft('')
     setPasted(0)
     setSpokenDraft(false)
+    setDrawing(null)
     if (asksOwnWords(message, pastedPart, ownWords)) {
       setOwnWords(message)
       leave({ ...asked, chat: [...asked.chat, { from: 'pupil', text: OWN_WORDS }] })
@@ -313,6 +318,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     } catch {
       save(pupil)
       setDraft(message)
+      setDrawing(drawing)
       setPasted(pastedPart)
       setSpokenDraft(how === 'spoken')
       setFailed(true)
@@ -531,6 +537,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                   {opened === i && <StepTrail steps={m.steps.map((label) => ({ label, state: 'done' }))} />}
                 </>
               )}
+              {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
+              {m.from === 'me' && m.drawing && <img className={styles.drawing} src={m.drawing} alt="Seu desenho" />}
               <p>{m.text}</p>
             </div>
           ),
@@ -675,6 +683,18 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           {voice.stopped}
         </p>
       )}
+      {drawing && (
+        <div className={styles.attached} data-hidden={!introduced || undefined}>
+          {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
+          <img src={drawing} alt="Desenho anexado" />
+          <p className="muted small">Escreva ou fale o que o desenho mostra. O pupilo aprende só com as suas palavras.</p>
+          <button type="button" className="close" aria-label="Tirar o desenho" data-tip="Tirar" onClick={() => setDrawing(null)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+      )}
       <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined}>
         <textarea
           ref={input}
@@ -697,6 +717,20 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           disabled={exam.running}
           aria-label={exam.running ? 'Campo de mensagem desativado durante a prova' : 'Sua mensagem'}
         />
+        {canDraw && (
+          <button
+            type="button"
+            className={`round ${styles.draw}`}
+            disabled={busy || exam.running || voice.listening}
+            onClick={() => setDrawingOpen(true)}
+            aria-label={drawing ? 'Trocar o desenho' : 'Desenhar'}
+            data-tip={drawing ? 'Trocar o desenho' : 'Desenhar'}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3" />
+            </svg>
+          </button>
+        )}
         {voice.canListen && (voice.listening || !draft.trim()) ? (
           <button
             type="button"
@@ -736,6 +770,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         />
       )}
       {shortcuts && <Shortcuts close={() => setShortcuts(false)} />}
+      {drawingOpen && <Drawing attach={setDrawing} close={() => setDrawingOpen(false)} />}
       {searching && <SourceSearch pupil={pupil} query={query} save={(sources) => save({ ...pupil, sources })} close={() => setSearching(false)} />}
     </main>
   )

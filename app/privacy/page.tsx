@@ -18,6 +18,10 @@ export default function Privacy() {
             aparecem sozinhos em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
           </p>
           <p>
+            Um desenho que você anexa a uma mensagem fica só na conversa, neste navegador. Ele não vai para o servidor do Pupilo nem para nenhum modelo de
+            linguagem: o pupilo aprende só com o texto da mensagem.
+          </p>
+          <p>
             Em Seu Conhecimento, “Exportar” baixa um arquivo com um pupilo: o caderno, a conversa e as provas dele. O arquivo não passa pelo servidor do Pupilo.
             Quem abrir o arquivo lê o caderno e a conversa, então envie só para quem você quer que leia. “Importar Pupilo” lê um arquivo desses e guarda o
             pupilo neste navegador.

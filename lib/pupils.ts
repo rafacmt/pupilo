@@ -26,9 +26,12 @@ export const KNOWN = [
 ] as const
 export type Known = (typeof KNOWN)[number]['value']
 
-/** A line of the conversation. A pupil reply keeps the steps the pipeline finished for it and how long it took. */
+/**
+ * A line of the conversation. A pupil reply keeps the steps the pipeline finished for it and how long it took. A message
+ * of the user may carry a drawing as a data URL: it is shown in the conversation and never sent to the server.
+ */
 export type Message =
-  | { from: 'me' | 'pupil' | 'noted' | 'system'; text: string; steps?: string[]; seconds?: number }
+  | { from: 'me' | 'pupil' | 'noted' | 'system'; text: string; steps?: string[]; seconds?: number; drawing?: string }
   | { from: 'question'; question: ExamQuestion }
   | { from: 'result'; results: boolean[]; known: string[]; rejected?: string[]; unknown: string[] }
 

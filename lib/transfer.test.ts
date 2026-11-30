@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { DRAWING_MAX } from './drawing'
 import { newPupil, type PupilRecord } from './pupils'
 import { exportPupil, fileName, importPupil } from './transfer'
 
@@ -10,7 +11,7 @@ const nina: PupilRecord = {
   ],
   pending: { text: 'A Lua muda de fase', from: [1] },
   chat: [
-    { from: 'me', text: 'A Lua gira em volta da Terra' },
+    { from: 'me', text: 'A Lua gira em volta da Terra', drawing: 'data:image/webp;base64,UklGRg==' },
     { from: 'pupil', text: 'Por que isso acontece?', steps: ['Anotou 1 fato'], seconds: 3 },
     {
       from: 'question',
@@ -71,6 +72,9 @@ it('refuses a pupil with a field in the wrong shape', () => {
   expect(broken({ chat: [{ from: 'teacher', text: 'x' }] })).toBeNull()
   expect(broken({ sources: [{ title: 'x', url: 'javascript:alert(1)', snippet: '' }] })).toBeNull()
   expect(broken({ sources: [{ title: 'x', url: 'https://', snippet: '' }] })).toBeNull()
+  expect(broken({ chat: [{ from: 'me', text: 'x', drawing: 'https://example.com/a.png' }] })).toBeNull()
+  expect(broken({ chat: [{ from: 'me', text: 'x', drawing: 'data:image/svg+xml;base64,PHN2Zz4=' }] })).toBeNull()
+  expect(broken({ chat: [{ from: 'me', text: 'x', drawing: `data:image/webp;base64,${'A'.repeat(DRAWING_MAX)}` }] })).toBeNull()
 })
 
 it('drops fields the record does not have', () => {

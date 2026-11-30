@@ -6,9 +6,9 @@ export const TEXT_SIZES = [100, 110, 120, 130, 140]
 
 export type Theme = 'system' | 'light' | 'dark'
 
-export type Preferences = { theme: Theme; motion: 'system' | 'reduce'; text: number }
+export type Preferences = { theme: Theme; motion: 'system' | 'reduce'; text: number; drawing: boolean }
 
-export const DEFAULTS: Preferences = { theme: 'system', motion: 'system', text: 0 }
+export const DEFAULTS: Preferences = { theme: 'system', motion: 'system', text: 0, drawing: false }
 
 /** The stored preferences over the defaults. A missing, broken or unknown value gives its default. */
 export function parsePreferences(raw: string | null): Preferences {
@@ -18,6 +18,7 @@ export function parsePreferences(raw: string | null): Preferences {
       theme: stored.theme === 'light' || stored.theme === 'dark' ? stored.theme : 'system',
       motion: stored.motion === 'reduce' ? 'reduce' : 'system',
       text: stored.text in TEXT_SIZES && Number.isInteger(stored.text) ? stored.text : 0,
+      drawing: stored.drawing === true,
     }
   } catch {
     return DEFAULTS
