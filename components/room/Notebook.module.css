@@ -15,12 +15,11 @@
 }
 
 .head {
-  position: relative;
   display: grid;
-  justify-items: center;
-  gap: var(--space-1);
-  padding-inline: var(--space-6);
-  text-align: center;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding-inline: var(--space-6) var(--space-5);
 }
 
 .head h2:focus {
@@ -28,8 +27,8 @@
 }
 
 .cover {
-  width: 84px;
-  height: 112px;
+  width: 30px;
+  height: 40px;
 }
 
 .cover img {
@@ -39,14 +38,13 @@
 }
 
 .head .close {
-  position: absolute;
-  top: 0;
-  right: var(--space-5);
   margin: 0;
 }
 
 .tabs {
   position: relative;
+  grid-column: 1 / -1;
+  justify-self: start;
   display: flex;
   gap: var(--space-1);
   min-width: 0;
@@ -351,10 +349,6 @@
   }
 }
 
-.print {
-  margin-top: var(--space-2);
-}
-
 @media print {
   :global(body *) {
     visibility: hidden;
@@ -382,7 +376,6 @@
   .cover,
   .close,
   .tabs,
-  .print,
   .panel[data-unprinted] {
     display: none;
   }
