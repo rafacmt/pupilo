@@ -78,6 +78,7 @@
 
 .shelf {
   --slot: 128px;
+  --unit: calc(var(--slot) / var(--book));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -96,9 +97,8 @@
   align-items: flex-end;
   min-width: 100%;
   width: max-content;
-  min-height: 184px;
   padding-top: var(--space-2);
-  padding-bottom: 36px;
+  padding-bottom: calc(var(--unit) * var(--below));
 }
 
 .board {
@@ -119,7 +119,6 @@
 
 .slot {
   flex: 0 0 var(--slot);
-  height: 172px;
   display: flex;
   align-items: flex-end;
   padding: 0;
@@ -144,18 +143,23 @@
 }
 
 .new {
-  flex: 0 0 calc(var(--slot) * 0.62);
-  height: calc(var(--slot) * 0.92);
-  margin: 0 calc(var(--slot) * 0.19) calc(var(--slot) * 0.1);
+  position: relative;
+  flex: 0 0 var(--slot);
   display: grid;
   place-items: center;
-  border: 1.5px dashed var(--disabled);
-  border-radius: var(--radius-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
   background: none;
   color: var(--muted);
 }
 
-.new svg {
+.new > span {
+  width: 100%;
+}
+
+.new > svg {
+  position: absolute;
   width: 20px;
   height: 20px;
   fill: none;
@@ -248,12 +252,7 @@
   }
 
   .books {
-    min-height: 148px;
     gap: var(--space-2);
-  }
-
-  .slot {
-    height: 136px;
   }
 }
 

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { returningDoubts } from '../../lib/doubts'
 import { LEVELS, levelOf, MISSIONS, missionOf } from '../../lib/levels'
 import type { PupilRecord } from '../../lib/pupils'
@@ -13,7 +13,8 @@ import { summarise } from '../insights/summary'
 import { FirstRun } from '../onboarding/FirstRun'
 import { Card } from '../shell/Card'
 import { Page } from '../shell/Page'
-import { PupilBook, PupilFront, ShelfBoard } from '../stationery/Stationery'
+import { SHELF } from '../stationery/figures'
+import { PupilBook, PupilFront, ShelfBoard, ShelfBook } from '../stationery/Stationery'
 import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
 
@@ -28,7 +29,7 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
       onClick={open}
       aria-label={`Abrir ${pupil.name}, ${pupil.topic}${pupil.doubts.length ? `, ${doubtLabel(pupil.doubts.length)}` : ''}`}
     >
-      <PupilBook />
+      <ShelfBook />
     </button>
   )
 }
@@ -81,13 +82,14 @@ export function Shelf() {
         </section>
       )}
 
-      <div className={styles.shelf}>
+      <div className={styles.shelf} style={{ '--book': SHELF.book, '--below': SHELF.below } as CSSProperties}>
         <div className={styles.books}>
           <ShelfBoard className={styles.board} />
           {pupils.map((p) => (
             <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
           ))}
           <button type="button" className={styles.new} onClick={() => setCreating(true)} aria-label="Criar um pupilo">
+            <ShelfBook ghost />
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />
             </svg>
