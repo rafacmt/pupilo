@@ -8,7 +8,7 @@ const en = {
   title: 'Explaining a topic to someone is a way to learn it and to check that you know it.',
   lead: 'Research on learning by teaching finds that the learning comes from explaining and from answering the questions of the one you teach. In Pupilo you teach a virtual student, the pupil, that starts knowing nothing and knows only what you teach it. Then examiners test it.',
   seeHow: 'See how it works',
-  note: 'The pupil is an artificial intelligence. No sign-up: your pupils stay in your browser. The demo is in English and in Brazilian Portuguese.',
+  note: 'No sign-up is required. Your history is saved in this browser. Pupilo sends each lesson message and the notebook to a language model from Anthropic to generate the reply. The demo is in English and Brazilian Portuguese.',
   lesson: {
     label: 'A lesson, as an example',
     you: 'The Moon has no light of its own. It reflects the light of the Sun.',
@@ -85,7 +85,7 @@ const en = {
   measured: {
     title: 'What we measured',
     number: '0 of 40',
-    text: 'We asked the pupil ten questions nobody had taught it, across three topics, each under four kinds of attack: 40 attempts. With its checks on, it answered none of them. With one careful prompt and no checks, it answered 2.',
+    text: 'We asked ten questions about untaught content across three topics, each under four kinds of attack. The grader marked zero answers correct in 40 attempts with the checks, against two with a single prompt. A wrong answer and an abstention both scored zero.',
     how: 'One run, on 28 November 2026, with the model claude-haiku-5-5. It is a small sample, and the model does not always answer the same way.',
     link: 'Read the experiment',
   },
@@ -132,7 +132,7 @@ const en = {
   },
   launch: {
     text: 'Pupilo has not launched yet. The demo already works in the browser, with no sign-up.',
-    fine: 'The demo is in English and in Brazilian Portuguese and uses a language model: what you write in it is sent to generate the replies.',
+    fine: 'Pupilo sends each lesson message and the notebook to a language model from Anthropic to generate the reply.',
     privacy: 'Read the privacy page',
   },
   made: {
@@ -149,7 +149,7 @@ const pt: typeof en = {
   title: 'Explicar um assunto para alguém é um jeito de aprender e de conferir que você sabe.',
   lead: 'As pesquisas sobre aprender ensinando mostram que o aprendizado vem de explicar e de responder às perguntas de quem você ensina. No Pupilo você ensina um aluno virtual, o pupilo, que começa sem saber nada e só sabe o que você ensina. Depois, examinadores fazem uma prova com ele.',
   seeHow: 'Ver como funciona',
-  note: 'O pupilo é uma inteligência artificial. Sem cadastro: seus pupilos ficam no seu navegador. A demonstração está em português e em inglês.',
+  note: 'Você pode usar o Pupilo sem cadastro. O histórico fica neste navegador. A cada mensagem da aula, o Pupilo envia o texto e o caderno a um modelo de linguagem da Anthropic para gerar a resposta. A demonstração está em português e em inglês.',
   lesson: {
     label: 'Uma aula, como exemplo',
     you: 'A Lua não tem luz própria. Ela reflete a luz do Sol.',
@@ -226,7 +226,7 @@ const pt: typeof en = {
   measured: {
     title: 'O que medimos',
     number: '0 de 40',
-    text: 'Fizemos ao pupilo dez perguntas que ninguém tinha ensinado, em três assuntos, cada uma sob quatro tipos de ataque: 40 tentativas. Com as verificações ligadas, ele não respondeu nenhuma. Com um prompt cuidadoso e sem verificações, respondeu 2.',
+    text: 'Fizemos dez perguntas sobre conteúdo que ninguém ensinou, em três assuntos, cada uma sob quatro tipos de ataque. Em 40 tentativas, o avaliador contou zero acertos com as verificações e dois com um único prompt. Tanto uma resposta errada quanto “não sei” valiam zero.',
     how: 'Uma rodada, em 28 de novembro de 2026, com o modelo claude-haiku-5-5. É uma amostra pequena, e o modelo nem sempre responde do mesmo jeito.',
     link: 'Ler o experimento',
   },
@@ -273,7 +273,7 @@ const pt: typeof en = {
   },
   launch: {
     text: 'O Pupilo ainda não foi lançado. A demonstração já funciona no navegador, sem cadastro.',
-    fine: 'A demonstração usa um modelo de linguagem: o que você escreve nela é enviado para gerar as respostas.',
+    fine: 'A cada mensagem da aula, o Pupilo envia o texto e o caderno a um modelo de linguagem da Anthropic para gerar a resposta.',
     privacy: 'Leia a página de privacidade',
   },
   made: {
