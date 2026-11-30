@@ -118,7 +118,9 @@
     animation-delay: 40ms;
   }
 
+  /* The body only fades: a translate on it would hold the lesson's fixed notebook panel inside the page until it ends. */
   .body {
+    animation-name: fade;
     animation-delay: 80ms;
   }
 }
@@ -127,6 +129,12 @@
   from {
     opacity: 0;
     translate: 0 8px;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
   }
 }
 
