@@ -103,6 +103,12 @@
   background: var(--subtle);
 }
 
+.used {
+  margin-top: var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
 .actions {
   display: grid;
   gap: var(--space-1);

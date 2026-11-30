@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { CSSProperties } from 'react'
 import { taught } from '../../lib/core/notebook'
+import { usedFacts } from '../../lib/doubts'
 import { MISSIONS, missionOf } from '../../lib/levels'
 import { teachAgain } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
@@ -131,9 +132,15 @@ export function ExamsPage({ id }: { id: string }) {
         {pupil.doubts.length ? (
           <>
             <ul className={styles.list}>
-              {pupil.doubts.map((q) => (
-                <li key={q}>{q}</li>
-              ))}
+              {pupil.doubts.map((q) => {
+                const asked = pupil.failed?.find((f) => f.question === q)
+                return (
+                  <li key={q}>
+                    {q}
+                    {asked && <span className={`muted small ${styles.used}`}>{usedFacts(asked.marked, pupil.notebook)}</span>}
+                  </li>
+                )
+              })}
             </ul>
             <div>
               <Link className="quiet" href={lesson}>

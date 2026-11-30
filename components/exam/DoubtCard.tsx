@@ -16,6 +16,7 @@ export function DoubtCard({
   tone,
   question,
   answer,
+  used,
   actions,
   noted,
   onRetry,
@@ -30,6 +31,8 @@ export function DoubtCard({
   question: string
   /** What the pupil answered in the exam. Leave out when it abstained. */
   answer?: string
+  /** Which notebook facts the pupil used for its answer, or that it found none, in its own words. */
+  used?: string
   actions: DoubtAction[]
   noted?: number
   onRetry?: () => void
@@ -62,7 +65,8 @@ export function DoubtCard({
         <>
           <div className={styles.body}>
             <h3>{question}</h3>
-            <p>{answer ? `Eu disse: “${answer}”` : 'Eu não soube responder.'}</p>
+            <p>{answer ? `Eu disse: “${answer}”` : (used ?? 'Eu não soube responder.')}</p>
+            {answer && used && <p className={styles.used}>{used}</p>}
           </div>
 
           <footer className={styles.foot} aria-live="polite">

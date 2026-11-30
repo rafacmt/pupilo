@@ -10,6 +10,7 @@ import { DONT_KNOW, type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
 import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
+import { usedFacts } from '../../lib/doubts'
 import { LEVELS, levelOf, MISSIONS, type Mission, missionOf } from '../../lib/levels'
 import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
@@ -595,6 +596,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           tone={toneOf(open.examiner)}
           question={open.question}
           answer={open.marked.length ? open.answer : undefined}
+          used={usedFacts(open.marked, pupil.notebook)}
           actions={doubtActions}
           noted={explained}
           onRetry={busy ? undefined : retry}
