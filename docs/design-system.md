@@ -160,11 +160,11 @@ One family, six sizes, three weights, two line heights. Five sizes form a scale;
 | Token | Value | Use |
 | --- | --- | --- |
 | `--font` | the system font stack | Everything. Provisional. |
-| `--text-xl` | 24px | Screen titles and exam questions. |
+| `--text-xl`, `--text-display` | 24px | Screen titles, exam questions and display text on the landing page. |
 | `--text-lg` | 20px | The product name, dialog and drawer titles, the pupil's name. |
 | `--text-speech` | 18px | What the pupil says, in the classroom and in the exam. |
 | `--text-md` | 16px | Body, fields, buttons, the user's bubble. The default. |
-| `--text-xs` | 13px | Labels, support text, chips. Nothing is smaller. |
+| `--text-xs`, `--text-sm` | 13px | Labels, support text, chips. Nothing is smaller. |
 | `--weight-regular`, `--weight-medium`, `--weight-semibold` | 400, 500, 600 | Text; buttons and labels; headings. |
 | `--leading-tight`, `--leading` | 1.15, 1.5 | Headings; running text. |
 | `--tracking`, `--tracking-tight` | -0.01em, -0.03em | All text, set on `body`; every `h1`. Taken from Agenti-quette, a uistash reference, which tracks its 24px titles at -0.03em and its 16px rows at -0.01em. |
@@ -393,7 +393,7 @@ These rules cover the interface. How the pupil blinks, breathes, hops and change
 | --- | --- | --- |
 | `--duration-fast` | 150ms | Hover and press. |
 | `--duration-base` | 240ms | Something entering; a notebook rising on hover. |
-| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | Every transition. It starts fast, so the interface answers at once. |
+| `--ease-out`, `--ease`, `--ease-bounce` | `cubic-bezier(0.23, 1, 0.32, 1)` | Every transition. It starts fast, so the interface answers at once. |
 
 Rules:
 
