@@ -130,6 +130,20 @@
   box-shadow: 0 0 0 1px var(--border);
 }
 
+/* A message reached from a fact in the notebook lights up once. */
+@media (prefers-reduced-motion: no-preference) {
+  .me[data-shown],
+  .noted[data-shown] {
+    animation: shown 1.6s var(--ease-out) both;
+  }
+}
+
+@keyframes shown {
+  from {
+    background: var(--pupil-tint);
+  }
+}
+
 .noted {
   align-self: flex-end;
   margin-top: calc(-1 * var(--space-2));

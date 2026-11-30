@@ -3,7 +3,7 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { newlyEarned, type Progress, progressOf, sealsOf, titleOf } from '../../lib/achievements'
-import { stream } from '../../lib/api'
+import { post, stream } from '../../lib/api'
 import type { PupilEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
 import { DONT_KNOW, type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
@@ -13,10 +13,11 @@ import { type Fact, taught } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { returningDoubts, returningLine, usedFacts } from '../../lib/doubts'
 import { crop, type Stroke, WHAT_IS_THIS } from '../../lib/drawing'
+import { withContext } from '../../lib/firstRun'
 import { MISSIONS, type Mission, missionOf } from '../../lib/levels'
 import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
-import { type ExamQuestion, headOnlyOf, localDay, type Message, type PupilRecord, sectionsOf, withDay } from '../../lib/pupils'
+import { type ExamQuestion, headOnlyOf, localDay, type Message, type PupilRecord, sectionsOf, taughtAt, withDay } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
@@ -607,7 +608,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               verdict={verdictOf(m.question)}
             />
           ) : m.from === 'result' ? null : (
-            <div key={i} className={styles[m.from]}>
+            <div key={i} id={`message-${i}`} className={styles[m.from]}>
               {m.steps && m.steps.length > 0 && (
                 <>
                   <StepTrail
@@ -912,6 +913,29 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           }}
           opened={() => save({ ...pupil, sourceRead: pupil.sourceRead ?? 'opened' })}
           printed={() => save({ ...pupil, printed: (pupil.printed ?? 0) + 1 })}
+          rewrite={async (text) => {
+            try {
+              const { notebook } = await post<{ notebook: Fact[] }>('notes', { topic: pupil.topic, text })
+              if (!notebook.length) return false
+              const next = withContext(pupil, text, notebook)
+              save(next)
+              setFresh(next.context?.facts ?? [])
+              return true
+            } catch {
+              return false
+            }
+          }}
+          seeLesson={(n) => {
+            const message = document.getElementById(`message-${taughtAt(pupil.chat, n)}`)
+            if (!message) return
+            return () => {
+              if (matchMedia('(max-width: 899px)').matches) setReading(false)
+              message.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' })
+              message.removeAttribute('data-shown')
+              void message.offsetWidth
+              message.setAttribute('data-shown', '')
+            }
+          }}
         />
       )}
       {drawingOpen && <Drawing attach={setDrawing} close={() => setDrawingOpen(false)} kept={sketch} keep={setSketch} />}

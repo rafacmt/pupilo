@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PREPARED } from './core/prepared'
-import { AREAS, areaOf, headOnlyOf, localDay, newPupil, sectionsOf, suggestedTopics, TOPICS, teachAgain, withDay } from './pupils'
+import { AREAS, areaOf, headOnlyOf, localDay, type Message, newPupil, sectionsOf, suggestedTopics, TOPICS, taughtAt, teachAgain, withDay } from './pupils'
 
 it('offers exactly the topics that have a hand-written exam', () => expect([...TOPICS].sort()).toEqual(PREPARED.map((p) => p.topic).sort()))
 
@@ -76,4 +76,18 @@ describe('headOnlyOf', () => {
     expect(headOnlyOf({ ...nina, attempts: [{ round: 1, score: 3 }], headOnly: false })).toBe(false)
     expect(headOnlyOf({ ...nina, headOnly: true })).toBe(true)
   })
+})
+
+it('finds the message that last taught a fact', () => {
+  const chat: Message[] = [
+    { from: 'me', text: 'a' },
+    { from: 'noted', text: 'Anotado no caderno · fato 1, fato 12' },
+    { from: 'pupil', text: 'ok' },
+    { from: 'me', text: 'b' },
+    { from: 'noted', text: 'Anotado no caderno · palpite 2, fato 12' },
+  ]
+  expect(taughtAt(chat, 1)).toBe(0)
+  expect(taughtAt(chat, 12)).toBe(3)
+  expect(taughtAt(chat, 2)).toBe(-1)
+  expect(taughtAt([{ from: 'noted', text: 'Anotado no caderno · fato 3' }], 3)).toBe(0)
 })

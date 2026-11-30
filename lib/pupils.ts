@@ -148,6 +148,8 @@ export type PupilRecord = {
   from?: string
   /** Set when a teacher's class link created the pupil: its round-1 exam is the class's. */
   author?: 'teacher'
+  /** The user's first message to the pupil and the facts noted from it, kept so the user can rewrite it. */
+  context?: { text: string; facts: number[] }
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({
@@ -176,6 +178,16 @@ export function teachAgain(pupil: PupilRecord, id: string): PupilRecord | null {
   const first = (pupil.round ?? 1) === 1 ? pupil.sealed : (pupil.previous?.[0] ?? null)
   if (!first) return null
   return { ...newPupil(id, `${pupil.name.slice(0, 14)} 2`, pupil.topic, pupil.color), sealed: first, round: 1, from: pupil.from ?? pupil.id }
+}
+
+/**
+ * The line of the conversation where fact `n` was last noted: the user's message before its "Anotado no caderno" line,
+ * or that line when no message precedes it. -1 when no lesson noted it.
+ */
+export function taughtAt(chat: Message[], n: number) {
+  const named = new RegExp(`\\bfato ${n}\\b`, 'i')
+  const i = chat.findLastIndex((m) => m.from === 'noted' && named.test(m.text))
+  return chat[i - 1]?.from === 'me' ? i - 1 : i
 }
 
 /** The counts the character shows, derived from the record. */

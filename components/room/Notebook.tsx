@@ -1,7 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { clean } from '../../lib/core/notebook'
+import { contextOf } from '../../lib/firstRun'
 import type { PupilRecord } from '../../lib/pupils'
 import { notebookSections } from '../notebook/NotebookSections'
 import { Empty } from '../shell/Card'
@@ -10,10 +12,62 @@ import styles from './Notebook.module.css'
 
 const PRINTED = ['facts', 'sources']
 
+/** The user's first message to the pupil. Rewriting it notes its facts again, in place of the ones it gave before. */
+function Context({ text, rewrite }: { text: string; rewrite: (text: string) => Promise<boolean> }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    const next = clean(draft ?? '')
+    if (!next || next === text) return setDraft(null)
+    setBusy(true)
+    setFailed(false)
+    const ok = await rewrite(next)
+    setBusy(false)
+    if (ok) setDraft(null)
+    else setFailed(true)
+  }
+
+  if (draft === null)
+    return (
+      <div className={styles.context}>
+        <h4>Contexto</h4>
+        <p>{text}</p>
+        <button type="button" className="quiet" onClick={() => setDraft(text)}>
+          Reescrever
+        </button>
+      </div>
+    )
+  return (
+    <form className={styles.context} onSubmit={submit}>
+      <label htmlFor="context">O que você contou primeiro</label>
+      <p className="muted small">Ao salvar, os fatos que vieram deste texto saem do caderno e os do texto novo entram com números novos.</p>
+      {/* biome-ignore lint/a11y/noAutofocus: the field opens because the user asked to rewrite it */}
+      <textarea id="context" value={draft} maxLength={1000} rows={5} autoFocus onChange={(e) => setDraft(e.target.value)} />
+      {failed && (
+        <p className="small" role="alert">
+          Não deu para anotar agora. O seu texto continua aqui.
+        </p>
+      )}
+      <div className={styles.actions}>
+        <button type="button" className="quiet" onClick={() => setDraft(null)} disabled={busy}>
+          Cancelar
+        </button>
+        <button type="submit" className="primary" disabled={busy}>
+          {busy ? 'Anotando…' : 'Salvar'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
 /**
  * The notebook, read-only, beside the lesson: a panel at the right on a wide screen, a bottom sheet on a phone. The
  * conversation stays usable beside it. One tab per section, the same sections as the notebook page. Escape or the
- * close button closes it, and focus goes back to where it was.
+ * close button closes it, and focus goes back to where it was. "Fatos" opens with the context, the user's first
+ * message, which `rewrite` notes again; a fact a lesson noted leads to its message through `seeLesson`.
  */
 export function Notebook({
   pupil,
@@ -22,6 +76,8 @@ export function Notebook({
   openDoubt,
   opened,
   printed,
+  rewrite,
+  seeLesson,
 }: {
   pupil: PupilRecord
   fresh: number[]
@@ -29,9 +85,13 @@ export function Notebook({
   openDoubt: (question: string) => void
   opened: () => void
   printed: () => void
+  /** Notes a new context in place of the old one; false when it could not be noted. */
+  rewrite: (text: string) => Promise<boolean>
+  seeLesson: (n: number) => (() => void) | undefined
 }) {
   const title = useRef<HTMLHeadingElement>(null)
-  const sections = notebookSections(pupil, { fresh, opened, openDoubt })
+  const sections = notebookSections(pupil, { fresh, opened, openDoubt, seeLesson })
+  const context = contextOf(pupil).text
   const [at, setAt] = useState('facts')
   const current = sections.find((s) => s.key === at) ?? sections[0]
   const facts = pupil.notebook.filter((f) => !f.from).length
@@ -111,6 +171,7 @@ export function Notebook({
             data-printed={PRINTED.includes(s.key) || undefined}
           >
             <h3>{s.label}</h3>
+            {s.key === 'facts' && context && <Context text={context} rewrite={rewrite} />}
             {s.line && <p className="muted small">{s.line}</p>}
             {s.empty ? (
               <Empty icon={<Stationery name={s.key === 'guesses' ? 'pencil' : 'cards'} size={40} />} title="Nada aqui ainda" text={s.empty} />

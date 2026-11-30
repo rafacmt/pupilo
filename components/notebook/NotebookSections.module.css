@@ -38,6 +38,23 @@
   font-size: var(--text-xs);
 }
 
+.seen {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .seen:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--muted);
+  }
+}
+
 .list {
   display: grid;
   gap: var(--space-3);

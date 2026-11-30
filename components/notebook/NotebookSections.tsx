@@ -43,18 +43,37 @@ function Lines({ items, fresh = [] }: { items: { n: number; text: ReactNode; not
   )
 }
 
-const factLines = (facts: Fact[], fresh?: number[]) => (
-  <Lines items={facts.map((f) => ({ n: f.n, text: f.text, mark: f.how && <OriginMark how={f.how} /> }))} fresh={fresh} />
+const factLines = (facts: Fact[], fresh?: number[], seeLesson?: (n: number) => (() => void) | undefined) => (
+  <Lines
+    items={facts.map((f) => {
+      const go = seeLesson?.(f.n)
+      const text = go ? (
+        <button key={f.n} type="button" className={styles.seen} title="Ver na conversa" onClick={go}>
+          {f.text}
+        </button>
+      ) : (
+        f.text
+      )
+      return { n: f.n, text, mark: f.how && <OriginMark how={f.how} /> }
+    })}
+    fresh={fresh}
+  />
 )
 
 /**
  * The sections of a pupil's notebook, read-only, for the notebook page and the lesson's notebook panel: the
  * facts the user taught, its guesses with the facts they came from, the open doubts, the map and
- * the sources. A section with nothing in it says what will appear there. `openDoubt` adds the doubts section.
+ * the sources. A section with nothing in it says what will appear there. `openDoubt` adds the doubts section, and
+ * `seeLesson` turns each fact a lesson noted into a button to the message that taught it.
  */
 export function notebookSections(
   pupil: PupilRecord,
-  { fresh = [], opened, openDoubt }: { fresh?: number[]; opened: () => void; openDoubt?: (question: string) => void },
+  {
+    fresh = [],
+    opened,
+    openDoubt,
+    seeLesson,
+  }: { fresh?: number[]; opened: () => void; openDoubt?: (question: string) => void; seeLesson?: (n: number) => (() => void) | undefined },
 ): NotebookSection[] {
   const facts = pupil.notebook.filter((f) => !f.from)
   const guesses = pupil.notebook.filter((f) => f.from)
@@ -67,7 +86,7 @@ export function notebookSections(
     count: facts.length,
     line: 'Cada frase que você ensinou, com um número.',
     empty: facts.length ? null : 'Ainda em branco. Ensine a primeira coisa.',
-    body: factLines(facts, fresh),
+    body: factLines(facts, fresh, seeLesson),
   })
   sections.push({
     key: 'guesses',
