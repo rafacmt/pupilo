@@ -8,12 +8,18 @@ it('gives the defaults for nothing stored, broken JSON or unknown values', () =>
 })
 
 it('keeps the stored choices', () => {
-  expect(parsePreferences('{"motion":"reduce","text":"larger","areas":["math"],"teach":"speaking"}')).toEqual({
+  expect(parsePreferences('{"motion":"reduce","text":"larger","areas":["math"],"teach":"speaking","settingsOffered":true}')).toEqual({
     motion: 'reduce',
     text: 'larger',
     areas: ['math'],
     teach: 'speaking',
+    settingsOffered: true,
   })
+})
+
+it('offers the settings card until it was shown once, and reads anything else as not shown', () => {
+  expect(parsePreferences(null).settingsOffered).toBe(false)
+  expect(parsePreferences('{"settingsOffered":"yes"}').settingsOffered).toBe(false)
 })
 
 it('keeps only known areas, once each, in the order of the list', () => {

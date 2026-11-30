@@ -6,9 +6,16 @@ export const PREFERENCES_KEY = 'pupilo.preferences'
  * Settings kept in this browser. They change how the screens look and move, which topics are suggested, and
  * whether teaching starts from the microphone; none of them changes what the pupil knows or reaches a route.
  */
-export type Preferences = { motion: 'system' | 'reduce'; text: 'normal' | 'larger'; areas: Area[]; teach: 'writing' | 'speaking' }
+export type Preferences = {
+  motion: 'system' | 'reduce'
+  text: 'normal' | 'larger'
+  areas: Area[]
+  teach: 'writing' | 'speaking'
+  /** Whether the lesson already offered the settings card, which it does once in this browser. */
+  settingsOffered: boolean
+}
 
-export const DEFAULTS: Preferences = { motion: 'system', text: 'normal', areas: [], teach: 'writing' }
+export const DEFAULTS: Preferences = { motion: 'system', text: 'normal', areas: [], teach: 'writing', settingsOffered: false }
 
 /** The stored preferences over the defaults. A missing, broken or unknown value gives its default. */
 export function parsePreferences(raw: string | null): Preferences {
@@ -20,6 +27,7 @@ export function parsePreferences(raw: string | null): Preferences {
       text: stored.text === 'larger' ? 'larger' : 'normal',
       areas: AREAS.flatMap((a) => (areas.includes(a.value) ? [a.value] : [])),
       teach: stored.teach === 'speaking' ? 'speaking' : 'writing',
+      settingsOffered: stored.settingsOffered === true,
     }
   } catch {
     return DEFAULTS

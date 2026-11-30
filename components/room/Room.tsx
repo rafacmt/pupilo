@@ -27,6 +27,7 @@ import { ExaminerLine } from '../exam/ExaminerLine'
 import { QuestionCard, type Verdict } from '../exam/QuestionCard'
 import { ResultCard } from '../exam/ResultCard'
 import { StepTrail } from '../exam/StepTrail'
+import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { Notebook } from './Notebook'
@@ -77,7 +78,7 @@ const greeting = (p: PupilRecord) => [
 /** The classroom: a conversation with one pupil, its notebook in a drawer, and the exam. */
 export function Room({ id, search }: { id: string; search: boolean }) {
   const [pupils, update] = usePupils()
-  const [preferences] = usePreferences()
+  const [preferences, setPreferences] = usePreferences()
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<'turn' | 'retry' | null>(null)
@@ -153,6 +154,19 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   useEffect(() => {
     log.current?.scrollTo(0, log.current.scrollHeight)
   }, [messages, busy, offering, introduced])
+
+  const pinned = useRef(true)
+  // A card under the conversation, or a line that settles its height, changes the sizes after the scroll above ran,
+  // so while the user has not scrolled up, keep the newest line in view.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: observes the lines again whenever one is added
+  useEffect(() => {
+    const box = log.current
+    if (!box) return
+    const keep = new ResizeObserver(() => pinned.current && box.scrollTo(0, box.scrollHeight))
+    keep.observe(box)
+    for (const line of box.children) keep.observe(line)
+    return () => keep.disconnect()
+  }, [hasPupil, messages])
 
   // An achievement is shown once, after the pupil's reply has finished and never during an exam.
   const seen = useRef<Progress[] | null>(null)
@@ -387,7 +401,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const action = missionAction[mission]
   const speaking = preferences.teach === 'speaking' && voice.canListen
   const headOnly = headOnlyOf(pupil)
-  const ways = taught(pupil.notebook).length < 3 && !draft && introduced && !open && !exam.running && !busy && !starting && !choosing
+  const calm = introduced && !open && !exam.running && !busy && !starting && !choosing
+  const offerSettings = calm && !preferences.settingsOffered && taught(pupil.notebook).length > 0
+  const ways = !offerSettings && taught(pupil.notebook).length < 3 && !draft && calm
   const pick = (start: string) => {
     setDraft(start)
     requestAnimationFrame(() => {
@@ -503,7 +519,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         aria-live="polite"
         hidden={welcome && !failed}
         data-scrolled={scrolled || undefined}
-        onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
+        onScroll={(e) => {
+          const box = e.currentTarget
+          setScrolled(box.scrollTop > 0)
+          pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 8
+        }}
       >
         <p className={styles.pupil}>{greeting(pupil).join(' ')}</p>
         {pupil.chat.map((m, i) =>
@@ -641,6 +661,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
         </section>
       )}
+      {offerSettings && <SettingsCard dismiss={() => setPreferences({ settingsOffered: true })} />}
       {ways && (
         <TeachWays
           topic={pupil.topic}
@@ -652,7 +673,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           }}
         />
       )}
-      {action && !ways && !open && !offering && !pupil.invited && settled && introduced && !welcome && (
+      {action && !ways && !offerSettings && !open && !offering && !pupil.invited && settled && introduced && !welcome && (
         <MissionCard label="Próximo passo" line={MISSIONS[mission](pupil.name)} action={action} />
       )}
       {!open && (pupil.invited || choosing) && !exam.running && !starting && (
