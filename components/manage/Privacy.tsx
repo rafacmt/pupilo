@@ -26,7 +26,7 @@ const TEXT = {
       'Reescrever o contexto no caderno envia o texto novo, com o assunto, ao servidor e de lá ao modelo da Anthropic, que anota os fatos dele.',
       'Se a mensagem leva um desenho, a imagem vai junto, e o modelo da Anthropic a recebe uma vez, para dizer que parte do desenho o seu texto não explica. Ele devolve só a posição dessa parte, nenhuma palavra; o pupilo mostra o recorte e pergunta o que é. O servidor do Pupilo não grava a imagem.',
       'O servidor do Pupilo não grava as suas mensagens nem os cadernos. Para limitar abusos, ele mantém na memória o endereço IP e a hora dos últimos pedidos; isso não vai para o disco e some quando o servidor reinicia. Quando algo dá errado, ele registra só qual rota falhou e o tipo do erro, nunca o texto. A empresa que hospeda o site pode registrar o endereço, o horário e a rota de cada pedido, como em qualquer site.',
-      'Quando você busca fontes, só o termo que você digitou vai para o Firecrawl, um serviço de busca. O caderno e a conversa não vão.',
+      'Quando você busca fontes, só o termo que você digitou e o assunto do pupilo vão para o Firecrawl, um serviço de busca. O caderno e a conversa não vão.',
     ],
     speech: 'Quando você fala',
     speechText: [
@@ -74,7 +74,7 @@ const TEXT = {
       "Rewriting the context in the notebook sends the new text, with the topic, to the server and from there to Anthropic's model, which writes down its facts.",
       "If the message carries a drawing, the image goes with it, and Anthropic's model receives it once, to say which part of the drawing your text doesn't explain. It returns only the position of that part, no words; the pupil shows the crop and asks what it is. Pupilo's server does not store the image.",
       "Pupilo's server does not store your messages or the notebooks. To limit abuse, it keeps the IP address and the time of the latest requests in memory; this does not go to disk and is gone when the server restarts. When something goes wrong, it logs only which route failed and the type of error, never the text. The company that hosts the site may log the address, the time and the route of each request, as on any site.",
-      'When you search for sources, only the term you typed goes to Firecrawl, a search service. The notebook and the conversation do not.',
+      "When you search for sources, only the term you typed and the pupil's topic go to Firecrawl, a search service. The notebook and the conversation do not.",
     ],
     speech: 'When you speak',
     speechText: [

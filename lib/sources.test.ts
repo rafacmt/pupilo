@@ -1,33 +1,83 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { searchSources, toSources } from './sources'
+import { isArticle, queryFor, relevance, searchSources, toSources } from './sources'
 
 afterEach(() => vi.unstubAllGlobals())
 
-it('keeps only https results from the allowed sites', () => {
-  const kept = toSources([
-    { title: 'Fases da Lua', url: 'https://pt.wikipedia.org/wiki/Fase_lunar', description: 'A fase lunar…' },
-    { title: 'Blog', url: 'https://example.com/lua', description: 'x' },
-    { title: 'Falso', url: 'https://pt.wikipedia.org.example.com/a', description: 'x' },
-    { title: 'Sem TLS', url: 'http://pt.wikipedia.org/wiki/Lua', description: 'x' },
-    { title: 'Quebrado', url: 'não é url' },
+const QUESTION = 'Where does most of the mass of a plant come from?'
+
+it('adds the topic to the question unless the question already names it', () => {
+  expect(queryFor(QUESTION, 'Photosynthesis', 'en')).toBe(`${QUESTION} Photosynthesis`)
+  expect(queryFor('Why do plants need light?', 'plant', 'en')).toBe('Why do plants need light?')
+  expect(queryFor('Fases da Lua', 'fases da lua', 'pt')).toBe('Fases da Lua')
+  expect(queryFor('Por que a Lua muda?', 'Fases da Lua', 'pt')).toBe('Por que a Lua muda? Fases da Lua')
+  expect(queryFor('  fases  ', undefined, 'pt')).toBe('fases')
+})
+
+it('drops Wikipedia pages under a namespace and keeps articles', () => {
+  expect(isArticle('https://pt.wikipedia.org/wiki/Ficheiro:Osmundastrum_cinnamomeum.jpg')).toBe(false)
+  expect(isArticle('https://pt.wikipedia.org/wiki/Usu%C3%A1rio_Discuss%C3%A3o:Ederporto')).toBe(false)
+  expect(isArticle('https://pt.wikipedia.org/wiki/Usu%C3%A1rio_Discuss%C3%A3o:Dbastro/Arquivo_2020')).toBe(false)
+  expect(isArticle('https://en.wikipedia.org/wiki/Category:Photosynthesis')).toBe(false)
+  expect(isArticle('https://en.wikipedia.org/wiki/Talk:Photosynthesis')).toBe(false)
+  expect(isArticle('https://en.wikipedia.org/wiki/Special:Search')).toBe(false)
+  expect(isArticle('https://pt.wikipedia.org/wiki/Predefini%C3%A7%C3%A3o:Bot%C3%A2nica')).toBe(false)
+  expect(isArticle('https://en.wikipedia.org/wiki/Photosynthesis')).toBe(true)
+  expect(isArticle('https://en.wikipedia.org/wiki/Star_Wars:_Episode_IV')).toBe(true)
+  expect(isArticle('https://www.todamateria.com.br/fotossintese/')).toBe(true)
+})
+
+it('scores title words above snippet words and gives zero to a result off the topic', () => {
+  const onTitle = relevance({ title: 'Photosynthesis', description: 'How plants make sugar.' }, QUESTION, 'Photosynthesis', 'en')
+  const inSnippet = relevance({ title: 'Biology', description: 'Photosynthesis in plants.' }, QUESTION, 'Photosynthesis', 'en')
+  expect(onTitle).toBeGreaterThan(inSnippet)
+  expect(inSnippet).toBeGreaterThan(0)
+  expect(relevance({ title: 'Impacto econômico da guerra no Irã em 2026', description: 'Petróleo.' }, QUESTION, 'Photosynthesis', 'en')).toBe(0)
+  expect(relevance({ title: 'História do computador', description: 'Máquinas.' }, 'Por que a Lua muda de forma?', 'Fases da Lua', 'pt')).toBe(0)
+  expect(relevance({ title: 'Plant mass', description: 'Most of a plant comes from air.' }, QUESTION, undefined, 'en')).toBeGreaterThan(0)
+})
+
+it('keeps relevant articles from the sites of the language, best first, and nothing when none is relevant', () => {
+  const results = [
+    { title: 'Ficheiro:Osmundastrum cinnamomeum', url: 'https://pt.wikipedia.org/wiki/Ficheiro:Osmundastrum.jpg', description: 'fern plant' },
+    { title: 'Fotossíntese', url: 'https://pt.wikipedia.org/wiki/Fotoss%C3%ADntese', description: 'Processo das plantas.' },
+    { title: 'Biology', url: 'https://en.wikipedia.org/wiki/Biology', description: 'Photosynthesis is one process plants use.' },
+    { title: 'Photosynthesis', url: 'https://en.wikipedia.org/wiki/Photosynthesis', description: 'Plants turn light into sugar.' },
+    { title: 'War economy', url: 'https://www.britannica.com/topic/war-economy', description: 'Oil prices.' },
+    { title: 'Photosynthesis', url: 'https://example.com/photosynthesis', description: 'Plants.' },
+    { title: 'Photosynthesis', url: 'http://en.wikipedia.org/wiki/Photosynthesis', description: 'Plants.' },
+    { title: 'Photosynthesis', url: 'https://en.wikipedia.org.example.com/a', description: 'Plants.' },
+  ]
+  expect(toSources([{ title: 'Fotossíntese', url: 'https://meuartigo.brasilescola.uol.com.br/biologia/f.htm' }], 'Fotossíntese', undefined, 'pt')).toEqual([])
+  expect(toSources(results, QUESTION, 'Photosynthesis', 'en').map((s) => s.url)).toEqual([
+    'https://en.wikipedia.org/wiki/Photosynthesis',
+    'https://en.wikipedia.org/wiki/Biology',
   ])
-  expect(kept.map((s) => s.url)).toEqual(['https://pt.wikipedia.org/wiki/Fase_lunar'])
+  expect(toSources(results.slice(4, 5), QUESTION, 'Photosynthesis', 'en')).toEqual([])
 })
 
 it('flattens and shortens the snippet', () => {
-  const [source] = toSources([{ title: 'Lua', url: 'https://todamateria.com.br/lua', description: `linha\n${'palavra '.repeat(60)}` }])
+  const [source] = toSources([{ title: 'Lua', url: 'https://todamateria.com.br/lua', description: `linha\n${'palavra '.repeat(60)}` }], 'lua', undefined, 'pt')
   expect(source.snippet).not.toContain('\n')
   expect(source.snippet.length).toBeLessThanOrEqual(201)
   expect(source.snippet.endsWith('…')).toBe(true)
 })
 
-it('asks Firecrawl for the allowed sites only, with the key in a header', async () => {
-  const fetch = vi
-    .fn()
-    .mockResolvedValue(Response.json({ success: true, data: { web: [{ title: 'Lua', url: 'https://pt.wikipedia.org/wiki/Lua', description: 'Satélite.' }] } }))
+it('asks Firecrawl for the sites of the language, with the topic in the query and the key in a header', async () => {
+  const fetch = vi.fn().mockResolvedValue(
+    Response.json({
+      success: true,
+      data: { web: [{ title: 'Photosynthesis', url: 'https://en.wikipedia.org/wiki/Photosynthesis', description: 'Plants.' }] },
+    }),
+  )
   vi.stubGlobal('fetch', fetch)
-  expect(await searchSources('fases da lua', 'fc-test')).toEqual([{ title: 'Lua', url: 'https://pt.wikipedia.org/wiki/Lua', snippet: 'Satélite.' }])
+  expect(await searchSources(QUESTION, 'Photosynthesis', 'en', 'fc-test')).toEqual([
+    { title: 'Photosynthesis', url: 'https://en.wikipedia.org/wiki/Photosynthesis', snippet: 'Plants.' },
+  ])
   const [, init] = fetch.mock.calls[0]
+  const body = JSON.parse(init.body)
   expect(init.headers.authorization).toBe('Bearer fc-test')
-  expect(JSON.parse(init.body).includeDomains).toContain('pt.wikipedia.org')
+  expect(body.query).toBe(`${QUESTION} Photosynthesis`)
+  expect(body.includeDomains).toContain('en.wikipedia.org')
+  expect(body.includeDomains).not.toContain('pt.wikipedia.org')
+  expect(body.country).toBe('US')
 })

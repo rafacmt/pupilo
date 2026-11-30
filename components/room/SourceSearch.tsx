@@ -16,7 +16,7 @@ const TEXT = {
     query: 'O que buscar',
     search: 'Buscar',
     searching: 'Buscando fontes',
-    found: (n: number) => (n ? `Achou ${n === 1 ? '1 fonte' : `${n} fontes`}` : 'Não achou nenhuma fonte'),
+    found: (n: number) => (n ? `Achou ${n === 1 ? '1 fonte' : `${n} fontes`}` : 'Nenhuma fonte desses sites fala disso. Tente outras palavras.'),
     failed: 'A busca não deu certo agora. Tente de novo.',
     kept: 'No caderno',
     keep: 'Guardar no caderno',
@@ -28,7 +28,7 @@ const TEXT = {
     query: 'What to search for',
     search: 'Search',
     searching: 'Searching for sources',
-    found: (n: number) => (n ? `Found ${n === 1 ? '1 source' : `${n} sources`}` : 'Found no sources'),
+    found: (n: number) => (n ? `Found ${n === 1 ? '1 source' : `${n} sources`}` : 'None of these sites seems to be about this. Try other words.'),
     failed: "The search didn't work right now. Try again.",
     kept: 'In the notebook',
     keep: 'Save to the notebook',
@@ -64,7 +64,7 @@ export function SourceSearch({
     if (query.trim().length < 2) return
     setFound('searching')
     try {
-      setFound((await post<{ sources: Source[] }>('search', { query: query.trim() })).sources)
+      setFound((await post<{ sources: Source[] }>('search', { query: query.trim(), topic: pupil.topic })).sources)
     } catch {
       setFound('failed')
     }
