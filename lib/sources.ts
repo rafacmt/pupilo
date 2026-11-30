@@ -2,7 +2,7 @@
 export type Source = { title: string; url: string; snippet: string }
 
 /** The only sites a search may return, with the name the interface shows: reference and school sites in Portuguese. */
-export const SITES = {
+const SITES = {
   'pt.wikipedia.org': 'Wikipédia',
   'brasilescola.uol.com.br': 'Brasil Escola',
   'mundoeducacao.uol.com.br': 'Mundo Educação',
