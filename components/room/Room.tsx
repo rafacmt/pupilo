@@ -89,6 +89,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [reading, setReading] = useState(false)
   const [searching, setSearching] = useState(false)
   const [fresh, setFresh] = useState<number[]>([])
+  /** The facts a "noted" line names, lit up in the notebook it opens. */
+  const [showing, setShowing] = useState<number[]>([])
   const [shortcuts, setShortcuts] = useState(false)
   const [trail, setTrail] = useState<string[]>([])
   const [doubt, setDoubt] = useState<number | null>(null)
@@ -578,9 +580,25 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 unknown={m.unknown}
                 onFindSource={findSource}
               />
+            ) : m.from === 'noted' ? (
+              <button
+                // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
+                key={i}
+                id={`message-${i}`}
+                type="button"
+                className={`tint ${styles.noted}`}
+                data-kind={notedKind(m.text)}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setShowing((m.text.match(/\d+/g) ?? []).map(Number))
+                  setReading(true)
+                }}
+              >
+                {m.text}
+              </button>
             ) : (
               // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
-              <div key={i} id={`message-${i}`} className={styles[m.from]} data-kind={m.from === 'noted' ? notedKind(m.text) : undefined}>
+              <div key={i} id={`message-${i}`} className={styles[m.from]}>
                 {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
                 {m.drawing && <img className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? 'Seu desenho' : 'Parte do seu desenho'} />}
                 <p>{m.text}</p>
@@ -821,8 +839,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         <Notebook
           pupil={pupil}
           fresh={fresh}
+          showing={showing}
           close={() => {
             setReading(false)
+            setShowing([])
             const message = jump.current === null ? null : document.getElementById(`message-${jump.current}`)
             jump.current = null
             if (!message) return
