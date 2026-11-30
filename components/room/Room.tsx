@@ -456,7 +456,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         data-scrolled={scrolled || undefined}
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
       >
-        <p className={styles.pupil}>{greeting(pupil).join(' ')}</p>
+        {!welcome && <p className={styles.pupil}>{greeting(pupil).join(' ')}</p>}
         {pupil.chat.map((m, i) =>
           m.from === 'question' ? (
             <QuestionCard
