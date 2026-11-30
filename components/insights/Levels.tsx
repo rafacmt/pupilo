@@ -57,7 +57,7 @@ export function Levels() {
                   <ul className={styles.pupils}>
                     {here.map((p) => (
                       <li key={p.id} data-pupil={p.color}>
-                        <Link href={`/pupils/${p.id}/notebook`}>
+                        <Link href={`/pupils/${p.id}`}>
                           <i aria-hidden="true" />
                           {p.name}
                         </Link>

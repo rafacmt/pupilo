@@ -258,8 +258,7 @@
   .brand,
   .pupils,
   .menu > .create,
-  .help,
-  .wide {
+  .help {
     display: none;
   }
 
@@ -279,6 +278,10 @@
   .menu li {
     flex: 1;
     display: flex;
+  }
+
+  .menu .wide {
+    display: none;
   }
 
   .row {

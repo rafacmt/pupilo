@@ -5,12 +5,14 @@ import { because } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
 import { knowledgeMap } from '../../lib/map'
 import type { PupilRecord } from '../../lib/pupils'
+import { DiplomaPage } from '../diploma/DiplomaPage'
+import { ExamsPage } from '../exams/ExamsPage'
 import { FactMap } from '../map/FactMap'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './NotebookSections.module.css'
 
 export type NotebookSection = {
-  key: 'facts' | 'guesses' | 'doubts' | 'map' | 'sources'
+  key: 'facts' | 'guesses' | 'exams' | 'diploma' | 'map' | 'sources'
   label: string
   /** A section colour token, for the square before the label. */
   mark?: string
@@ -61,10 +63,10 @@ const factLines = (facts: Fact[], fresh?: number[], seeLesson?: (n: number) => (
 )
 
 /**
- * The sections of a pupil's notebook, read-only, for the notebook page and the lesson's notebook panel: the
- * facts the user taught, its guesses with the facts they came from, the open doubts, the map and
- * the sources. A section with nothing in it says what will appear there. `openDoubt` adds the doubts section, and
- * `seeLesson` turns each fact a lesson noted into a button to the message that taught it.
+ * The sections of a pupil's notebook panel, beside the lesson: the facts the user taught, its guesses with the facts
+ * they came from, the exams (the open doubts first, then each round), the diploma, the map and the sources. A section
+ * with nothing in it says what will appear there. `openDoubt` lists the open doubts as buttons, and `seeLesson` turns
+ * each fact a lesson noted into a button to the message that taught it.
  */
 export function notebookSections(
   pupil: PupilRecord,
@@ -97,26 +99,16 @@ export function notebookSections(
     empty: guesses.length ? null : `Nenhum ainda. Eles aparecem quando ${pupil.name} tira uma conclusão dos seus fatos e você confirma.`,
     body: <Lines items={guesses.map((g) => ({ n: g.n, text: `Acho que ${g.text}.`, note: because(g.from ?? []) }))} />,
   })
-  if (openDoubt && pupil.doubts.length)
-    sections.push({
-      key: 'doubts',
-      label: 'Dúvidas',
-      mark: 'var(--section-doubts)',
-      count: pupil.doubts.length,
-      line: 'Perguntas da última prova que voltaram para você.',
-      empty: null,
-      body: (
-        <ul className={styles.list}>
-          {pupil.doubts.map((text) => (
-            <li key={text}>
-              <button type="button" onClick={() => openDoubt(text)}>
-                {text}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ),
-    })
+  sections.push({
+    key: 'exams',
+    label: 'Provas',
+    mark: 'var(--section-exam)',
+    count: pupil.doubts.length,
+    line: 'Cada rodada, as dúvidas que voltaram para você e o que aconteceu com cada pergunta.',
+    empty: null,
+    body: <ExamsPage id={pupil.id} openDoubt={openDoubt} />,
+  })
+  sections.push({ key: 'diploma', label: 'Diploma', line: '', empty: null, body: <DiplomaPage id={pupil.id} /> })
   sections.push({
     key: 'map',
     label: 'Mapa',

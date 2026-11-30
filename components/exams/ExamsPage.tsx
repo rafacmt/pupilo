@@ -1,14 +1,11 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { CSSProperties } from 'react'
 import { taught } from '../../lib/core/notebook'
 import { usedFacts } from '../../lib/doubts'
-import { MISSIONS, missionOf } from '../../lib/levels'
 import { teachAgain } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
-import { MissionCard } from '../achievements/MissionCard'
 import { Icon } from '../icons'
 import { type QuestionStatus, summarise } from '../insights/summary'
 import { QUESTIONS } from '../room/useExam'
@@ -32,14 +29,12 @@ const GROUPS: { status: QuestionStatus; title: string }[] = [
  * A pupil's exams, from what the record keeps: the score of each round, the open doubts and the examiners'
  * questions by what happened to them. Questions only: never an answer, an alternative or a criterion.
  */
-export function ExamsPage({ id }: { id: string }) {
+export function ExamsPage({ id, openDoubt }: { id: string; openDoubt?: (question: string) => void }) {
   const [pupils, update] = usePupils()
   const router = useRouter()
   const pupil = pupils?.find((p) => p.id === id)
   if (!pupil) return null
   const insight = summarise([pupil]).pupils[0]
-  const mission = missionOf(pupil)
-  const lesson = `/pupils/${id}`
   const origin = pupil.from ?? pupil.id
   const family = (pupils ?? []).filter((p) => (p.from ?? p.id) === origin)
   const firstRound = (p: typeof pupil) => summarise([p]).pupils[0].history.find((a) => (a.round ?? 1) === 1 && !a.review)?.score
@@ -66,9 +61,6 @@ export function ExamsPage({ id }: { id: string }) {
 
   return (
     <>
-      {(mission === 'solve-doubt' || mission === 'new-round') && (
-        <MissionCard label="Próximo passo" line={MISSIONS[mission](pupil.name)} action={{ label: 'Ir para a aula', onSelect: () => router.push(lesson) }} />
-      )}
       <Card
         title="Rodadas"
         count={insight.history.length}
@@ -96,11 +88,6 @@ export function ExamsPage({ id }: { id: string }) {
             </li>
           ))}
         </ol>
-        <div>
-          <Link className="quiet" href={`/pupils/${id}/sheet`}>
-            Folha para o professor
-          </Link>
-        </div>
       </Card>
       {(family.length > 1 || canAgain) && (
         <Card
@@ -130,24 +117,23 @@ export function ExamsPage({ id }: { id: string }) {
       )}
       <Card title="Dúvidas abertas" mark="var(--section-doubts)" count={pupil.doubts.length} line="Perguntas de prova que ainda esperam uma explicação.">
         {pupil.doubts.length ? (
-          <>
-            <ul className={styles.list}>
-              {pupil.doubts.map((q) => {
-                const asked = pupil.failed?.find((f) => f.question === q)
-                return (
-                  <li key={q}>
-                    {q}
-                    {asked && <span className={`muted small ${styles.used}`}>{usedFacts(asked.marked, pupil.notebook)}</span>}
-                  </li>
-                )
-              })}
-            </ul>
-            <div>
-              <Link className="quiet" href={lesson}>
-                Explicar na aula
-              </Link>
-            </div>
-          </>
+          <ul className={styles.list}>
+            {pupil.doubts.map((q) => {
+              const asked = pupil.failed?.find((f) => f.question === q)
+              return (
+                <li key={q}>
+                  {openDoubt ? (
+                    <button type="button" className={styles.doubt} onClick={() => openDoubt(q)}>
+                      {q}
+                    </button>
+                  ) : (
+                    q
+                  )}
+                  {asked && <span className={`muted small ${styles.used}`}>{usedFacts(asked.marked, pupil.notebook)}</span>}
+                </li>
+              )
+            })}
+          </ul>
         ) : (
           <p className="muted">Nenhuma dúvida aberta. Uma rodada nova traz 6 perguntas diferentes sobre o mesmo assunto.</p>
         )}

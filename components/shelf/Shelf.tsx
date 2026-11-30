@@ -123,7 +123,7 @@ export function Shelf() {
         <ul className={styles.steps}>
           {pupils.map((p) => (
             <li key={p.id} data-pupil={p.color}>
-              <Link className={styles.who} href={`/pupils/${p.id}/notebook`}>
+              <Link className={styles.who} href={`/pupils/${p.id}`}>
                 <PupilFront className={styles.face} />
                 <span>
                   <b>{p.name}</b>

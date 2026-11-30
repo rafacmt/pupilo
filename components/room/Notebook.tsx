@@ -64,9 +64,9 @@ function Context({ text, rewrite }: { text: string; rewrite: (text: string) => P
 }
 
 /**
- * The notebook, read-only, beside the lesson: a panel at the right on a wide screen, a bottom sheet on a phone. The
- * conversation stays usable beside it. One tab per section, the same sections as the notebook page. Escape or the
- * close button closes it, and focus goes back to where it was. "Fatos" opens with the context, the user's first
+ * The notebook, beside the lesson: a panel at the right on a wide screen, a bottom sheet on a phone. The
+ * conversation stays usable beside it. One tab per section, from `section` at first: the facts, the guesses, the
+ * exams, the diploma, the map and the sources. Escape or the close button closes it, and focus goes back to where it was. "Fatos" opens with the context, the user's first
  * message, which `rewrite` notes again; a fact a lesson noted leads to its message through `seeLesson`.
  */
 export function Notebook({
@@ -78,6 +78,8 @@ export function Notebook({
   printed,
   rewrite,
   seeLesson,
+  section = 'facts',
+  focus = true,
 }: {
   pupil: PupilRecord
   fresh: number[]
@@ -88,27 +90,34 @@ export function Notebook({
   /** Notes a new context in place of the old one; false when it could not be noted. */
   rewrite: (text: string) => Promise<boolean>
   seeLesson: (n: number) => (() => void) | undefined
+  section?: string
+  /** Whether opening moves focus to the panel, as when the user opens it; not when the lesson opens with it. */
+  focus?: boolean
 }) {
   const title = useRef<HTMLHeadingElement>(null)
   const sections = notebookSections(pupil, { fresh, opened, openDoubt, seeLesson })
   const context = contextOf(pupil).text
-  const [at, setAt] = useState('facts')
+  const [at, setAt] = useState(section)
   const current = sections.find((s) => s.key === at) ?? sections[0]
   const facts = pupil.notebook.filter((f) => !f.from).length
   const guesses = pupil.notebook.length - facts
 
+  const closing = useRef(close)
+  closing.current = close
+  // Once, when it opens: the caller's `close` changes on every render of the lesson.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `focus` is read only when the panel opens
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
-    title.current?.focus()
+    if (focus) title.current?.focus()
     const esc = (event: globalThis.KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) close()
+      if (event.key === 'Escape' && !event.defaultPrevented) closing.current()
     }
     document.addEventListener('keydown', esc)
     return () => {
       document.removeEventListener('keydown', esc)
-      back?.focus()
+      if (focus) back?.focus()
     }
-  }, [close])
+  }, [])
 
   const keys = (event: KeyboardEvent) => {
     const i = sections.indexOf(current)
@@ -167,6 +176,7 @@ export function Notebook({
             role="tabpanel"
             aria-labelledby={`notebook-tab-${s.key}`}
             className={styles.section}
+            data-key={s.key}
             data-current={s === current || undefined}
             data-printed={PRINTED.includes(s.key) || undefined}
           >
@@ -193,8 +203,8 @@ export function Notebook({
         >
           Imprimir folha
         </button>
-        <Link className="quiet" href={`/pupils/${pupil.id}/notebook`}>
-          Caderno completo
+        <Link className="quiet" href={`/pupils/${pupil.id}/sheet`}>
+          Folha para o professor
         </Link>
       </footer>
     </section>

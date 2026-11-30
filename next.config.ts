@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
       { source: '/privacy', destination: '/settings/privacy', permanent: true },
       { source: '/settings/about', destination: '/about', permanent: true },
       { source: '/settings/class', destination: '/teacher', permanent: true },
+      { source: '/pupils/:id/notebook', destination: '/pupils/:id?caderno=fatos', permanent: true },
+      { source: '/pupils/:id/exams', destination: '/pupils/:id?caderno=provas', permanent: true },
+      { source: '/pupils/:id/diploma', destination: '/pupils/:id?caderno=diploma', permanent: true },
+      { source: '/pupils/:id/settings', destination: '/pupils/:id', permanent: true },
     ]
   },
 }

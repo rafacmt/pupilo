@@ -12,10 +12,10 @@ import { Page } from './Page'
 import styles from './Page.module.css'
 
 /**
- * The pages of one pupil: its header with "Ensinar", its tabs, in its colour; or a notice when this browser has no
- * such pupil. On the diploma page "Ensinar" is quiet, so printing is the page's one primary action. On the lesson
- * ("Aula") the page fills the column, and the header leaves two places the lesson fills: the live pupil and the
- * lesson's actions.
+ * A pupil's screen, in its colour: the header with its name, level, topic and facts over the lesson, which fills the
+ * column and fills two places the header leaves, the live pupil and the lesson's actions. The notebook, the exams and
+ * the diploma open in the lesson's panel, so there are no tabs. The teacher's sheet keeps the header with "Ensinar".
+ * A notice when this browser has no such pupil.
  */
 export function PupilFrame({ id, children }: { id: string; children: ReactNode }) {
   const [pupils] = usePupils()
@@ -54,21 +54,11 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
           lesson ? (
             <div id="lesson-actions" className={styles.lessonActions} />
           ) : (
-            <Link className={path === `${base}/diploma` ? 'quiet' : 'primary'} href={base}>
+            <Link className="primary" href={base}>
               Ensinar
             </Link>
           )
         }
-        tabs={{
-          label: pupil.name,
-          items: [
-            { href: base, label: 'Aula' },
-            { href: `${base}/notebook`, label: 'Caderno' },
-            { href: `${base}/exams`, label: 'Provas' },
-            { href: `${base}/diploma`, label: 'Diploma' },
-            { href: `${base}/settings`, label: 'Gerenciar' },
-          ],
-        }}
       >
         {children}
       </Page>

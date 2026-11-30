@@ -332,4 +332,15 @@
     color: var(--muted);
     font-size: var(--text-xs);
   }
+
+  /* "Imprimir" on the diploma: only the diploma's sheet, with no header and no other section. */
+  :global(html[data-print="diploma"]) .head,
+  :global(html[data-print="diploma"]) .section:not([data-key="diploma"]) {
+    display: none;
+  }
+
+  :global(html[data-print="diploma"]) .section[data-key="diploma"] {
+    display: grid;
+    margin-top: 0;
+  }
 }

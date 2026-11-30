@@ -35,6 +35,7 @@ import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { Drawing } from './Drawing'
 import { examLog, type LogItem } from './examLog'
 import { Notebook } from './Notebook'
+import { PupilMenu } from './PupilMenu'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
 import { TeachWays } from './TeachWays'
@@ -66,6 +67,9 @@ const markedRows = (q: Pick<ExamQuestion, 'alternatives' | 'marked'>) =>
 
 const verdictOf = (q: ExamQuestion): Verdict => (q.ungraded ? 'none' : q.right ? 'right' : q.learned ? 'learned' : 'wrong')
 
+/** The notebook sections an address can open, by the word in `?caderno=`. */
+const SECTIONS: Record<string, string> = { fatos: 'facts', palpites: 'guesses', provas: 'exams', diploma: 'diploma', mapa: 'map', fontes: 'sources' }
+
 /** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
 const INTRO = [1300, 1900, 2500, 3100]
 
@@ -82,7 +86,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState<'turn' | 'retry' | null>(null)
-  const [reading, setReading] = useState(false)
+  /** The notebook panel: closed, or open at a section, moving focus to it only when the user opened it. */
+  const [reading, setReading] = useState<false | { section: string; focus: boolean }>(false)
   const [searching, setSearching] = useState(false)
   const [fresh, setFresh] = useState<number[]>([])
   const [keyboard, setKeyboard] = useState(false)
@@ -230,6 +235,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     addEventListener('keydown', byNumber)
     return () => removeEventListener('keydown', byNumber)
   })
+
+  // The panel opens beside the lesson from 1100px, and at the section an old page's address names (`?caderno=`).
+  useEffect(() => {
+    const asked = SECTIONS[new URLSearchParams(location.search).get('caderno') ?? '']
+    if (asked || matchMedia('(min-width: 1100px)').matches) setReading({ section: asked ?? 'facts', focus: Boolean(asked) })
+  }, [])
 
   const unsent = pupil?.unsent
   // biome-ignore lint/correctness/useExhaustiveDependencies: the text goes back in the field once, when the pupil loads
@@ -534,7 +545,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             <button
               type="button"
               className={styles.pill}
-              onClick={() => setReading(true)}
+              onClick={() => setReading(reading ? false : { section: 'facts', focus: true })}
+              aria-expanded={Boolean(reading) && !closedBook}
               disabled={closedBook}
               title={closedBook ? 'Aula de cabeça: o caderno abre de novo depois que você enviar.' : undefined}
             >
@@ -548,6 +560,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             >
               Testar
             </button>
+            <PupilMenu
+              pupil={pupil}
+              printSheet={() => {
+                setReading({ section: reading ? reading.section : 'facts', focus: false })
+                setTimeout(() => {
+                  save({ ...pupil, printed: (pupil.printed ?? 0) + 1 })
+                  print()
+                }, 100)
+              }}
+            />
           </>,
           slots.actions,
         )}
@@ -912,10 +934,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </p>
       </div>
 
-      {reading && (
+      {reading && !closedBook && (
         <Notebook
           pupil={pupil}
           fresh={fresh}
+          section={reading.section}
+          focus={reading.focus}
           close={() => setReading(false)}
           openDoubt={(question) => {
             const at = misses.findIndex((q) => q.question === question)

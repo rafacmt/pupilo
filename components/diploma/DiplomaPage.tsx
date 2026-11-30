@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useRef, useState } from 'react'
 import { progressOf, sealsOf, titleOf } from '../../lib/achievements'
 import { LEVELS, levelOf } from '../../lib/levels'
@@ -31,11 +30,6 @@ export function DiplomaPage({ id }: { id: string }) {
         icon={<LevelMark level={level} label={LEVELS[level - 1].name} />}
         title="O diploma ainda não saiu"
         text="O diploma chega quando um pupilo responde as 6 perguntas de uma rodada."
-        action={
-          <Link className="quiet" href={`/pupils/${id}/exams`}>
-            Ver provas
-          </Link>
-        }
       />
     )
 
@@ -64,7 +58,16 @@ export function DiplomaPage({ id }: { id: string }) {
           <span className="muted small">Aparece só nesta folha. Não fica guardado.</span>
         </label>
         <div className={styles.actions}>
-          <button type="button" className="primary" onClick={() => print()}>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => {
+              const root = document.documentElement
+              root.dataset.print = 'diploma'
+              addEventListener('afterprint', () => delete root.dataset.print, { once: true })
+              print()
+            }}
+          >
             Imprimir
           </button>
           <button type="button" className="quiet" onClick={save}>

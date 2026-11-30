@@ -92,3 +92,16 @@
 .group[data-status="open"] {
   --mark: var(--section-doubts);
 }
+
+/* An open doubt in the lesson's panel: a button that opens its doubt card. */
+.doubt {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--border);
+  text-underline-offset: 3px;
+}
