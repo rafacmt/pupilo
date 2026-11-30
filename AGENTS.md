@@ -79,7 +79,7 @@ A commit is ready only when all of this is true:
 2. **It passes on its own:** type check, lint, unit tests and build all pass at that commit, not only at the end of the series.
 3. **No secrets.** Before committing, scan the staged diff for key patterns (`git diff --cached | grep -nE "sk-ant-|fc-[A-Za-z0-9]{16,}|API_KEY=.+"` must print nothing) and confirm no `.env` file is staged.
 4. **No leftovers:** no debug logs, no commented-out code, no unused exports, no file that nothing imports.
-5. **Tests travel with the code.** Pure logic comes with unit tests that run without a model. A change to a prompt or to a guardrail states which eval was run and its numbers in the commit body.
+5. **Tests travel with the code.** Pure logic comes with unit tests that run without a model. A new `.ts` module in `lib/`, `components/` or `app/api/` gets a `.test.ts` beside it, or a line with the reason in `lib/tested.test.ts`, which fails otherwise. A change to a prompt or to a guardrail states which eval was run and its numbers in the commit body.
 6. **Docs travel with the code.** If a path, a command or a behaviour described in `README.md`, `AGENTS.md` or `docs/` changed, the same commit updates it.
 7. **You read your own diff first**, line by line, as a reviewer would.
 8. **The message** has an imperative subject in English, for example `Add the pupil notebook character prototype`, and a body that says why when the diff does not make it obvious. No tool credits.
@@ -116,6 +116,7 @@ A commit is ready only when all of this is true:
 | `scripts/` | Command-line tools that call the model. `chat.ts` is a teaching conversation in the terminal; `eval-hints.ts` checks that the hint check finds planted hints and none in the prepared exams; `eval-leakage.ts` is the knowledge-leakage eval and its ablation; `eval-red-team.ts` attacks the untaught questions; `eval-explain.ts` checks that requests to explain back cover what was taught in taught words; `eval-conversation.ts` checks the pupil's voice in a lesson: short reactions, follow-up questions, confirmations, questions about itself, and that its questions bring no new name; `eval-tone.ts` teaches pairs of a right and a wrong fact in the same turn and compares how each reply opens; `eval-drawing.ts` checks the look step on the drawings in `data/drawings/`. |
 | `experiments/` | What was measured, how, and the numbers. |
 | `.github/workflows/ci.yml` | Type check, lint, unit tests and build on every push and pull request. It calls no model. |
+| `.githooks/pre-push` | Type check, lint and unit tests before every `git push`; a failure stops the push. `npm install` points git at this folder. |
 
 ## Commands
 
@@ -124,7 +125,7 @@ A commit is ready only when all of this is true:
 | `npm run dev` | Development server on port 3000. Needs `.env.local` (see `.env.example`); with `ANTHROPIC_API_KEY` empty, model calls go through the Claude Code CLI on this machine. |
 | `npm run typecheck` | TypeScript, no emit. |
 | `npm run lint` | Biome lint and format check. `npm run format` applies the fixes. |
-| `npm test` | Unit tests (Vitest). They never call a model. |
+| `npm test` | Unit tests (Vitest). They never call a model. A test of a hook starts with `// @vitest-environment jsdom` and renders it with `@testing-library/react`. |
 | `npm run build` | Production build. |
 | `npm run chat -- "<topic>" [curious\|wary\|hasty]` | Teach a pupil in the terminal; `/prova` gives it the exam. Calls the model on every message. |
 | `npm run eval:leakage [-- --without-guardrails]` | Knowledge-leakage eval on the three prepared exams (243 requests to the model in the last run; about 230 without guardrails, an estimate). |

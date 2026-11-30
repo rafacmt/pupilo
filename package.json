@@ -15,6 +15,7 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
+    "prepare": "git config core.hooksPath .githooks || true",
     "chat": "tsx --env-file=.env.local scripts/chat.ts",
     "eval:hints": "tsx --env-file=.env.local scripts/eval-hints.ts",
     "eval:leakage": "tsx --env-file=.env.local scripts/eval-leakage.ts",
@@ -35,10 +36,12 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.128.0",
+    "jsdom": "^31.0.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
