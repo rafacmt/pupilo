@@ -565,6 +565,17 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       {slots.actions &&
         createPortal(
           <>
+            {voice.canSpeak && voice.on && (
+              <button
+                type="button"
+                className={styles.mute}
+                onClick={voice.toggleMute}
+                aria-pressed={!voice.muted}
+                aria-label={voice.muted ? `Ouvir a voz de ${pupil.name}` : `Silenciar ${pupil.name}`}
+              >
+                <Icon name={voice.muted ? 'muted' : 'volume'} />
+              </button>
+            )}
             <button
               type="button"
               className={pupil.invited || choosing || starting ? 'quiet' : 'primary'}
@@ -588,7 +599,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             <PupilMenu
               pupil={pupil}
               badges={badges}
-              voice={voice.canSpeak && voice.on ? { muted: voice.muted, toggle: voice.toggleMute } : undefined}
               findSource={search && !closedBook ? () => findSource(pupil.topic) : undefined}
               printSheet={() => {
                 setReading({ section: reading ? reading.section : 'facts', focus: false })

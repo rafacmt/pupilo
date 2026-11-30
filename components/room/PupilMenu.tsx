@@ -10,7 +10,7 @@ import { Menu, type MenuItem } from '../shell/Menu'
 import styles from './PupilMenu.module.css'
 
 /**
- * The "…" menu in a pupil's header, for what is done once in a while: the pupil's voice, the source search, rename,
+ * The "…" menu in a pupil's header, for what is done once in a while: the source search, rename,
  * export, print the study sheet, the teacher's sheet, delete, and the accessories its badges released. Renaming, the accessories and deleting open a dialog; deleting says it cannot be undone and returns to the
  * shelf. The menu is the design system's `Menu`.
  */
@@ -18,15 +18,12 @@ export function PupilMenu({
   pupil,
   badges,
   printSheet,
-  voice,
   findSource,
 }: {
   pupil: PupilRecord
   /** The user's badges, which release the accessories. */
   badges: AchievementId[]
   printSheet: () => void
-  /** The pupil's voice, where the browser speaks: muted or not, and the switch. */
-  voice?: { muted: boolean; toggle: () => void }
   /** Opens the source search, where it is on. */
   findSource?: () => void
 }) {
@@ -63,10 +60,7 @@ export function PupilMenu({
     URL.revokeObjectURL(link.href)
   }
 
-  const tools: MenuItem[] = [
-    ...(voice ? [{ label: voice.muted ? `Ouvir a voz de ${pupil.name}` : `Silenciar ${pupil.name}`, onSelect: voice.toggle }] : []),
-    ...(findSource ? [{ label: 'Buscar fontes', onSelect: findSource }] : []),
-  ]
+  const tools: MenuItem[] = [...(findSource ? [{ label: 'Buscar fontes', onSelect: findSource }] : [])]
 
   return (
     <>
