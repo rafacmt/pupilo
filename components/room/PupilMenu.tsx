@@ -64,6 +64,10 @@ export function PupilMenu({
           { label: 'Imprimir folha de estudo', onSelect: printSheet },
           { label: 'Folha para o professor', href: `/pupils/${pupil.id}/sheet` },
           null,
+          {
+            label: pupil.archived ? 'Desarquivar' : 'Arquivar',
+            onSelect: () => update((all) => all.map((p) => (p.id === pupil.id ? { ...p, archived: pupil.archived ? undefined : true } : p))),
+          },
           { label: 'Apagar', danger: true, onSelect: () => removing.current?.showModal() },
         ]}
       />

@@ -139,9 +139,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className={styles.pupils}>
           <span className={styles.group}>Pupilos</span>
           <List>
-            {pupils.map((p) => (
-              <PupilRow key={p.id} pupil={p} path={path} />
-            ))}
+            {pupils
+              .filter((p) => !p.archived)
+              .map((p) => (
+                <PupilRow key={p.id} pupil={p} path={path} />
+              ))}
           </List>
         </div>
         <ul className={styles.last}>
@@ -163,9 +165,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
         </div>
         <List>
-          {pupils.map((p) => (
-            <PupilRow key={p.id} pupil={p} path={path} />
-          ))}
+          {pupils
+            .filter((p) => !p.archived)
+            .map((p) => (
+              <PupilRow key={p.id} pupil={p} path={path} />
+            ))}
         </List>
         <div className={styles.sheetFoot}>
           <button
