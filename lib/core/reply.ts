@@ -221,13 +221,16 @@ export async function explain(notebook: Fact[], request: string): Promise<Line[]
   return passed.some((l) => l.fact != null) ? passed : answer(notebook, request)
 }
 
-/** Answers a question, in a lesson or in the exam, from the notebook alone: a cited fact, else a guess, else "I don't know yet". */
+/**
+ * Answers a question, in a lesson or in the exam, from the notebook alone: a cited fact, else a guess, else "I don't
+ * know yet". Any reaction the model writes ("Ah, entendi!") is dropped, as in a lesson reply.
+ */
 export async function answer(notebook: Fact[], question: string): Promise<Line[]> {
   const facts = taught(notebook)
   if (!facts.length) return [{ text: DONT_KNOW, fact: null }]
   const { frases } = await ask(sentences, ANSWER, `Seu caderno:\n${numbered(facts)}\n\nPergunta: ${clean(question)}`)
   report({ kind: 'looked', facts: [...new Set(frases.flatMap((f) => (f.fato == null ? [] : [f.fato])))] })
-  const statements = toLines(frases)
+  const statements = unreacted(toLines(frases))
     .map((l) => ({ ...l, text: l.text.replace(/^\s*(sim|não)\s*([,.!:;]+\s*|$)/i, '').replace(/^./, (c) => c.toUpperCase()) }))
     .filter((l) => l.fact != null && l.text && !isQuestion(l) && onlyTaughtWords(l.text, facts, ''))
   const passed = await keepSupported(statements, facts, '')

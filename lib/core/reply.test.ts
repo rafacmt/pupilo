@@ -229,6 +229,11 @@ describe('answer', () => {
     expect(model).not.toHaveBeenCalled()
   })
 
+  it('drops a reaction the model writes before the answer', async () => {
+    model.mockResolvedValueOnce({ frases: [{ texto: 'Ah, entendi! A Lua não tem luz própria.', fato: 1 }] }).mockResolvedValueOnce({ apoiadas: [true] })
+    expect((await answer([{ n: 1, text: 'A Lua não tem luz própria.' }], 'A Lua tem luz?')).map((l) => l.text)).toEqual(['A Lua não tem luz própria.'])
+  })
+
   it('answers with a supported fact and drops a leading yes or no', async () => {
     model.mockResolvedValueOnce({ frases: [{ texto: 'Sim, a Lua reflete a luz do Sol.', fato: 1 }] }).mockResolvedValueOnce({ apoiadas: [true] })
     expect(await answer(facts, 'A Lua reflete luz?')).toEqual([{ text: 'A Lua reflete a luz do Sol.', fact: 1 }])
