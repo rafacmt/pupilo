@@ -76,13 +76,13 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `confused` | two things do not fit | one eye half closed, mouth slightly down |
 | `unsure` | "I don't know that yet" | eyes open, looking aside, small flat mouth |
 | `thinking` | working something out | both eyes open, looking up and aside, small mouth off-centre |
+| `pondering` | weighing the exam ahead | the right brow arched up and the left one level, the left eye a little narrowed and the right a little wider, small flat mouth off-centre |
 | `proud` | did well | half-moon eyes, open smile |
 | `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
 | `angry` | four pokes within two seconds | lids lowered and tilted inward, frown, a hop |
 | `smitten` | was just given a name | filled heart eyes that beat, smile |
 | `starry` | passed the exam | filled star eyes that sway and twinkle, open smile |
 | `dizzy` | was spun round fast | swirl eyes that keep turning, small open mouth |
-| `fired` | ready for the exam | flame eyes that keep flickering, small grin |
 | `reasoning` | joining facts into a conclusion | both lids lowered and level, looking aside, flat mouth off-centre |
 | `calculating` | doing a sum | eyes open, looking up to the other side, small mouth |
 | `upset` | a little annoyed that something failed | lids half lowered and level, mouth slightly down and off-centre |
@@ -97,7 +97,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 
 | Name | What happens |
 | --- | --- |
-| `idle` | Blinks, breathes, and looks at the mouse pointer anywhere on the page: the eyes and the mouth follow it, the body leans only slightly. |
+| `idle` | Blinks, breathes, and looks at the mouse pointer anywhere on the page: the eyes and the mouth follow it, the body leans only slightly. A screen can point its gaze at a place on the page instead (`look`), as "Como Funciona" does with the examiners' cards. |
 | `reading` | Lids lower in focus and the eyes run along a line and jump back, about 2.6 lines per second. |
 | `searching` | A magnifier sits over one eye, which appears larger, and small web pages fly in and into the notebook. |
 
@@ -123,7 +123,7 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `guess.proposed` | the pupil offers a conclusion and asks if it is right | curious | yes | 5 s |
 | `guess.confirmed` | the user said yes; the guess is stored | proud | yes | 2 s |
 | `guess.rejected` | the user said no; the guess is dropped | unsure | | 1.8 s |
-| `exam.started` | the exam begins | fired | | 2.5 s |
+| `exam.started` | the exam begins | pondering | | 5 s |
 | `exam.answer.right` | an answer was graded right | proud | yes | until the next event |
 | `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | sad | | until the next event |
 | `exam.passed` | the exam ended at or above the pass mark | starry | yes | 4 s |
@@ -144,9 +144,9 @@ The app does not choose expressions. It reports what happened, and the table ins
 
 After the hold time the face returns to `attentive`.
 
-The four shaped eyes (heart, star, swirl, flame) replace both eyes. A shape bounces in over 0.9 s, overshooting and settling like a spring, and shrinks out when the expression changes; a new shape waits until the old one has gone. They are filled in ink like the plain eyes, so they read on every cover: the heart and the star with the same white glint, the flame with a yellow core. The heart beats and the star sways and twinkles; the swirl turns and throbs and the flame flickers in a loop for as long as they show. With reduced motion they appear and go at once and hold still.
+The three shaped eyes (heart, star, swirl) replace both eyes. A shape bounces in over 0.9 s, overshooting and settling like a spring, and shrinks out when the expression changes; a new shape waits until the old one has gone. They are filled in ink like the plain eyes, so they read on every cover: the heart and the star with the same white glint. The heart beats and the star sways and twinkles; the swirl turns and throbs in a loop for as long as it shows. With reduced motion they appear and go at once and hold still.
 
-The thought bubble is an SVG drawn by `Pupil.tsx` over the canvas, beside the notebook's head: two small puffs and a translucent cloud, with a solid icon in one of the notebook's section colours. It stays until the next event; any event without a thought removes it. The puffs and the cloud appear one after another, from the head outward, and leave in the reverse order. They are CSS transitions, so a new thought reverses them midway, and the old icon fades into the new one, as when the pointer moves from "Como Funciona" to "Preferências". Leaving one of the welcome's links plays `rest`, and so does pressing "Começar", so a tap on a touch screen does not carry the smile into the next step. The live pupil is only on the welcome, so the same links on the shelf have no reaction.
+The thought bubble is an SVG drawn by `Pupil.tsx` over the canvas, beside the notebook's head: two small puffs and a translucent cloud, with a solid icon in one of the notebook's section colours. It stays until the next event; any event without a thought removes it. A question mark in it, straight or tilted, sways around its foot and bobs a little in a loop, like a balloon tied to the floor; with reduced motion it holds still. The puffs and the cloud appear one after another, from the head outward, and leave in the reverse order. They are CSS transitions, so a new thought reverses them midway, and the old icon fades into the new one, as when the pointer moves from "Como Funciona" to "Preferências". Leaving one of the welcome's links plays `rest`, and so does pressing "Começar", so a tap on a touch screen does not carry the smile into the next step. The live pupil is only on the welcome, so the same links on the shelf have no reaction.
 
 The whistle uses a speech bubble instead, since a whistle is a sound and not a thought. While the face whistles or sleeps, the scene projects the corner of the mouth to the screen each frame and keeps it in `--mouth-x` and `--mouth-y` on the pupil's element; the tip of the bubble's tail sits there and its body sits beside the cover. Two `music_note` icons leave the bubble in turns, one every 0.8 s, and the mouth puckers on the same beat. Asleep, three Z's about the size of the notes leave the mouth one per second, drifting right past the cover, then rising, growing and fading over 3 s. With reduced motion the notes and the Z's stand still and the mouth does not pucker.
 

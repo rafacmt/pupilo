@@ -17,6 +17,8 @@ export const NEUTRAL = {
   mouthWidth: 24,
   mouthX: 0,
   tear: 0,
+  /** One brow raised over the right eye and the other level over the left, from 0 (no brows) to 1. */
+  brow: 0,
   /** Asleep: the eyes become closed arcs and the mouth a round one that breathes. */
   asleep: 0,
 }
@@ -32,6 +34,7 @@ export const EXPRESSIONS = {
   confused: { rightLid: 0.5, lidTilt: -0.18, smile: -0.35, mouthWidth: 22, mouthX: 8 },
   unsure: { width: 44, height: 56, lid: 0.1, lidTilt: -0.12, glintX: -12, glintY: 4, smile: -0.18, mouthWidth: 13, mouthX: -8 },
   thinking: { glintX: 14, glintY: -8, smile: 0.25, mouthWidth: 12, mouthX: 14 },
+  pondering: { brow: 1, lid: 0.12, rightScale: 1.12, glintX: 12, glintY: -10, smile: 0, mouthWidth: 12, mouthX: 12 },
   proud: { cheek: 0.5, glint: 0, smile: 1, mouthOpen: 1, mouthWidth: 34 },
   annoyed: { lid: 0.2, lidTilt: 0.1, smile: -0.35, mouthWidth: 16, mouthX: 6 },
   angry: { lid: 0.32, lidTilt: 0.34, glint: 0.5, smile: -0.9, mouthWidth: 22 },
@@ -47,13 +50,12 @@ export const EXPRESSIONS = {
   smitten: { smile: 1, mouthWidth: 26 },
   starry: { smile: 1, mouthOpen: 1, mouthWidth: 32 },
   dizzy: { smile: -0.15, mouthOpen: 0.4, mouthWidth: 18, mouthX: 6 },
-  fired: { smile: 0.45, mouthWidth: 24 },
 } satisfies Record<string, Partial<Face>>
 export type Expression = keyof typeof EXPRESSIONS
 
-export type EyeShape = 'heart' | 'star' | 'swirl' | 'fire'
+export type EyeShape = 'heart' | 'star' | 'swirl'
 /** Expressions that draw both eyes as a shape. The shape grows in, moves while it shows, and shrinks out. */
-export const EYES: Partial<Record<Expression, EyeShape>> = { smitten: 'heart', starry: 'star', dizzy: 'swirl', fired: 'fire' }
+export const EYES: Partial<Record<Expression, EyeShape>> = { smitten: 'heart', starry: 'star', dizzy: 'swirl' }
 
 export const EYE_BOUNCE_SECONDS = 0.9
 
@@ -88,7 +90,7 @@ export const REACTIONS: Record<PupilEvent, Reaction> = {
   'guess.proposed': { expression: 'curious', hop: true, hold: 5000 },
   'guess.confirmed': { expression: 'proud', hop: true, hold: 2000 },
   'guess.rejected': { expression: 'unsure', hold: 1800 },
-  'exam.started': { expression: 'fired', hold: 2500 },
+  'exam.started': { expression: 'pondering', hold: 5000 },
   'exam.answer.right': { expression: 'proud', hop: true },
   'exam.answer.wrong': { expression: 'sad' },
   'exam.passed': { expression: 'starry', hop: true, hold: 4000 },

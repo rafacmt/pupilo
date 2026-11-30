@@ -162,12 +162,37 @@
   }
 }
 
+/* A question mark floats like a balloon tied to the floor: it sways around its foot and bobs up a little. */
+.float {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: tethered 2.8s var(--ease) infinite alternate;
+}
+
+@keyframes tethered {
+  from {
+    rotate: -9deg;
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -1.2px;
+  }
+  to {
+    rotate: 9deg;
+    translate: 0 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .thought > *,
   .icon,
   .speech,
   .sleep {
     transition: none;
+  }
+
+  .float {
+    animation: none;
   }
 
   .speech[data-open] .note {

@@ -35,18 +35,47 @@ const orange = () => coverColor('orange')
 const NOTED_AFTER = 900
 
 /**
+ * In the second step the pupil ponders the examiners: once their cards have entered it looks at each in turn for
+ * `LOOK` ms while the thinking face holds, then back at the user, and starts again after `ROUND` ms.
+ */
+const FIRST_LOOK = 600
+const LOOK = 1500
+const ROUND = 7500
+
+/**
  * The product in three steps, one at a time. The pupil stays on screen and reacts while the scene beside it shows
- * the step: a fact being noted, the three examiners, a doubt coming back. The sample topic has no prepared exam.
+ * the step: a fact being noted, the three examiners it looks at in turn while it thinks, a doubt coming back. The
+ * sample topic has no prepared exam.
  */
 export function HowItWorks() {
   const pupil = useRef<PupilHandle>(null)
   const cover = useSyncExternalStore(never, orange, () => '')
+  const scene = useRef<HTMLDivElement>(null)
   const [at, setAt] = useState(0)
   const [noted, setNoted] = useState(false)
 
   useEffect(() => {
     if (!cover) return
-    if (at === 1) return pupil.current?.play(['exam.started'])
+    if (at === 1) {
+      const timers: ReturnType<typeof setTimeout>[] = []
+      const look = (card: number | null) => {
+        const box = card === null ? null : scene.current?.children[card]?.getBoundingClientRect()
+        pupil.current?.look(box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null)
+      }
+      const round = () => {
+        pupil.current?.play(['exam.started'])
+        EXAMINERS.forEach((_, i) => {
+          timers.push(setTimeout(() => look(i), FIRST_LOOK + i * LOOK))
+        })
+        timers.push(setTimeout(() => look(null), FIRST_LOOK + EXAMINERS.length * LOOK))
+        timers.push(setTimeout(round, ROUND))
+      }
+      round()
+      return () => {
+        for (const timer of timers) clearTimeout(timer)
+        pupil.current?.look(null)
+      }
+    }
     if (at === 2) return pupil.current?.play(['question.unknown'])
     setNoted(false)
     pupil.current?.play(['turn.waiting'])
@@ -71,16 +100,16 @@ export function HowItWorks() {
             {cover && <Pupil ref={pupil} color={cover} sections={{ facts: at || noted ? 1 : 0, guesses: 0, doubts: at === 2 ? 1 : 0, exam: null }} />}
           </div>
         </ViewTransition>
-        <div key={at} className={styles.scene} aria-hidden={at !== 1}>
+        <div key={at} ref={scene} className={styles.scene} aria-hidden={at !== 1}>
           {at === 0 && (
             <>
               <div className={styles.say} data-from="me">
                 <span className="muted small">Você</span>
-                <p>A água do mar evapora com o calor do Sol.</p>
+                <p className={styles.bubble}>A água do mar evapora com o calor do Sol.</p>
               </div>
               <div className={styles.say} data-from="pupil">
                 <span className="muted small">Pupilo</span>
-                <p>Anotado no caderno · Fato 1</p>
+                <p className={styles.bubble}>Anotado no caderno · Fato 1</p>
               </div>
             </>
           )}
