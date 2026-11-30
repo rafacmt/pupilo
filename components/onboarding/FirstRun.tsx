@@ -6,13 +6,14 @@ import { post } from '../../lib/api'
 import type { PupilEvent } from '../../lib/core/events'
 import { DIDNT_GET, OWN_WORDS } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
-import { firstLesson, notedLine } from '../../lib/firstRun'
+import { firstLesson, notedLine, notedTag } from '../../lib/firstRun'
 import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
 import { COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, TOPICS } from '../../lib/pupils'
 import { isObscene } from '../../lib/topic'
 import { Icon } from '../icon/Icon'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import room from '../room/Room.module.css'
 import { useVoice } from '../room/useVoice'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './FirstRun.module.css'
@@ -173,9 +174,12 @@ export function FirstRun({ start, leave }: { start: (pupil: PupilRecord) => void
             </div>
           </ViewTransition>
           {step > 1 && step < 6 && (
-            <p id="run-bubble" className={styles.bubble} aria-live="polite">
-              {bubble}
-            </p>
+            <div className={styles.said}>
+              {step === 5 && <p className={room.noted}>{notedTag(facts)}</p>}
+              <p id="run-bubble" className={room.pupil} aria-live="polite">
+                {bubble}
+              </p>
+            </div>
           )}
         </div>
 
