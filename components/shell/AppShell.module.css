@@ -312,8 +312,13 @@
     scale: 0.96;
   }
 
+  /* Every icon in the bar takes 18px of the row, so the four labels share one baseline: the drawings are 32px, the pupil 30px. */
   .figure {
     margin: -8px 0 -6px;
+  }
+
+  .row > .stack {
+    margin: -8px 0 -4px;
   }
 
   .content {
