@@ -60,12 +60,10 @@ const toLines = (s: z.infer<typeof sentences>['frases']): Line[] => s.map((f) =>
 const count = (text: string) => text.split(/\s+/).filter(Boolean).length
 const pick = <T>(options: T[], seed: string) => options[[...seed].reduce((sum, c) => sum + c.charCodeAt(0), 0) % options.length]
 
-/** One of `options`, chosen by `seed`, never the line the pupil opened its last reply with. */
-const fresh = (options: string[], last: string, seed: string) =>
-  pick(
-    options.filter((o) => !last.startsWith(o)),
-    seed,
-  )
+const fresh = (options: string[], last: string, seed: string) => {
+  const others = options.filter((o) => !last.startsWith(o))
+  return pick(others.length ? others : options, seed)
+}
 
 /**
  * The line a lesson reply opens with: one of `NOTED`, in turn order, skipping the one the last reply opened with.
