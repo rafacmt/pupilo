@@ -282,7 +282,7 @@ Checked headless at 375px and 1100px with the route faked, once failing and once
 
 The components are in `components/achievements/`: `SealMark`, `Badge`, `AchievementsPanel`, `AchievementMoment`, and the seal drawing in `seal.ts`.
 
-- **Cover.** `pressSeals` presses up to `COVER_SEALS` (3) seals into the cover's bump map, in one centred row under the face. They are the pupil's highest tiers first, then in list order, since the record keeps no date per achievement. They take the cover colour, in the room's live pupil and in every 3D still (the notebook modal and the diploma). The shelf, the review card and a pupil's header draw the pupil as a stationery notebook, which has no seals. The back cover has its own map with only the grain and the groove, so the seals do not show there mirrored.
+- **Cover.** `sealsMarkup` presses up to `COVER_SEALS` (3) seals into the cover, in one centred row under the face: a shallow floor and the rings and glyph, in the cover colour mixed toward ink. They are the pupil's highest tiers first, then in list order, since the record keeps no date per achievement. They show on the live pupil and in its still (the notebook modal and the diploma). The shelf, the review card and a pupil's header draw `PupilBook`, which has no seals.
 - **Moment.** `AchievementMoment` fills the room's pupil area (the hero is positioned for it) and takes no clicks. It shows one earned achievement at a time, once, after the pupil's reply has finished and never while an exam or its verdict is on screen.
 - **Panel.** `AchievementsPanel` is the whole of `/progress/achievements`, with every achievement as a `Badge`. A badge being worked towards shows the next tier's text and "N de M".
 - **Room.** The line under the pupil's name is one line: "Aprendendo {topic} · {level}", the level linking to `/progress/achievements`, and "· Diploma" at the top level. The topic truncates first.
@@ -394,7 +394,7 @@ Rules:
 - Buttons and fields are 44px tall, on phones and on desktop. The two smaller controls, the swatch and the chip, are described under Components.
 - Focus is always visible and always the same: a 2px ink ring.
 - Nothing is conveyed by colour alone. A selected swatch has a ring and `aria-pressed`, a verdict has its word, a section has its name.
-- The character's canvas has no accessible name. The pupil's state is described in text next to it, as the character document requires.
+- The character's drawing has no accessible name. The pupil's state is described in text next to it, as the character document requires.
 - An error is announced with `role="alert"`. The conversation is a polite live region.
 
 ## What was checked
@@ -419,7 +419,7 @@ On 2026-11-29, after five user evaluations, the first run, the shelf, a pupil's 
 | The doubts pill on the shelf | Inside its slot at every width. |
 | The diploma sheet and the bottom bar | The sheet ends above the bar when scrolled to the end; the overlap an evaluator reported was not reproduced on the current shell, and the page was not changed. |
 
-Load was measured on the production build (`next build`, `next start`), at 375px, with the network held to 1.6 Mbit/s and 150 ms and the processor slowed four times, three runs each: on the shelf the first pupil name appears at 3.0 s, with its image in the same frame; in the lesson the text appears at 2.3 s and the 3D pupil at 3.0 s. The page transfers 282 KB of script. The pupil's loading was left as it is. Splitting the 3D scene out of the first script would bring the text earlier and was not tried.
+Load was measured on the production build (`next build`, `next start`), at 375px, with the network held to 1.6 Mbit/s and 150 ms and the processor slowed four times, three runs each: on the shelf the first pupil name appears at 3.0 s, with its image in the same frame; in the lesson the text appears at 2.3 s and the 3D pupil at 3.0 s. The page transfers 282 KB of script. The pupil's loading was left as it is. Splitting the 3D scene out of the first script would bring the text earlier and was not tried. The 3D pupil has since been replaced by the SVG drawing and three.js removed; these numbers were not measured again.
 
 Not checked: a real phone, Safari, a screen reader, dictation with a microphone, and the lesson with the settings card mounted.
 

@@ -114,14 +114,14 @@ function eraser(P) {
 }
 
 /** The pupil as a standing notebook in the stationery style: two covers in its colour, the block of pages, the four section tabs, an elastic and its face. */
-function pupilBook(P, token = '--pupil-orange') {
+/** The notebook's parts, back to front: the back cover and pages, the four section tabs, the front cover, and the transform of the front cover's plane. */
+function pupilParts(P, token = '--pupil-orange') {
   const COVER = { x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }
   const H = 58
-  const out = []
   const flat = (svg) =>
     `<g style="${tint(token)};--anatomy-shade-0:var(${token});--anatomy-shade-1:var(${token});--anatomy-shade-2:var(${token});--anatomy-shade-3:var(${token})">${svg}</g>`
-  out.push(flat(S(k.slabOf({ ...COVER, d: 1.4 }, 0, H, P, 3), { tone: 'hi' })))
-  out.push(
+  const back =
+    flat(S(k.slabOf({ ...COVER, d: 1.4 }, 0, H, P, 3), { tone: 'hi' })) +
     colored(
       '--card',
       S(k.slabOf({ x: -19.6, y: -2.8, w: 39.4, d: 5.6, r: 0.6 }, 1.2, H - 2.4, P, 2), {
@@ -129,19 +129,38 @@ function pupilBook(P, token = '--pupil-orange') {
         crease: 'lo',
         inner: L([-1.4, 0, 1.4].map((y) => k.sideSeam({ x: -19.6, y: -2.8, w: 39.4, d: 5.6 + y, r: 0.6 }, H - 1.2, P, 2)).join(''), { tone: 'faint' }),
       }),
-    ),
+    )
+  const tabs = ['--section-facts', '--section-guesses', '--section-doubts', '--section-exam'].map((tab, i) =>
+    colored(tab, S(k.slabOf({ x: 19, y: -1.2 + i * 0.5, w: 4.6 + i * 0.9, d: 1, r: 0.3 }, 44 - i * 9, 5.6, P, 2), { tone: 'hi' })),
   )
-  ;['--section-facts', '--section-guesses', '--section-doubts', '--section-exam'].forEach((tab, i) => {
-    out.push(colored(tab, S(k.slabOf({ x: 19, y: -1.2 + i * 0.5, w: 4.6 + i * 0.9, d: 1, r: 0.3 }, 44 - i * 9, 5.6, P, 2), { tone: 'hi' })))
-  })
   const FRONT = { x: COVER.x, y: 2.8, w: COVER.w, d: 1.4, r: 1.6 }
   const y = FRONT.y + FRONT.d
   const band = k.segment([13.5, y, 0], [13.5, y, H], P) + k.segment([16, y, 0], [16, y, H], P)
-  out.push(flat(S(k.slabOf(FRONT, 0, H, P, 3), { tone: 'hi', inner: L(band, { tone: 'mid' }) })))
-  out.push(
-    `<g class="face" transform="${k.sideMatrix([COVER.x, y], H, P, 'left')}"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`,
+  const front = flat(S(k.slabOf(FRONT, 0, H, P, 3), { tone: 'hi', inner: L(band, { tone: 'mid' }) }))
+  return { back, tabs, front, plane: k.sideMatrix([COVER.x, y], H, P, 'left') }
+}
+
+/** The pupil as a standing notebook in the stationery style: two covers in its colour, the block of pages, the four section tabs, an elastic and its face. */
+function pupilBook(P, token = '--pupil-orange') {
+  const { back, tabs, front, plane } = pupilParts(P, token)
+  return (
+    back +
+    tabs.join('') +
+    front +
+    `<g class="face" transform="${plane}"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`
   )
-  return out.join('')
+}
+
+/**
+ * The live pupil's static parts in a 128 by 172 box, for `components/pupil/Pupil.tsx` to draw its face, tabs and seals
+ * on: each part is SVG markup without its root, and `plane` maps the front cover's 42 by 58 units to the box.
+ */
+export function pupilLive() {
+  const P = k.fitProjection(k.boxCorners({ x: -21, y: -4.2, w: 47, d: 8.4 }, 0, 58), 128, 172, { pad: 128 / 14, azimuth: 58 })
+  const halo = `<path class="iso-halo" style="filter:blur(${128 / 24}px)" d="${k.haloOf({ x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }, 0, 0.1, P)}"/>`
+  const { back, tabs, front, plane } = pupilParts(P, '--pupil')
+  const svg = (body) => k.figureSvg({ width: 128, height: 172, label: '', body: [body] })
+  return { back: svg(halo + back), tabs: tabs.map(svg), front: svg(front), plane }
 }
 
 /** One object, drawn for a small box. `token` colours the pencil and the pupil. */

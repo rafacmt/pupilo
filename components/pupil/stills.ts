@@ -1,29 +1,27 @@
-import type { Sections } from './reactions'
-import { createPupilScene, type PupilScene, type Seal } from './scene'
+import stationery from '../stationery/Stationery.module.css'
+import { pupilMarkup, type Seal } from './drawing'
+import { NEUTRAL, type Sections } from './reactions'
 
-const SIZE = { width: 256, height: 344 }
 const cache = new Map<string, string>()
-let shared: PupilScene | null = null
 
 /**
- * A still image of a pupil. Browsers allow only a few WebGL contexts, so the shelf does not open one per
- * notebook: a single hidden scene draws each pupil once and the image is kept until its colour or counts change.
+ * A still image of a pupil, as an SVG data URL, for places that need an image such as the diploma's canvas. An image
+ * cannot read the page's variables, so the colours it uses are read from the tokens and written into it.
  */
 export function stillOf(color: string, sections: Sections, seals: Seal[] = []): string {
   const key = JSON.stringify([color, sections, seals])
   const cached = cache.get(key)
   if (cached) return cached
-  if (!shared) {
-    const host = document.createElement('div')
-    host.style.cssText = `position:fixed;left:-10000px;top:0;width:${SIZE.width}px;height:${SIZE.height}px`
-    host.setAttribute('aria-hidden', 'true')
-    document.body.append(host)
-    shared = createPupilScene(host, { color, animate: false, size: SIZE })
-  }
-  shared.setColor(color)
-  shared.setSections(sections)
-  shared.setSeals(seals)
-  const image = shared.capture()
+  const body = pupilMarkup(sections, seals, { ...NEUTRAL })
+  const probe = document.createElement('span')
+  probe.className = stationery.figure
+  document.body.append(probe)
+  const computed = getComputedStyle(probe)
+  const names = [...new Set([...body.matchAll(/var\(--([\w-]+)/g)].map((m) => m[1]))]
+  const vars = names.map((name) => `--${name}:${name === 'pupil' ? color : computed.getPropertyValue(`--${name}`).trim()}`).join(';')
+  probe.remove()
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 172" width="256" height="344" style="${vars}">${body}</svg>`
+  const image = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
   cache.set(key, image)
   return image
 }
