@@ -298,6 +298,29 @@
   outline: none;
 }
 
+.drawingFrame {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: var(--space-2);
+}
+
+.region {
+  position: absolute;
+  border: 2px solid var(--pupil);
+  border-radius: var(--radius-xs);
+  pointer-events: none;
+}
+
+.drawingLink {
+  display: block;
+  width: fit-content;
+  color: var(--ink);
+  font-size: var(--text-xs);
+  text-decoration: underline;
+}
+
 /* A drawing shows cut to its strokes on its own paper, whole: a small one grows to this height, a wide one keeps paper beside it. */
 .drawing {
   display: block;
@@ -308,6 +331,15 @@
   object-fit: contain;
   border-radius: var(--radius-sm);
   box-shadow: 0 0 0 1px var(--border);
+}
+
+/* With a part marked, the drawing shows whole at its own proportions, so the box over it lands where the pupil looked. */
+.drawingFrame > .drawing {
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  max-width: 320px;
+  margin-bottom: 0;
 }
 
 /* An attached drawing sits on its own row above the field, and the composer turns from a pill into a card around both. */

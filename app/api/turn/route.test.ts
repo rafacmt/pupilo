@@ -90,3 +90,12 @@ it('keeps the turn when the look fails and refuses a drawing that is not an inli
   expect(result.look).toBeNull()
   expect((await POST(post({ ...body, drawing: 'https://example.com/a.png' }))).status).toBe(400)
 })
+
+it('resolves a linked crop to its fixed question without passing image labels to the teaching step', async () => {
+  taught.mockResolvedValue(turn)
+  const drawingReply = { source: 1, box: { x: 0.5, y: 0.2, w: 0.3, h: 0.4 } }
+  await lines(await POST(post({ ...body, last: 'Other dialogue', locale: 'en', message: 'That is the box.', drawingReply })))
+  expect(taught.mock.calls.at(-1)?.slice(2, 4)).toEqual(['That is the box.', 'What is this here?'])
+  expect(looked).not.toHaveBeenCalled()
+  expect((await POST(post({ ...body, drawingReply: { ...drawingReply, box: { x: 0.8, y: 0.6, w: 0.5, h: 0.2 } } }))).status).toBe(400)
+})

@@ -71,21 +71,35 @@ export function Drawing({
   attach,
   close,
   kept,
+  base: initialPaper,
   keep,
 }: {
   attach: (drawing: string) => void
   close: () => void
   kept: Stroke[]
-  keep: (strokes: Stroke[]) => void
+  base: string | null
+  keep: (strokes: Stroke[], base: string | null) => void
 }) {
   const t = useText(TEXT)
   const [strokes, setStrokes] = useState(kept)
+  const [paper, setPaper] = useState(initialPaper)
+  const [image, setImage] = useState<HTMLImageElement | null>(null)
+  useEffect(() => {
+    if (!paper) return
+    const saved = new Image()
+    saved.onload = () => setImage(saved)
+    saved.src = paper
+    return () => {
+      saved.onload = null
+    }
+  }, [paper])
+  const hasDrawing = Boolean(paper || strokes.length)
   const {
     dismiss,
     props,
     ref: sheet,
   } = useDialog(() => {
-    keep(strokes)
+    keep(strokes, paper)
     close()
   })
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -108,11 +122,12 @@ export function Drawing({
     c.height = c.clientHeight * devicePixelRatio
     context.fillStyle = PAPER
     context.fillRect(0, 0, c.width, c.height)
+    if (paper && image) context.drawImage(image, 0, 0, c.width, c.height)
     paint(context, all, c.width, c.height, LINE * c.width)
   }
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: redraw reads only the canvas ref and the strokes it is given
-  useEffect(() => redraw(strokes), [strokes])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: redraw paints the restored image and strokes on the canvas ref
+  useEffect(() => redraw(strokes), [image, paper, strokes])
 
   useEffect(() => {
     if (!picking) return
@@ -153,6 +168,7 @@ export function Drawing({
   }
 
   function clear() {
+    setPaper(null)
     setStrokes([])
     setUndone([])
   }
@@ -206,7 +222,12 @@ export function Drawing({
 
   function done() {
     const c = canvas.current
-    if (!c) return
+    if (!c || (paper && !image)) return
+    if (paper && !strokes.length) {
+      attach(paper)
+      dismiss()
+      return
+    }
     const out = document.createElement('canvas')
     out.width = DRAWING_WIDTH
     out.height = Math.round((DRAWING_WIDTH * c.clientHeight) / c.clientWidth)
@@ -214,10 +235,11 @@ export function Drawing({
     if (!context) return
     context.fillStyle = PAPER
     context.fillRect(0, 0, out.width, out.height)
+    if (paper && image) context.drawImage(image, 0, 0, out.width, out.height)
     paint(context, strokes, out.width, out.height, LINE * out.width)
-    const image = out.toDataURL('image/webp', 0.7)
-    if (image.length > DRAWING_MAX) return setTooBig(true)
-    attach(image)
+    const encoded = out.toDataURL('image/webp', 0.7)
+    if (encoded.length > DRAWING_MAX) return setTooBig(true)
+    attach(encoded)
     dismiss()
   }
 
@@ -300,7 +322,7 @@ export function Drawing({
           onPointerUp={up}
           onPointerCancel={up}
           role="img"
-          aria-label={strokes.length ? t.yours : t.blank}
+          aria-label={hasDrawing ? t.yours : t.blank}
         />
         {tooBig && (
           <p className="muted small" role="status">
@@ -308,7 +330,7 @@ export function Drawing({
           </p>
         )}
         <div className={styles.actions}>
-          <button type="button" className="quiet" disabled={!strokes.length} onClick={clear}>
+          <button type="button" className="quiet" disabled={!hasDrawing} onClick={clear}>
             {t.clear}
           </button>
           <button type="button" className="round" aria-label={t.undo} title={t.undo} disabled={!strokes.length} onClick={undo}>
@@ -317,7 +339,7 @@ export function Drawing({
           <button type="button" className="round" aria-label={t.redo} title={t.redo} disabled={!undone.length} onClick={redo}>
             <Icon name="redo" />
           </button>
-          <button type="button" className="primary" disabled={!strokes.length} onClick={done}>
+          <button type="button" className="primary" disabled={!hasDrawing || Boolean(paper && !image)} onClick={done}>
             {t.attach}
           </button>
         </div>

@@ -8,6 +8,7 @@ import { type AchievementId, award, wornBy } from '../../lib/badges'
 import { type PupilEvent, stepEvent } from '../../lib/core/events'
 import { examinerName, toneOf } from '../../lib/core/examiners'
 import { type Line, linesFor, spoken } from '../../lib/core/lines'
+import type { Locale } from '../../lib/core/locale'
 import type { Box } from '../../lib/core/look'
 import type { Move } from '../../lib/core/moves'
 import { type Fact, taught } from '../../lib/core/notebook'
@@ -19,7 +20,7 @@ import { useLocale } from '../../lib/i18n'
 import { type Mission, missionLine, missionOf } from '../../lib/levels'
 import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
-import { type ExamQuestion, headOnlyOf, localDay, type Message, type PupilRecord, sectionsOf, taughtAt, withDay } from '../../lib/pupils'
+import { type ExamQuestion, headOnlyOf, lastPupilTurn, localDay, type Message, type PupilRecord, sectionsOf, taughtAt, withDay } from '../../lib/pupils'
 import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
@@ -79,6 +80,9 @@ const TEXT = {
     notebookTitle: 'Caderno',
     yourDrawing: 'Seu desenho',
     partOfDrawing: 'Parte do seu desenho',
+    viewOriginal: 'Ver no desenho original',
+    replyingToPart: 'Respondendo sobre esta parte',
+    stopReplyingToPart: 'Parar de responder sobre esta parte',
     thinking: 'Pensando no que dizer',
     reading: 'Lendo o que você escreveu',
     notSent: 'Não deu para enviar.',
@@ -146,6 +150,9 @@ const TEXT = {
     notebookTitle: 'Notebook',
     yourDrawing: 'Your drawing',
     partOfDrawing: 'Part of your drawing',
+    viewOriginal: 'View in the original drawing',
+    replyingToPart: 'Replying to this part',
+    stopReplyingToPart: 'Stop replying to this part',
     thinking: 'Thinking of what to say',
     reading: 'Reading what you wrote',
     notSent: "Couldn't send.",
@@ -199,8 +206,8 @@ const noted = (reply: TurnReply, t: Text): Message[] =>
     : []
 
 /** The reply as chat lines: an opening reaction in its own bubble, then the rest. */
-function replyMessages(lines: Line[]): Message[] {
-  const split = lines.length > 1 && isReaction(lines[0])
+function replyMessages(lines: Line[], locale: Locale): Message[] {
+  const split = lines.length > 1 && isReaction(lines[0], locale)
   const parts = split ? [lines.slice(0, 1), lines.slice(1)] : [lines]
   return parts.map((part) => ({ from: 'pupil', text: spoken(part) }))
 }
@@ -245,10 +252,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [query, setQuery] = useState<string | undefined>(undefined)
   const [pasted, setPasted] = useState(0)
   const [spokenDraft, setSpokenDraft] = useState(false)
-  const [drawing, setDrawing] = useState<string | null>(null)
+  const [draftDrawing, setDraftDrawing] = useState<string | null>(null)
   const [drawingOpen, setDrawingOpen] = useState(false)
-  const [sketch, setSketch] = useState<Stroke[]>([])
-  const [ownWords, setOwnWords] = useState<string | null>(null)
+  const [sketch, setSketch] = useState<{ strokes: Stroke[]; base?: string | null }>({ strokes: [] })
   const [choosing, setChoosing] = useState(false)
   const [writing, setWriting] = useState(false)
   const [slots, setSlots] = useState<{ pupil: HTMLElement | null; actions: HTMLElement | null }>({ pupil: null, actions: null })
@@ -433,40 +439,74 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   if (!pupil) return null
 
+  const original = pupil.rewrite && pupil.chat[pupil.rewrite.source]
+  const ownWords = original?.from === 'me' ? original.text : null
+  const originalIndex = original?.from === 'me' && original.replyToDrawing !== undefined ? original.replyToDrawing : pupil.rewrite?.source
+  const imageMessage = originalIndex !== undefined ? pupil.chat[originalIndex] : undefined
+  const originalImage = imageMessage?.from === 'me' ? imageMessage.drawing : undefined
+  const drawing = original?.from === 'me' ? (pupil.rewrite?.drawing === undefined ? originalImage : pupil.rewrite.drawing) : draftDrawing
+  const selected = pupil.drawingQuestion === undefined ? undefined : pupil.chat[pupil.drawingQuestion]
+  const drawingQuestion = selected?.from === 'pupil' && selected.drawingPart && selected.drawing ? selected : null
+  const setDrawing = (next: string | null) => {
+    if (pupil.rewrite) save({ ...pupil, rewrite: { ...pupil.rewrite, drawing: next }, ...(next && { drawingQuestion: undefined }) })
+    else {
+      setDraftDrawing(next)
+      if (next && drawingQuestion) save({ ...pupil, drawingQuestion: undefined })
+    }
+  }
+
   async function send(event: FormEvent) {
     event.preventDefault()
     const message = draft.trim().replace(/\s+/g, ' ')
     if (!pupil || !message || busy) return
     const pastedPart = Math.min(pasted, message.length)
     const how = originOf(pastedPart, spokenDraft)
+    const reusesDrawing = Boolean(drawing && drawing === originalImage)
+    const drawingSource = reusesDrawing && originalIndex !== undefined ? originalIndex : pupil.chat.length
+    const teacher: Message = {
+      from: 'me',
+      text: message,
+      ...(drawing && !reusesDrawing && { drawing }),
+      ...(reusesDrawing && { replyToDrawing: drawingSource }),
+    }
     const asked: PupilRecord = {
       ...pupil,
       unsent: undefined,
-      chat: [...pupil.chat, { from: 'me', text: message, ...(drawing && { drawing }) }],
+      rewrite: undefined,
+      drawingQuestion: undefined,
+      chat: [...pupil.chat, teacher],
       ...(pupil.known === 'starting' && { offered: true }),
     }
     const ownWordsAsked = asksOwnWords(message, pastedPart, ownWords) || copiesSource(message, pupil.sources ?? [], ownWords)
     // Saved before the field is cleared: when the browser's storage is full the message and the drawing stay.
     try {
-      save(ownWordsAsked ? { ...asked, chat: [...asked.chat, { from: 'pupil', text: lines.OWN_WORDS }] } : asked)
+      save(
+        ownWordsAsked
+          ? {
+              ...asked,
+              drawingQuestion: pupil.drawingQuestion,
+              rewrite: { source: pupil.chat.length },
+              chat: [...asked.chat, { from: 'pupil', text: lines.OWN_WORDS }],
+            }
+          : asked,
+      )
     } catch {
       setFailed('turn')
       character.current?.play(['request.failed', 'rest'])
       return
     }
     setDraft('')
-    setDrawing(null)
-    setSketch([])
     setPasted(0)
     setSpokenDraft(false)
     if (ownWordsAsked) {
-      setOwnWords(message)
+      setDraftDrawing(null)
       voice.speak(lines.OWN_WORDS)
       return
     }
     setMoment([])
     const reexplained = ownWords !== null && message !== ownWords && how !== 'pasted'
-    setOwnWords(null)
+    setDraftDrawing(null)
+    setSketch({ strokes: [] })
     setFailed(null)
     setBusy(true)
     setExplaining(Boolean(open))
@@ -475,22 +515,18 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     let steps: string[] = []
     let shownNote = false
     try {
-      const last =
-        pupil.chat
-          .flatMap((m) => (m.from === 'pupil' ? [m.text] : []))
-          .at(-1)
-          ?.slice(0, 2000) ?? ''
       const body = {
         topic: pupil.topic,
         notebook: pupil.notebook,
         message,
-        last,
+        last: lastPupilTurn(pupil.chat),
         turn: pupil.turn + 1,
         temperament: pupil.temperament,
         pending: pupil.pending,
         doubts: pupil.doubts,
         doubt: Boolean(open && pupil.sealed),
         ...(drawing && { drawing }),
+        ...(drawingQuestion && !drawing && { drawingReply: drawingQuestion.drawingPart }),
       }
       const reply = await stream<TurnReply>('turn', body, (step) => {
         steps = withStep(steps, step, locale)
@@ -506,6 +542,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       })
       const asking = drawing && reply.look ? await crop(drawing, reply.look).catch(() => null) : null
       const taughtFact = reply.added.some((n) => !reply.notebook.find((f) => f.n === n)?.from)
+      const attachAnswer = drawingQuestion && !drawing && (taughtFact || (reply.move !== null && reply.move !== 'self' && reply.move !== 'crossOut'))
+      const chat: Message[] = [
+        ...pupil.chat,
+        attachAnswer ? { ...teacher, replyToDrawing: pupil.drawingQuestion } : teacher,
+        ...noted(reply, t),
+        ...replyMessages(reply.lines, locale),
+      ]
+      if (asking && reply.look)
+        chat.push({ from: 'pupil', text: WHAT_IS_THIS[locale], drawing: asking, drawingPart: { source: drawingSource, box: reply.look } })
       const replied: PupilRecord = {
         ...asked,
         notebook: marked(pupil.notebook, reply.notebook, reply.added, how),
@@ -517,12 +562,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         ownWords: (pupil.ownWords ?? 0) + (reexplained && taughtFact ? 1 : 0),
         untaught: (pupil.untaught ?? 0) + (reply.move === null && reply.lines.length === 1 && reply.lines[0].text === lines.DONT_KNOW ? 1 : 0),
         sourceRead: pupil.sourceRead === 'opened' && taughtFact ? 'taught' : pupil.sourceRead,
-        chat: [
-          ...asked.chat,
-          ...noted(reply, t),
-          ...replyMessages(reply.lines),
-          ...(asking ? [{ from: 'pupil' as const, text: WHAT_IS_THIS[locale], drawing: asking }] : []),
-        ],
+        chat,
+        drawingQuestion: asking ? chat.length - 1 : undefined,
       }
       save(replied)
       voice.speak(asking ? `${spoken(reply.lines)} ${WHAT_IS_THIS[locale]}` : spoken(reply.lines))
@@ -542,7 +583,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       setDraft(message)
       setPasted(pastedPart)
       setSpokenDraft(how === 'spoken')
-      setDrawing(drawing)
+      setDraftDrawing(drawing ?? null)
       setSketch(sketch)
       setFailed('turn')
       character.current?.play(['request.failed', 'rest'])
@@ -567,6 +608,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       })
       save({
         ...record,
+        drawingQuestion: undefined,
         visited: [...(record.visited ?? []), index],
         chat: [
           ...record.chat,
@@ -583,7 +625,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   async function testPupil(next: PupilRecord, predicted?: number) {
     setDoubt(null)
-    if (await exam.run(next, predicted)) {
+    if (await exam.run({ ...next, drawingQuestion: undefined }, predicted)) {
       setFolded(false)
       setDoubt(0)
     }
@@ -601,6 +643,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       const mark = (q: ExamQuestion) => (q.index === open.index && q.question === open.question ? { ...q, learned } : q)
       save({
         ...pupil,
+        drawingQuestion: undefined,
         failed: pupil.failed?.map(mark),
         doubts: learned ? pupil.doubts.filter((q) => q !== open.question) : pupil.doubts,
         chat: [
@@ -637,6 +680,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     },
   }
   const action = missionAction[mission]
+  const regions = new Map<number, Box>()
+  for (const m of pupil.chat) if (m.from === 'pupil' && m.drawingPart) regions.set(m.drawingPart.source, m.drawingPart.box)
   const log_ = examLog(pupil.chat, exam.running)
   const finished = log_.filter((i) => i.kind === 'exam' && i.result)
   const history = summarise([pupil]).pupils[0].history
@@ -845,6 +890,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           }
           const m = item.message
           const i = item.at
+          const box = regions.get(i)
+          const referenced = m.from === 'me' && m.replyToDrawing !== undefined ? pupil.chat[m.replyToDrawing] : null
           const previous = items[n - 1]
           return m.from === 'question' ? (
             <QuestionCard
@@ -880,8 +927,28 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           ) : (
             <div key={i} id={`message-${i}`} className={styles[m.from]}>
               {m.from === 'pupil' && !(previous?.kind === 'message' && previous.message.from === 'pupil') && face}
-              {m.drawing && <DrawingImage className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? t.yourDrawing : t.partOfDrawing} />}
+              {referenced && 'drawing' in referenced && referenced.drawing && (
+                <a className={styles.drawingLink} href={`#message-${m.replyToDrawing}`}>
+                  {referenced.from === 'pupil' ? t.partOfDrawing : t.yourDrawing}
+                </a>
+              )}
+              {m.drawing && !box && <DrawingImage className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? t.yourDrawing : t.partOfDrawing} />}
+              {m.drawing && box && (
+                <span className={styles.drawingFrame}>
+                  {/* biome-ignore lint/performance/noImgElement: the user's drawing is an inline image */}
+                  <img className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? t.yourDrawing : t.partOfDrawing} />
+                  <span
+                    className={styles.region}
+                    style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }}
+                  />
+                </span>
+              )}
               <p>{m.text}</p>
+              {m.from === 'pupil' && m.drawingPart && (
+                <a className={styles.drawingLink} href={`#message-${m.drawingPart.source}`}>
+                  {t.viewOriginal}
+                </a>
+              )}
             </div>
           )
         })}
@@ -1060,6 +1127,19 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           data-keyboard={keyboard || undefined}
           data-speaking={speaking || undefined}
         >
+          {drawingQuestion && !drawing && !exam.running && (
+            <div className={styles.attached}>
+              <a href={`#message-${pupil.drawingQuestion}`} title={t.replyingToPart}>
+                {/* biome-ignore lint/performance/noImgElement: the crop is an inline image */}
+                <img src={drawingQuestion.drawing} alt={t.replyingToPart} />
+              </a>
+              <button type="button" aria-label={t.stopReplyingToPart} onClick={() => save({ ...pupil, drawingQuestion: undefined })}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+          )}
           {drawing && (
             <div className={styles.attached}>
               <DrawingImage src={drawing} alt={t.attached} />
@@ -1200,7 +1280,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           }}
         />
       )}
-      {drawingOpen && <Drawing attach={setDrawing} close={() => setDrawingOpen(false)} kept={sketch} keep={setSketch} />}
+      {drawingOpen && (
+        <Drawing
+          attach={setDrawing}
+          close={() => setDrawingOpen(false)}
+          kept={sketch.strokes}
+          base={sketch.base === undefined && !sketch.strokes.length ? (drawing ?? null) : (sketch.base ?? null)}
+          keep={(strokes, base) => setSketch({ strokes, base })}
+        />
+      )}
       {searching && (
         <SourceSearch
           pupil={pupil}

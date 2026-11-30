@@ -31,6 +31,53 @@ describe('respond', () => {
     expect(model).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ['pt', 'Não sei.', 'Não sei. Vamos falar das cartas.'],
+    ['en', "I don't know.", "Let's talk about cards."],
+  ] as const)('can park a question and then change the subject in %s', (locale, first, second) => {
+    const a = chatLine(first, '', locale)
+    const b = chatLine(second, a.text, locale)
+    expect(linesFor(locale).CHAT.other).toContain(a.text)
+    expect(linesFor(locale).CHAT.other).toContain(b.text)
+    expect(b.text).not.toBe(a.text)
+    expect(a.text + b.text).not.toContain('?')
+  })
+
+  it('ends with the receipt when the writer finds no remaining question', async () => {
+    const last = 'E se a criança não aprendesse inglês na escola?'
+    model.mockResolvedValueOnce({ frases: [] })
+    const lines = await respond(facts, lesson, 'why', 'Traduzir o filme leva mais tempo.', last)
+    expect(model.mock.calls[0][2]).toContain(`<anterior>${last}</anterior>`)
+    expect(lines).toHaveLength(1)
+    expect(NOTED).toContain(lines[0].text)
+    expect(model).toHaveBeenCalledTimes(1)
+  })
+
+  it('cannot use a name from a previous question as a source', async () => {
+    model.mockResolvedValueOnce({ frases: [{ texto: 'E as marés?', fato: null }] })
+    const lines = await respond(facts, lesson, 'why', 'A Lua reflete a luz do Sol.', 'E as marés?')
+    expect(lines.some((l) => l.text.includes('marés'))).toBe(false)
+    expect(['Por que isso acontece?', 'Como isso funciona?']).toContain(lines.at(-1)?.text)
+  })
+
+  it('asks at most one question after a lesson', async () => {
+    model.mockResolvedValueOnce({
+      frases: [
+        { texto: 'E se a Lua parasse?', fato: null },
+        { texto: 'Como a Lua reflete a luz?', fato: null },
+      ],
+    })
+    const lines = await respond(facts, lesson, 'whatIf', 'A Lua reflete a luz do Sol.')
+    expect(lines.filter((l) => l.text.endsWith('?'))).toHaveLength(1)
+  })
+
+  it('can receive a repeated fact without claiming to have stored it again', async () => {
+    const lines = await respond(facts, { ...lesson, kind: 'known', added: [] }, 'repeat', facts[0].text, 'E a Lua?')
+    expect(lines).toHaveLength(1)
+    expect(CHAT.other).toContain(lines[0].text)
+    expect(model).not.toHaveBeenCalled()
+  })
+
   it('asks once more why, from a fixed line, when the answer added nothing', async () => {
     expect(INSIST).toContain((await respond(facts, { ...lesson, added: [] }, 'insist', 'porque sim'))[0].text)
   })
@@ -231,6 +278,13 @@ describe('explain', () => {
       .mockResolvedValueOnce({ frases: [] })
       .mockResolvedValueOnce({ fatos: [], palpite: null })
     expect(await explain(lua, 'Me dá um exemplo')).toEqual([{ text: DONT_KNOW, fact: null }])
+  })
+
+  it('uses a checked, recent taught fact if the open teach-back produced no supported explanation', async () => {
+    model.mockResolvedValueOnce({ frases: [{ texto: 'A Lua reflete energia.', fato: 2 }] }).mockResolvedValueOnce({ apoiadas: [true] })
+    expect(await explain([...lua, { n: 3, text: 'Palpite.', from: [1, 2] }], 'O que você entendeu?')).toEqual([{ text: lua[1].text, fact: 2 }])
+    expect(model.mock.calls[1][2]).toContain(lua[1].text)
+    expect(model.mock.calls[1][2]).not.toContain('Palpite.')
   })
 })
 

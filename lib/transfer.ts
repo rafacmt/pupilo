@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { GLASSES, MAX_STICKERS, STICKERS, TAB_SHAPES } from './badges'
-import { isDrawing } from './drawing'
+import { drawingPart, isDrawing } from './drawing'
 import { isExample } from './examples'
 import { COLORS, KNOWN, type PupilRecord } from './pupils'
 import { isObscene } from './topic'
@@ -27,6 +27,8 @@ const message = z.union([
     steps: z.array(z.string()).optional(),
     seconds: z.number().optional(),
     drawing: z.string().refine(isDrawing).optional(),
+    drawingPart: drawingPart.optional(),
+    replyToDrawing: z.number().int().nonnegative().optional(),
   }),
   z.object({ from: z.literal('question'), question }),
   z.object({
@@ -44,7 +46,7 @@ const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 const author = z.enum(['team', 'model', 'teacher'])
 
 // The `satisfies` makes a field added to PupilRecord fail the type check here, instead of being dropped from the file without notice.
-const pupil = z.object({
+const pupilFields = z.object({
   id: z.string(),
   name: z.string().trim().min(1).max(16),
   color: z.enum(COLORS.map((c) => c.name)),
@@ -106,6 +108,8 @@ const pupil = z.object({
   author: z.literal('teacher').optional(),
   context: z.object({ text: z.string().max(1000), facts: numbers }).optional(),
   unsent: z.object({ text: z.string().max(1000), pasted: z.number().int(), spoken: z.boolean() }).optional(),
+  rewrite: z.object({ source: z.number().int().nonnegative(), drawing: z.string().refine(isDrawing).nullable().optional() }).optional(),
+  drawingQuestion: z.number().int().nonnegative().optional(),
   archived: z.literal(true).optional(),
   wearing: z
     .object({
@@ -120,6 +124,23 @@ const pupil = z.object({
     })
     .optional(),
 } satisfies Record<keyof PupilRecord, z.ZodType>)
+
+const pupil = pupilFields.refine((p) => {
+  const hasDrawing = (at: number, from: 'me' | 'pupil') => {
+    const message = p.chat[at]
+    return message?.from === from && Boolean(message.drawing)
+  }
+  if (p.rewrite && p.chat[p.rewrite.source]?.from !== 'me') return false
+  if (p.drawingQuestion !== undefined && !hasDrawing(p.drawingQuestion, 'pupil')) return false
+  return p.chat.every((m, i) => {
+    if (!('text' in m)) return true
+    if (m.drawingPart && !(m.from === 'pupil' && m.drawing && m.drawingPart.source < i && hasDrawing(m.drawingPart.source, 'me'))) return false
+    return (
+      m.replyToDrawing === undefined ||
+      (m.from === 'me' && m.replyToDrawing < i && (hasDrawing(m.replyToDrawing, 'me') || hasDrawing(m.replyToDrawing, 'pupil')))
+    )
+  })
+})
 
 const file = z.object({ app: z.literal('pupilo'), version: z.literal(1), pupil })
 

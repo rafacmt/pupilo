@@ -3,7 +3,7 @@ import type { Locale } from './locale'
 import { chooseMove, type Move, type Temperament } from './moves'
 import { note } from './note'
 import { type Fact, type Guess, nextNumber, taught } from './notebook'
-import { aboutMe, answer, explain, respond } from './reply'
+import { aboutMe, answer, explain, reaction, respond } from './reply'
 import { report } from './steps'
 import { isReaction, words } from './vocabulary'
 
@@ -26,6 +26,11 @@ const YES =
 /** Reads a yes or a no to the pupil's guess. A message that opens with yes is a yes even if it says "não" later. */
 const NO_EN = /\b(no|nope|not|wrong|incorrect)\b/
 const YES_EN = /^(yes|yeah|yep|right|correct|exactly|sure|true|of course|(that s|that is|you re|you are) (right|correct|it|true))\b/
+
+const BECAUSE: Record<Locale, RegExp> = {
+  pt: /^(?:(?:isso(?: mesmo)?|sim|exato|exatamente) )?(?:porque|pois)\b/,
+  en: /^(?:(?:yes|yeah|yep|exactly|right) )?because\b/,
+}
 
 export function verdict(message: string, locale: Locale = 'pt'): Verdict | null {
   const said = words(message).join(' ')
@@ -54,7 +59,7 @@ export async function teach(
   doubt = false,
   locale: Locale = 'pt',
 ): Promise<Turn> {
-  const { INSIST, KEPT_GUESS, RETRY, THANKS, wrongGuess } = linesFor(locale)
+  const { INSIST, KEPT_GUESS, NOTED, RETRY, THANKS, wrongGuess } = linesFor(locale)
   const facts = taught(notebook)
   const valid = pending?.from.every((n) => facts.some((f) => f.n === n)) ? pending : null
   const said = valid ? verdict(message, locale) : null
@@ -73,9 +78,23 @@ export async function teach(
       lines: [{ text: said === 'yes' ? KEPT_GUESS : wrongGuess(valid?.from ?? []), fact: null }],
     }
   if (doubt && noted.kind === 'lesson' && noted.added.length) return { ...base, move: 'repeat', lines: [{ text: RETRY, fact: null }] }
+  if (
+    noted.kind === 'lesson' &&
+    !valid &&
+    !noted.removed &&
+    noted.added.length &&
+    BECAUSE[locale].test(words(message).join(' ')) &&
+    noted.added.every((n) => !notebook.some((f) => f.n === n))
+  )
+    return { ...base, move: 'repeat', lines: [reaction(lastPupilLine, turn, locale)] }
   const confirmed = !valid && noted.kind === 'lesson' && !noted.added.length && !noted.removed && verdict(message, locale) === 'yes'
-  const insist = lastPupilLine.trim().endsWith('?') && !INSIST.some((i) => lastPupilLine.includes(i))
-  const move = chooseMove(turn, confirmed ? { ...noted, kind: 'chat' } : noted, temperament, insist)
+  const afterQuestion = lastPupilLine.trim().endsWith('?') && !INSIST.some((i) => lastPupilLine.includes(i))
+  const move = chooseMove(turn, confirmed ? { ...noted, kind: 'chat' } : noted, temperament, afterQuestion)
   const lines = await respond(noted.notebook, noted, move, message, lastPupilLine, turn, locale)
-  return { ...base, move, lines: said === 'no' ? [{ text: THANKS, fact: null }, ...lines.filter((l) => !isReaction(l, locale))] : lines }
+  const receiptOnly = lines.length === 1 && NOTED.includes(lines[0].text)
+  return {
+    ...base,
+    move: receiptOnly ? 'repeat' : move,
+    lines: said === 'no' ? [{ text: THANKS, fact: null }, ...lines.filter((l) => !isReaction(l, locale))] : lines,
+  }
 }

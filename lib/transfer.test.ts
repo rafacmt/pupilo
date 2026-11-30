@@ -79,3 +79,29 @@ it('distinguishes an unreadable file from an invalid pupil', async () => {
   vi.spyOn(file, 'text').mockRejectedValue(new DOMException('File unavailable', 'NotReadableError'))
   expect(await readPupilFile(file, 'b')).toBe('unreadable')
 })
+
+it('round trips a drawing rewrite and a selected crop, with links back to their own conversation', () => {
+  const drawing = 'data:image/webp;base64,UklGRg=='
+  const part = { source: 0, box: { x: 0.5, y: 0.25, w: 0.4, h: 0.4 } }
+  const pupil: PupilRecord = {
+    ...nina,
+    chat: [
+      { from: 'me', text: 'Two shapes.', drawing },
+      { from: 'pupil', text: 'What is this here?', drawing, drawingPart: part },
+      { from: 'me', text: 'That is the box.', replyToDrawing: 1 },
+    ],
+    drawingQuestion: 1,
+    rewrite: { source: 2, drawing: null },
+  }
+  const result = importPupil(exportPupil(pupil), 'b')
+  expect(result?.chat).toEqual(pupil.chat)
+  expect(result?.rewrite).toEqual(pupil.rewrite)
+  expect(result?.drawingQuestion).toBe(1)
+  const withRef = (source: number) => ({
+    ...pupil,
+    chat: [...pupil.chat, { from: 'pupil' as const, text: 'What is this?', drawing, drawingPart: { ...part, source } }],
+  })
+  expect(importPupil(exportPupil(withRef(10)), 'b')).toBeNull()
+  expect(importPupil(exportPupil(withRef(1)), 'b')).toBeNull()
+  expect(importPupil(exportPupil({ ...pupil, rewrite: { source: 0, drawing: 'https://example.com/image' } }), 'b')).toBeNull()
+})

@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { KEPT_GUESS, RETRY, wrongGuess } from './lines'
+import { KEPT_GUESS, linesFor, RETRY, wrongGuess } from './lines'
 import { note } from './note'
 import { answer, explain, respond } from './reply'
 import { teach, verdict } from './turn'
 
 vi.mock('./note', () => ({ note: vi.fn() }))
-vi.mock('./reply', () => ({ answer: vi.fn(), explain: vi.fn(), respond: vi.fn() }))
+vi.mock('./reply', async (original) => {
+  const { reaction } = await original<typeof import('./reply')>()
+  return { answer: vi.fn(), explain: vi.fn(), respond: vi.fn(), reaction }
+})
 const noted = vi.mocked(note)
 const answered = vi.mocked(answer)
 const explained = vi.mocked(explain)
@@ -113,10 +116,63 @@ describe('teach', () => {
 
   it('while an exam doubt is open, notes a new fact and offers to try again, with no move and no reply call', async () => {
     noted.mockResolvedValue({ ...unchanged('lesson'), notebook: [...facts, { n: 3, text: 'Juros são o preço do dinheiro.' }], added: [3] })
-    const turn = await teach('Juros', facts, 'Juros são o preço do dinheiro.', '', 1, 'curious', null, ['O que são juros?'], true)
+    const turn = await teach('Juros', facts, 'Porque juros são o preço do dinheiro.', '', 1, 'curious', null, ['O que são juros?'], true)
     expect(turn.lines).toEqual([{ text: RETRY, fact: null }])
     expect(turn.added).toEqual([3])
     expect(responded).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['pt', 'Isso, porque traduzir leva mais tempo.'],
+    ['pt', 'Porque traduzir leva mais tempo.'],
+    ['en', 'Yes, because translating takes more time.'],
+  ] as const)('gives a newly noted causal continuation the floor in %s', async (locale, message) => {
+    const notebook = [...facts, { n: 3, text: message }]
+    noted.mockResolvedValue({ notebook, added: [3], removed: false, kind: 'lesson' })
+    const result = await teach('Filmes', facts, message, '', 4, 'curious', null, [], false, locale)
+    expect(result.notebook).toEqual(notebook)
+    expect(result.move).toBe('repeat')
+    expect(result.lines).toHaveLength(1)
+    expect(linesFor(locale).NOTED).toContain(result.lines[0].text)
+    expect(responded).not.toHaveBeenCalled()
+  })
+
+  it('a continuation with a request still gets a teach-back', async () => {
+    noted.mockResolvedValue({ ...unchanged('request'), added: [3] })
+    explained.mockResolvedValue([{ text: facts[0].text, fact: 1 }])
+    const message = 'Porque demora mais. Me explica de volta?'
+    await teach('Filmes', facts, message, '', 3, 'curious')
+    expect(explained).toHaveBeenCalledWith(facts, message, 'pt')
+  })
+
+  it('a correction or a guess confirmation still takes its usual path', async () => {
+    responded.mockResolvedValue([])
+    noted.mockResolvedValueOnce({ ...unchanged('lesson'), added: [1] })
+    await teach('Filmes', facts, 'Porque demora mais. Na verdade, demora menos.', '', 3, 'curious')
+    expect(responded).toHaveBeenCalledTimes(1)
+    noted.mockResolvedValueOnce({ ...unchanged('lesson'), added: [3] })
+    const result = await teach('Filmes', facts, 'Sim, porque demora mais.', '', 3, 'curious', { text: 'demora', from: [1] })
+    expect(result.verdict).toBe('yes')
+    expect(responded).toHaveBeenCalledTimes(2)
+  })
+
+  it('a causal opening alone is not a newly noted reason', async () => {
+    noted.mockResolvedValue(unchanged('lesson'))
+    responded.mockResolvedValue([{ text: 'Tá, mas por que é assim?', fact: null }])
+    const result = await teach('Filmes', facts, 'Porque sim.', 'Por que demora?', 3, 'curious')
+    expect(result.move).toBe('insist')
+  })
+
+  it('records a closed question as a receipt and keeps the question out of the note step', async () => {
+    const message = 'Traduzir o filme leva mais tempo.'
+    const last = 'E se a criança não entende o filme?'
+    noted.mockResolvedValue({ notebook: [...facts, { n: 3, text: message }], added: [3], removed: false, kind: 'lesson' })
+    responded.mockResolvedValue([{ text: 'Tá, peguei.', fact: null }])
+    const result = await teach('Filmes', facts, message, last, 4, 'curious')
+    expect(noted).toHaveBeenCalledWith('Filmes', facts, message, 'pt')
+    expect(responded).toHaveBeenCalledWith(result.notebook, expect.anything(), 'connect', message, last, 4, 'pt')
+    expect(result.move).toBe('repeat')
+    expect(result.added).toEqual([3])
   })
 
   it('without an open doubt, the same fact gets the usual move', async () => {
