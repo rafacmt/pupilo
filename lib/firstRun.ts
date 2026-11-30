@@ -1,4 +1,4 @@
-import type { Fact } from './core/notebook'
+import { type Fact, nextNumber, prune } from './core/notebook'
 import { marked, type Origin } from './origin'
 import type { PupilRecord } from './pupils'
 
@@ -22,10 +22,42 @@ export function firstLesson(pupil: PupilRecord, message: string, facts: Fact[], 
     notebook,
     turn: 1,
     taughtTurns: 1,
+    context: { text: message, facts: notebook.map((f) => f.n) },
     chat: [
       { from: 'me', text: message, at: Date.now() },
       { from: 'noted', text: `Anotado no caderno · ${new Intl.ListFormat('pt-BR').format(notebook.map((f) => `Fato ${f.n}`))}` },
       { from: 'pupil', text: notedLine(notebook.length) },
     ],
+  }
+}
+
+/**
+ * The context of a pupil: its own field, or for a pupil made before the field existed, the first message of the
+ * conversation and the facts its "Anotado no caderno" line names. Empty when the conversation starts otherwise.
+ */
+export function contextOf(p: PupilRecord): NonNullable<PupilRecord['context']> {
+  if (p.context) return p.context
+  const [first, note] = p.chat
+  if (first?.from !== 'me' || note?.from !== 'noted') return { text: '', facts: [] }
+  return { text: first.text, facts: [...note.text.matchAll(/\bfato (\d+)/gi)].map((m) => Number(m[1])) }
+}
+
+/**
+ * The pupil with its context rewritten: the facts noted from the old text leave the notebook, with every guess
+ * that rested on them, and the facts `noted` from the new text come in under new numbers, marked as typed.
+ */
+export function withContext(p: PupilRecord, text: string, noted: Fact[]): PupilRecord {
+  // A context fact the user later reworded in a lesson keeps its number, so it leaves too.
+  const old = contextOf(p).facts
+  const first = nextNumber(p.notebook)
+  const fresh = noted.filter((f) => !f.from).map((f, i) => ({ n: first + i, text: f.text }))
+  const after = prune(p.notebook, [...p.notebook.filter((f) => f.from || !old.includes(f.n)), ...fresh])
+  const added = fresh.map((f) => f.n)
+  const kept = (n: number) => after.some((f) => f.n === n)
+  return {
+    ...p,
+    notebook: marked(p.notebook, after, added, 'typed'),
+    pending: p.pending?.from.every(kept) ? p.pending : null,
+    context: { text, facts: added },
   }
 }

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { stream } from '../../lib/api'
+import { post, stream } from '../../lib/api'
 import { type PupilEvent, stepEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
 import { type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
@@ -13,6 +13,7 @@ import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { dayBreaks } from '../../lib/day'
 import { crop, type Stroke, WHAT_IS_THIS } from '../../lib/drawing'
+import { withContext } from '../../lib/firstRun'
 import { tap } from '../../lib/haptic'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
@@ -841,6 +842,18 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             message.removeAttribute('data-shown')
             void message.offsetWidth
             message.setAttribute('data-shown', '')
+          }}
+          rewriteContext={async (text) => {
+            try {
+              const { notebook } = await post<{ notebook: Fact[] }>('notes', { topic: pupil.topic, text })
+              if (!notebook.length) return false
+              const next = withContext(pupil, text, notebook)
+              save(next)
+              setFresh(next.context?.facts ?? [])
+              return true
+            } catch {
+              return false
+            }
           }}
           seeLesson={(n) => {
             const at = taughtAt(pupil.chat, n)

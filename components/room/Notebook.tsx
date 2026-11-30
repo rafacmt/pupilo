@@ -1,7 +1,8 @@
 'use client'
 
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
-import type { Fact } from '../../lib/core/notebook'
+import { type CSSProperties, type FormEvent, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
+import { clean, type Fact } from '../../lib/core/notebook'
+import { contextOf } from '../../lib/firstRun'
 import { tap } from '../../lib/haptic'
 import { knowledgeMap } from '../../lib/map'
 import { reducedMotion } from '../../lib/preferences'
@@ -49,10 +50,67 @@ function Guess({ guess, facts, show }: { guess: Fact; facts: Fact[]; show: (n: n
   )
 }
 
+/** The user's first message to the pupil. Rewriting it notes its facts again, in place of the ones it gave before. */
+function Context({ text, rewrite }: { text: string; rewrite?: (text: string) => Promise<boolean> }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    const next = clean(draft ?? '')
+    if (!rewrite || !next || next === text) return setDraft(null)
+    setBusy(true)
+    setFailed(false)
+    const ok = await rewrite(next)
+    setBusy(false)
+    if (ok) setDraft(null)
+    else setFailed(true)
+  }
+
+  if (draft === null)
+    return (
+      <>
+        {text ? <p className={styles.context}>{text}</p> : <p className="muted">Nenhum contexto.</p>}
+        {rewrite && (
+          <button type="button" className={`quiet ${styles.find}`} onClick={() => setDraft(text)}>
+            <Icon name="edit" />
+            {text ? 'Editar Contexto' : 'Escrever Contexto'}
+          </button>
+        )}
+      </>
+    )
+  return (
+    <form className={styles.contextForm} onSubmit={submit}>
+      <label className="field">
+        <span className="label">O que você contou primeiro ao pupilo</span>
+        <textarea
+          className="input"
+          value={draft}
+          maxLength={1000}
+          // biome-ignore lint/a11y/noAutofocus: the field opens because the user asked to edit it
+          autoFocus
+          onChange={(e) => setDraft(e.target.value)}
+        />
+      </label>
+      <small>Ao salvar, os fatos que vieram deste texto são anotados de novo.</small>
+      {failed && <p className="notice">Não consegui anotar. Tente de novo.</p>}
+      <div className={styles.contextActions}>
+        <button type="button" className="quiet" onClick={() => setDraft(null)} disabled={busy}>
+          Cancelar
+        </button>
+        <button type="submit" className="primary" aria-busy={busy}>
+          {busy ? 'Anotando…' : 'Salvar'}
+        </button>
+      </div>
+    </form>
+  )
+}
+
 /**
- * The notebook, read-only, as a centered modal. Each section is a panel side by side with the next one, which
- * shows cut at the edge: the facts the user taught, its guesses with the facts they
- * came from, the doubts from the last exam, and the sources the user saved. Panels change by clicking the next
+ * The notebook as a centered modal. Each section is a panel side by side with the next one, which shows cut at
+ * the edge: the user's first message, which can be rewritten, the facts the user taught, its guesses with the
+ * facts they came from, the doubts from the last exam, and the sources the user saved. Panels change by clicking the next
  * one, the arrow keys, the tabs under the header, or dragging.
  */
 export function Notebook({
@@ -62,6 +120,7 @@ export function Notebook({
   openDoubt,
   findSource,
   seeLesson,
+  rewriteContext,
   voice,
 }: {
   pupil: PupilRecord
@@ -73,6 +132,8 @@ export function Notebook({
   findSource?: () => void
   /** Closes the notebook on the message that taught fact `n`; nothing when no lesson noted it. */
   seeLesson?: (n: number) => (() => void) | undefined
+  /** Notes a new context in place of the old one; false when it could not be noted. */
+  rewriteContext?: (text: string) => Promise<boolean>
 }) {
   const { dismiss, props, ref: sheet } = useDialog(close)
   const head = useRef<HTMLElement>(null)
@@ -143,6 +204,14 @@ export function Notebook({
     }
   }
   const sections: Section[] = [
+    {
+      key: 'context',
+      label: 'Contexto',
+      color: 'var(--subtle)',
+      empty: '',
+      entries: [],
+      body: <Context text={contextOf(pupil).text} rewrite={rewriteContext} />,
+    },
     { key: 'facts', label: 'Fatos', color: 'var(--section-facts)', empty: 'Nenhum fato ensinado.', entries: facts.map((f) => fact(f)) },
     {
       key: 'guesses',
@@ -281,7 +350,7 @@ export function Notebook({
     ;(tabs.current?.children[Math.max(0, Math.min(sections.length - 1, to))] as HTMLElement | undefined)?.focus()
   }
   const grab = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse' || !track.current) return
+    if (event.pointerType !== 'mouse' || !track.current || (event.target as HTMLElement).closest('textarea')) return
     drag.current = { x: event.clientX, left: track.current.scrollLeft }
     setDragging(true)
   }
