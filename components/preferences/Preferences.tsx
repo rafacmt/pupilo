@@ -51,11 +51,11 @@ export function Preferences() {
     <div className={styles.list}>
       <Setting
         name="voice"
-        title="Voz do pupilo"
+        title="Voz do Pupilo"
         line={
           voice.canSpeak
-            ? 'Lê em voz alta o que o pupilo diz na aula, com uma voz instalada neste aparelho.'
-            : 'Este navegador não tem uma voz em português do Brasil neste aparelho, então o pupilo não fala.'
+            ? 'O pupilo fala as respostas em voz alta, com uma voz do seu aparelho.'
+            : 'Não há voz em português do Brasil instalada neste aparelho, por isso o pupilo não fala.'
         }
         choices={[
           { value: 'on', label: 'Ligada' },
@@ -67,9 +67,9 @@ export function Preferences() {
       <Setting
         name="motion"
         title="Movimento"
-        line="Reduzir deixa paradas as animações do pupilo e das telas. Seguir o sistema usa o ajuste do seu aparelho."
+        line="“Reduzir” desliga as animações do pupilo e das telas. “Seguir o Sistema” usa o ajuste do seu aparelho."
         choices={[
-          { value: 'system', label: 'Seguir o sistema' },
+          { value: 'system', label: 'Seguir o Sistema' },
           { value: 'reduce', label: 'Reduzir' },
         ]}
         value={preferences.motion}
@@ -77,8 +77,8 @@ export function Preferences() {
       />
       <Setting
         name="text"
-        title="Tamanho do texto"
-        line="Maior aumenta o texto de todas as telas neste navegador."
+        title="Tamanho do Texto"
+        line="“Maior” aumenta o texto em todas as telas."
         choices={[
           { value: 'normal', label: 'Normal' },
           { value: 'larger', label: 'Maior' },

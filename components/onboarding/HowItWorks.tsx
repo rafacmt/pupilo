@@ -6,9 +6,9 @@ import { stillOf } from '../pupil/stills'
 import styles from './HowItWorks.module.css'
 
 const STEPS = [
-  { title: 'Você Ensina', text: 'Explique o assunto com as suas palavras. O pupilo anota cada fato num caderno, e esse caderno é tudo o que ele sabe.' },
+  { title: 'Você Ensina', text: 'Explique o assunto com as suas palavras. O pupilo anota cada fato num caderno e não sabe nada além do que está lá.' },
   { title: 'Os Especialistas Testam', text: 'Três especialistas fazem perguntas sobre o assunto. O pupilo responde só com o que está no caderno.' },
-  { title: 'As Dúvidas Voltam', text: 'O que ele não soube responder volta para você como pergunta. Assim você vê o que ainda falta ensinar.' },
+  { title: 'As Dúvidas Voltam', text: 'O que ele não soube responder volta para você como dúvida, e você vê o que ainda falta ensinar.' },
 ]
 
 /** The three steps of the product, beside a still image of a pupil. Used on its own page. */

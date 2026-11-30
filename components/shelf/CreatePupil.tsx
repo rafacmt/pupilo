@@ -105,7 +105,15 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
                 <label className="label" htmlFor="name">
                   Nome do Pupilo
                 </label>
-                <input id="name" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={16} autoComplete="off" placeholder="Lia" />
+                <input
+                  id="name"
+                  className="input"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={16}
+                  autoComplete="off"
+                  placeholder="Um nome curto"
+                />
               </div>
               <fieldset className="field">
                 <legend className="label">Cor</legend>
@@ -143,7 +151,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
                   onChange={(e) => setTopic(e.target.value)}
                   maxLength={80}
                   autoComplete="off"
-                  placeholder="Fases da Lua"
+                  placeholder="Um assunto que você estuda"
                 />
               </div>
               <div className={styles.chips}>
@@ -161,7 +169,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
                   </button>
                 ))}
               </div>
-              <p className="muted small">Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.</p>
+              <p className="muted small">Prefira um assunto pequeno, como um capítulo, em vez da matéria inteira.</p>
             </div>
           )}
 

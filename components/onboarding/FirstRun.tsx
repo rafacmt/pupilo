@@ -118,7 +118,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
   const ready = [true, pupilName, subject, draft.trim() && !noting, true, true][step - 1]
   const asking = step === 2 || step === 3 || (step === 4 && !noting)
-  const action = ['Começar', 'Continuar', 'Continuar', noting ? 'Anotando…' : 'Ensinar', 'Continuar', 'Continuar a aula'][step - 1]
+  const action = ['Começar', 'Continuar', 'Continuar', noting ? 'Anotando…' : 'Ensinar', 'Continuar', 'Continuar a Aula'][step - 1]
 
   return (
     <form
@@ -159,15 +159,15 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
         {step === 1 && (
           <div className={styles.copy}>
-            <h1 id="run-title">Este é um pupilo.</h1>
-            <p className="muted">Ele ainda não sabe nada. Tudo o que ele souber, vai ter aprendido com você.</p>
+            <h1 id="run-title">Este É um Pupilo</h1>
+            <p className="muted">Ele começa sem saber nada e só aprende o que você ensinar.</p>
           </div>
         )}
 
         {step === 2 && (
           <div className={styles.fields}>
             <label className="field">
-              <span className="label">Nome do pupilo</span>
+              <span className="label">Nome do Pupilo</span>
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} autoComplete="off" placeholder="Um nome curto" />
             </label>
             <fieldset className="field">
@@ -213,7 +213,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
                 autoComplete="off"
                 placeholder="Um assunto que você estuda"
               />
-              <p className="muted small">Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.</p>
+              <p className="muted small">Prefira um assunto pequeno, como um capítulo, em vez da matéria inteira.</p>
             </div>
             {subject && (
               <fieldset className="field">
@@ -285,13 +285,13 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
               )}
             </div>
             <p id="say-hint" className="muted small">
-              Com as suas palavras. Uma frase basta.
+              Explique do seu jeito. Uma frase basta.
             </p>
             {failed && (
               <div className={styles.failed} role="alert">
                 <p>Não deu para anotar agora. Tente de novo ou comece do zero.</p>
                 <button type="button" className="quiet" onClick={() => go(6)}>
-                  Começar do zero
+                  Começar do Zero
                 </button>
               </div>
             )}
@@ -340,9 +340,9 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
         </button>
         {step === 1 && (
           <>
-            <p className="muted small">O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador.</p>
+            <p className="muted small">O pupilo é uma inteligência artificial. Você não precisa criar conta, e tudo fica guardado neste navegador.</p>
             <nav className={`small ${styles.links}`}>
-              <Link href="/about">Como funciona</Link>
+              <Link href="/about">Como Funciona</Link>
               <Link href="/preferences">Preferências</Link>
               <Link href="/privacy">Privacidade</Link>
             </nav>

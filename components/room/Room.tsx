@@ -561,7 +561,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
           <div className={styles.actions}>
             <button type="button" className="quiet" onClick={() => save({ ...pupil, offered: true })}>
-              Agora não
+              Agora Não
             </button>
             <button
               type="button"
