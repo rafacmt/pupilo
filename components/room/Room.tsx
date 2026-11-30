@@ -7,10 +7,12 @@ import { stream } from '../../lib/api'
 import { type PupilEvent, stepEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
 import { type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
+import type { Box } from '../../lib/core/look'
 import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { dayBreaks } from '../../lib/day'
+import { crop, WHAT_IS_THIS } from '../../lib/drawing'
 import { tap } from '../../lib/haptic'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
@@ -36,7 +38,7 @@ import { askOne, examAnswer, QUESTIONS, useExam } from './useExam'
 import { useIdle } from './useIdle'
 import { useVoice } from './useVoice'
 
-type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[] }
+type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[]; look: Box | null }
 
 const noted = (reply: TurnReply): Message[] =>
   reply.added.length
@@ -306,6 +308,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         temperament: pupil.temperament,
         pending: pupil.pending,
         doubts: pupil.doubts,
+        ...(drawing && { drawing }),
       }
       const reply = await stream<TurnReply>('turn', body, (step) => {
         steps = withStep(steps, step)
@@ -320,6 +323,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         }
       })
       const taughtFact = reply.added.some((n) => !reply.notebook.find((f) => f.n === n)?.from)
+      const asking = drawing && reply.look ? await crop(drawing, reply.look).catch(() => null) : null
       const replied: PupilRecord = {
         ...asked,
         notebook: marked(pupil.notebook, reply.notebook, reply.added, how),
@@ -327,10 +331,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         turn: reply.move === null || reply.move === 'chat' ? pupil.turn : pupil.turn + 1,
         corrected: (pupil.corrected ?? 0) + reply.added.filter((n) => pupil.notebook.some((f) => f.n === n && !f.from)).length,
         taughtTurns: (pupil.taughtTurns ?? 0) + (taughtFact ? 1 : 0),
-        chat: [...asked.chat, ...noted(reply), ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000))],
+        chat: [
+          ...asked.chat,
+          ...noted(reply),
+          ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000)),
+          ...(asking ? [{ from: 'pupil' as const, text: WHAT_IS_THIS, drawing: asking }] : []),
+        ],
       }
       save(replied)
-      voice.speak(spoken(reply.lines))
+      voice.speak(asking ? `${spoken(reply.lines)} ${WHAT_IS_THIS}` : spoken(reply.lines))
       setFresh(reply.added)
       if (open && reply.added.length) setExplained(reply.added[0])
       lessonTurns.current++
@@ -564,7 +573,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                   </>
                 )}
                 {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
-                {m.from === 'me' && m.drawing && <img className={styles.drawing} src={m.drawing} alt="Seu desenho" />}
+                {m.drawing && <img className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? 'Seu desenho' : 'Parte do seu desenho'} />}
                 <p>{m.text}</p>
               </div>
             ),
@@ -747,7 +756,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               maxLength={500}
               autoComplete="off"
               placeholder={
-                exam.running ? 'Prova em andamento' : voice.listening ? 'Ouvindo…' : open ? `Explique para ${pupil.name}…` : `Ensine algo para ${pupil.name}…`
+                exam.running
+                  ? 'Prova em andamento'
+                  : voice.listening
+                    ? 'Ouvindo…'
+                    : drawing
+                      ? `Explique o desenho para ${pupil.name}…`
+                      : open
+                        ? `Explique para ${pupil.name}…`
+                        : `Ensine algo para ${pupil.name}…`
               }
               disabled={exam.running}
               aria-label={exam.running ? 'Campo de mensagem desativado durante a prova' : 'Sua mensagem'}

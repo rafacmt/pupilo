@@ -79,7 +79,7 @@ export function Drawing({ attach, close }: { attach: (drawing: string) => void; 
         <header>
           <div>
             <h2 id="drawing-title">Desenhar</h2>
-            <p className="muted small">O desenho fica na conversa. O pupilo aprende só com o que você escrever ou falar.</p>
+            <p className="muted small">Explique o desenho na mensagem. Se faltar algo, o pupilo aponta e pergunta.</p>
           </div>
           <button type="button" className="close" aria-label="Fechar" onClick={dismiss}>
             <Icon name="close" />
