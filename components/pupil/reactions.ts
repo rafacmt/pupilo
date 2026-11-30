@@ -46,7 +46,7 @@ export const EXPRESSIONS = {
   annoyed: { lid: 0.2, lidTilt: 0.1, smile: -0.35, mouthWidth: 16, mouthX: 6 },
   angry: { lid: 0.32, lidTilt: 0.34, glint: 0.5, smile: -0.9, mouthWidth: 22 },
   reasoning: { eyeX: 8, eyeY: -8, lid: 0.22, smile: 0, mouthWidth: 14, mouthX: 10 },
-  calculating: { height: 43, eyeX: 8, eyeY: -20, lid: 0.08, smile: 0.1, mouthWidth: 9, mouthX: -10 },
+  calculating: { eyeX: 8, eyeY: -20, smile: 0.1, mouthWidth: 9, mouthX: -10 },
   upset: { lid: 0.32, smile: -0.3, mouthWidth: 20, mouthX: 6 },
   frustrated: { height: 38, eyeY: 4, lid: 0.36, smile: -0.12, mouthWidth: 27 },
   sad: { height: 43, eyeY: 8, lid: 0.14, lidTilt: -0.3, smile: -0.6, mouthWidth: 16 },

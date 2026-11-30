@@ -85,7 +85,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `starry` | passed the exam | yellow star eyes that sway and twinkle, the face lifted a little, a wide open mouth |
 | `dizzy` | was spun round fast | swirl eyes that keep turning, small open mouth |
 | `reasoning` | joining facts into a conclusion | both lids lowered and level, looking aside, flat mouth off-centre |
-| `calculating` | doing a sum | eyes open, looking up to the other side, small mouth, a calculator in front |
+| `calculating` | doing a sum | round eyes wide open, moved up and to the side thinking does not use, small mouth, a calculator in front |
 | `upset` | a little annoyed that something failed | lids half lowered and level, mouth slightly down and off-centre |
 | `frustrated` | failed again | eyes squeezed, wide flat mouth |
 | `sad` | got an exam answer wrong | lids drooping outward, mouth turned down |
