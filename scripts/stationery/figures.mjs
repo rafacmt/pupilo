@@ -115,7 +115,7 @@ function eraser(P) {
 }
 
 /** The pupil as a standing notebook in the stationery style: two covers in its colour, the block of pages, the four section tabs, an elastic and its face. */
-/** The notebook's parts, back to front: the back cover and pages, the four section tabs, the front cover, and the transform of the front cover's plane. */
+/** The notebook's parts, back to front: the back cover and pages, the four section tabs, the front cover with its cloth spine band down the left edge, and the transform of the front cover's plane. */
 function pupilParts(P, token = '--pupil-orange') {
   const COVER = { x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }
   const H = 58
@@ -136,8 +136,17 @@ function pupilParts(P, token = '--pupil-orange') {
   const FRONT = { x: COVER.x, y: 2.8, w: COVER.w, d: 1.4, r: 1.6 }
   const y = FRONT.y + FRONT.d
   const band = k.segment([13.5, y, 0], [13.5, y, H], P) + k.segment([16, y, 0], [16, y, H], P)
-  const front = flat(S(k.slabOf(FRONT, 0, H, P, 3), { tone: 'hi', inner: L(band, { tone: 'mid' }) }))
-  return { back, tabs, front, plane: k.sideMatrix([COVER.x, y], H, P, 'left') }
+  const plane = k.sideMatrix([COVER.x, y], H, P, 'left')
+  const c = `var(${token})`
+  const shade = (n) => `color-mix(in oklch, ${c} ${100 - n}%, var(--deep))`
+  const spine = `<g transform="${plane}"><rect x="0" y="0" width="6" height="${H}" style="fill:${shade(18)}"/><rect x="6" y="0" width="0.7" height="${H}" style="fill:color-mix(in oklch, ${c} 80%, var(--card))"/>${[
+    5,
+    H - 7,
+  ]
+    .map((at) => `<rect x="0" y="${at}" width="6" height="1.6" rx="0.5" style="fill:${shade(30)}"/>`)
+    .join('')}</g>`
+  const front = flat(S(k.slabOf(FRONT, 0, H, P, 3), { tone: 'hi', inner: L(band, { tone: 'mid' }) })) + spine
+  return { back, tabs, front, plane }
 }
 
 /** The pupil as a standing notebook in the stationery style: two covers in its colour, the block of pages, the four section tabs, an elastic and its face. */
