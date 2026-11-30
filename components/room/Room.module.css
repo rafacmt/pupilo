@@ -329,7 +329,7 @@
 
 .invite {
   --primary: var(--ink);
-  --on-primary: #fff;
+  --on-primary: var(--on-ink);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -344,7 +344,7 @@
 
 .verdict {
   --primary: var(--ink);
-  --on-primary: #fff;
+  --on-primary: var(--on-ink);
   display: flex;
   align-items: center;
   justify-content: space-between;

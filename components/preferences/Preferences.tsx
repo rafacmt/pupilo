@@ -1,27 +1,63 @@
 'use client'
 
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 import { tap } from '../../lib/haptic'
 import { TEXT_SIZES } from '../../lib/preferences'
 import { usePreferences } from '../../lib/storage'
 import { useVoice } from '../room/useVoice'
 import styles from './Preferences.module.css'
 
+const THEME = [
+  {
+    value: 'system',
+    label: 'Sistema',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="12" rx="2" />
+        <path d="M8 20h8M12 16v4" />
+      </svg>
+    ),
+  },
+  {
+    value: 'light',
+    label: 'Claro',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+      </svg>
+    ),
+  },
+  {
+    value: 'dark',
+    label: 'Escuro',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
+      </svg>
+    ),
+  },
+] as const
+
 const MOTION = [
-  { value: 'system', label: 'Seguir o Sistema' },
+  { value: 'system', label: 'Sistema' },
   { value: 'reduce', label: 'Reduzir' },
 ] as const
 
-/** The settings of this browser. Each says in one line what it changes, and each change applies at once. */
-export function Preferences() {
-  const [preferences, set] = usePreferences()
-  const voice = useVoice(() => {})
-  const size = `${TEXT_SIZES[preferences.text]}%`
-  const last = TEXT_SIZES.length - 1
+/** A pill track with one segment per choice and a background that slides to the chosen one. */
+function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly { value: T; label: string; icon?: ReactNode }[]
+  value: T
+  onChange: (value: T) => void
+}) {
   const seg = useRef<HTMLDivElement>(null)
   const [thumb, setThumb] = useState<CSSProperties>()
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the chosen segment changes with the motion preference
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the chosen segment changes with the value
   useEffect(() => {
     const group = seg.current
     if (!group) return
@@ -33,82 +69,114 @@ export function Preferences() {
     const watch = new ResizeObserver(place)
     watch.observe(group)
     return () => watch.disconnect()
-  }, [preferences.motion])
+  }, [value])
+
+  return (
+    <div ref={seg} className={styles.seg}>
+      {thumb && <span className={styles.thumb} style={thumb} />}
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          aria-pressed={value === o.value}
+          onClick={() => {
+            tap()
+            onChange(o.value)
+          }}
+        >
+          {o.icon}
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+const Card = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section className={styles.card}>
+    <h2>{title}</h2>
+    {children}
+  </section>
+)
+
+/** The settings of this browser, one card per category. Each says in one line what it changes, and each change applies at once. */
+export function Preferences() {
+  const [preferences, set] = usePreferences()
+  const voice = useVoice(() => {})
+  const size = `${TEXT_SIZES[preferences.text]}%`
+  const last = TEXT_SIZES.length - 1
 
   return (
     <div className={styles.list}>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={voice.canSpeak && !voice.muted}
-        disabled={!voice.canSpeak}
-        className={styles.voice}
-        onClick={() => {
-          tap()
-          voice.toggleMute()
-        }}
-      >
-        <span className={styles.setting}>
-          <span className={styles.title}>Voz do Pupilo</span>
-          <span className="muted small">
-            {voice.canSpeak
-              ? 'O pupilo fala as respostas em voz alta, com uma voz do seu aparelho.'
-              : 'Não há voz em português do Brasil instalada neste aparelho, por isso o pupilo não fala.'}
-          </span>
-        </span>
-        <span className={styles.switch} />
-      </button>
+      <Card title="Aparência">
+        <fieldset className={styles.setting}>
+          <legend className={styles.title}>Tema</legend>
+          <p className="muted small">“Sistema” usa o claro ou o escuro conforme o ajuste do seu aparelho.</p>
+          <Segmented options={THEME} value={preferences.theme} onChange={(theme) => set({ theme })} />
+        </fieldset>
 
-      <fieldset className={styles.setting}>
-        <legend className={styles.title}>Movimento</legend>
-        <p className="muted small">“Reduzir” desliga as animações do pupilo e das telas. “Seguir o Sistema” usa o ajuste do seu aparelho.</p>
-        <div ref={seg} className={styles.seg}>
-          {thumb && <span className={styles.thumb} style={thumb} />}
-          {MOTION.map((m) => (
-            <button
-              key={m.value}
-              type="button"
-              aria-pressed={preferences.motion === m.value}
-              onClick={() => {
+        <fieldset className={styles.setting}>
+          <legend className={styles.title}>Tamanho do Texto</legend>
+          <div className={styles.head}>
+            <p className="muted small">Aumenta o texto em todas as telas.</p>
+            <output className={`muted small ${styles.value}`}>{size}</output>
+          </div>
+          <div className={styles.marked}>
+            <input
+              type="range"
+              className={styles.slider}
+              min={0}
+              max={last}
+              step={1}
+              value={preferences.text}
+              aria-label="Tamanho do Texto"
+              aria-valuetext={size}
+              style={{ '--f': preferences.text / last } as CSSProperties}
+              onChange={(e) => {
                 tap()
-                set({ motion: m.value })
+                set({ text: Number(e.target.value) })
               }}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+            />
+            <span className={styles.ticks} aria-hidden="true">
+              {TEXT_SIZES.map((s, i) => (
+                <i key={s} style={{ '--f': i / last } as CSSProperties} />
+              ))}
+            </span>
+          </div>
+        </fieldset>
+      </Card>
 
-      <fieldset className={styles.setting}>
-        <legend className={styles.title}>Tamanho do Texto</legend>
-        <div className={styles.head}>
-          <p className="muted small">Aumenta o texto em todas as telas.</p>
-          <output className={`muted small ${styles.value}`}>{size}</output>
-        </div>
-        <div className={styles.marked}>
-          <input
-            type="range"
-            className={styles.slider}
-            min={0}
-            max={last}
-            step={1}
-            value={preferences.text}
-            aria-label="Tamanho do Texto"
-            aria-valuetext={size}
-            style={{ '--f': preferences.text / last } as CSSProperties}
-            onChange={(e) => {
-              tap()
-              set({ text: Number(e.target.value) })
-            }}
-          />
-          <span className={styles.ticks} aria-hidden="true">
-            {TEXT_SIZES.map((s, i) => (
-              <i key={s} style={{ '--f': i / last } as CSSProperties} />
-            ))}
+      <Card title="Movimento">
+        <fieldset className={styles.setting}>
+          <legend className={styles.title}>Animações</legend>
+          <p className="muted small">“Reduzir” desliga as animações do pupilo e das telas. “Sistema” usa o ajuste do seu aparelho.</p>
+          <Segmented options={MOTION} value={preferences.motion} onChange={(motion) => set({ motion })} />
+        </fieldset>
+      </Card>
+
+      <Card title="Som">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={voice.canSpeak && !voice.muted}
+          disabled={!voice.canSpeak}
+          className={styles.voice}
+          onClick={() => {
+            tap()
+            voice.toggleMute()
+          }}
+        >
+          <span className={styles.setting}>
+            <span className={styles.title}>Voz do Pupilo</span>
+            <span className="muted small">
+              {voice.canSpeak
+                ? 'O pupilo fala as respostas em voz alta, com uma voz do seu aparelho.'
+                : 'Não há voz em português do Brasil instalada neste aparelho, por isso o pupilo não fala.'}
+            </span>
           </span>
-        </div>
-      </fieldset>
+          <span className={styles.switch} />
+        </button>
+      </Card>
     </div>
   )
 }

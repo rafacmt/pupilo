@@ -1,6 +1,16 @@
 .list {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-5);
+}
+
+/* One card per category, with the same inner outline as every card (no shadow). */
+.card {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 
 .setting {
@@ -14,9 +24,9 @@
 
 .title {
   padding: 0;
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
-  line-height: var(--lh-lg);
+  line-height: var(--lh-md);
 }
 
 legend.title {
@@ -122,6 +132,22 @@ legend.title {
   transition:
     color var(--duration-base) var(--ease),
     --tint var(--duration-fast) ease-out;
+}
+
+.seg button:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.seg svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .seg button[aria-pressed="true"] {

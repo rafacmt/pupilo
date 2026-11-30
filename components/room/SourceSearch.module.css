@@ -1,6 +1,6 @@
 .dialog {
   --primary: var(--ink);
-  --on-primary: #fff;
+  --on-primary: var(--on-ink);
   width: min(520px, calc(100% - 32px));
   max-height: calc(100% - 32px);
   text-align: left;
