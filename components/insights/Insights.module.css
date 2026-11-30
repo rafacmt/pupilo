@@ -146,6 +146,13 @@
   font-variant-numeric: tabular-nums;
 }
 
+.figured {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 .bar {
   height: var(--space-2);
   border-radius: var(--radius-full);

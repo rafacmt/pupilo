@@ -62,10 +62,7 @@
 }
 
 .still {
-  flex: none;
   width: 56px;
-  height: 76px;
-  object-fit: contain;
 }
 
 .head h1 > span {

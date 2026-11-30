@@ -1,0 +1,35 @@
+/* The variables the generated figures read, set from the tokens. Faces shade toward ink, never toward white. */
+.figure {
+  --stationery-paper: var(--surface);
+  --stationery-top: var(--surface);
+  --stationery-shade-3: var(--page);
+  --stationery-shade-2: var(--subtle);
+  --stationery-shade-1: var(--shelf);
+  --stationery-shade-0: var(--shelf-edge);
+  --stationery-hi: var(--ink);
+  --stationery-mid: var(--muted);
+  --stationery-lo: var(--disabled);
+  --stationery-faint: var(--shelf-edge);
+  --stationery-halo: var(--ink);
+  --stationery-halo-opacity: 0.14;
+  --stationery-dot: var(--ink);
+  --stationery-weight: 0.9px;
+  --stationery-deep: var(--ink);
+  --stationery-card: var(--surface);
+  display: block;
+  flex: none;
+  pointer-events: none;
+}
+
+:global(.stage) .figure {
+  --stationery-top: color-mix(in oklch, var(--surface) 88%, var(--ink));
+  --stationery-shade-3: var(--surface);
+  --stationery-shade-2: color-mix(in oklch, var(--surface) 66%, var(--page));
+  --stationery-shade-1: color-mix(in oklch, var(--surface) 33%, var(--page));
+  --stationery-shade-0: var(--page);
+  --stationery-faint: color-mix(in oklch, var(--disabled) 45%, var(--surface));
+  --stationery-halo: var(--page);
+  --stationery-halo-opacity: 0.9;
+  --stationery-deep: var(--page);
+  --stationery-card: var(--ink);
+}

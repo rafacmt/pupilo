@@ -1,8 +1,4 @@
-'use client'
-
-import { useEffect, useState } from 'react'
-import { coverColor } from '../pupil/color'
-import { stillOf } from '../pupil/stills'
+import { PupilBook } from '../stationery/Stationery'
 import styles from './HowItWorks.module.css'
 
 const STEPS = [
@@ -17,16 +13,12 @@ const STEPS = [
   },
 ]
 
-/** The three steps of the product, beside a still image of a pupil. Used on its own page. */
+/** The three steps of the product, beside a pupil drawn as a notebook. Used on its own page. */
 export function HowItWorks() {
-  const [still, setStill] = useState<string>()
-  useEffect(() => setStill(stillOf(coverColor('orange'), { facts: 6, guesses: 2, doubts: 0, exam: null })), [])
-
   return (
     <section className={styles.how} aria-label="Como funciona">
-      <div className={styles.pupil}>
-        {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
-        {still && <img src={still} alt="" />}
+      <div className={styles.pupil} data-pupil="orange">
+        <PupilBook />
       </div>
       <ol className={styles.steps}>
         {STEPS.map((step, i) => (

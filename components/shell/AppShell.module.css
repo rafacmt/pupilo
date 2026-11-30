@@ -116,7 +116,10 @@
   }
 }
 
-.icon,
+.figure {
+  margin: 0 -4px;
+}
+
 .new svg {
   flex: none;
   width: 20px;
@@ -226,6 +229,10 @@
 
   .row:active {
     scale: 0.96;
+  }
+
+  .figure {
+    margin: -4px 0;
   }
 
   .content {

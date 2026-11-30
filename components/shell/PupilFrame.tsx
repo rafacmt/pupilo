@@ -3,14 +3,11 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
-import { sealsOf } from '../../lib/achievements'
 import { taught } from '../../lib/core/notebook'
 import { LEVELS, levelOf } from '../../lib/levels'
-import { sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
-import { coverColor } from '../pupil/color'
-import { stillOf } from '../pupil/stills'
+import { PupilBook } from '../stationery/Stationery'
 import { Page } from './Page'
 import styles from './Page.module.css'
 
@@ -42,10 +39,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
       <Page
         back
         wide
-        still={
-          // biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise
-          <img className={styles.still} src={stillOf(coverColor(pupil.color), sectionsOf(pupil), sealsOf(pupil))} alt="" />
-        }
+        still={<PupilBook className={styles.still} />}
         title={
           <>
             {pupil.name} <LevelMark level={level} label={LEVELS[level - 1].name} showLabel />

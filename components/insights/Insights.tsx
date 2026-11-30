@@ -12,6 +12,7 @@ import type { Tier } from '../achievements/seal'
 import { TeacherTitle } from '../achievements/TeacherTitle'
 import { Icon } from '../icons'
 import { Card, Empty } from '../shell/Card'
+import { Stationery, type StationeryName } from '../stationery/Stationery'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './Insights.module.css'
 import { type Insights as Summary, summarise } from './summary'
@@ -27,13 +28,13 @@ const dayName = (day: string) => {
 function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
   const { title, next } = titleFor(pupils)
   const { totals, teaching, learned, areas, days } = summary
-  const tiles: [number, string, string, string][] = [
-    [totals.facts, 'fato ensinado', 'fatos ensinados', 'Frases suas no caderno, sem os palpites do pupilo.'],
-    [totals.topics, 'tema', 'temas', 'Assuntos diferentes entre os seus pupilos.'],
-    [totals.exams, 'prova feita', 'provas feitas', 'Provas dos especialistas, de todas as rodadas.'],
-    [totals.doubts, 'dúvida aberta', 'dúvidas abertas', 'Perguntas de prova que ainda esperam uma explicação.'],
-    [teaching.corrected, 'fato corrigido', 'fatos corrigidos', 'Fatos que você trocou depois de ensinar.'],
-    [learned, 'dúvida resolvida', 'dúvidas resolvidas', 'Perguntas que o pupilo errou numa prova e acertou depois.'],
+  const tiles: [number, string, string, string, StationeryName][] = [
+    [totals.facts, 'fato ensinado', 'fatos ensinados', 'Frases suas no caderno, sem os palpites do pupilo.', 'cards'],
+    [totals.topics, 'tema', 'temas', 'Assuntos diferentes entre os seus pupilos.', 'pencil'],
+    [totals.exams, 'prova feita', 'provas feitas', 'Provas dos especialistas, de todas as rodadas.', 'ruler'],
+    [totals.doubts, 'dúvida aberta', 'dúvidas abertas', 'Perguntas de prova que ainda esperam uma explicação.', 'eraser'],
+    [teaching.corrected, 'fato corrigido', 'fatos corrigidos', 'Fatos que você trocou depois de ensinar.', 'pencil'],
+    [learned, 'dúvida resolvida', 'dúvidas resolvidas', 'Perguntas que o pupilo errou numa prova e acertou depois.', 'cards'],
   ]
   const inStrip = days.weeks.flat().filter((d) => d.taught)
 
@@ -50,9 +51,12 @@ function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
         >
           {teaching.asked ? (
             <>
-              <p className={styles.big}>
-                <b>{teaching.answered}</b> de {teaching.asked}
-              </p>
+              <div className={styles.figured}>
+                <p className={styles.big}>
+                  <b>{teaching.answered}</b> de {teaching.asked}
+                </p>
+                <Stationery name="ruler" size={56} />
+              </div>
               <span className={styles.bar} style={{ '--score': teaching.answered / teaching.asked } as CSSProperties} />
             </>
           ) : (
@@ -85,13 +89,14 @@ function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
 
       <Card title="Em números">
         <dl className={styles.totals}>
-          {tiles.map(([value, one, many, line]) => (
+          {tiles.map(([value, one, many, line, figure]) => (
             <div key={many}>
               <dt>
                 {value === 1 ? one : many}
                 <span>{line}</span>
               </dt>
               <dd>{value}</dd>
+              <Stationery name={figure} size={40} />
             </div>
           ))}
         </dl>

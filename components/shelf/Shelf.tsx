@@ -3,21 +3,29 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { sealsOf } from '../../lib/achievements'
 import { returningDoubts } from '../../lib/doubts'
-import { LEVELS, levelOf, MISSIONS, missionOf } from '../../lib/levels'
-import { type PupilRecord, sectionsOf } from '../../lib/pupils'
+import { LEVELS, levelOf, MISSIONS, type Mission, missionOf } from '../../lib/levels'
+import type { PupilRecord } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
 import { Icon } from '../icons'
 import { summarise } from '../insights/summary'
 import { FirstRun } from '../onboarding/FirstRun'
-import { coverColor } from '../pupil/color'
-import { stillOf } from '../pupil/stills'
 import { Card } from '../shell/Card'
 import { Page } from '../shell/Page'
+import { PupilBook, Stationery, type StationeryName } from '../stationery/Stationery'
 import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
+
+const STEP_FIGURE: Record<Mission, StationeryName> = {
+  'first-fact': 'pencil',
+  'five-facts': 'cards',
+  'answer-why': 'pencil',
+  'first-exam': 'ruler',
+  'solve-doubt': 'eraser',
+  'new-round': 'ruler',
+  none: 'cards',
+}
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
 
@@ -26,11 +34,11 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
     <button
       type="button"
       className={styles.slot}
+      data-pupil={pupil.color}
       onClick={open}
       aria-label={`Abrir ${pupil.name}, ${pupil.topic}${pupil.doubts.length ? `, ${doubtLabel(pupil.doubts.length)}` : ''}`}
     >
-      {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
-      <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil), sealsOf(pupil))} alt="" />
+      <PupilBook />
     </button>
   )
 }
@@ -79,8 +87,7 @@ export function Shelf() {
               Revisar com {review.name}
             </Link>
           </div>
-          {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
-          <img src={stillOf(coverColor(reviewed.color), sectionsOf(reviewed), sealsOf(reviewed))} alt="" />
+          <PupilBook className={styles.still} />
         </section>
       )}
 
@@ -118,7 +125,7 @@ export function Shelf() {
           {pupils.map((p) => (
             <li key={p.id} data-pupil={p.color}>
               <Link className={styles.who} href={`/pupils/${p.id}/notebook`}>
-                <i aria-hidden="true" />
+                <Stationery name={STEP_FIGURE[missionOf(p)]} size={44} />
                 <span>
                   <b>{p.name}</b>
                   <span className="muted small">{MISSIONS[missionOf(p)](p.name)}</span>

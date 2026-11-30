@@ -2,7 +2,7 @@
 
 Pupilo's character is a small 3D notebook that stands upright, with a face on its cover. This document is its contract: what each visible part means, which events it reacts to, and how the app drives it.
 
-The first implementation is a prototype in [`prototypes/pupil-notebook`](../prototypes/pupil-notebook). The app uses a TypeScript port in [`components/pupil`](../components/pupil): `scene.ts` draws it with three.js from npm, `reactions.ts` holds the tables below, `Pupil.tsx` is the React component, and `stills.ts` draws the shelf. The port keeps `setColor`, `setSections`, `react` and `dispose`, adds `capture` for still images, and leaves out `setExpression`, `setActivity` and the `reading` and `searching` activities, which no screen uses yet. Neither version calls a model or a server.
+The first implementation is a prototype in [`prototypes/pupil-notebook`](../prototypes/pupil-notebook). The app uses a TypeScript port in [`components/pupil`](../components/pupil): `scene.ts` draws it with three.js from npm, `reactions.ts` holds the tables below, `Pupil.tsx` is the React component, and `stills.ts` draws the still images of the notebook modal and the diploma. The shelf, the review card and a pupil's header draw the pupil as a stationery notebook instead (`components/stationery/`, see the design system). The port keeps `setColor`, `setSections`, `react` and `dispose`, adds `capture` for still images, and leaves out `setExpression`, `setActivity` and the `reading` and `searching` activities, which no screen uses yet. Neither version calls a model or a server.
 
 ## Why a notebook
 
@@ -186,7 +186,7 @@ When one turn produces two events (a fact was added and the pupil asks a questio
 ## Limitations
 
 - The face is a texture on the cover, so it disappears when the notebook is seen edge-on.
-- Each live pupil opens its own WebGL context, and browsers allow only a few. The app shows at most one live pupil at a time; the shelf shows still images drawn by one shared scene.
+- Each live pupil opens its own WebGL context, and browsers allow only a few. The app shows at most one live pupil at a time; the still images are drawn by one shared scene.
 - The face is redrawn every frame, including when nothing changes.
 - The canvas has no accessible name of its own. The app must describe the pupil's state in text next to it.
 - `searching` is staged. No search runs.

@@ -4,15 +4,16 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { usePupils } from '../../lib/storage'
-import { type ICONS, Icon } from '../icons'
+import { Icon } from '../icons'
 import { CreatePupil } from '../shelf/CreatePupil'
+import { Stationery, type StationeryName } from '../stationery/Stationery'
 import styles from './AppShell.module.css'
 
-type Section = { href: string; label: string; icon: keyof typeof ICONS }
+type Section = { href: string; label: string; figure: StationeryName }
 
-const SHELF: Section = { href: '/', label: 'Prateleira', icon: 'shelf' }
-const PROGRESS: Section = { href: '/progress', label: 'Progresso', icon: 'progress' }
-const SETTINGS: Section = { href: '/settings', label: 'Ajustes', icon: 'settings' }
+const SHELF: Section = { href: '/', label: 'Prateleira', figure: 'cards' }
+const PROGRESS: Section = { href: '/progress', label: 'Progresso', figure: 'ruler' }
+const SETTINGS: Section = { href: '/settings', label: 'Ajustes', figure: 'eraser' }
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
 
@@ -53,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-current={current(path, s.href)}
         data-through-pupil={(s === SHELF && path.startsWith('/pupils/')) || undefined}
       >
-        <Icon name={s.icon} className={styles.icon} />
+        <Stationery name={s.figure} size={28} className={styles.figure} />
         {s.label}
       </Link>
     </li>

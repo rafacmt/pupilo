@@ -12,11 +12,27 @@ The application's screens are in `components/`, built from the flow prototype wi
 
 ## Principles
 
-1. **The interface is neutral. The only colour on a screen is the pupil's.** Each pupil is a notebook with one cover colour. Outside the pupil, colour appears in four places only: the verdict of an exam question and the six marks of its result, the four small section markers of the notebook, a dot beside each examiner's name, and an error notice.
+1. **The interface is neutral. Colour comes from the pupils' palette.** Each pupil is a notebook with one cover colour. Outside the pupil, colour appears in five places only: the stationery objects (below), which use the six pupil colours on purpose and carry no meaning, the verdict of an exam question and the six marks of its result, the four small section markers of the notebook, a dot beside each examiner's name, and an error notice.
 2. **One layer of tokens, named by role.** A token says what it is for (`--muted`, `--surface`, `--shelf`), not what it looks like. No token has two meanings.
 3. **Components hold no raw values of a kind a token covers.** Colour, type size, weight, spacing, radius, shadow and duration always come from a token. A size that belongs to one component, such as a 128px shelf slot or a 36px swatch, stays in that component.
 4. **Space separates, lines do not.** There are no dividers. The system has one outline, at 8% ink, and it is used only where a white control sits on a near-white page.
 5. **Theming is done by scope, not by variants.** A screen takes a pupil's colour when `data-pupil` is set on it. The exam is darkened by the `.stage` class. Components do not know which scope they are in.
+
+## Stationery
+
+The app's icons and illustrations are objects of school stationery drawn in isometric view: a card box, a pencil, a ruler, an eraser and a rubber stamp, plus the pupil itself as a standing notebook. They are generated outside this repository and committed as SVG markup in `components/stationery/figures.ts`; `Stationery` and `PupilBook` (`components/stationery/Stationery.tsx`) draw them inline, so they read the tokens. Rules:
+
+- Every colour comes from a token. A face turned from the light is its colour mixed toward ink, never toward white; there are no gradients. Inside a `.stage` scope the neutral parts follow the dark tokens.
+- `PupilBook` takes the colour of the nearest `data-pupil` scope.
+- An object is the same for every topic and carries no meaning about it. Nothing about an object says whether something taught is right.
+- The smallest use is the 28px menu icon; everywhere else they are 36px or larger.
+- The stamp appears only on an exam result.
+
+| Place | Objects |
+| --- | --- |
+| Menu | Prateleira the card box, Progresso the ruler, Ajustes the eraser. |
+| "Próximo passo" | By mission: the pencil for the first fact and a "por quê", the card box for five facts and for nothing pending, the ruler for the first exam and a new round, the eraser for a doubt. |
+| "Em números" | Facts and doubts solved the card box, topics and corrected facts the pencil, exams the ruler, open doubts the eraser. "Perguntas que viraram fato" keeps its bar and number, with the ruler beside the number. |
 
 ## Colour
 
@@ -263,7 +279,7 @@ Checked headless at 375px and 1100px with the route faked, once failing and once
 
 The components are in `components/achievements/`: `SealMark`, `Badge`, `AchievementsPanel`, `AchievementMoment`, and the seal drawing in `seal.ts`.
 
-- **Cover.** `pressSeals` presses up to `COVER_SEALS` (3) seals into the cover's bump map, in one centred row under the face. They are the pupil's highest tiers first, then in list order, since the record keeps no date per achievement. They take the cover colour, in the room's live pupil and in every still (shelf, notebook, a pupil's header). The back cover has its own map with only the grain and the groove, so the seals do not show there mirrored.
+- **Cover.** `pressSeals` presses up to `COVER_SEALS` (3) seals into the cover's bump map, in one centred row under the face. They are the pupil's highest tiers first, then in list order, since the record keeps no date per achievement. They take the cover colour, in the room's live pupil and in every 3D still (the notebook modal and the diploma). The shelf, the review card and a pupil's header draw the pupil as a stationery notebook, which has no seals. The back cover has its own map with only the grain and the groove, so the seals do not show there mirrored.
 - **Moment.** `AchievementMoment` fills the room's pupil area (the hero is positioned for it) and takes no clicks. It shows one earned achievement at a time, once, after the pupil's reply has finished and never while an exam or its verdict is on screen.
 - **Panel.** `AchievementsPanel` is the whole of `/progress/achievements`, with every achievement as a `Badge`. A badge being worked towards shows the next tier's text and "N de M".
 - **Room.** The line under the pupil's name is one line: "Aprendendo {topic} · {level}", the level linking to `/progress/achievements`, and "· Diploma" at the top level. The topic truncates first.
@@ -289,9 +305,9 @@ Each page is a `Page` (`components/shell/`): under 900px a top row with the bran
 | `/settings` | "Preferências", two section cards: "Leitura" (motion, text size) and "Estudo" (the study areas, checkboxes, any number). Each setting is a set of round choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
 | `/settings/voice` | "Voz", one card: the pupil's voice and, where the browser can listen, teaching by speaking or writing, in the same form. | `VoiceSettings` (`components/preferences/`) |
 | `/settings/privacy` | "Privacidade e dados": four sections of plain text. | Its `prose` class, in the page's own module |
-| `/settings/about` | "Como funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
+| `/settings/about` | "Como funciona": the product in three steps, beside a pupil drawn as a stationery notebook. | `HowItWorks` (`components/onboarding/`) |
 
-A pupil's pages, under `/pupils/[id]/` (`PupilFrame` in `components/shell/`), carry the pupil's `data-pupil` on the content, never on the menu. Their header is a 56 by 76px still of the pupil, its name as the `h1` with `LevelMark` and its level, the topic and the count of facts, and "Ensinar", which opens the lesson: the one primary button of every pupil page but the diploma, where it is quiet so "Imprimir" is the primary one; under 900px it goes full width under the name, and the top row holds the round button back to the shelf. The tabs are "Caderno", "Provas", "Diploma" and "Gerenciar". An unknown id shows "Esse pupilo não mora neste navegador." and a way to the shelf.
+A pupil's pages, under `/pupils/[id]/` (`PupilFrame` in `components/shell/`), carry the pupil's `data-pupil` on the content, never on the menu. Their header is the pupil as a 56px stationery notebook, its name as the `h1` with `LevelMark` and its level, the topic and the count of facts, and "Ensinar", which opens the lesson: the one primary button of every pupil page but the diploma, where it is quiet so "Imprimir" is the primary one; under 900px it goes full width under the name, and the top row holds the round button back to the shelf. The tabs are "Caderno", "Provas", "Diploma" and "Gerenciar". An unknown id shows "Esse pupilo não mora neste navegador." and a way to the shelf.
 
 | Route | What it is | Built from |
 | --- | --- | --- |
@@ -300,7 +316,7 @@ A pupil's pages, under `/pupils/[id]/` (`PupilFrame` in `components/shell/`), ca
 | `/pupils/[id]/settings` | "Gerenciar": a card with the name field (16 characters) and a quiet "Salvar" that turns on when the name changes, then a line saying "Agora se chama {name}."; and a card to delete, whose quiet "Apagar" swaps for a confirmation in `--danger-soft` (`role="alert"`) that says the notebook, conversation, exams and diploma go, that achievements that came only from this pupil go too and the title may change, and that it cannot be undone. Deleting returns to the shelf. | `ManagePage` (`components/manage/`) |
 | `/pupils/[id]/diploma` | The diploma at the top level; below it, an empty state with the pupil's `LevelMark` and "Ver provas". | `DiplomaPage` (`components/diploma/`) |
 
-The shelf (`/`, wide) is "Prateleira" with "Novo pupilo" as a quiet action, then, when some pupil has an open doubt, the review card, for the pupil whose doubts came from an exam on an earlier day first, else the one with the most doubts: "Hora de revisar", the topic, "{name} voltou da prova com N dúvidas" and the primary "Revisar com {name}" to the lesson, in that pupil's tint, with its still (96px, 72px under 900px). Then the shelf itself, and "Próximo passo", a card with one row per pupil: a cover mark, the name and its mission line as one link to the notebook page, and a quiet "Ensinar" to the lesson. Under 900px the link takes the whole row and ends in a chevron, and "Ensinar" goes under it.
+The shelf (`/`, wide) is "Prateleira" with "Novo pupilo" as a quiet action, then, when some pupil has an open doubt, the review card, for the pupil whose doubts came from an exam on an earlier day first, else the one with the most doubts: "Hora de revisar", the topic, "{name} voltou da prova com N dúvidas" and the primary "Revisar com {name}" to the lesson, in that pupil's tint, with the pupil as a stationery notebook (96px, 72px under 900px). Then the shelf itself, each pupil a stationery notebook, and "Próximo passo", a card with one row per pupil: the stationery object of its mission at 44px, the name and its mission line as one link to the notebook page, and a quiet "Ensinar" to the lesson. Under 900px the link takes the whole row and ends in a chevron, and "Ensinar" goes under it.
 
 A section card, `Card` (`components/shell/`), is `--surface` with the `--border` outline on all four sides, `--radius-lg` and `--space-5` of padding (`--space-4` under 900px): an `h2` at `--text-md`, an optional count and one muted line, then the body. An empty state, `Empty`, sits on dotted paper: a 44px outlined tile with one icon, a title, one line saying what will appear and what makes it appear, and at most one action. The two paper patterns, dotted (`paper`) for empty states and ruled (`ruled`) for the notebook's lists, are global classes in `globals.css`, shared with the landing page; a screen has at most one.
 
