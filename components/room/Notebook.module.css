@@ -56,15 +56,15 @@
   margin: 0;
 }
 
+/* With more tabs than one row holds, the row wraps, so every section stays in reach without a hidden scroll. */
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
   margin-inline: var(--space-4);
   padding: var(--space-1);
-  border-radius: var(--radius-full);
+  border-radius: calc(var(--control) / 2 + var(--space-1));
   background: var(--subtle);
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .tabs button {
