@@ -146,6 +146,12 @@
     justify-content: space-between;
   }
 
+  .brand {
+    min-height: var(--control);
+    display: inline-flex;
+    align-items: center;
+  }
+
   .head .action {
     display: none;
   }
