@@ -2,14 +2,12 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
 import { tap } from '../../lib/haptic'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
-import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
@@ -36,7 +34,6 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
 /** The home screen: every pupil in this browser, standing on a shelf. */
 export function Shelf() {
   const [pupils, update] = usePupils()
-  const [creating, setCreating] = useState(false)
   const router = useRouter()
   if (!pupils) {
     return (
@@ -75,9 +72,9 @@ export function Shelf() {
           <Link href="/me" className="tint">
             Seu Conhecimento
           </Link>
-          <button type="button" className="primary" onClick={() => setCreating(true)}>
+          <Link href="/pupils/new" className="primary">
             Novo Pupilo
-          </button>
+          </Link>
         </nav>
       </header>
 
@@ -86,11 +83,11 @@ export function Shelf() {
           {pupils.map((p) => (
             <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
           ))}
-          <button type="button" className={`tint ${styles.new}`} onClick={() => setCreating(true)} aria-label="Criar um pupilo">
+          <Link href="/pupils/new" className={`tint ${styles.new}`} aria-label="Criar um pupilo">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />
             </svg>
-          </button>
+          </Link>
         </div>
         <div className={styles.labels}>
           {pupils.map((p) => (
@@ -115,16 +112,6 @@ export function Shelf() {
           Privacidade
         </Link>
       </footer>
-
-      {creating && (
-        <CreatePupil
-          close={() => setCreating(false)}
-          create={(pupil) => {
-            update((all) => [...all, pupil])
-            router.push(`/pupils/${pupil.id}`)
-          }}
-        />
-      )}
     </main>
   )
 }
