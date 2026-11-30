@@ -197,7 +197,7 @@ export function Badges() {
   return (
     <Section
       title="Insígnias"
-      line={`${points} ${points === 1 ? 'ponto' : 'pontos'} · ${badges.length} de ${BADGES.length} insígnias. Cada uma libera um acessório para os pupilos, em "…" › Acessórios.`}
+      line={`${points} ${points === 1 ? 'ponto' : 'pontos'} · ${badges.length} de ${BADGES.length} insígnias. Cada uma libera um acessório, que você põe num pupilo em “…” › Acessórios.`}
     >
       {badges.length > 0 && <List label="Conquistadas">{BADGES.filter((b) => badges.includes(b.id)).map((b) => row(b, true))}</List>}
       <List label="Para conquistar">{BADGES.filter((b) => !badges.includes(b.id)).map((b) => row(b, false))}</List>

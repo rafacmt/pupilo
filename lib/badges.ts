@@ -5,7 +5,7 @@ import { PASS, type PupilRecord, QUESTIONS } from './pupils'
 export const TAB_SHAPES = [
   { value: 'flag', label: 'Reto' },
   { value: 'swallow', label: 'Em V' },
-  { value: 'point', label: 'Em Ponta' },
+  { value: 'point', label: 'Em ponta' },
   { value: 'round', label: 'Redondo' },
 ] as const
 export type TabShape = (typeof TAB_SHAPES)[number]['value']
@@ -97,7 +97,7 @@ type Achievement = {
 export const ACHIEVEMENTS = [
   {
     id: 'facts-1',
-    title: 'Primeiras Linhas',
+    title: 'Primeiras linhas',
     tier: 'bronze',
     how: 'Ensinar 5 fatos a um pupilo',
     did: 'Ensinou 5 fatos a um pupilo',
@@ -107,7 +107,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'facts-2',
-    title: 'Caderno Recheado',
+    title: 'Caderno recheado',
     tier: 'silver',
     how: 'Ensinar 20 fatos ao mesmo pupilo',
     did: 'Ensinou 20 fatos ao mesmo pupilo',
@@ -117,7 +117,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'facts-3',
-    title: 'Enciclopédia Viva',
+    title: 'Enciclopédia viva',
     tier: 'gold',
     how: 'Ensinar 40 fatos ao mesmo pupilo',
     did: 'Ensinou 40 fatos ao mesmo pupilo',
@@ -127,7 +127,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'exams-1',
-    title: 'Frio na Barriga',
+    title: 'Frio na barriga',
     tier: 'bronze',
     how: 'Fazer uma prova com um pupilo',
     did: 'Fez uma prova com um pupilo',
@@ -137,7 +137,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'exams-2',
-    title: 'Casca Grossa',
+    title: 'Casca grossa',
     tier: 'silver',
     how: 'Fazer 5 provas com o mesmo pupilo',
     did: 'Fez 5 provas com o mesmo pupilo',
@@ -147,7 +147,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'exams-3',
-    title: 'Lenda da Sala',
+    title: 'Lenda da sala',
     tier: 'gold',
     how: 'Fazer 15 provas com o mesmo pupilo',
     did: 'Fez 15 provas com o mesmo pupilo',
@@ -157,7 +157,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'passed-1',
-    title: 'Passou de Ano',
+    title: 'Passou de ano',
     tier: 'bronze',
     how: `Acertar ${PASS} de ${QUESTIONS} em uma prova`,
     did: `Acertou ${PASS} de ${QUESTIONS} em uma prova`,
@@ -167,7 +167,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'passed-2',
-    title: 'Mão Quente',
+    title: 'Mão quente',
     tier: 'silver',
     how: 'Passar em 3 provas com o mesmo pupilo',
     did: 'Passou em 3 provas com o mesmo pupilo',
@@ -177,7 +177,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'passed-3',
-    title: 'Orgulho do Mestre',
+    title: 'Orgulho do mestre',
     tier: 'gold',
     how: 'Passar em 6 provas com o mesmo pupilo',
     did: 'Passou em 6 provas com o mesmo pupilo',
@@ -187,7 +187,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'doubts-1',
-    title: 'Agora Vai',
+    title: 'Agora vai',
     tier: 'bronze',
     how: 'Acertar em uma prova uma pergunta que o pupilo tinha errado',
     did: 'Acertou em uma prova uma pergunta que o pupilo tinha errado',
@@ -197,7 +197,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'doubts-2',
-    title: 'Desata-Nós',
+    title: 'Desata-nós',
     tier: 'silver',
     how: 'Resolver 3 dúvidas do mesmo pupilo',
     did: 'Resolveu 3 dúvidas do mesmo pupilo',
@@ -207,7 +207,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'doubts-3',
-    title: 'Sem Pontas Soltas',
+    title: 'Sem pontas soltas',
     tier: 'gold',
     how: 'Resolver 6 dúvidas do mesmo pupilo',
     did: 'Resolveu 6 dúvidas do mesmo pupilo',
@@ -217,7 +217,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'spoken',
-    title: 'Papo Reto',
+    title: 'Papo reto',
     how: 'Ensinar 5 fatos falando com um pupilo',
     did: 'Ensinou 5 fatos falando com um pupilo',
     reward: 'Dentes de vampiro',
@@ -226,7 +226,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'detective',
-    title: 'Ligou os Pontos',
+    title: 'Ligou os pontos',
     how: 'Um pupilo guardar 3 conclusões que tirou sozinho',
     did: 'Um pupilo guardou 3 conclusões que tirou sozinho',
     reward: 'Adesivos de bichos',
@@ -235,7 +235,7 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'reviser',
-    title: 'Pensando Melhor',
+    title: 'Pensando melhor',
     how: 'Trocar 3 fatos que você tinha ensinado a um pupilo',
     did: 'Trocou 3 fatos que tinha ensinado a um pupilo',
     reward: 'Adesivos de comida',
@@ -250,20 +250,20 @@ export const tierOf = (id: AchievementId): Tier | undefined => (ACHIEVEMENTS as 
 
 /** The glasses, each with the badge that releases it. A pupil wears one pair at a time. */
 export const GLASSES = [
-  { value: 'reading', label: 'De Grau', badge: 'facts-2' },
-  { value: 'heart', label: 'De Coração', badge: 'doubts-1' },
+  { value: 'reading', label: 'De grau', badge: 'facts-2' },
+  { value: 'heart', label: 'De coração', badge: 'doubts-1' },
   { value: 'cat', label: 'Gatinho', badge: 'doubts-2' },
-  { value: 'sun', label: 'De Sol', badge: 'doubts-3' },
+  { value: 'sun', label: 'De sol', badge: 'doubts-3' },
   { value: 'juliet', label: 'Juliet', badge: 'exams-3' },
 ] as const satisfies readonly { value: NonNullable<Wearing['glasses']>; label: string; badge: AchievementId }[]
 
 /** The items a pupil has on or not, each with the badge that releases it. */
 export const EXTRAS = [
-  { key: 'ribbon', label: 'Fita Marca-página', badge: 'facts-1' },
-  { key: 'teeth', label: 'Dentes de Vampiro', badge: 'spoken' },
-  { key: 'patch', label: 'Tapa-olho de Pirata', badge: 'exams-2' },
+  { key: 'ribbon', label: 'Fita marca-página', badge: 'facts-1' },
+  { key: 'teeth', label: 'Dentes de vampiro', badge: 'spoken' },
+  { key: 'patch', label: 'Tapa-olho de pirata', badge: 'exams-2' },
   { key: 'hat', label: 'Gorrinho de Natal', badge: 'passed-2' },
-  { key: 'leather', label: 'Capa de Couro', badge: 'passed-3' },
+  { key: 'leather', label: 'Capa de couro', badge: 'passed-3' },
 ] as const satisfies readonly { key: 'ribbon' | 'teeth' | 'hat' | 'leather' | 'patch'; label: string; badge: AchievementId }[]
 
 /** The sets of stickers, each with the badge that releases it. A closed list, so an imported file cannot bring any other text to the cover. */

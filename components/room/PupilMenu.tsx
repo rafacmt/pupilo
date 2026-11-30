@@ -129,7 +129,7 @@ export function PupilMenu({
           }}
         >
           <h2 id="dress-title">Acessórios</h2>
-          <p className="muted small">O que as suas conquistas liberaram. Novas conquistas liberam mais.</p>
+          <p className="muted small">O que as suas insígnias liberaram. Novas insígnias liberam mais.</p>
           {shapes &&
             items(
               'Marcadores',
