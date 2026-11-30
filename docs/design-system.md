@@ -253,7 +253,7 @@ With no pupil in the browser, the home screen is `FirstRun` (`components/onboard
 
 | Step | What it shows |
 | --- | --- |
-| 1 | A large pupil in the default colour with a blank notebook, the title "Este É um Pupilo", one line, "Começar" in ink, "Como Funciona" as a quiet button under it, the line "O pupilo é uma inteligência artificial. Você não precisa criar conta, e tudo fica guardado neste navegador.", and the links to "Importar Pupilo" (which opens "Seu Conhecimento", where a pupil file is read), "Preferências" and "Privacidade". |
+| 1 | A large pupil in the default colour with a blank notebook, the title "Este É um Pupilo", one line ("Ele é um livro em branco e não sabe nada. Você ensina um assunto a ele e, nesse processo, testa e reforça o que sabe."), "Começar" in ink, "Como Funciona" as a quiet button under it, and the links to "Importar Pupilo" (which opens "Seu Conhecimento", where a pupil file is read), "Preferências" and "Privacidade", tertiary buttons like the shelf's footer. That the pupil is an artificial intelligence is said on "Privacidade" and "Preferências". |
 | 2 | The pupil's bubble, the name field and the colour swatches. |
 | 3 | The three prepared topics as full-width options, and the free field with its hint. Once a topic is set, the optional question "Quanto você já sabe sobre {topic}?" with three options, none chosen; pressing the chosen one again clears it. |
 | 4 | "Me conta a primeira coisa sobre {topic}.", a field in the shape of the room's composer (a pill that grows with the text, typed or spoken, with the microphone inside), and "Ensinar". No placeholder or example says anything about the topic. |

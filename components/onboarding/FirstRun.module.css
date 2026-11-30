@@ -358,11 +358,23 @@
   gap: var(--space-5);
 }
 
+/* The same tertiary buttons as the shelf's footer. */
 .links a {
+  min-height: var(--control);
   display: inline-flex;
   align-items: center;
-  min-height: var(--control);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
   color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* On a phone the three padded links fit only closer together. */
+@media (max-width: 480px) {
+  .links {
+    gap: var(--space-1);
+  }
 }
 
 @media (min-width: 720px) {
