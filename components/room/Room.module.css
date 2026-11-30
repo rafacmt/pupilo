@@ -257,6 +257,10 @@
   height: clamp(220px, 44vh, 380px);
 }
 
+.room[data-welcome][data-ways] .view {
+  height: clamp(140px, 24vh, 260px);
+}
+
 .room[data-welcome][data-offer] .view {
   height: clamp(160px, 30vh, 300px);
 }

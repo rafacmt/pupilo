@@ -8,7 +8,7 @@ import type { PupilEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
 import { DONT_KNOW, type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
 import type { Move } from '../../lib/core/moves'
-import type { Fact } from '../../lib/core/notebook'
+import { type Fact, taught } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { returningDoubts, returningLine, usedFacts } from '../../lib/doubts'
 import { LEVELS, levelOf, MISSIONS, type Mission, missionOf } from '../../lib/levels'
@@ -32,6 +32,7 @@ import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { Notebook } from './Notebook'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
+import { TeachWays } from './TeachWays'
 import { askOne, examAnswer, isReview, QUESTIONS, useExam } from './useExam'
 import { useVoice } from './useVoice'
 
@@ -386,6 +387,14 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const action = missionAction[mission]
   const speaking = preferences.teach === 'speaking' && voice.canListen
   const headOnly = headOnlyOf(pupil)
+  const ways = taught(pupil.notebook).length < 3 && !draft && introduced && !open && !exam.running && !busy && !starting && !choosing
+  const pick = (start: string) => {
+    setDraft(start)
+    requestAnimationFrame(() => {
+      input.current?.focus()
+      input.current?.setSelectionRange(start.length, start.length)
+    })
+  }
   const closedBook = headOnly && Boolean(draft.trim())
 
   return (
@@ -394,6 +403,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       data-pupil={pupil.color}
       data-welcome={welcome || undefined}
       data-offer={offering || undefined}
+      data-ways={ways || undefined}
       data-exam={exam.running || undefined}
       data-doubt={open ? true : undefined}
       data-compact={writing || pupil.chat.length > 3 || undefined}
@@ -631,7 +641,18 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
         </section>
       )}
-      {action && !open && !offering && !pupil.invited && settled && introduced && !welcome && (
+      {ways && (
+        <TeachWays
+          topic={pupil.topic}
+          canListen={voice.canListen}
+          onPick={pick}
+          onSpeak={() => {
+            before.current = ''
+            voice.listen()
+          }}
+        />
+      )}
+      {action && !ways && !open && !offering && !pupil.invited && settled && introduced && !welcome && (
         <MissionCard label="Próximo passo" line={MISSIONS[mission](pupil.name)} action={action} />
       )}
       {!open && (pupil.invited || choosing) && !exam.running && !starting && (
