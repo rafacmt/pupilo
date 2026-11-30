@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { afterFailures, arrival, bounce, EXPRESSIONS, eased, easeFace, NEUTRAL, pageThickness, pokedFace, REACTIONS, tabLength } from './reactions'
+import { afterFailures, arrival, bounce, EXPRESSIONS, eased, easeFace, hop, NEUTRAL, pageThickness, pokedFace, REACTIONS, tabLength } from './reactions'
 
 const empty = { facts: 0, guesses: 0, doubts: 0, exam: null }
 
@@ -53,6 +53,25 @@ it('covers the same distance in two frames at 120 Hz as in one at 60 Hz', () => 
   expect(eased(0.22, 1)).toBeCloseTo(0.22)
   const half = eased(0.22, 0.5)
   expect(half + (1 - half) * half).toBeCloseTo(0.22)
+})
+
+it('hops from a crouch, through a symmetric arc, to a deeper squash on landing, and ends at rest', () => {
+  const at = (from: number, to: number) => Array.from({ length: 50 }, (_, i) => hop(from + ((to - from) * i) / 50))
+  const crouch = at(0, 0.18)
+  const air = at(0.18, 0.7)
+  const landing = at(0.7, 1)
+  expect(crouch.every((h) => h.lift === 0 && h.stretch <= 0)).toBe(true)
+  expect(Math.max(...air.map((h) => h.lift))).toBeCloseTo(1, 2)
+  expect(hop(0.3).lift).toBeCloseTo(hop(0.58).lift)
+  expect(hop(0.44).stretch).toBeCloseTo(0)
+  expect(air.every((h) => h.stretch >= 0)).toBe(true)
+  expect(landing.every((h) => h.lift === 0)).toBe(true)
+  expect(Math.min(...landing.map((h) => h.stretch))).toBeLessThan(Math.min(...crouch.map((h) => h.stretch)))
+  expect(Math.min(...landing.map((h) => h.stretch))).toBeGreaterThanOrEqual(-1)
+  for (const p of [0, 1, 2]) {
+    expect(hop(p).lift).toBeCloseTo(0)
+    expect(hop(p).stretch).toBeCloseTo(0)
+  }
 })
 
 it('shows frustration at a second failure in a row, until something else ends a request', () => {

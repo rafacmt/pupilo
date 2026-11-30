@@ -154,6 +154,8 @@ Sad, frustrated and upset follow the exam's grading and the app's failures only.
 
 `pupil.arrived` also plays the arrival: over 1.2 s the notebook rises from below the floor, turns a full circle to its resting angle and settles with a small overshoot; when the hold ends it hops once. With `prefers-reduced-motion` the notebook is simply in place.
 
+A hop lasts 0.7 s. The notebook crouches, leaves the floor, rises and falls along a parabola to 0.18 units, about a ninth of its height, then lands and settles. It is up to 7% taller while it moves fast through the air and up to 7% shorter in the crouch and on landing, and 5% narrower or wider the other way, so it keeps its volume. A hop asked for while another plays is dropped.
+
 The pass mark is 5 of 6, the same threshold the knowledge-leakage eval uses.
 
 ## How the app connects to it

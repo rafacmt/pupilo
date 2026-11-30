@@ -154,6 +154,26 @@ export function arrival(progress: number) {
   return { rise: (1 - settle) * -1.8, turn: (1 - p) ** 3 * -2 * Math.PI }
 }
 
+export const HOP_SECONDS = 0.7
+const TAKE_OFF = 0.18
+const LANDING = 0.7
+
+/**
+ * The notebook during a hop, from 0 to 1: it crouches, leaves the floor, follows a parabola, lands and settles.
+ * `lift` is its height, from 0 on the floor to 1 at the top. `stretch` is how much taller than at rest it is, from -1 to 1:
+ * squashed in the crouch and deeper on landing, stretched while it moves fast through the air, at rest at the top and at the end.
+ */
+export function hop(progress: number) {
+  const p = Math.min(1, Math.max(0, progress))
+  if (p < TAKE_OFF) return { lift: 0, stretch: -0.6 * Math.sin((p / TAKE_OFF) * Math.PI) }
+  if (p < LANDING) {
+    const air = (p - TAKE_OFF) / (LANDING - TAKE_OFF)
+    return { lift: 4 * air * (1 - air), stretch: Math.sin(air * 2 * Math.PI) ** 2 }
+  }
+  const settle = (p - LANDING) / (1 - LANDING)
+  return { lift: 0, stretch: -1.7 * Math.sin(settle * Math.PI) * (1 - settle) }
+}
+
 /** The share of the way covered in `frames` frames of 1/60 s by an ease that covers `rate` of it in one, so motion lasts the same at any refresh rate. */
 export const eased = (rate: number, frames: number) => 1 - (1 - rate) ** frames
 

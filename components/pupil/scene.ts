@@ -12,6 +12,8 @@ import {
   type EyeShape,
   eased,
   easeFace,
+  HOP_SECONDS,
+  hop,
   NEUTRAL,
   POKE_WINDOW,
   pageThickness,
@@ -455,7 +457,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       wink = { side, held: true, until: now / 1000 + 0.12 }
       clearTimeout(restTimer)
       expression = pokedFace(pokes, now)
-      if (expression === 'angry' && !still) hop = 1
+      if (expression === 'angry' && !still) startHop()
       return
     }
     drag = { x: e.clientX, y: e.clientY }
@@ -524,7 +526,12 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   observer.observe(container)
 
   const mouth = new THREE.Vector3()
-  let hop = 0
+  let hopAt = Number.NEGATIVE_INFINITY
+  // A hop asked for while another plays is dropped: starting over would put the notebook back on the floor at once.
+  const startHop = () => {
+    const now = performance.now() / 1000
+    if (now - hopAt >= HOP_SECONDS) hopAt = now
+  }
   let whirl = 0
   let lastSpin = 0
   let arrivedAt = -1
@@ -542,13 +549,14 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     lean.y += ((target?.y ?? 0) - lean.y) * follow
     gaze.x = lean.x * 50
     gaze.y = lean.y * 36
-    hop *= 0.9 ** frames
-    const jump = Math.sin(hop * Math.PI) * 0.3
+    const { lift, stretch } = hop((t - hopAt) / HOP_SECONDS)
     const breath = still ? 0 : Math.sin(t * 1.6) * 0.004
-    shadowMaterial.opacity = 1 - jump * 1.6
-    ground.scale.setScalar(1 + jump * 0.5)
-    notebook.scale.set(SIZE * (1 - breath), SIZE * (1 + breath - jump * 0.06), SIZE)
-    notebook.position.y = FLOOR * (1 - SIZE) + jump * 0.6 + (SIZE * HEIGHT * (breath - jump * 0.06)) / 2
+    // Taller means narrower, so the notebook keeps its volume, and its foot stays on the floor.
+    const taller = breath + stretch * 0.07
+    shadowMaterial.opacity = 1 - lift * 0.48
+    ground.scale.setScalar(1 + lift * 0.15)
+    notebook.scale.set(SIZE * (1 - breath - stretch * 0.05), SIZE * (1 + taller), SIZE)
+    notebook.position.y = FLOOR * (1 - SIZE) + lift * 0.18 + (SIZE * HEIGHT * taller) / 2
     if (!drag) {
       spin += momentum * frames
       momentum *= 0.94 ** frames
@@ -614,12 +622,12 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       clearTimeout(restTimer)
       expression = reaction.expression
       eyelid = 1
-      if (reaction.hop && !still) hop = 1
+      if (reaction.hop && !still) startHop()
       if (reaction.entrance && !still) arrivedAt = performance.now() / 1000
       if (reaction.hold)
         restTimer = setTimeout(() => {
           expression = 'attentive'
-          if (reaction.entrance && !still) hop = 1
+          if (reaction.entrance && !still) startHop()
         }, reaction.hold)
     },
     capture(turn = 0) {
