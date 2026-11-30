@@ -197,8 +197,9 @@ const nearest = (el: HTMLElement) => {
 
 /**
  * The shelf as a cover flow, a "Dev Tools" choice in "Preferências". The selected pupil faces the user and the others
- * turn toward it, more the further away. Every name shows, the selected one's in ink and the others' lighter, each as
- * wide as the step between two notebooks; under `NAME` px a step, only the selected one's shows.
+ * turn toward it, more the further away. Every name shows, each as wide as the step between two notebooks; under `NAME`
+ * px a step, only the selected one's shows. With a mouse every name is in ink, and while the pointer is on a notebook
+ * the other names fade to half; on a touch screen the selected one's is in ink and the others' lighter.
  *
  * On a wide window every notebook stays where it stands: the row fits the board, the step between two notebooks
  * between `TIGHT` of a slot and a whole one, and the pupil under the pointer or with the focus, at first the middle
