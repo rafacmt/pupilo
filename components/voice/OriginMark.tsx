@@ -9,7 +9,7 @@ export function OriginMark({ how, label = false }: { how: Origin; label?: boolea
   return (
     <span className={styles.mark}>
       <Icon name={ICONS[how]} label={label ? undefined : ORIGIN_LABEL[how]} />
-      {label && ORIGIN_LABEL[how]}
+      {label && <span>{ORIGIN_LABEL[how]}</span>}
     </span>
   )
 }
