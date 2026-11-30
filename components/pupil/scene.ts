@@ -168,9 +168,13 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   spine.position.x = -WIDTH / 2 + 0.05
   notebook.add(front, back, pages, spine)
 
+  const token = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+  const HEART = [token('--pupil-red'), token('--pupil-pink')]
+  const STAR = [token('--pupil-yellow'), token('--pupil-orange')]
+  let cover = ''
   const counts: Sections = { facts: 0, guesses: 0, doubts: 0, exam: null }
   const tabs = SECTIONS.map((section, i) => {
-    const color = getComputedStyle(document.documentElement).getPropertyValue(`--section-${section.key}`).trim()
+    const color = token(`--section-${section.key}`)
     const tab = new THREE.Mesh(slab(TAB, 0.28, 0.018, 0.05, 0.005), matte(color, 0.9))
     tab.position.y = 0.82 - i * 0.4
     tab.scale.x = 0.001
@@ -273,21 +277,31 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.restore()
     }
   }
-  // Shapes are drawn around 0,0 at size `r` and filled in ink like the plain eyes, with the same white glint.
-  // The swirl never stops moving while it shows.
+  // Shapes are drawn around 0,0 at size `r`. The heart and the star are in colour and seem to jump out of the cover: a soft
+  // shadow falls under them and a lighter line inside is the light they catch. The swirl is ink, pressed like the plain eyes,
+  // and never stops moving while it shows.
   function drawShaped([x, y]: readonly [number, number], side: -1 | 1, light: string | null, drop: number, t: number) {
     if (!eyeShape || eyeSize < 0.02) return
+    if (eyeShape !== 'swirl' && light) return
     const r = 58 * eyeSize
-    const glint = (gx: number, gy: number, size: number) => {
-      if (light) return
-      ink.fillStyle = '#fff'
-      ink.beginPath()
-      ink.arc(gx * r, gy * r, size * r, 0, 7)
+    const fill = ([color, other]: string[]) => {
+      // On a cover of its own colour a shape takes its second colour, so it still shows.
+      ink.fillStyle = ink.strokeStyle = color.toLowerCase() === cover ? other : color
+      ink.shadowColor = 'rgba(24,24,50,.34)'
+      ink.shadowBlur = 12 * eyeSize
+      ink.shadowOffsetY = 7 * eyeSize
       ink.fill()
+      ink.shadowColor = 'transparent'
+    }
+    const shine = (cx: number, cy: number, radius: number) => {
+      ink.strokeStyle = 'rgba(255,255,255,.7)'
+      ink.lineWidth = r * 0.13
+      ink.beginPath()
+      ink.arc(cx * r, cy * r, radius * r, Math.PI * 1.05, Math.PI * 1.5)
+      ink.stroke()
     }
     ink.save()
     ink.translate(x + gaze.x, y + drop + gaze.y)
-    ink.fillStyle = ink.strokeStyle = light ?? INK
     ink.lineCap = ink.lineJoin = 'round'
     if (eyeShape === 'heart') {
       const beat = 1 + 0.12 * Math.max(0, Math.sin(t * 9))
@@ -296,8 +310,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.moveTo(0, r * 0.85)
       ink.bezierCurveTo(-r * 1.35, -r * 0.05, -r * 0.65, -r * 1.15, 0, -r * 0.42)
       ink.bezierCurveTo(r * 0.65, -r * 1.15, r * 1.35, -r * 0.05, 0, r * 0.85)
-      ink.fill()
-      glint(-0.42, -0.4, 0.16)
+      fill(HEART)
+      shine(-0.45, -0.3, 0.3)
     } else if (eyeShape === 'star') {
       ink.rotate(Math.sin(t * 2) * 0.35 * side)
       const twinkle = 1 + 0.1 * Math.sin(t * 7 + side)
@@ -308,12 +322,13 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
         ink.lineTo(Math.cos(a) * d, Math.sin(a) * d)
       }
       ink.closePath()
+      fill(STAR)
       ink.lineWidth = 8
-      ink.fill()
       ink.stroke()
-      glint(-0.16, -0.22, 0.14)
+      shine(0, 0, 0.32)
     } else {
       const throb = 1 + 0.08 * Math.sin(t * 5)
+      ink.strokeStyle = light ?? INK
       ink.rotate(-t * 6 * side)
       ink.scale(throb, throb)
       ink.lineWidth = 10
@@ -644,6 +659,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
 
   const pupil: PupilScene = {
     setColor(color) {
+      cover = color.trim().toLowerCase()
       coverMaterial.color.set(color).convertSRGBToLinear()
       spineMaterial.color.copy(coverMaterial.color)
     },

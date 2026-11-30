@@ -80,8 +80,8 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `proud` | did well | eyes shut as arcs bowing up, open smile |
 | `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
 | `angry` | four pokes within two seconds | lids lowered and tilted inward, frown, a hop |
-| `smitten` | was just given a name | filled heart eyes that beat, smile |
-| `starry` | passed the exam | filled star eyes that sway and twinkle, open smile |
+| `smitten` | was just given a name | red heart eyes that beat, smile |
+| `starry` | passed the exam | yellow star eyes that sway and twinkle, open smile |
 | `dizzy` | was spun round fast | swirl eyes that keep turning, small open mouth |
 | `reasoning` | joining facts into a conclusion | both lids lowered and level, looking aside, flat mouth off-centre |
 | `calculating` | doing a sum | eyes open, looking up to the other side, small mouth |
@@ -144,7 +144,7 @@ The app does not choose expressions. It reports what happened, and the table ins
 
 After the hold time the face returns to `attentive`.
 
-The three shaped eyes (heart, star, swirl) replace both eyes. A shape bounces in over 0.9 s, overshooting and settling like a spring, and shrinks out when the expression changes; a new shape waits until the old one has gone. They are filled in ink like the plain eyes, so they read on every cover: the heart and the star with the same white glint. The heart beats and the star sways and twinkles; the swirl turns and throbs in a loop for as long as it shows. With reduced motion they appear and go at once and hold still.
+The three shaped eyes (heart, star, swirl) replace both eyes. A shape bounces in over 0.9 s, overshooting and settling like a spring, and shrinks out when the expression changes; a new shape waits until the old one has gone. The heart and the star are in colour, with no outline, and seem to jump out of the cover: a soft shadow falls under each and a lighter curved line inside is the light it catches. The heart is `--pupil-red` and the star `--pupil-yellow`; on a cover of that same colour the heart is `--pupil-pink` and the star `--pupil-orange`, so they still show. The swirl is in ink, pressed like the plain eyes. The heart beats and the star sways and twinkles; the swirl turns and throbs in a loop for as long as it shows. With reduced motion they appear and go at once and hold still.
 
 The thought bubble is an SVG drawn by `Pupil.tsx` over the canvas, beside the notebook's head: two small puffs and a translucent cloud, with a solid icon in one of the notebook's section colours. It stays until the next event; any event without a thought removes it. A question mark in it, straight or tilted, sways around its foot and bobs a little in a loop, like a balloon tied to the floor; with reduced motion it holds still. The puffs and the cloud appear one after another, from the head outward, and leave in the reverse order. They are CSS transitions, so a new thought reverses them midway, and the old icon fades into the new one, as when the pointer moves from "Como Funciona" to "Preferências". Leaving one of the welcome's links plays `rest`, and so does pressing "Começar", so a tap on a touch screen does not carry the smile into the next step. The live pupil is only on the welcome, so the same links on the shelf have no reaction.
 
