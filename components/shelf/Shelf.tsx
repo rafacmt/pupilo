@@ -13,7 +13,7 @@ import { summarise } from '../insights/summary'
 import { FirstRun } from '../onboarding/FirstRun'
 import { Card } from '../shell/Card'
 import { Page } from '../shell/Page'
-import { PupilBook, PupilFront } from '../stationery/Stationery'
+import { PupilBook, PupilFront, ShelfBoard } from '../stationery/Stationery'
 import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
 
@@ -83,6 +83,7 @@ export function Shelf() {
 
       <div className={styles.shelf}>
         <div className={styles.books}>
+          <ShelfBoard className={styles.board} />
           {pupils.map((p) => (
             <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
           ))}

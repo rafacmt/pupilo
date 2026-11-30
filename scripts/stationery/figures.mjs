@@ -191,3 +191,33 @@ export function pupilFront() {
     '</svg>',
   ].join('')
 }
+
+const SHELF = { depth: 56, thick: 16, bracket: 22, pad: 3 }
+const screws = (points) => D(points, { size: 0.6, tone: 'hi' })
+
+/**
+ * One piece of the shelf board, seen head-on from the pupils' elevation so the board runs level and can stretch to any
+ * number of pupils: `middle` is plain and stretches; `left` and `right` are fixed ends with a bracket and screws.
+ */
+export function shelfPiece(part) {
+  const { depth: D, thick: T, bracket: B, pad } = SHELF
+  const width = part === 'middle' ? 100 : 32
+  const height = Math.ceil(pad * 2 + D * 0.5 + (T + B) * Math.cos(Math.PI / 6))
+  const P = { origin: [0, pad + D * 0.5], scale: 1 / Math.sqrt(1.6), azimuth: 90, elevation: 30 }
+  const { at } = world(P)
+  const board = { middle: { x: -10, w: 120 }, left: { x: 4, w: 60 }, right: { x: -32, w: 60 } }[part]
+  const out = []
+  if (part !== 'middle') {
+    const x = part === 'left' ? 11 : width - 19
+    const plate = { x, y: -D * 0.6, w: 8, d: D * 0.6 - 3, r: 1 }
+    out.push(S(k.slabOf(plate, -T - B, B, P, 3), { tone: 'hi' }))
+    out.push(screws([at([x + 4, -3, -T - 6]), at([x + 4, -3, -T - B + 5])]))
+  }
+  const plan = { x: board.x, y: -D, w: board.w, d: D, r: 0 }
+  out.push(S(k.slabOf(plan, -T, T, P, 4), { tone: 'hi', inner: L(k.sideSeam(plan, -T / 2, P, 4), { tone: 'faint' }) }))
+  if (part !== 'middle') {
+    const x = part === 'left' ? 15 : width - 15
+    out.push(L(k.ring(x, -D * 0.3, 2.4, 0, P, 16), { tone: 'lo' }), screws([at([x, -D * 0.3, 0])]))
+  }
+  return k.figureSvg({ width, height, label: '', body: [`<g style="${tint('--shelf')}">${out.join('')}</g>`] })
+}
