@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { Line } from './lines'
+import type { Locale } from './locale'
 import { ask } from './model'
 import { clean, type Fact, numbered } from './notebook'
 import { report } from './steps'
@@ -18,18 +19,19 @@ async function supported(lines: Line[], facts: Fact[]): Promise<boolean[]> {
 /**
  * Keeps only the lines the pupil may say: a fixed reaction, an echo of `context` (the user's message), a question
  * whose things and names were all taught (curiosity verbs from a closed list are allowed), or a statement that cites a fact and that the judge finds supported by the notebook.
- * A question that cites a fact or ends in "né?" asserts something, so it is judged too.
+ * A question that cites a fact or ends in "né?" (", right?" in English) asserts something, so it is judged too.
  */
-export async function keepSupported(lines: Line[], facts: Fact[], context: string): Promise<Line[]> {
-  const judged = lines.filter((l) => facts.some((f) => f.n === l.fact) || /\bné\?$/i.test(l.text.trim()))
+export async function keepSupported(lines: Line[], facts: Fact[], context: string, locale: Locale = 'pt'): Promise<Line[]> {
+  const tag = locale === 'pt' ? /\bné\?$/i : /,\s*(right|isn't it|aren't they|doesn't it|don't they|correct)\?$/i
+  const judged = lines.filter((l) => facts.some((f) => f.n === l.fact) || tag.test(l.text.trim()))
   const verdict = await supported(judged, facts)
   if (judged.length) report({ kind: 'checked' })
   const passes = (l: Line) => verdict[judged.indexOf(l)]
   return lines.filter((l) =>
     isQuestion(l)
-      ? onlyTaughtWords(l.text, facts, context, true) && (!judged.includes(l) || passes(l))
+      ? onlyTaughtWords(l.text, facts, context, true, locale) && (!judged.includes(l) || passes(l))
       : judged.includes(l)
         ? passes(l)
-        : isReaction(l) || echoes(l.text, context),
+        : isReaction(l, locale) || echoes(l.text, context, locale),
   )
 }

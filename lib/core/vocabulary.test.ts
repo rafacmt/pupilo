@@ -53,3 +53,37 @@ describe('rootOf', () => {
   it('lets no taught word with a digit lend its root to another word', () =>
     expect(onlyTaughtWords('fases', [{ n: 1, text: 'Na fase1 a Lua some.' }], '')).toBe(false))
 })
+
+describe('in English', () => {
+  const moon: Fact[] = [{ n: 1, text: 'The Moon rotates around the Earth.' }]
+
+  it('accepts taught words, their plurals and five-letter roots, and function words', () => {
+    expect(onlyTaughtWords('The Moon rotates.', moon, '', false, 'en')).toBe(true)
+    expect(onlyTaughtWords('The moons rotate around the Earth.', moon, '', false, 'en')).toBe(true)
+    expect(onlyTaughtWords('Why does the Earth have a rotation?', moon, '', false, 'en')).toBe(true)
+  })
+
+  it('refuses a word nobody taught, synonyms included', () => {
+    expect(onlyTaughtWords('The Moon orbits the Earth.', moon, '', false, 'en')).toBe(false)
+    expect(onlyTaughtWords('The satellite rotates.', moon, '', false, 'en')).toBe(false)
+  })
+
+  it('lets only questions use the closed list of curiosity words', () => {
+    expect(onlyTaughtWords('What if the Moon stopped?', moon, '', true, 'en')).toBe(true)
+    expect(onlyTaughtWords('What if the Moon stopped?', moon, '', false, 'en')).toBe(false)
+    expect(onlyTaughtWords('What if the Moon became a comet?', moon, '', true, 'en')).toBe(false)
+  })
+
+  it('joins less than the Portuguese rule: five letters of the singular', () => {
+    expect(rootOf('photosynthesis', 'en')).toBe('photo')
+    expect(rootOf('planets', 'en')).toBe('plane')
+    expect(rootOf('moon', 'en')).toBeNull()
+    expect(rootOf('rotação')).toBe('rota')
+  })
+
+  it('reads its own fixed reactions and an echo after an exclamation', () => {
+    expect(isReaction({ text: 'Noted.', fact: null }, 'en')).toBe(true)
+    expect(isReaction({ text: 'Anotei.', fact: null }, 'en')).toBe(false)
+    expect(echoes('Wow, around the Earth', 'The Moon goes around the Earth.', 'en')).toBe(true)
+  })
+})

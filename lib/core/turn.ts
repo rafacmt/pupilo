@@ -1,4 +1,5 @@
-import { INSIST, KEPT_GUESS, type Line, RETRY, THANKS, wrongGuess } from './lines'
+import { type Line, linesFor } from './lines'
+import type { Locale } from './locale'
 import { chooseMove, type Move, type Temperament } from './moves'
 import { note } from './note'
 import { type Fact, type Guess, nextNumber, taught } from './notebook'
@@ -22,10 +23,14 @@ const NO = /\b(nao|errado|errada|errou|nada a ver)\b/
 const YES = /^(sim|isso|certo|exato|exatamente|correto|aham|acertou|claro|verdade|(ta|esta|e) (certo|isso|verdade))\b/
 
 /** Reads a yes or a no to the pupil's guess. A message that opens with yes is a yes even if it says "não" later. */
-export function verdict(message: string): Verdict | null {
+const NO_EN = /\b(no|nope|not|wrong|incorrect)\b/
+const YES_EN = /^(yes|yeah|yep|right|correct|exactly|sure|true|of course|(that s|that is|you re|you are) (right|correct|it|true))\b/
+
+export function verdict(message: string, locale: Locale = 'pt'): Verdict | null {
   const said = words(message).join(' ')
-  if (!NO.test(said.split(' ')[0] ?? '') && YES.test(said)) return 'yes'
-  return NO.test(said) ? 'no' : null
+  const [no, yes] = locale === 'pt' ? [NO, YES] : [NO_EN, YES_EN]
+  if (!no.test(said.split(' ')[0] ?? '') && yes.test(said)) return 'yes'
+  return no.test(said) ? 'no' : null
 }
 
 /**
@@ -46,17 +51,19 @@ export async function teach(
   pending: Guess | null = null,
   doubts: string[] = [],
   doubt = false,
+  locale: Locale = 'pt',
 ): Promise<Turn> {
+  const { INSIST, KEPT_GUESS, RETRY, THANKS, wrongGuess } = linesFor(locale)
   const facts = taught(notebook)
   const valid = pending?.from.every((n) => facts.some((f) => f.n === n)) ? pending : null
-  const said = valid ? verdict(message) : null
+  const said = valid ? verdict(message, locale) : null
   const kept = said === 'yes' && valid && !notebook.some((f) => f.text === valid.text) ? { n: nextNumber(notebook), ...valid } : null
-  const noted = await note(topic, kept ? [...notebook, kept] : notebook, message)
+  const noted = await note(topic, kept ? [...notebook, kept] : notebook, message, locale)
   report({ kind: 'noted', added: noted.added, removed: noted.removed, notebook: noted.notebook })
   const base = { notebook: noted.notebook, added: noted.added, removed: noted.removed, verdict: said }
-  if (noted.kind === 'question') return { ...base, move: null, lines: await answer(noted.notebook, message) }
-  if (noted.kind === 'request') return { ...base, move: null, lines: await explain(noted.notebook, message) }
-  if (noted.kind === 'self') return { ...base, move: 'self', lines: aboutMe(noted.notebook, topic, doubts, lastPupilLine) }
+  if (noted.kind === 'question') return { ...base, move: null, lines: await answer(noted.notebook, message, locale) }
+  if (noted.kind === 'request') return { ...base, move: null, lines: await explain(noted.notebook, message, locale) }
+  if (noted.kind === 'self') return { ...base, move: 'self', lines: aboutMe(noted.notebook, topic, doubts, lastPupilLine, locale) }
   if (said && !noted.added.length && !noted.removed)
     return {
       ...base,
@@ -65,9 +72,9 @@ export async function teach(
       lines: [{ text: said === 'yes' ? KEPT_GUESS : wrongGuess(valid?.from ?? []), fact: null }],
     }
   if (doubt && noted.kind === 'lesson' && noted.added.length) return { ...base, move: 'repeat', lines: [{ text: RETRY, fact: null }] }
-  const confirmed = !valid && noted.kind === 'lesson' && !noted.added.length && !noted.removed && verdict(message) === 'yes'
+  const confirmed = !valid && noted.kind === 'lesson' && !noted.added.length && !noted.removed && verdict(message, locale) === 'yes'
   const insist = lastPupilLine.trim().endsWith('?') && !INSIST.some((i) => lastPupilLine.includes(i))
   const move = chooseMove(turn, confirmed ? { ...noted, kind: 'chat' } : noted, temperament, insist)
-  const lines = await respond(noted.notebook, noted, move, message, lastPupilLine, turn)
-  return { ...base, move, lines: said === 'no' ? [{ text: THANKS, fact: null }, ...lines.filter((l) => !isReaction(l))] : lines }
+  const lines = await respond(noted.notebook, noted, move, message, lastPupilLine, turn, locale)
+  return { ...base, move, lines: said === 'no' ? [{ text: THANKS, fact: null }, ...lines.filter((l) => !isReaction(l, locale))] : lines }
 }

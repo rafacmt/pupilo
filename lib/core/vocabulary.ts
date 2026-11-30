@@ -1,4 +1,5 @@
-import { type Line, REACTIONS } from './lines'
+import { type Line, linesFor } from './lines'
+import type { Locale } from './locale'
 import type { Fact } from './notebook'
 
 /** Function words and conversation words the pupil may use without having been taught them. Kept in Portuguese: they are what it says. */
@@ -13,6 +14,19 @@ const FREE_WORDS = new Set(
   ),
 )
 
+/** The same kind of words in English, written as `words` gives them: lower case, no apostrophe ("don't" is "don" and "t"). */
+const FREE_WORDS_EN = new Set(
+  `a an the of in on at to for from with without about between until since by that which what who whom whose when where why how how much how many
+  and or but if so just already still more less much many very little few all every each everything nothing this that these those it its he she they them his her their you your i me my mine we us our
+  yes no not then also same always never before now after there here oh hmm huh ah okay ok right well
+  is are was were be been being am has have had do does did doing can could will would should may might must
+  comes come goes go stays stay makes make happens happen happened works work serves needs need exists exist seems seem means mean want wants say says
+  said told taught get got understand understood know knew sure wrong true thing things way kind side time times example different same two other another
+  than like because one only both either neither any some none something anything learned learnt notebook place t s don doesn didn isn aren wasn weren can couldn won wouldn ll ve re d m`.split(
+    /\s+/,
+  ),
+)
+
 /** Lowercase words without accents. */
 export const words = (s: string) =>
   s
@@ -22,14 +36,27 @@ export const words = (s: string) =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
 
-/** The words of `text` that carry content: not function words, and at least three letters ("Lua", "Sol"). */
-export const contentWords = (text: string) => words(text).filter((w) => w.length >= 3 && !FREE_WORDS.has(w))
+const freeWords = (locale: Locale) => (locale === 'pt' ? FREE_WORDS : FREE_WORDS_EN)
 
-/** The key a word matches by when it has five letters or more and no digit: its first four letters ("rotação", "rotacionar"). */
-export const rootOf = (w: string) => (w.length >= 5 && !/\d/.test(w) ? w.slice(0, 4) : null)
+/** The words of `text` that carry content: not function words, and at least three letters ("Lua", "Sol"). */
+export const contentWords = (text: string, locale: Locale = 'pt') => words(text).filter((w) => w.length >= 3 && !freeWords(locale).has(w))
+
+/** An English plural as its singular, by spelling only: "moons" is "moon", "boxes" "box", "bodies" "body"; "glass" stays. */
+export const singular = (w: string) =>
+  w.length <= 3 ? w : w.endsWith('ies') ? `${w.slice(0, -3)}y` : /(s|x|z|ch|sh)es$/.test(w) ? w.slice(0, -2) : /[^s]s$/.test(w) ? w.slice(0, -1) : w
+
+/**
+ * The key a word matches by when it has five letters or more and no digit. In Portuguese, its first four letters
+ * ("rotação", "rotacionar"). In English, where four letters join too much ("photo", "photosynthesis"), the first five
+ * letters of its singular ("rotate", "rotation"; "planets", "planet").
+ */
+export const rootOf = (w: string, locale: Locale = 'pt') => {
+  const base = locale === 'pt' ? w : singular(w)
+  return base.length >= 5 && !/\d/.test(base) ? base.slice(0, locale === 'pt' ? 4 : 5) : null
+}
 
 export const isQuestion = (l: Line) => l.text.trim().endsWith('?')
-export const isReaction = (l: Line) => REACTIONS.includes(l.text.trim())
+export const isReaction = (l: Line, locale: Locale = 'pt') => linesFor(locale).REACTIONS.includes(l.text.trim())
 
 /** Words for an echo, where a number with its decimal mark, thousands mark or percent sign ("29,5", "1.000", "10%") is one word. */
 const tokens = (s: string) =>
@@ -40,14 +67,16 @@ const tokens = (s: string) =>
     .match(/\d+(?:[.,]\d+)*%?|\p{L}+/gu) ?? []
 
 const OPENERS = new Set(['nossa', 'uau', 'eita', 'caramba', 'entao', 'serio', 'ue', 'oxe', 'que', 'e', 'mas'])
+const OPENERS_EN = new Set(['wow', 'whoa', 'oh', 'so', 'really', 'huh', 'what', 'and', 'but', 'okay', 'ok'])
 
 /**
  * True when `text`, after an exclamation such as "Nossa," or "Então", is a run of two to ten consecutive words
  * of `source`. An echo of the user's own words carries nothing from outside, so it needs no judge.
  */
-export function echoes(text: string, source: string): boolean {
+export function echoes(text: string, source: string, locale: Locale = 'pt'): boolean {
   const said = tokens(text)
-  while (said.length && OPENERS.has(said[0] ?? '')) said.shift()
+  const openers = locale === 'pt' ? OPENERS : OPENERS_EN
+  while (said.length && openers.has(said[0] ?? '')) said.shift()
   if (said.length < 2 || said.length > 10) return false
   const from = tokens(source)
   return from.some((_, i) => said.every((w, j) => from[i + j] === w))
@@ -64,16 +93,34 @@ const CURIOUS_WORDS = new Set(
   aconteceria aconteceriam acontecesse mudaria mudasse seria seriam ficaria ficariam teria teriam liga ligam junta juntam ver`.split(/\s+/),
 )
 
+/** The same closed list in English: imagining a change, comparing, time, and linking two facts. */
+const CURIOUS_WORDS_EN = new Set(
+  `stop stops stopped stopping vanish vanishes vanished vanishing disappear disappeared double doubles doubled doubling invert inverted inverting reverse reversed
+  bigger biggest smaller smallest faster fastest slower slowest nearer nearest closer closest farther further longer shorter
+  always never before after sooner later
+  would happen happens change changed changes connect connects connected link links linked join joins joined relate relates related together see`.split(/\s+/),
+)
+
 /**
  * True when every word of `text` was taught: it is in the facts or in `context`, shares a four-letter root
  * with a taught word of five letters or more, or is a function word. Digits must appear as written. With `curious`,
  * a question may also use the closed list of curiosity words.
  */
-export function onlyTaughtWords(text: string, facts: Fact[], context: string, curious = false): boolean {
+export function onlyTaughtWords(text: string, facts: Fact[], context: string, curious = false, locale: Locale = 'pt'): boolean {
   const taughtWords = new Set(words(`${facts.map((f) => f.text).join(' ')} ${context}`))
-  const roots = new Set([...taughtWords].map(rootOf))
-  return words(text).every(
-    (w) =>
-      /^[a-z0-9]+$/.test(w) && (FREE_WORDS.has(w) || (curious && CURIOUS_WORDS.has(w)) || taughtWords.has(w) || (rootOf(w) !== null && roots.has(rootOf(w)))),
-  )
+  if (locale === 'en') for (const w of [...taughtWords]) taughtWords.add(singular(w))
+  const roots = new Set([...taughtWords].map((w) => rootOf(w, locale)))
+  const free = freeWords(locale)
+  const curiousWords = locale === 'pt' ? CURIOUS_WORDS : CURIOUS_WORDS_EN
+  return words(text).every((w) => {
+    const root = rootOf(w, locale)
+    return (
+      /^[a-z0-9]+$/.test(w) &&
+      (free.has(w) ||
+        (curious && curiousWords.has(w)) ||
+        taughtWords.has(w) ||
+        (locale === 'en' && taughtWords.has(singular(w))) ||
+        (root !== null && roots.has(root)))
+    )
+  })
 }

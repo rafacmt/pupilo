@@ -19,3 +19,12 @@ describe('calculate', () => {
   it('refuses a result that is not finite', () => expect(calculate({ a: 0, op: '/', b: 0 }, '0 e 0')).toBeNull())
   it('keeps the percent sign when both numbers are percentages', () => expect(calculate({ a: 10, op: '+', b: 5 }, 'subiu 10% e depois 5%')).toBe('15%'))
 })
+
+describe('in English', () => {
+  it('reads and writes English notation', () => {
+    expect(calculate({ a: 1000, op: '*', b: 1.5 }, 'It costs 1,000 dollars and grows 1.5 times.', 'en')).toBe('1,500')
+    expect(calculate({ a: 29.5, op: '*', b: 2 }, 'A cycle takes 29.5 days, twice is 2 cycles.', 'en')).toBe('59')
+    expect(calculate({ a: 100, op: '+', b: 10 }, 'It was 100 and went up 10%.', 'en')).toBe('110')
+    expect(calculate({ a: 7, op: '+', b: 1 }, 'It was 100.', 'en')).toBeNull()
+  })
+})

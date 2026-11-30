@@ -15,6 +15,8 @@ export const topic = line(80)
 const from = z.array(z.number().int().positive()).min(1).max(3)
 export const notebook = z.array(z.object({ n: z.number().int().positive(), text: line(300).min(1), from: from.optional() })).max(40)
 export const guess = z.object({ text: line(300).min(1), from })
+/** The language the pupil speaks and writes in. A client from before there were two sends none: Portuguese. */
+export const locale = z.enum(['pt', 'en']).default('pt')
 
 const DEADLINE_MS = 55_000
 const LIMIT_PER_MINUTE = 30

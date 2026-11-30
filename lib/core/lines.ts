@@ -1,3 +1,4 @@
+import type { Locale } from './locale'
 import type { Guess } from './notebook'
 
 /** One sentence the pupil says. `fact` is the notebook number it rests on; a guess carries where it came from. */
@@ -101,3 +102,104 @@ export const because = (from: number[]) =>
     .join(', ')
     .replace(/, (?=[^,]*$)/, ' e ')}`
 export const spoken = (lines: Line[]) => lines.map((l) => l.text).join(' ')
+
+const PT = {
+  LEARNED,
+  THANKS,
+  NOTED,
+  PROMPT_REACTIONS,
+  REACTIONS,
+  DONT_KNOW,
+  DIDNT_GET,
+  OWN_WORDS,
+  CROSSED_OUT,
+  KEPT_GUESS,
+  wrongGuess,
+  RETRY,
+  CHAT,
+  EMPTY,
+  OPENERS,
+  INSIST,
+  because,
+}
+export type Lines = typeof PT
+
+const list = (from: number[]) =>
+  from
+    .map(String)
+    .join(', ')
+    .replace(/, (?=[^,]*$)/, ' and ')
+
+const EN_LEARNED = [
+  'Oh, I get it!',
+  'Wow!',
+  'Whoa!',
+  'Cool!',
+  'Noted.',
+  "It's in my notebook.",
+  "Oh, I didn't know that one.",
+  'One more for the notebook.',
+  'Wait, let me write that down. Done.',
+  'Look at that!',
+  "Wow, that's new to me.",
+  'Okay, got it.',
+  "I'm curious now.",
+  'Hm, I kept that.',
+]
+const EN_THANKS = 'Thanks for teaching me!'
+const EN_NOTED = [
+  'Noted.',
+  "It's in my notebook.",
+  'I kept that here.',
+  'Wait, let me write that down. Done.',
+  'Okay, got it.',
+  'There, noted.',
+  'I wrote it in my notebook.',
+  'Written down.',
+]
+const EN_PROMPT_REACTIONS = [...EN_LEARNED, "Hmm, I didn't get that.", EN_THANKS]
+
+/** The same lines in English, with the same rules: none names the topic or depends on whether what was taught is true. */
+const EN: Lines = {
+  LEARNED: EN_LEARNED,
+  THANKS: EN_THANKS,
+  NOTED: EN_NOTED,
+  PROMPT_REACTIONS: EN_PROMPT_REACTIONS,
+  REACTIONS: [...EN_PROMPT_REACTIONS, ...EN_NOTED.filter((n) => !EN_PROMPT_REACTIONS.includes(n))],
+  DONT_KNOW: "I don't know that yet. Can you explain it to me?",
+  DIDNT_GET: [
+    "Hmm, I didn't get that. Can you explain it another way?",
+    "I'm lost. Can you say it in other words?",
+    "I couldn't write any of that down. Try again, a little slower?",
+    'That one went right past me. Can you explain it again?',
+    "I still don't get it. Can you go one part at a time?",
+  ],
+  OWN_WORDS: 'Can you explain it in your own words?',
+  CROSSED_OUT: 'Okay, I crossed that out of my notebook.',
+  KEPT_GUESS: 'Cool! I kept that guess in my notebook.',
+  wrongGuess: (from) => `Oh, so that's not it. I joined ${list(from)}. Which ${from.length === 2 ? 'of the two' : 'one'} did I get wrong?`,
+  RETRY: 'Noted. Can I try answering again?',
+  CHAT: {
+    confirmed: ['Yay! Then it stays like that in my notebook.', "Good. I'll keep it written that way.", "Okay, I won't touch that.", "Deal. What's next?"],
+    amazed: ['Right? I keep thinking about it.', 'So cool. Is there more?', 'I thought so too. Tell me more?'],
+    nice: ["I'm liking this. Keep going?", 'Really cool. And then?'],
+    laugh: ['Hehe.', "Haha, and I'm writing it all down."],
+    praise: ['Thanks! You taught me.', 'Thank you! I only know what you explained to me.', "I'm glad. Teach me more?"],
+    other: ['Yay! Teach me more?'],
+  },
+  EMPTY: [
+    'Everything! My notebook is blank. All I know is that the topic is called {tema}. Where do we start?',
+    "I don't know anything about {tema} yet. Where do we start?",
+    "My notebook doesn't have a single line. Of {tema} I only know the name. What comes first?",
+    "I don't even know the beginning. What's the first thing I need to know about {tema}?",
+  ],
+  OPENERS: {
+    whatIf: ['I was wondering:', "I'm curious about something:", 'A question:'],
+    connect: ["I didn't connect the dots:", "There are two things in my notebook I couldn't put together:"],
+  },
+  INSIST: ["I get that it's like that, but why?", 'Okay, but why is it like that?', "I wrote it down, but I still don't get why."],
+  because: (from) => `because of ${list(from)}`,
+}
+
+/** The pupil's fixed lines in a language. The Portuguese ones are the exports above, unchanged. */
+export const linesFor = (locale: Locale): Lines => (locale === 'pt' ? PT : EN)

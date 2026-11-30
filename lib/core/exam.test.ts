@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { answerOne, candidatesFor, doubt, findHints, generateAnswerKey, isMalformed, type Question, repeats, takeExam } from './exam'
-import { DONT_KNOW } from './lines'
+import { DONT_KNOW, linesFor } from './lines'
 import { ask } from './model'
 
 vi.mock('./model', () => ({ ask: vi.fn() }))
@@ -118,5 +118,14 @@ describe('doubt', () => {
     expect(text).toContain(question.question)
     expect(text).toContain('Por causa do Sol.')
     expect(text).not.toContain(question.criterion)
+  })
+})
+
+describe('doubt in English', () => {
+  const question = { id: 1, examiner: 'Seu Porquê', question: 'Why does the Moon have phases?', criterion: 'secret' }
+  it('brings back the question and the answer under the English name, never the criterion', () => {
+    const unknown = doubt({ question, answer: linesFor('en').DONT_KNOW, right: false }, 'en')
+    expect(unknown).toBe('Mr. Why asked me: "Why does the Moon have phases?" I couldn\'t answer. Can you explain it to me?')
+    expect(doubt({ question, answer: 'It turns.', right: false }, 'en')).not.toContain('secret')
   })
 })

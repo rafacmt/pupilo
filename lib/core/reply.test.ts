@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CHAT, DONT_KNOW, INSIST, NOTED, REACTIONS } from './lines'
+import { CHAT, DONT_KNOW, INSIST, linesFor, NOTED, REACTIONS } from './lines'
 import { ask } from './model'
-import { aboutMe, answer, echoOf, explain, reaction, respond } from './reply'
+import { aboutMe, answer, chatLine, echoOf, explain, reaction, respond } from './reply'
 
 vi.mock('./model', () => ({ ask: vi.fn() }))
 const model = vi.mocked(ask)
@@ -271,5 +271,46 @@ describe('the opening on a turn that noted nothing', () => {
     model.mockResolvedValue({ frases: [] })
     const cut = await respond(facts, nothing, 'why', 'A Lua reflete a luz do Sol.')
     expect(cut.some((l) => NOTED.includes(l.text))).toBe(false)
+  })
+})
+
+describe('in English', () => {
+  const moon = [{ n: 1, text: 'The Moon reflects the light of the Sun.' }]
+  const taughtMoon = { notebook: moon, added: [1], removed: false, kind: 'lesson' as const }
+  const en = linesFor('en')
+
+  it('opens with an English noted line and asks the model to write English', async () => {
+    model.mockResolvedValueOnce({ frases: [{ texto: 'What if the Moon stopped?', fato: null }] })
+    const lines = await respond(moon, taughtMoon, 'whatIf', 'The Moon reflects the light of the Sun.', '', 0, 'en')
+    expect(en.NOTED).toContain(lines[0].text)
+    expect(lines[1].text).toMatch(/^(I was wondering|I'm curious about something|A question): what if the Moon stopped\?$/)
+    expect(model.mock.calls[0][1]).toMatch(/Idioma: o professor fala inglês/)
+    expect(model.mock.calls[0][2]).toMatch(/começa com "What if"/)
+  })
+
+  it('replaces a question with a new name by the user quoted and a fixed English question', async () => {
+    model.mockResolvedValueOnce({ frases: [{ texto: 'What about the tides?', fato: null }] })
+    const lines = await respond(moon, taughtMoon, 'why', 'It reflects the light of the Sun.', '', 0, 'en')
+    expect(lines[1].text).toBe('“It reflects the light of the Sun.”')
+    expect(['Why does that happen?', 'How does that work?']).toContain(lines[2].text)
+  })
+
+  it('answers chat, the empty notebook and questions about itself from English lines', async () => {
+    expect(en.CHAT.laugh).toContain(chatLine('hahaha', '', 'en').text)
+    expect(en.CHAT.confirmed).toContain(chatLine('yes, exactly', '', 'en').text)
+    expect(aboutMe([], 'Moon phases', [], '', 'en')[0].text).toContain('Moon phases')
+    expect(aboutMe(moon, 'Moon', ['Why?'], '', 'en').map((l) => l.text)).toEqual([
+      "I've noted 1 fact. The last one was: “The Moon reflects the light of the Sun.”",
+      "I'm still unsure about this: “Why?”",
+      "What's next?",
+    ])
+    expect(echoOf('the Moon goes around and around', 'en')?.text).toBe('“The Moon goes around and around.”')
+    expect(echoOf('and then it goes around', 'en')).toBeNull()
+  })
+
+  it('says it does not know in English, and drops a leading yes', async () => {
+    expect(await answer([], 'Why?', 'en')).toEqual([{ text: en.DONT_KNOW, fact: null }])
+    model.mockResolvedValueOnce({ frases: [{ texto: 'Yes, the Moon reflects the light of the Sun.', fato: 1 }] }).mockResolvedValueOnce({ apoiadas: [true] })
+    expect((await answer(moon, 'Does the Moon shine?', 'en'))[0].text).toBe('The Moon reflects the light of the Sun.')
   })
 })

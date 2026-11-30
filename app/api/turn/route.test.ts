@@ -60,9 +60,17 @@ it('still rejects invalid input before streaming', async () => expect((await POS
 it('passes whether an exam doubt is open to the turn, off unless the room says so', async () => {
   taught.mockResolvedValue(turn)
   await lines(await POST(post(body)))
-  expect(taught.mock.calls[0].at(-1)).toBe(false)
+  expect(taught.mock.calls[0].at(-2)).toBe(false)
   await lines(await POST(post({ ...body, doubt: true })))
-  expect(taught.mock.calls[1].at(-1)).toBe(true)
+  expect(taught.mock.calls[1].at(-2)).toBe(true)
+})
+
+it('passes the language to the turn, Portuguese when the client sends none', async () => {
+  taught.mockResolvedValue(turn)
+  await lines(await POST(post(body)))
+  expect(taught.mock.calls[0].at(-1)).toBe('pt')
+  await lines(await POST(post({ ...body, locale: 'en' })))
+  expect(taught.mock.calls[1].at(-1)).toBe('en')
 })
 
 it('looks at an attached drawing and returns only the part to ask about', async () => {

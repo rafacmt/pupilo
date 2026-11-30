@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { inLocale, type Locale } from './locale'
 import { ask } from './model'
 import { applyEdits, type Change, clean, type Fact, numbered, taught } from './notebook'
 
@@ -39,10 +40,10 @@ Regras:
  * which code applies. It never sees the pupil's own lines, so nothing the pupil said, an echo included, can be
  * confirmed into a fact. A confirmed guess is stored by code in `teach`, with the facts it came from.
  */
-export async function note(topic: string, notebook: Fact[], message: string): Promise<Note> {
+export async function note(topic: string, notebook: Fact[], message: string, locale: Locale = 'pt'): Promise<Note> {
   const { fala, operacoes } = await ask(
     answer,
-    NOTE,
+    inLocale(NOTE, locale),
     `Tema: ${clean(topic)}\n\nCaderno:\n${numbered(taught(notebook))}\n\nFala do professor: ${clean(message)}`,
   )
   const edits = operacoes.map((o) => ({ kind: EDITS[o.tipo], n: o.n, text: o.texto }))

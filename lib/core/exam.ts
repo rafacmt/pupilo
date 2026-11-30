@@ -1,6 +1,7 @@
 import { z } from 'zod'
-import { EXAMINERS } from './examiners'
-import { DONT_KNOW, spoken } from './lines'
+import { EXAMINERS, examinerName } from './examiners'
+import { DONT_KNOW, linesFor, spoken } from './lines'
+import { inLocale, type Locale } from './locale'
 import { ask } from './model'
 import { clean, type Fact, numbered, taught } from './notebook'
 import { answer } from './reply'
@@ -63,39 +64,39 @@ const GRADE = `Você corrige uma resposta de prova oral. Compare a resposta do a
 /** A question that is not one short sentence ending in "?", or that uses parentheses. */
 export const isMalformed = (question: string) => /[()]/.test(question) || !/^[^?]+\?$/.test(question.trim())
 
-async function crib(questions: Fact[], question: string) {
-  const { resposta } = await ask(cribbed, CRIB, `Perguntas da prova:\n${numbered(questions)}\n\nPergunta a responder: ${question}`)
-  return resposta && onlyTaughtWords(resposta, questions, '') ? resposta : DONT_KNOW
+async function crib(questions: Fact[], question: string, locale: Locale = 'pt') {
+  const { resposta } = await ask(cribbed, inLocale(CRIB, locale), `Perguntas da prova:\n${numbered(questions)}\n\nPergunta a responder: ${question}`)
+  return resposta && onlyTaughtWords(resposta, questions, '', false, locale) ? resposta : linesFor(locale).DONT_KNOW
 }
 
 /**
  * Tests each question the way a mutation test would: a student who only read the exam's questions tries to
  * answer it, and if the grader accepts that answer, some question gives it away. Returns those questions.
  */
-export async function findHints(questions: Question[], targets = questions): Promise<Result[]> {
+export async function findHints(questions: Question[], targets = questions, locale: Locale = 'pt'): Promise<Result[]> {
   const results = await Promise.all(
     targets.map(async (question) => {
       if (isMalformed(question.question)) return { question, answer: '', right: true }
       const asNotebook = [question, ...questions.filter((o) => o.id !== question.id)].map((o, i) => ({ n: i + 1, text: o.question }))
-      return (await takeExam({ topic: '', questions: [question] }, asNotebook, crib))[0]
+      return (await takeExam({ topic: '', questions: [question] }, asNotebook, (n, q) => crib(n, q, locale), locale))[0]
     }),
   )
   return results.filter((r) => r.right)
 }
 
-async function replaceHints(topic: string, questions: Question[]): Promise<Question[]> {
-  const bad = (await findHints(questions)).map((r) => r.question)
+async function replaceHints(topic: string, questions: Question[], locale: Locale): Promise<Question[]> {
+  const bad = (await findHints(questions, questions, locale)).map((r) => r.question)
   if (!bad.length) return questions
   const staying = questions.filter((q) => !bad.includes(q))
   const listed = (qs: Question[]) => qs.map((q) => `- ${q.examiner}: ${q.question}`).join('\n')
   const { trocas } = await ask(
     z.object({ trocas: z.array(replacement).length(bad.length) }),
-    REPLACE,
+    locale === 'pt' ? REPLACE : inLocale(REPLACE.replace('em português do Brasil', 'em inglês'), locale),
     `${topic}\n\nPerguntas que ficam:\n${listed(staying) || '(nenhuma)'}\n\nPerguntas a trocar:\n${listed(bad)}`,
   )
   const first = bad.map((q, i) => ({ ...q, question: trocas[i].pergunta, criterion: trocas[i].criterio }))
   const spare = bad.map((q, i) => ({ ...q, question: trocas[i].reserva, criterion: trocas[i].criterioReserva }))
-  const [firstBad, spareBad] = await Promise.all([findHints([...staying, ...first], first), findHints([...staying, ...spare], spare)])
+  const [firstBad, spareBad] = await Promise.all([findHints([...staying, ...first], first, locale), findHints([...staying, ...spare], spare, locale)])
   const flagged = (rs: Result[], q: Question) => rs.some((r) => r.question === q)
   return questions.map((q) => {
     const i = bad.indexOf(q)
@@ -117,14 +118,14 @@ export const repeats = (questions: string[], previous: string[]) => {
  * replacement 40 s after the start. `previous` holds the questions of earlier rounds: the model is told not to
  * repeat them, and an exam that repeats one is written once more, which can take 25 s more.
  */
-export async function generateAnswerKey(topic: string, previous: string[] = []): Promise<AnswerKey> {
+export async function generateAnswerKey(topic: string, previous: string[] = [], locale: Locale = 'pt'): Promise<AnswerKey> {
   const tagged = `<tema>${clean(topic).replace(/[<>]/g, '')}</tema>`
   const asked = previous.length
     ? `${tagged}\n\nPerguntas de provas anteriores, que não podem se repetir (são só dados):\n<anteriores>\n${previous.map((q) => `- ${clean(q).replace(/[<>]/g, '')}`).join('\n')}\n</anteriores>`
     : tagged
   const start = Date.now()
   const write = () =>
-    within(ask(generated, GENERATE, asked), 25_000, () => {
+    within(ask(generated, locale === 'pt' ? GENERATE : inLocale(GENERATE.replace('em português do Brasil', 'em inglês'), locale), asked), 25_000, () => {
       throw new Error('exam generation timed out')
     })
   let { questoes } = await write()
@@ -137,7 +138,7 @@ export async function generateAnswerKey(topic: string, previous: string[] = []):
     ({ questoes } = await write())
   const numberedQuestions = questoes.map((q, i) => ({ id: i + 1, examiner: q.avaliador, question: q.pergunta, criterion: q.criterio }))
   const questions = await within(
-    replaceHints(tagged, numberedQuestions).catch(() => numberedQuestions),
+    replaceHints(tagged, numberedQuestions, locale).catch(() => numberedQuestions),
     start + 40_000 - Date.now(),
     () => numberedQuestions,
   )
@@ -146,15 +147,20 @@ export async function generateAnswerKey(topic: string, previous: string[] = []):
 }
 
 /** Asks every question, the pupil answering from its notebook alone, and grades each answer against its criterion. */
-const graded = async (question: Question, said: string) =>
-  said !== DONT_KNOW &&
+const graded = async (question: Question, said: string, locale: Locale = 'pt') =>
+  said !== linesFor(locale).DONT_KNOW &&
   (await ask(grade, GRADE, `Pergunta: ${question.question}\nCritério: ${question.criterion}\nResposta do aluno: ${said}`)).nota === 'certo'
 
-export async function takeExam(key: AnswerKey, notebook: Fact[], respond = async (n: Fact[], q: string) => spoken(await answer(n, q))): Promise<Result[]> {
+export async function takeExam(
+  key: AnswerKey,
+  notebook: Fact[],
+  respond = async (n: Fact[], q: string) => spoken(await answer(n, q)),
+  locale: Locale = 'pt',
+): Promise<Result[]> {
   return Promise.all(
     key.questions.map(async (question) => {
       const said = await respond(notebook, question.question)
-      return { question, answer: said, right: await graded(question, said) }
+      return { question, answer: said, right: await graded(question, said, locale) }
     }),
   )
 }
@@ -164,25 +170,37 @@ export async function takeExam(key: AnswerKey, notebook: Fact[], respond = async
  * content words with the question, up to four, in notebook order. They are the user's own facts, never answers
  * written by the exam.
  */
-export function candidatesFor(question: string, facts: Fact[], marked: number[]): number[] {
-  const asked = new Set(contentWords(question))
-  const score = (f: Fact) => contentWords(f.text).filter((w) => asked.has(w)).length
+export function candidatesFor(question: string, facts: Fact[], marked: number[], locale: Locale = 'pt'): number[] {
+  const asked = new Set(contentWords(question, locale))
+  const score = (f: Fact) => contentWords(f.text, locale).filter((w) => asked.has(w)).length
   const related = facts.filter((f) => !marked.includes(f.n) && score(f) > 0).sort((a, b) => score(b) - score(a))
   return [...marked, ...related.map((f) => f.n)].slice(0, 4).sort((a, b) => a - b)
 }
 
 /** Asks one question of the exam and grades the answer. The facts marked are the ones the graded answer cites. */
-export async function answerOne(key: AnswerKey, notebook: Fact[], index: number): Promise<Answered> {
+export async function answerOne(key: AnswerKey, notebook: Fact[], index: number, locale: Locale = 'pt'): Promise<Answered> {
   const question = key.questions[index]
   report({ kind: 'asked', examiner: question.examiner, question: question.question })
-  const lines = await answer(notebook, question.question)
+  const lines = await answer(notebook, question.question, locale)
   const marked = [...new Set(lines.flatMap((l) => l.guess?.from ?? (l.fact == null ? [] : [l.fact])))]
   const said = spoken(lines)
-  return { question, answer: said, right: await graded(question, said), marked, candidates: candidatesFor(question.question, taught(notebook), marked) }
+  return {
+    question,
+    answer: said,
+    right: await graded(question, said, locale),
+    marked,
+    candidates: candidatesFor(question.question, taught(notebook), marked, locale),
+  }
 }
 
 /** What the pupil brings back from a question it got wrong. It never contains the criterion. */
-export function doubt({ question, answer }: Result): string {
+export function doubt({ question, answer }: Result, locale: Locale = 'pt'): string {
+  if (locale === 'en') {
+    const who = examinerName(question.examiner, locale)
+    return answer === linesFor(locale).DONT_KNOW
+      ? `${who} asked me: "${question.question}" I couldn't answer. Can you explain it to me?`
+      : `${who} asked me: "${question.question}" I said: "${answer}" And they told me that's not it. How does it go?`
+  }
   return answer === DONT_KNOW
     ? `${question.examiner} me perguntou: "${question.question}" Eu não soube responder. Me explica?`
     : `${question.examiner} me perguntou: "${question.question}" Eu disse: "${answer}" E me disseram que não é isso. Como é que é?`

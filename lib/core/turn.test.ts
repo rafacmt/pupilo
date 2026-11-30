@@ -46,7 +46,7 @@ describe('teach', () => {
     explained.mockResolvedValue([{ text: 'A pessoa aplicou 1000 reais.', fact: 1 }])
     const turn = await teach('Juros', facts, 'Me explica de volta', '', 1, 'curious')
     expect(turn.move).toBeNull()
-    expect(explained).toHaveBeenCalledWith(facts, 'Me explica de volta')
+    expect(explained).toHaveBeenCalledWith(facts, 'Me explica de volta', 'pt')
     expect(answered).not.toHaveBeenCalled()
   })
 
@@ -70,7 +70,7 @@ describe('teach', () => {
     noted.mockResolvedValue(unchanged('chat'))
     responded.mockResolvedValue([])
     await teach('Lua', facts, 'isso mesmo, legal né?', 'Ah, entendi! 5 dias para passar por todas as fases?!', 1, 'curious')
-    expect(noted).toHaveBeenCalledWith('Lua', facts, 'isso mesmo, legal né?')
+    expect(noted).toHaveBeenCalledWith('Lua', facts, 'isso mesmo, legal né?', 'pt')
   })
 
   it('leaves the notebook as it was when the user confirms a fact it already has', async () => {
@@ -78,7 +78,7 @@ describe('teach', () => {
     noted.mockResolvedValue({ ...unchanged('chat'), notebook: juros })
     responded.mockResolvedValue([])
     const turn = await teach('Juros', juros, 'isso mesmo, loucura né?', 'Os juros entram na conta do mês seguinte?!', 1, 'curious')
-    expect(noted).toHaveBeenCalledWith('Juros', juros, 'isso mesmo, loucura né?')
+    expect(noted).toHaveBeenCalledWith('Juros', juros, 'isso mesmo, loucura né?', 'pt')
     expect(turn.notebook).toEqual(juros)
   })
 
@@ -109,6 +109,22 @@ describe('teach', () => {
     noted.mockResolvedValue({ ...unchanged('lesson'), notebook: [...facts, { n: 3, text: 'Juros são o preço do dinheiro.' }], added: [3] })
     responded.mockResolvedValue([{ text: 'Por quê?', fact: null }])
     await teach('Juros', facts, 'Juros são o preço do dinheiro.', '', 1, 'curious', null, ['O que são juros?'])
-    expect(responded).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.any(String), 'Juros são o preço do dinheiro.', '', 1)
+    expect(responded).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.any(String), 'Juros são o preço do dinheiro.', '', 1, 'pt')
+  })
+})
+
+describe('verdict in English', () => {
+  it('reads a yes and a no', () => {
+    expect(verdict('Yes, exactly', 'en')).toBe('yes')
+    expect(verdict("That's right!", 'en')).toBe('yes')
+    expect(verdict('No, that is wrong', 'en')).toBe('no')
+    expect(verdict('The Moon has phases', 'en')).toBeNull()
+  })
+
+  it('speaks its fixed lines in English', async () => {
+    noted.mockResolvedValue({ notebook: facts, added: [3], removed: false, kind: 'lesson' })
+    const turn = await teach('Juros', facts, 'Interest is charged monthly.', '', 1, 'curious', null, [], true, 'en')
+    expect(turn.lines).toEqual([{ text: 'Noted. Can I try answering again?', fact: null }])
+    expect(noted).toHaveBeenCalledWith('Juros', facts, 'Interest is charged monthly.', 'en')
   })
 })
