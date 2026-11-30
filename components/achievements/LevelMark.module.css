@@ -20,5 +20,9 @@
 }
 
 .mark [data-on] {
-  stroke: var(--ink);
+  stroke: color-mix(in oklch, var(--pupil, var(--ink)) 65%, var(--ink));
+}
+
+:global(.stage) .mark [data-on] {
+  stroke: var(--pupil, var(--ink));
 }

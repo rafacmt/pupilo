@@ -104,7 +104,7 @@ export function Shelf() {
         </div>
         <div className={styles.labels}>
           {pupils.map((p) => (
-            <div key={p.id} className={`${styles.label} small`}>
+            <div key={p.id} className={`${styles.label} small`} data-pupil={p.color}>
               <b>
                 <LevelMark level={levelOf(p)} label={LEVELS[levelOf(p) - 1].name} /> {p.name}
               </b>

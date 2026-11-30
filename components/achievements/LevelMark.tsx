@@ -3,7 +3,7 @@ import seal from './SealMark.module.css'
 
 const STEPS = [1, 2, 3, 4] as const
 
-/** A pupil's level as a ring of four parts, one drawn in ink per level reached. `label` is its name; `showLabel` writes it beside the ring. */
+/** A pupil's level as a ring of four parts, one drawn in the pupil's colour, shaded toward ink, per level reached. `label` is its name; `showLabel` writes it beside the ring. */
 export function LevelMark({ level, label, showLabel }: { level: (typeof STEPS)[number]; label: string; showLabel?: boolean }) {
   return (
     <span className={styles.mark}>
