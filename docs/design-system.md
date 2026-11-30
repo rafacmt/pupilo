@@ -136,7 +136,7 @@ Rules:
 - Titles and paragraphs use `text-wrap: pretty`. Centered text uses `text-wrap: balance` and is at most two lines; longer text aligns to the start.
 - Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change use tabular figures, and a count is written one way everywhere: "3 de 6".
 
-With "Maior" on the preferences page, `:root[data-text="larger"]` in `tokens.css` raises every size above except `--text-display` by about 15%, each with its line height: 16/24, 18/28, 21/28, 25/32 and 30/36.
+The text size slider on the preferences page has five positions: 100, 110, 120, 130 and 140% (`TEXT_SIZES` in `lib/preferences.ts`). Above 100%, `:root[data-text]` in `tokens.css` sets the root font size to that percentage of the browser's own, so every size and line height above grows together and keeps its ratio. Spacing and control heights are in px and do not grow.
 
 ## Space, size and radius
 
@@ -262,7 +262,7 @@ Four pages share one frame, `PageShell` (`components/onboarding/`): a round butt
 | `/me` | "Seu Conhecimento": what the records in the browser say about what the user taught and what is still open. | `Insights` and the pure function `summarise` (`components/insights/`) |
 | `/about` | "Como Funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
 | `/privacy` | "Privacidade": four sections of plain text. | `PageShell` and its `prose` class |
-| `/preferences` | "Preferências": the pupil's voice, motion and text size, each a set of round radio choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
+| `/preferences` | "Preferências": the pupil's voice as a switch, motion as a segmented control and text size as a slider with five marked positions, each under a title and one line that says what it changes. Every change applies at once. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
 
 `/me` has five parts, in this order:
 
