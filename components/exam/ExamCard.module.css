@@ -164,6 +164,7 @@
 /* One mark per question, 12px with 6px between; each a button 24px tall whose hit area reaches 44px. */
 .marks {
   display: flex;
+  flex-wrap: wrap;
   margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;

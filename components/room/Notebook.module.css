@@ -28,11 +28,20 @@
 }
 
 @media (min-width: 1280px) {
-  /* 400px is the panel's --width, which is set on the panel and so cannot be read here. */
+  /*
+   * The pupil screen keeps the page container's left edge, so its name sits where every page's title sits, and ends a
+   * gutter before the panel; only the conversation keeps its readable 680px, centred in that. 400px is the panel's
+   * --width, which is set on the panel and so cannot be read here.
+   */
   :global(#content):has(.panel) {
-    width: min(680px, 100% - 400px);
-    margin-right: auto;
-    margin-left: calc((100% - 400px - min(680px, 100% - 400px)) / 2);
+    width: calc(100% - 400px - (100% - min(var(--page-width), 100%)) / 2);
+    margin-right: 0;
+    margin-left: calc((100% - min(var(--page-width), 100%)) / 2);
+  }
+
+  :global(#content):has(.panel) > :last-child {
+    width: min(680px, 100%);
+    margin-inline: auto;
   }
 }
 

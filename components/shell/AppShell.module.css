@@ -226,7 +226,7 @@
 .content {
   isolation: isolate;
   min-width: 0;
-  padding: var(--space-6) var(--space-5) var(--space-7);
+  padding: var(--space-6) var(--page-gutter) var(--space-7);
 }
 
 @media (max-width: 899px) {
@@ -300,7 +300,7 @@
   }
 
   .content {
-    padding: var(--space-4) var(--space-4) calc(64px + var(--space-3) + var(--space-6) + env(safe-area-inset-bottom));
+    padding: var(--space-4) var(--page-gutter) calc(64px + var(--space-3) + var(--space-6) + env(safe-area-inset-bottom));
   }
 
   .sheet[open] {

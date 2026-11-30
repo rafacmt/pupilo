@@ -39,7 +39,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
   const level = levelOf(pupil)
   return (
     <div data-pupil={pupil.color}>
-      <main id="content" tabIndex={-1} className={page.page} data-wide data-fill={lesson || undefined}>
+      <main id="content" tabIndex={-1} className={page.page} data-fill={lesson || undefined}>
         <header className={styles.bar}>
           {lesson ? (
             <div id="lesson-pupil" className={styles.avatar} />

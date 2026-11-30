@@ -66,7 +66,6 @@ export function Shelf() {
           Novo pupilo
         </button>
       }
-      wide
     >
       {review && reviewed && (
         <section className={styles.review} data-pupil={review.color} aria-label="Hora de revisar">

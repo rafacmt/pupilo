@@ -31,3 +31,10 @@
   place-items: center;
   text-decoration: none;
 }
+
+/* The missing page inside the menu: the blank pupil and the way back, under the page's own title. */
+.inside {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
+}

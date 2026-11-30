@@ -1,6 +1,7 @@
+/* One container for every page, so the title and the content never move when the page changes. */
 .page {
   container-type: inline-size;
-  width: min(720px, 100%);
+  width: min(var(--page-width), 100%);
   margin-inline: auto;
   display: grid;
   align-content: start;
@@ -13,10 +14,6 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-2);
-}
-
-.page[data-wide] {
-  width: min(960px, 100%);
 }
 
 .page :global(a.primary),

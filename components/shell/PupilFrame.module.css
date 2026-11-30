@@ -1,6 +1,7 @@
 /* One line at every width: the pupil, its name, level and topic, then the actions at the right. */
+/* 28px tall, so the name's centre line is a page title's; the pupil and the buttons reach past it into the page's top padding. */
 .bar {
-  min-height: var(--control);
+  height: 28px;
   display: flex;
   align-items: center;
   gap: var(--space-3);

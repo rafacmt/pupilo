@@ -16,7 +16,6 @@ export function Page({
   still,
   back,
   tabs,
-  wide,
   fill,
   children,
 }: {
@@ -26,13 +25,12 @@ export function Page({
   still?: ReactNode
   back?: boolean
   tabs?: { label: string; items: Tab[] }
-  wide?: boolean
   /** Fill the column's height, with the content taking what the header and tabs leave, as the lesson does. */
   fill?: boolean
   children: ReactNode
 }) {
   return (
-    <main id="content" tabIndex={-1} className={styles.page} data-wide={wide || undefined} data-fill={fill || undefined}>
+    <main id="content" tabIndex={-1} className={styles.page} data-fill={fill || undefined}>
       <div className={styles.toprow}>
         {back ? (
           <Link className="round" href="/" aria-label="Voltar para a prateleira">
