@@ -13,7 +13,7 @@ import { tap } from '../../lib/haptic'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
-import { usePupils } from '../../lib/storage'
+import { usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
 import { useDialog } from '../dialog/useDialog'
@@ -94,6 +94,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [spokenDraft, setSpokenDraft] = useState(false)
   const [drawing, setDrawing] = useState<string | null>(null)
   const [drawingOpen, setDrawingOpen] = useState(false)
+  const [{ drawing: canDraw }] = usePreferences()
   const [ownWords, setOwnWords] = useState<string | null>(null)
   const before = useRef('')
   const voice = useVoice((text) => {
@@ -698,18 +699,20 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           disabled={exam.running}
           aria-label={exam.running ? 'Campo de mensagem desativado durante a prova' : 'Sua mensagem'}
         />
-        <button
-          type="button"
-          className={`round ${styles.draw}`}
-          disabled={busy || exam.running || voice.listening}
-          onClick={() => setDrawingOpen(true)}
-          aria-label={drawing ? 'Trocar o desenho' : 'Desenhar'}
-          data-tip={drawing ? 'Trocar o desenho' : 'Desenhar'}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3" />
-          </svg>
-        </button>
+        {canDraw && (
+          <button
+            type="button"
+            className={`round ${styles.draw}`}
+            disabled={busy || exam.running || voice.listening}
+            onClick={() => setDrawingOpen(true)}
+            aria-label={drawing ? 'Trocar o desenho' : 'Desenhar'}
+            data-tip={drawing ? 'Trocar o desenho' : 'Desenhar'}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3" />
+            </svg>
+          </button>
+        )}
         {voice.canListen && (voice.listening || !draft.trim()) ? (
           <button
             type="button"
