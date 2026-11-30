@@ -143,7 +143,7 @@ export function Shelf() {
         </section>
       )}
 
-      {preferences.coverFlow ? <CoverFlow pupils={shelved} open={(id) => router.push(`/pupils/${id}`)} /> : board(shelved, true)}
+      {preferences.turningShelf ? <CoverFlow pupils={shelved} open={(id) => router.push(`/pupils/${id}`)} /> : board(shelved, true)}
 
       {archived.length > 0 && (
         <section className={styles.archive} aria-labelledby="archive-title">

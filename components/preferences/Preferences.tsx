@@ -244,15 +244,15 @@ export function DevTools() {
   return (
     <Section title={t.experimental}>
       <Setting
-        name="coverFlow"
+        name="turningShelf"
         title={t.coverFlow}
         line={t.coverFlowLine}
         choices={[
           { value: 'on', label: t.onF },
           { value: 'off', label: t.offF },
         ]}
-        value={preferences.coverFlow ? 'on' : 'off'}
-        choose={(value) => set({ coverFlow: value === 'on' })}
+        value={preferences.turningShelf ? 'on' : 'off'}
+        choose={(value) => set({ turningShelf: value === 'on' })}
       />
     </Section>
   )
