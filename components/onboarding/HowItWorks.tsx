@@ -1,40 +1,115 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { EXAMINERS } from '../../lib/core/examiners'
+import { tap } from '../../lib/haptic'
+import { ExaminerName, type ExaminerTone } from '../exam/ExaminerName'
 import { coverColor } from '../pupil/color'
-import { stillOf } from '../pupil/stills'
+import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import styles from './HowItWorks.module.css'
 
 const STEPS = [
   { title: 'Você Ensina', text: 'Explique o assunto com as suas palavras. O pupilo anota cada fato num caderno e não sabe nada além do que está lá.' },
-  { title: 'Os Especialistas Testam', text: 'Três especialistas fazem perguntas sobre o assunto. O pupilo responde só com o que está no caderno.' },
+  { title: 'Os Especialistas Testam', text: 'Três especialistas fazem duas perguntas cada, e o pupilo responde só com o que está no caderno.' },
   { title: 'As Dúvidas Voltam', text: 'O que ele não soube responder volta para você como dúvida, e você vê o que ainda falta ensinar.' },
 ]
 
-/** The three steps of the product, beside a still image of a pupil. Used on its own page. */
+/** What each examiner asks, in the order of `EXAMINERS`. It matches the roles the exam prompt gives them. */
+const ASKS = ['Pergunta fatos diretos', 'Pergunta as causas', 'Pergunta casos do dia a dia']
+
+/** When the sample fact of the first step is noted, after its bubble has entered. */
+const NOTED_AFTER = 900
+
+/**
+ * The product in three steps, one at a time. The pupil stays on screen and reacts while the scene beside it shows
+ * the step: a fact being noted, the three examiners, a doubt coming back. The sample topic has no prepared exam.
+ */
 export function HowItWorks() {
-  const [still, setStill] = useState<string>()
-  useEffect(() => setStill(stillOf(coverColor('orange'), { facts: 6, guesses: 2, doubts: 0, exam: null })), [])
+  const pupil = useRef<PupilHandle>(null)
+  const [cover, setCover] = useState('')
+  const [at, setAt] = useState(0)
+  const [noted, setNoted] = useState(false)
+  useEffect(() => setCover(coverColor('orange')), [])
+
+  useEffect(() => {
+    if (!cover) return
+    if (at === 1) return pupil.current?.play(['exam.started'])
+    if (at === 2) return pupil.current?.play(['question.unknown'])
+    setNoted(false)
+    pupil.current?.play(['turn.waiting'])
+    const timer = setTimeout(() => {
+      setNoted(true)
+      pupil.current?.play(['fact.added'])
+    }, NOTED_AFTER)
+    return () => clearTimeout(timer)
+  }, [at, cover])
+
+  const go = (next: number) => {
+    tap()
+    setAt(next)
+  }
+  const step = STEPS[at]
 
   return (
-    <section className={styles.how} aria-label="Como Funciona">
-      <div className={styles.pupil}>
-        {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
-        {still && <img src={still} alt="" />}
-      </div>
-      <ol className={styles.steps}>
-        {STEPS.map((step, i) => (
-          <li key={step.title}>
-            <span className={styles.number} aria-hidden="true">
-              {i + 1}
-            </span>
-            <div>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
+    <section className={styles.how} data-pupil="orange" aria-roledescription="carrossel" aria-label="Como Funciona">
+      <div className={styles.stage}>
+        {cover && (
+          <Pupil
+            ref={pupil}
+            color={cover}
+            sections={{ facts: at || noted ? 1 : 0, guesses: 0, doubts: at === 2 ? 1 : 0, exam: null }}
+            className={styles.view}
+          />
+        )}
+        <div key={at} className={styles.scene} aria-hidden={at !== 1}>
+          {at === 0 && (
+            <>
+              <p className={styles.me}>A água do mar evapora com o calor do Sol.</p>
+              <p className={styles.noted}>Anotado no caderno · fato 1</p>
+            </>
+          )}
+          {at === 1 &&
+            EXAMINERS.map((name, i) => (
+              <p key={name} className={styles.examiner}>
+                <ExaminerName name={name} tone={(i + 1) as ExaminerTone} />
+                <span>{ASKS[i]}</span>
+              </p>
+            ))}
+          {at === 2 && (
+            <div className={styles.doubt}>
+              <ExaminerName name={EXAMINERS[1]} tone={2} />
+              <b>Por que chove?</b>
+              <span className="muted small">Eu não soube responder.</span>
             </div>
-          </li>
-        ))}
-      </ol>
+          )}
+        </div>
+      </div>
+
+      <div className={styles.text} aria-live="polite">
+        <span className="muted small">
+          {at + 1} de {STEPS.length}
+        </span>
+        <h2>{step.title}</h2>
+        <p>{step.text}</p>
+      </div>
+
+      <div className={styles.nav}>
+        <button type="button" className="round" aria-label="Passo Anterior" data-tip="Anterior" disabled={at === 0} onClick={() => go(at - 1)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
+        <div className={styles.dots}>
+          {STEPS.map((s, i) => (
+            <button key={s.title} type="button" aria-label={`Passo ${i + 1}: ${s.title}`} aria-current={i === at ? 'step' : undefined} onClick={() => go(i)} />
+          ))}
+        </div>
+        <button type="button" className="round" aria-label="Próximo Passo" data-tip="Próximo" disabled={at === STEPS.length - 1} onClick={() => go(at + 1)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
     </section>
   )
 }

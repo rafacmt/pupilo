@@ -1,71 +1,149 @@
 .how {
   display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-5);
   text-align: left;
 }
 
-.pupil {
-  aspect-ratio: 256 / 344;
-}
-
-.pupil img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.steps {
+/* The pupil on the left stays through the three steps. The scene on the right is replaced, and its pieces enter one after another. */
+.stage {
   display: grid;
-  gap: var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.steps li {
-  display: grid;
-  grid-template-columns: var(--space-6) minmax(0, 1fr);
-  gap: var(--space-3);
-}
-
-.steps li > div {
-  display: grid;
-  gap: var(--space-1);
-  padding-top: var(--space-1);
-}
-
-.number {
-  display: grid;
-  place-items: center;
-  width: var(--space-6);
-  height: var(--space-6);
-  border-radius: var(--radius-full);
+  grid-template-columns: minmax(104px, 2fr) 3fr;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 264px;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
   background: var(--subtle);
+}
+
+.view {
+  height: 200px;
+}
+
+.scene {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  min-width: 0;
+}
+
+.scene > * {
+  margin: 0;
+  animation: enter var(--duration-base) var(--ease-bounce) backwards;
+}
+
+.scene > :nth-child(2) {
+  animation-delay: 200ms;
+}
+
+.scene > :nth-child(3) {
+  animation-delay: 400ms;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: var(--space-4) 0;
+  }
+}
+
+.me {
+  padding: var(--space-3);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.scene > .noted {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--pupil-tint);
   font-size: var(--text-xs);
   line-height: var(--lh-xs);
-  font-weight: var(--weight-semibold);
-  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-medium);
+  animation-delay: 900ms;
 }
 
-@media (min-width: 560px) {
-  .how {
-    gap: var(--space-5);
+.noted::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+
+.examiner,
+.doubt {
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.text {
+  display: grid;
+  gap: var(--space-1);
+  min-height: 136px;
+  align-content: start;
+}
+
+.text p {
+  max-width: 66ch;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dots {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.dots button {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+  transition:
+    width var(--duration-base) var(--ease),
+    background-color var(--duration-base) var(--ease);
+}
+
+.dots button::before {
+  content: "";
+  position: absolute;
+  inset: -18px -4px;
+}
+
+.dots button[aria-current] {
+  width: 24px;
+  background: var(--ink);
+}
+
+@media (max-width: 480px) {
+  .view {
+    height: 152px;
   }
 }
 
-@media (max-width: 560px) {
-  .how {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
+@media (prefers-reduced-motion: reduce) {
+  .scene > * {
+    animation: none;
   }
 
-  .pupil {
-    width: 128px;
-  }
-
-  .steps {
-    justify-self: stretch;
+  .dots button {
+    transition: none;
   }
 }
