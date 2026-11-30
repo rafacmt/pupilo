@@ -190,6 +190,10 @@
   .tabs button {
     padding: 0 var(--space-2);
   }
+
+  :global(body):has(.panel) :global(nav[aria-label="Principal"]) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
