@@ -67,6 +67,7 @@ it('refuses a pupil with a field in the wrong shape', () => {
   expect(broken({ notebook: 'none' })).toBeNull()
   expect(broken({ color: 'black' })).toBeNull()
   expect(broken({ name: '' })).toBeNull()
+  expect(broken({ topic: 'Pornografia' })).toBeNull()
   expect(broken({ name: 'x'.repeat(17) })).toBeNull()
   expect(broken({ doubts: undefined })).toBeNull()
   expect(broken({ chat: [{ from: 'teacher', text: 'x' }] })).toBeNull()
