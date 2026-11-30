@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isDrawing } from './drawing'
 import { COLORS, KNOWN, type PupilRecord } from './pupils'
 
 /** The largest file an import reads. The browser storage holds about 5 MB for every pupil together. */
@@ -17,7 +18,13 @@ const question = z.object({
   ungraded: z.literal(true).optional(),
 })
 const message = z.union([
-  z.object({ from: z.enum(['me', 'pupil', 'noted', 'system']), text: z.string(), steps: z.array(z.string()).optional(), seconds: z.number().optional() }),
+  z.object({
+    from: z.enum(['me', 'pupil', 'noted', 'system']),
+    text: z.string(),
+    steps: z.array(z.string()).optional(),
+    seconds: z.number().optional(),
+    drawing: z.string().refine(isDrawing).optional(),
+  }),
   z.object({ from: z.literal('question'), question }),
   z.object({
     from: z.literal('result'),

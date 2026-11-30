@@ -34,7 +34,7 @@ legend.title {
 }
 
 /* The whole row is the switch: its text on the left, the track on the right. */
-.voice {
+.toggle {
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -47,7 +47,7 @@ legend.title {
   cursor: pointer;
 }
 
-.voice > .setting {
+.toggle > .setting {
   flex: 1;
   gap: var(--space-1);
 }
@@ -78,29 +78,29 @@ legend.title {
   transition: translate 360ms var(--ease-bounce);
 }
 
-.voice[aria-checked="true"] .switch {
+.toggle[aria-checked="true"] .switch {
   background: var(--success);
 }
 
-.voice[aria-checked="true"] .switch::after {
+.toggle[aria-checked="true"] .switch::after {
   translate: 20px 0;
 }
 
-.voice:disabled {
+.toggle:disabled {
   cursor: default;
 }
 
-.voice:disabled :is(.title, .switch) {
+.toggle:disabled :is(.title, .switch) {
   opacity: 0.4;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .voice:enabled:hover .switch {
+  .toggle:enabled:hover .switch {
     --tint: 10%;
   }
 }
 
-.voice:enabled:active .switch {
+.toggle:enabled:active .switch {
   --tint: 16%;
 }
 
