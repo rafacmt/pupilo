@@ -116,6 +116,7 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `guess.proposed` | the pupil offers a conclusion and asks if it is right | curious | yes | 5 s |
 | `guess.confirmed` | the user said yes; the guess is stored | proud | yes | 2 s |
 | `guess.rejected` | the user said no; the guess is dropped | unsure | | 1.8 s |
+| `turn.calculating` | the pupil did a sum on taught numbers, while the turn is still in flight | thinking | | 1.6 s |
 | `exam.started` | the exam begins | pondering | | 5 s |
 | `exam.answer.right` | an answer was graded right | proud | yes | until the next event |
 | `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | unsure | | until the next event |
@@ -126,6 +127,8 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `rest` | nothing is happening | attentive, activity: idle | | |
 
 After the hold time the face returns to `attentive`.
+
+The drawn pupil carries the event it is showing in `data-event`, `data-talking` while the voice reads a reply, and the items it wears (`data-glasses`, `data-tabs`, `data-stickers`, and `data-ribbon`, `data-teeth`, `data-patch`, `data-hat`, `data-leather` when on), so a drawing for one of them can be added by name.
 
 `pupil.arrived` also plays the arrival: over 1.2 s the notebook rises from below the floor, turns a full circle to its resting angle and settles with a small overshoot; when the hold ends it hops once. With `prefers-reduced-motion` the notebook is simply in place.
 

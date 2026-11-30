@@ -50,6 +50,7 @@ export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boole
   'guess.proposed': { expression: 'curious', hop: true, hold: 5000 },
   'guess.confirmed': { expression: 'proud', hop: true, hold: 2000 },
   'guess.rejected': { expression: 'unsure', hold: 1800 },
+  'turn.calculating': { expression: 'thinking', hold: 1600 },
   'exam.started': { expression: 'pondering', hold: 5000 },
   'exam.answer.right': { expression: 'proud', hop: true },
   'exam.answer.wrong': { expression: 'unsure' },

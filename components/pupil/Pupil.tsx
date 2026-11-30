@@ -1,6 +1,7 @@
 'use client'
 
 import { type CSSProperties, type Ref, useEffect, useImperativeHandle, useRef } from 'react'
+import type { Worn } from '../../lib/badges'
 import type { PupilEvent } from '../../lib/core/events'
 import { reducedMotion } from '../../lib/preferences'
 import { LIVE } from '../stationery/figures'
@@ -56,6 +57,8 @@ export function Pupil({
   className,
   asleep,
   seals = NONE,
+  worn,
+  talking,
 }: {
   color: string
   sections: Sections
@@ -63,6 +66,10 @@ export function Pupil({
   className?: string
   asleep?: boolean
   seals?: Seal[]
+  /** The items the user's badges released and the user put on it, by name. */
+  worn?: Worn
+  /** While the voice reads a reply. */
+  talking?: boolean
 }) {
   const body = useRef<HTMLDivElement>(null)
   const face = useRef<SVGGElement>(null)
@@ -96,6 +103,7 @@ export function Pupil({
     const s = state.current
     const reaction = REACTIONS[event]
     clearTimeout(s.rest)
+    body.current?.setAttribute('data-event', event)
     s.expression = reaction.expression
     if (reaction.wake) {
       s.awake = true
@@ -108,6 +116,7 @@ export function Pupil({
     if (reaction.hold)
       s.rest = window.setTimeout(() => {
         s.expression = 'attentive'
+        body.current?.setAttribute('data-event', 'rest')
         if (reaction.entrance) move('hop')
         draw()
       }, reaction.hold)
@@ -151,6 +160,15 @@ export function Pupil({
         className={`${stationery.figure} ${styles.pupil}`}
         style={{ '--pupil': color } as CSSProperties}
         data-asleep={!state.current.awake || undefined}
+        data-talking={talking || undefined}
+        data-glasses={worn?.glasses ?? undefined}
+        data-tabs={worn?.tabs}
+        data-stickers={worn?.stickers.join(' ') || undefined}
+        data-ribbon={worn?.ribbon || undefined}
+        data-teeth={worn?.teeth || undefined}
+        data-patch={worn?.patch || undefined}
+        data-hat={worn?.hat || undefined}
+        data-leather={worn?.leather || undefined}
       >
         <svg viewBox="0 0 128 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
           {/* biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text */}

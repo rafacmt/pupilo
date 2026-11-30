@@ -4,6 +4,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { newlyEarned, type Progress, progressOf, sealsOf, titleOf } from '../../lib/achievements'
 import { post, stream } from '../../lib/api'
+import { type AchievementId, award, wornBy } from '../../lib/badges'
 import type { PupilEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
 import { DONT_KNOW, type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
@@ -18,7 +19,7 @@ import { MISSIONS, type Mission, missionOf } from '../../lib/levels'
 import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, headOnlyOf, localDay, type Message, type PupilRecord, sectionsOf, taughtAt, withDay } from '../../lib/pupils'
-import { usePreferences, usePupils } from '../../lib/storage'
+import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
 import { AchievementMoment } from '../achievements/AchievementMoment'
@@ -252,6 +253,20 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     if (asked || matchMedia('(min-width: 1280px)').matches) setReading({ section: asked ?? 'facts', focus: Boolean(asked) })
   }, [])
 
+  const badges = useBadges()
+  // The badges the user had when the lesson opened, so one earned here, in a lesson or an exam, is told once. It waits
+  // for the request to end, since a turn's last save would drop a line written while it runs.
+  const had = useRef<AchievementId[] | null>(null)
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs when the user's badges change and once a request ends
+  useEffect(() => {
+    if (!pupils || !settled) return
+    const before = had.current
+    had.current = badges
+    if (!pupil || !before) return
+    const { lines, wearing } = award(pupil, before)
+    if (lines.length) save({ ...pupil, wearing, chat: [...pupil.chat, ...lines.map((text) => ({ from: 'system' as const, text }))] })
+  }, [badges, settled])
+
   const unsent = pupil?.unsent
   // biome-ignore lint/correctness/useExhaustiveDependencies: the text goes back in the field once, when the pupil loads
   useEffect(() => {
@@ -323,6 +338,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           setFresh(step.added)
           character.current?.play(['fact.added', 'turn.waiting'])
         }
+        if (step.kind === 'calculated') character.current?.play(['turn.calculating', 'turn.waiting'])
       })
       const asking = drawing && reply.look ? await crop(drawing, reply.look).catch(() => null) : null
       const taughtFact = reply.added.some((n) => !reply.notebook.find((f) => f.n === n)?.from)
@@ -587,7 +603,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         )}
       {big ? (
         <div className={styles.hero}>
-          <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} seals={sealsOf(pupil)} className={styles.view} />
+          <Pupil
+            ref={character}
+            color={coverColor(pupil.color)}
+            sections={counts}
+            seals={sealsOf(pupil)}
+            worn={wornBy(pupil, badges)}
+            talking={voice.speaking}
+            className={styles.view}
+          />
           {welcome && (
             <div className={styles.hello} aria-live="polite">
               {greeting(pupil).map((line, i) => (
@@ -600,7 +624,18 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </div>
       ) : (
         slots.pupil &&
-        createPortal(<Pupil ref={character} color={coverColor(pupil.color)} sections={counts} seals={sealsOf(pupil)} className={styles.small} />, slots.pupil)
+        createPortal(
+          <Pupil
+            ref={character}
+            color={coverColor(pupil.color)}
+            sections={counts}
+            seals={sealsOf(pupil)}
+            worn={wornBy(pupil, badges)}
+            talking={voice.speaking}
+            className={styles.small}
+          />,
+          slots.pupil,
+        )
       )}
       <div
         className={styles.log}

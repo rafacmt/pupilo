@@ -159,7 +159,7 @@ export type PupilRecord = {
   unsent?: { text: string; pasted: number; spoken: boolean }
   /** Put away on the archive shelf, out of the main shelf, until the user takes it back. */
   archived?: true
-  /** The items the user put on this pupil. `wornBy` in `lib/achievements.ts` limits them to what the user's badges released. */
+  /** The items the user put on this pupil. `wornBy` in `lib/badges.ts` limits them to what the user's badges released. */
   wearing?: Wearing
 }
 

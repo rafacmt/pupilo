@@ -14,6 +14,7 @@ export type PupilEvent =
   | 'guess.proposed'
   | 'guess.confirmed'
   | 'guess.rejected'
+  | 'turn.calculating'
   | 'exam.started'
   | 'exam.answer.right'
   | 'exam.answer.wrong'
