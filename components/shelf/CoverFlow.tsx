@@ -20,6 +20,8 @@ const REST = 0.4
 const CLEAR = 0.2
 const TIGHT = 0.35
 const SLIDE = 0.55
+/** The narrowest a name is drawn, in px: with less than this between two notebooks only the selected one's shows. */
+const NAME = 96
 
 /**
  * How far a notebook `place`s from the selected one is turned, in steps: the selected one faces the user and the turn
@@ -117,6 +119,7 @@ function Book({
   pupil,
   place,
   sliding,
+  named,
   wondering,
   select,
   open,
@@ -124,6 +127,7 @@ function Book({
   pupil: PupilRecord
   place: number
   sliding: boolean
+  named: boolean
   wondering: boolean
   select: () => void
   open: () => void
@@ -162,7 +166,7 @@ function Book({
         <img src={first} alt="" />
         <ThoughtBubble open={wondering} icon="doubt" />
       </button>
-      <div className={`${styles.label} small`} aria-hidden={!selected || undefined}>
+      <div className={`${styles.label} small`} aria-hidden={!named || undefined}>
         <b>{pupil.name}</b>
         <span className={`muted ${styles.topic}`}>{pupil.topic}</span>
         {pupil.doubts.length > 0 && <span className={styles.doubt}>{doubtBadge(pupil.doubts.length)}</span>}
@@ -196,8 +200,9 @@ const nearest = (el: HTMLElement) => {
 }
 
 /**
- * The shelf as a cover flow, a "Dev Tools" choice in "Preferências". The selected pupil faces the user and shows its
- * name, and the others turn toward it, more the further away.
+ * The shelf as a cover flow, a "Dev Tools" choice in "Preferências". The selected pupil faces the user and the others
+ * turn toward it, more the further away. Every name shows, the selected one's in ink and the others' lighter, each as
+ * wide as the step between two notebooks; under `NAME` px a step, only the selected one's shows.
  *
  * On a wide window every notebook stays where it stands: the row fits the board, the step between two notebooks
  * between `TIGHT` of a slot and a whole one, and the pupil under the pointer or with the focus, at first the middle
@@ -246,13 +251,20 @@ export function CoverFlow({ pupils, open }: { pupils: PupilRecord[]; open: (id: 
   }, [sliding])
   return (
     <div className={styles.stage}>
-      <div className={styles.row} ref={row} data-sliding={sliding || undefined} style={{ '--pitch': `${pitch}px`, '--clear': `${clear}px` } as CSSProperties}>
+      <div
+        className={styles.row}
+        ref={row}
+        data-sliding={sliding || undefined}
+        data-crowded={pitch < NAME || undefined}
+        style={{ '--pitch': `${pitch}px`, '--clear': `${clear}px` } as CSSProperties}
+      >
         {pupils.map((p, i) => (
           <Book
             key={p.id}
             pupil={p}
             place={i - at}
             sliding={sliding}
+            named={i === at || !(sliding || pitch < NAME)}
             wondering={p.id === wondering}
             select={() => (sliding ? toMiddle(i, reducedMotion() ? 'instant' : 'smooth') : setSelected(i))}
             open={() => open(p.id)}
