@@ -5,11 +5,11 @@ import type { PupilEvent } from '../../lib/core/events'
 import { reducedMotion } from '../../lib/preferences'
 import { LIVE } from '../stationery/figures'
 import stationery from '../stationery/Stationery.module.css'
-import { faceMarkup, type Seal, sealsMarkup, tabsMarkup } from './drawing'
+import { BARE, calculatorMarkup, coverMarkup, type Seal, sealsMarkup, tabsMarkup, type Worn } from './drawing'
 import styles from './Pupil.module.css'
-import { ARRIVAL_SECONDS, EXPRESSIONS, type Expression, easeFace, NEUTRAL, REACTIONS, type Sections, WAKE_SECONDS } from './reactions'
+import { ARRIVAL_SECONDS, chatter, EXPRESSIONS, type Expression, easeFace, NEUTRAL, REACTIONS, type Sections, WAKE_SECONDS } from './reactions'
 
-export type { Seal } from './drawing'
+export type { Seal, Worn } from './drawing'
 
 const NONE: Seal[] = []
 const BLINK_MS = 140
@@ -42,7 +42,14 @@ const MOTION_OF: Partial<Record<Expression, keyof typeof MOTIONS>> = { confused:
 export type PupilHandle = {
   /** Shows events one after another, each after the previous one's hold. */
   play(events: PupilEvent[]): void
+  /** Looks at a point on the page, in client coordinates; `null` looks straight ahead. */
+  look(point: { x: number; y: number } | null): void
+  /** Moves the mouth as if talking, while `on`. */
+  talk(on: boolean): void
 }
+
+/** The parts of a face that keep moving while they show: the search, the shaped eyes, the note and the breath. */
+const ALIVE = ['scan', 'heart', 'star', 'swirl', 'note', 'asleep'] as const
 
 /**
  * The live pupil, drawn as the stationery notebook. It is decorative: the screen states the pupil's state in text
@@ -56,6 +63,7 @@ export function Pupil({
   className,
   asleep,
   seals = NONE,
+  worn = BARE,
 }: {
   color: string
   sections: Sections
@@ -63,11 +71,25 @@ export function Pupil({
   className?: string
   asleep?: boolean
   seals?: Seal[]
+  worn?: Worn
 }) {
   const body = useRef<HTMLDivElement>(null)
   const face = useRef<SVGGElement>(null)
+  const held = useRef<SVGGElement>(null)
+  const wearing = useRef(worn)
+  wearing.current = worn
   const queue = useRef<ReturnType<typeof setTimeout>[]>([])
-  const state = useRef({ shown: { ...NEUTRAL }, expression: 'attentive' as Expression, awake: !asleep, wokeAt: 0, blinkUntil: 0, frame: 0, rest: 0 })
+  const state = useRef({
+    shown: { ...NEUTRAL },
+    expression: 'attentive' as Expression,
+    awake: !asleep,
+    wokeAt: 0,
+    blinkUntil: 0,
+    frame: 0,
+    rest: 0,
+    look: { x: 0, y: 0 },
+    talking: false,
+  })
 
   const move = (name: keyof typeof MOTIONS) => {
     if (reducedMotion()) return
@@ -84,10 +106,14 @@ export function Pupil({
       const waking = s.wokeAt ? Math.max(0, 1 - (now - s.wokeAt) / (WAKE_SECONDS * 1000)) : 0
       if (s.wokeAt && !waking) s.wokeAt = 0
       const lid = now < s.blinkUntil ? 1 : waking
-      if (face.current) face.current.innerHTML = s.awake ? faceMarkup(s.shown, lid) : ''
+      const t = still ? 0 : now / 1000
+      const motion = { look: s.look, talk: s.talking && !still ? chatter(t) : 0, t }
+      if (face.current) face.current.innerHTML = coverMarkup(NONE, s.awake ? s.shown : null, lid, wearing.current, motion)
+      if (held.current) held.current.innerHTML = s.awake ? calculatorMarkup(s.shown.calculator) : ''
       const target = { ...NEUTRAL, ...EXPRESSIONS[s.expression] }
       const moving = (Object.keys(NEUTRAL) as (keyof typeof NEUTRAL)[]).some((k) => Math.abs(target[k] - s.shown[k]) > 0.01)
-      if (moving || s.wokeAt || now < s.blinkUntil) s.frame = requestAnimationFrame(tick)
+      const alive = !still && s.awake && (s.talking || ALIVE.some((k) => s.shown[k] > 0.02))
+      if (moving || alive || s.wokeAt || now < s.blinkUntil) s.frame = requestAnimationFrame(tick)
     }
     tick()
   }
@@ -142,7 +168,22 @@ export function Pupil({
         at += REACTIONS[event].hold ?? 0
       }
     },
+    look(point) {
+      const box = body.current?.getBoundingClientRect()
+      state.current.look =
+        point && box?.width
+          ? { x: Math.tanh(((point.x - box.left) / box.width - 0.5) * 2), y: Math.tanh(((point.y - box.top) / box.height - 0.4) * 2) }
+          : { x: 0, y: 0 }
+      draw()
+    },
+    talk(on) {
+      state.current.talking = on
+      draw()
+    },
   }))
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: redraws with what the pupil wears; `draw` reads it from a ref
+  useEffect(() => draw(), [worn])
 
   return (
     <div className={className} aria-hidden="true">
@@ -160,6 +201,7 @@ export function Pupil({
             <g dangerouslySetInnerHTML={{ __html: sealsMarkup(seals) }} />
             <g ref={face} />
           </g>
+          <g ref={held} />
         </svg>
       </div>
     </div>
