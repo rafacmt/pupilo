@@ -315,7 +315,7 @@ export function Insights() {
     )
 
   return (
-    <PageShell title="Seu Conhecimento">
+    <PageShell title="Seu Conhecimento" action={<ImportPupil className="quiet" done={imported} />}>
       {review && reviewed && (
         <section className={styles.review} data-pupil={review.color} aria-label="Hora de Revisar">
           <div className={styles.reviewText}>
@@ -348,27 +348,27 @@ export function Insights() {
         ))}
       </dl>
 
-      {each.map((insight) => {
-        const pupil = pupils.find((p) => p.id === insight.id)
-        return (
-          pupil && (
-            <PupilBlock
-              key={pupil.id}
-              pupil={pupil}
-              insight={insight}
-              rename={(name) => update((all) => all.map((p) => (p.id === pupil.id ? { ...p, name } : p)))}
-              remove={() => {
-                tap()
-                setNotice(undefined)
-                setRemoved({ pupil, index: pupils.findIndex((p) => p.id === pupil.id) })
-                update((all) => all.filter((p) => p.id !== pupil.id))
-              }}
-            />
+      <div className={styles.pupils}>
+        {each.map((insight) => {
+          const pupil = pupils.find((p) => p.id === insight.id)
+          return (
+            pupil && (
+              <PupilBlock
+                key={pupil.id}
+                pupil={pupil}
+                insight={insight}
+                rename={(name) => update((all) => all.map((p) => (p.id === pupil.id ? { ...p, name } : p)))}
+                remove={() => {
+                  tap()
+                  setNotice(undefined)
+                  setRemoved({ pupil, index: pupils.findIndex((p) => p.id === pupil.id) })
+                  update((all) => all.filter((p) => p.id !== pupil.id))
+                }}
+              />
+            )
           )
-        )
-      })}
-
-      <ImportPupil className={`quiet ${styles.import}`} done={imported} />
+        })}
+      </div>
 
       <section className={styles.teaching} aria-label="Como Você Ensina">
         <h2>Como Você Ensina</h2>
