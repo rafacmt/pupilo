@@ -721,17 +721,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               {voice.stopped}
             </p>
           )}
-          {drawing && (
-            <div className={styles.attached} data-hidden={!introduced || undefined}>
-              {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
-              <img src={drawing} alt="Desenho anexado" />
-              <p className="muted small">Escreva ou fale o que o desenho mostra. O pupilo aprende só com as suas palavras.</p>
-              <button type="button" className="close" aria-label="Tirar o desenho" data-tip="Tirar" onClick={() => setDrawing(null)}>
-                <Icon name="close" />
-              </button>
-            </div>
-          )}
           <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined}>
+            {drawing && (
+              <div className={styles.attached}>
+                {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
+                <img src={drawing} alt="Desenho anexado" />
+                <button type="button" aria-label="Tirar o desenho" data-tip="Tirar" onClick={() => setDrawing(null)}>
+                  <Icon name="close" />
+                </button>
+              </div>
+            )}
             <textarea
               ref={input}
               rows={1}
@@ -762,7 +761,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 aria-label={drawing ? 'Trocar o desenho' : 'Desenhar'}
                 data-tip={drawing ? 'Trocar o desenho' : 'Desenhar'}
               >
-                <Icon name="edit" />
+                <Icon name="stylus_note" />
               </button>
             )}
             {voice.canListen && (voice.listening || !draft.trim()) ? (
