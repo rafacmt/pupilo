@@ -29,7 +29,8 @@ The first run does not ask how the user prefers to teach, whether the pupil spea
 | --- | --- | --- |
 | Voz do pupilo | Ligada, Desligada; off until the user turns it on | Whether the pupil's replies are read aloud with a voice installed on the device. It is the same mute choice as the button in the room. |
 | Movimento | Seguir o sistema, Reduzir | "Reduzir" stops the animations of the pupil and of the screens even when the system does not ask for reduced motion. |
-| Tamanho do texto | Normal, Maior | "Maior" raises every text size by about 15%. |
+| Tema | Sistema, Claro, Escuro | "Sistema" follows the device's light or dark setting; the other two hold one. Every colour token has a light and a dark value, and the drawings read the tokens, so they follow too. |
+| Tamanho do texto | 100%, 110%, 120%, 130%, 140% | Every text size times the chosen share. The old "Maior" reads as 120%. |
 | O que você quer estudar? | Linguagens, Matemática, Ciências da Natureza, Ciências Humanas; any number, or none | The topics suggested when a pupil is created: about three ordinary Ensino Médio chapters per chosen area, from a closed list in `lib/pupils.ts`, those with a prepared exam first. With no area, the three prepared topics. A suggested topic without a prepared exam is like any topic the user types. |
 | Modo desenho | Ligado, Desligado; off by default | Whether the lesson shows the button that attaches a drawing to a message. The facts still come only from the text; the drawing lets the pupil point at a part the text did not explain and ask what it is. |
 | Como você prefere ensinar? | Falando, Escrevendo; shown only where the browser can listen | With "Falando", the microphone is the main control where the user teaches, and the text field stays. |

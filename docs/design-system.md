@@ -43,7 +43,7 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--ink` | `#1d1f27` | Main text, headings, the focus ring. |
+| `--ink` | `#1d1f27` (light theme; dark values below) | Main text, headings, the focus ring. |
 | `--muted` | `#565b6b` | Support text, labels, placeholders. There is no lighter text level. |
 | `--disabled` | `#9a9fac` | Text and icons of a disabled control. |
 | `--page` | `#fafafb` | Screen background. |
@@ -120,7 +120,9 @@ The order is the order of `EXAMINERS` in `lib/core/exam.ts`. Each value is used 
 | `--primary`, `--on-primary` | `#fff`, `#1d1f27` |
 | `--success`, `--danger` | `#9ed48a`, `#f29c7e` |
 
-The product has one light theme and this one dark scene, by decision. There is no dark theme for the whole application.
+### The dark theme
+
+The whole application also has a dark theme, from Vini's #7: each colour token is `light-dark(light, dark)` in `tokens.css`, and `globals.css` sets `color-scheme` to follow the device, or holds light or dark when the user picks "Claro" or "Escuro" on the preferences page (`data-theme` on the root). The pupil colours, the section colours and the examiner dots keep one value. In dark: `--page` `#141417`, `--surface` `#1f1f23`, `--subtle` `#2a2a2f`, `--ink` `#ececf0`, `--muted` `#a9adb8`, `--disabled` `#6f7480`, `--border` `rgb(255 255 255 / 0.1)`, `--shelf` `#2c2c32`, `--shelf-edge` `#3a3a41`, `--pupil-blank` `#5a5e69`, `--success` `#9ed48a`, `--danger` `#f29c7e`, with darker shadows and scrim. The stationery, the medals and the pupil read the tokens, so they follow; the drawing sheet keeps white paper and black ink, since a drawing is kept as an image. Contrast in the dark theme was not measured.
 
 ### Contrast
 

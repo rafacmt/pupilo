@@ -1,27 +1,28 @@
 :root {
-  --ink: #1d1f27;
-  --muted: #565b6b;
-  --disabled: #9a9fac;
+  /* A colour that changes with the theme is light-dark(light, dark); globals.css sets the color-scheme it follows. */
+  --ink: light-dark(#1d1f27, #ececf0);
+  --muted: light-dark(#565b6b, #a9adb8);
+  --disabled: light-dark(#9a9fac, #6f7480);
 
-  --page: #fafafb;
-  --surface: #fff;
-  --subtle: #f1f2f4;
-  --border: rgb(29 31 39 / 0.08);
+  --page: light-dark(#fafafb, #141417);
+  --surface: light-dark(#fff, #1f1f23);
+  --subtle: light-dark(#f1f2f4, #2a2a2f);
+  --border: light-dark(rgb(29 31 39 / 0.08), rgb(255 255 255 / 0.1));
   /* The fill of a menu row under the mouse, on any background. */
-  --hover: rgb(29 31 39 / 0.05);
+  --hover: light-dark(rgb(29 31 39 / 0.05), rgb(255 255 255 / 0.07));
   /* Room background while an exam runs inside the conversation. */
-  --page-dim: #eef0f3;
-  --scrim: rgb(29 31 39 / 0.32);
+  --page-dim: light-dark(#eef0f3, #0e0e10);
+  --scrim: light-dark(rgb(29 31 39 / 0.32), rgb(0 0 0 / 0.6));
 
   --primary: var(--ink);
-  --on-primary: #fff;
+  --on-primary: light-dark(#fff, #1d1f27);
 
-  --success: #1f6e43;
-  --danger: #a83818;
-  --danger-soft: #fde6dc;
+  --success: light-dark(#1f6e43, #9ed48a);
+  --danger: light-dark(#a83818, #f29c7e);
+  --danger-soft: light-dark(#fde6dc, #3a1d14);
 
-  --shelf: #e4e5e9;
-  --shelf-edge: #d3d5db;
+  --shelf: light-dark(#e4e5e9, #2c2c32);
+  --shelf-edge: light-dark(#d3d5db, #3a3a41);
 
   --pupil-yellow: #ffc22e;
   --pupil-orange: #ff6a1f;
@@ -30,7 +31,7 @@
   --pupil-blue: #2f5bff;
   --pupil-cyan: #1cb4f5;
   /* The blank notebook of the first run, before it becomes a pupil. */
-  --pupil-blank: #cfd2da;
+  --pupil-blank: light-dark(#cfd2da, #5a5e69);
 
   --section-facts: #7cc6f0;
   --section-guesses: #a892f5;
@@ -42,12 +43,14 @@
   --examiner-2: #8d6aa8;
   --examiner-3: #a8853f;
 
+  /* Every text size times the size chosen on the preferences page, from 100% to 140%. */
+  --text-scale: 1;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --text-xs: 13px;
-  --text-md: 16px;
-  --text-speech: 18px;
-  --text-lg: 20px;
-  --text-xl: 24px;
+  --text-xs: calc(13px * var(--text-scale));
+  --text-md: calc(16px * var(--text-scale));
+  --text-speech: calc(18px * var(--text-scale));
+  --text-lg: calc(20px * var(--text-scale));
+  --text-xl: calc(24px * var(--text-scale));
   --text-display: clamp(40px, 9vw, 64px);
   --leading-tight: 1.15;
   --leading: 1.5;
@@ -70,22 +73,18 @@
   --radius-lg: 24px;
   --radius-full: 999px;
 
-  --shadow: 0 8px 24px rgb(29 31 39 / 0.06);
-  --shadow-overlay: 0 24px 64px rgb(29 31 39 / 0.16);
+  --shadow: 0 8px 24px light-dark(rgb(29 31 39 / 0.06), rgb(0 0 0 / 0.4));
+  --shadow-overlay: 0 24px 64px light-dark(rgb(29 31 39 / 0.16), rgb(0 0 0 / 0.6));
 
   --duration-fast: 150ms;
   --duration-base: 240ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-/* "Maior" on the preferences page: every text size about 15% larger. */
-:root[data-text="larger"] {
-  --text-xs: 15px;
-  --text-md: 18px;
-  --text-speech: 21px;
-  --text-lg: 23px;
-  --text-xl: 28px;
-}
+:root[data-text="1"] { --text-scale: 1.1; }
+:root[data-text="2"] { --text-scale: 1.2; }
+:root[data-text="3"] { --text-scale: 1.3; }
+:root[data-text="4"] { --text-scale: 1.4; }
 
 [data-pupil] {
   --on-pupil: #1d1f27;

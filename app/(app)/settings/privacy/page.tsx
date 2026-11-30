@@ -19,9 +19,9 @@ export default function Privacy() {
           neste aparelho, no armazenamento local do site. Eles não aparecem em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
         </p>
         <p>
-          As suas preferências (a voz do pupilo, o movimento, o tamanho do texto, as áreas que você quer estudar, se prefere ensinar falando ou escrevendo, o
-          modo desenho e se o cartão de ajustes da aula já apareceu) e a resposta a “Quanto você já sabe?” também ficam só aqui. Nenhuma delas vai para o
-          servidor.
+          As suas preferências (a voz do pupilo, o tema, o movimento, o tamanho do texto, as áreas que você quer estudar, se prefere ensinar falando ou
+          escrevendo, o modo desenho e se o cartão de ajustes da aula já apareceu) e a resposta a “Quanto você já sabe?” também ficam só aqui. Nenhuma delas vai
+          para o servidor.
         </p>
         <p>
           O nome que você escreve no diploma de um pupilo fica só na página aberta: não é guardado nem enviado, e imprimir ou salvar a imagem não faz nenhum

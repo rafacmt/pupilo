@@ -3,12 +3,18 @@ import { AREAS, type Area } from './pupils'
 export const PREFERENCES_KEY = 'pupilo.preferences'
 
 /**
- * Settings kept in this browser. They change how the screens look and move, which topics are suggested, and
+ * Settings kept in this browser. They change how the screens look (theme and text size) and move, which topics are suggested, and
  * whether teaching starts from the microphone; none of them changes what the pupil knows or reaches a route.
  */
+/** The text sizes of the preferences page, in percent of the browser's own size. A preference keeps the position in this list. */
+export const TEXT_SIZES = [100, 110, 120, 130, 140]
+
+export type Theme = 'system' | 'light' | 'dark'
+
 export type Preferences = {
+  theme: Theme
   motion: 'system' | 'reduce'
-  text: 'normal' | 'larger'
+  text: number
   areas: Area[]
   teach: 'writing' | 'speaking'
   /** Whether the lesson already offered the settings card, which it does once in this browser. */
@@ -17,7 +23,7 @@ export type Preferences = {
   drawing: boolean
 }
 
-export const DEFAULTS: Preferences = { motion: 'system', text: 'normal', areas: [], teach: 'writing', settingsOffered: false, drawing: false }
+export const DEFAULTS: Preferences = { theme: 'system', motion: 'system', text: 0, areas: [], teach: 'writing', settingsOffered: false, drawing: false }
 
 /** The stored preferences over the defaults. A missing, broken or unknown value gives its default. */
 export function parsePreferences(raw: string | null): Preferences {
@@ -25,8 +31,10 @@ export function parsePreferences(raw: string | null): Preferences {
     const stored = JSON.parse(raw ?? '{}')
     const areas: unknown[] = Array.isArray(stored.areas) ? stored.areas : []
     return {
+      theme: stored.theme === 'light' || stored.theme === 'dark' ? stored.theme : 'system',
       motion: stored.motion === 'reduce' ? 'reduce' : 'system',
-      text: stored.text === 'larger' ? 'larger' : 'normal',
+      // "larger" was the one larger size before there were five.
+      text: stored.text === 'larger' ? 2 : Number.isInteger(stored.text) && stored.text in TEXT_SIZES ? stored.text : 0,
       areas: AREAS.flatMap((a) => (areas.includes(a.value) ? [a.value] : [])),
       teach: stored.teach === 'speaking' ? 'speaking' : 'writing',
       settingsOffered: stored.settingsOffered === true,
@@ -38,7 +46,7 @@ export function parsePreferences(raw: string | null): Preferences {
 }
 
 /** Run in the page head before the first paint, so a stored choice never flashes the default. */
-export const APPLY_BEFORE_PAINT = `try{var p=JSON.parse(localStorage.getItem('${PREFERENCES_KEY}')||'{}'),d=document.documentElement;if(p.motion==='reduce')d.dataset.motion='reduce';if(p.text==='larger')d.dataset.text='larger'}catch(e){}`
+export const APPLY_BEFORE_PAINT = `try{var p=JSON.parse(localStorage.getItem('${PREFERENCES_KEY}')||'{}'),d=document.documentElement;if(p.theme==='light'||p.theme==='dark')d.dataset.theme=p.theme;if(p.motion==='reduce')d.dataset.motion='reduce';var t=p.text==='larger'?2:p.text;if([1,2,3,4].indexOf(t)>=0)d.dataset.text=t}catch(e){}`
 
 /** Whether to keep still: the user chose "Reduzir" here, or the system asks for reduced motion. */
 export const reducedMotion = () => document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches

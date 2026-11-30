@@ -45,9 +45,11 @@ export function eraseAll() {
 
 function apply(p: Preferences) {
   const root = document.documentElement
+  if (p.theme === 'system') delete root.dataset.theme
+  else root.dataset.theme = p.theme
   if (p.motion === 'reduce') root.dataset.motion = 'reduce'
   else delete root.dataset.motion
-  if (p.text === 'larger') root.dataset.text = 'larger'
+  if (p.text) root.dataset.text = String(p.text)
   else delete root.dataset.text
 }
 

@@ -1,6 +1,6 @@
 'use client'
 
-import type { Preferences as Settings } from '../../lib/preferences'
+import { type Preferences as Settings, TEXT_SIZES } from '../../lib/preferences'
 import { AREAS } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
 import { useVoice } from '../room/useVoice'
@@ -53,6 +53,18 @@ export function Preferences() {
       <Card title="Leitura">
         <div className={styles.list}>
           <Setting
+            name="theme"
+            title="Tema"
+            line="Sistema usa o claro ou o escuro conforme o ajuste do seu aparelho."
+            choices={[
+              { value: 'system', label: 'Sistema' },
+              { value: 'light', label: 'Claro' },
+              { value: 'dark', label: 'Escuro' },
+            ]}
+            value={preferences.theme}
+            choose={choose('theme')}
+          />
+          <Setting
             name="motion"
             title="Movimento"
             line="Reduzir deixa paradas as animações do pupilo e das telas. Seguir o sistema usa o ajuste do seu aparelho."
@@ -66,13 +78,10 @@ export function Preferences() {
           <Setting
             name="text"
             title="Tamanho do texto"
-            line="Maior aumenta o texto de todas as telas neste navegador."
-            choices={[
-              { value: 'normal', label: 'Normal' },
-              { value: 'larger', label: 'Maior' },
-            ]}
-            value={preferences.text}
-            choose={choose('text')}
+            line="Aumenta o texto de todas as telas neste navegador."
+            choices={TEXT_SIZES.map((size, i) => ({ value: String(i), label: `${size}%` }))}
+            value={String(preferences.text)}
+            choose={(value) => set({ text: Number(value) })}
           />
         </div>
       </Card>
