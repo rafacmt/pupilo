@@ -26,6 +26,11 @@ body {
   background: var(--page);
   color: var(--ink);
   font: var(--text-md) / var(--leading) var(--font);
+  letter-spacing: var(--tracking);
+}
+
+h1 {
+  letter-spacing: var(--tracking-tight);
 }
 
 h1,

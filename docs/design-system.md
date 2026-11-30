@@ -161,6 +161,7 @@ One family, six sizes, three weights, two line heights. Five sizes form a scale;
 | `--text-xs` | 13px | Labels, support text, chips. Nothing is smaller. |
 | `--weight-regular`, `--weight-medium`, `--weight-semibold` | 400, 500, 600 | Text; buttons and labels; headings. |
 | `--leading-tight`, `--leading` | 1.15, 1.5 | Headings; running text. |
+| `--tracking`, `--tracking-tight` | -0.01em, -0.03em | All text, set on `body`; every `h1`. Taken from Agenti-quette, a uistash reference, which tracks its 24px titles at -0.03em and its 16px rows at -0.01em. |
 
 With "Maior" on the preferences page, `:root[data-text="larger"]` in `tokens.css` raises every size above except `--text-display` by about 15%: 15, 18, 21, 23 and 28px. Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
 
