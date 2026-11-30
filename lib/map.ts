@@ -1,19 +1,22 @@
+import type { Locale } from './core/locale'
 import type { Fact } from './core/notebook'
 import { contentWords, rootOf } from './core/vocabulary'
+import { documentLocale } from './preferences'
 
 /** A line of the map: two facts that share a taught term, or a guess and a fact it came from. */
 export type MapEdge = { from: number; to: number; kind: 'term' | 'guess'; terms: string[] }
 export type KnowledgeMap = { facts: Fact[]; edges: MapEdge[]; open: string[] }
 
-const keyOf = (w: string) => rootOf(w) ?? w
 const COMMON_FROM = 6
 
 /** The content words of a fact, one per key, in lowercase as the user wrote them. */
-function terms(fact: Fact) {
+function terms(fact: Fact, locale: Locale) {
   const byKey = new Map<string, string>()
   for (const written of fact.text.toLowerCase().split(/[^\p{L}\p{N}]+/u)) {
-    const w = contentWords(written)[0]
-    if (w && !byKey.has(keyOf(w))) byKey.set(keyOf(w), written)
+    const w = contentWords(written, locale)[0]
+    if (!w) continue
+    const key = rootOf(w, locale) ?? w
+    if (!byKey.has(key)) byKey.set(key, written)
   }
   return byKey
 }
@@ -24,8 +27,8 @@ function terms(fact: Fact) {
  * of them (usually the topic's own word) joins nothing. A guess is joined to the facts it came from.
  * `open` are the questions of the last exam still unanswered, shown by their text only.
  */
-export function knowledgeMap(notebook: Fact[], open: string[]): KnowledgeMap {
-  const taught = notebook.filter((f) => !f.from).map((f) => ({ n: f.n, terms: terms(f) }))
+export function knowledgeMap(notebook: Fact[], open: string[], locale: Locale = documentLocale()): KnowledgeMap {
+  const taught = notebook.filter((f) => !f.from).map((f) => ({ n: f.n, terms: terms(f, locale) }))
   const common = new Set(
     taught.length >= COMMON_FROM
       ? [...new Set(taught.flatMap((f) => [...f.terms.keys()]))].filter((key) => taught.filter((f) => f.terms.has(key)).length > taught.length / 2)

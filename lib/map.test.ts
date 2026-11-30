@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { alone, knowledgeMap } from './map'
 
 const notebook = [
@@ -30,6 +30,17 @@ describe('knowledgeMap', () => {
 
   it('does not join facts by function words', () => {
     expect(map.edges.some((e) => e.terms.some((t) => ['a', 'do', 'com'].includes(t)))).toBe(false)
+  })
+
+  it('uses the page language for the notebook map and matches English plurals', () => {
+    const facts = ['The planets orbit.', 'The ocean freezes.', 'Each planet tilts.'].map((text, i) => ({ n: i + 1, text }))
+    vi.stubGlobal('document', { documentElement: { lang: 'en' } })
+    try {
+      expect(knowledgeMap(facts, []).edges).toEqual([{ from: 1, to: 3, kind: 'term', terms: ['planets'] }])
+      expect(knowledgeMap(notebook, [], 'pt').edges).toEqual(map.edges)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('keeps the open questions as text only', () => {

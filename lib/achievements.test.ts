@@ -73,6 +73,12 @@ describe('achievements', () => {
     expect(tier([pupil({ notebook: linked(24) })], 'connected')).toBe(3)
   })
 
+  it('does not award a connected English map for shared function words', () => {
+    const notebook = ['The sun', 'The moon', 'with water', 'with fire', 'from soil', 'from air'].map((text, i) => ({ n: i + 1, text }))
+    const progress = progressOf([pupil({ notebook })], 'en')
+    expect(progress.find((a) => a.id === 'connected')?.tier).toBe(0)
+  })
+
   it('corrected at 1, 3 and 10', () => {
     expect(tier([pupil({ corrected: 1 })], 'corrected')).toBe(1)
     expect(tier([pupil({ corrected: 3 })], 'corrected')).toBe(2)
