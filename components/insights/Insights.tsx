@@ -92,7 +92,9 @@ function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
                 <span>{line}</span>
               </dt>
               <dd>{value}</dd>
-              <Stationery name={figure} size={40} />
+              <span className={styles.glyph}>
+                <Stationery name={figure} size={32} />
+              </span>
             </div>
           ))}
         </dl>
