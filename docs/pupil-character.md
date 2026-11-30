@@ -21,7 +21,7 @@ Every visible part carries one piece of state. Nothing is decoration.
 | Four side tabs | Which sections of the notebook have content, and how much | `setSections` |
 | Face | What the pupil is feeling right now | `react`, `setExpression` |
 | Magnifier and flying pages | The pupil is looking something up | `react`, `setActivity` |
-| Thought bubble | What the pupil is wondering about, as an icon: a question mark, a gear or a lock | `react` |
+| Thought bubble | What the pupil is doing in its head, as an icon: three dots (thinking), two linked dots (joining facts), plus and minus (a sum), a question mark (asking), a tilted question mark (not knowing), a scribble (frustrated), Z z (sleepy), a note (whistling), a gear or a lock | `react` |
 | Grain, groove on the cover, page lines | Nothing. They make it read as a real notebook. | fixed |
 
 The grain and the pressed groove are one bump map on the cover material, so they take the cover colour by themselves. Any future pressed or embossed detail should be added to that map, not drawn in a fixed colour.
@@ -78,7 +78,15 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `proud` | did well | half-moon eyes, open smile |
 | `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
 | `angry` | four pokes within two seconds | lids lowered and tilted inward, frown, a hop |
-| `upset` | a little sad that something failed | both lids lowered and drooping outward, mouth turned down |
+| `reasoning` | joining facts into a conclusion | both lids lowered and level, looking aside, flat mouth off-centre |
+| `calculating` | doing a sum | eyes open, looking up to the other side, small mouth |
+| `upset` | a little annoyed that something failed | lids half lowered and level, mouth slightly down and off-centre |
+| `frustrated` | failed again | eyes squeezed, wide flat mouth |
+| `sad` | got an exam answer wrong | lids drooping outward, mouth turned down |
+| `verySad` | failed the exam | lids drooping further, mouth well down, a tear under one eye |
+| `tired` | a long lesson | heavy lids, flat mouth |
+| `sleepy` | nothing has happened for minutes | eyes almost closed, no glint, small open mouth |
+| `whistling` | distracted while nothing happens | looking up and aside, small round mouth off-centre |
 
 ## Activities
 
@@ -97,23 +105,29 @@ The app does not choose expressions. It reports what happened, and the table ins
 | Event | Emitted when | Expression | Hop | Holds |
 | --- | --- | --- | --- | --- |
 | `pupil.arrived` | the user opens a new pupil's room for the first time | curious, then attentive with a hop | yes | 1.8 s |
-| `turn.waiting` | a request is in flight | thinking | | until the next event |
+| `turn.waiting` | a request is in flight | thinking, thought: three dots | | until the next event |
+| `turn.reasoning` | the request reported the premises it joined (step `premises`) | reasoning, thought: linked dots | | until the next event |
+| `turn.calculating` | the request reported that a conclusion used a sum done by code (step `calculated`) | calculating, thought: plus and minus | | until the next event |
 | `fact.added` | the note step stored a new fact | understood | yes | 1.6 s |
 | `fact.removed` | the user asked to drop or replace a fact | attentive | yes | 0.8 s |
 | `fact.conflict` | a new fact contradicts an older one | confused | | 4 s |
 | `message.unclear` | the message taught nothing the pupil could note | confused | | 2.6 s |
-| `question.asked` | the pupil asks why or how | curious | | 4 s |
+| `question.asked` | the pupil asks why or how | curious, thought: question mark | | 4 s |
 | `question.answered` | the pupil answered a question or a request from the notebook | understood | | 1.6 s |
-| `question.unknown` | the user asked something the notebook does not support | unsure | | 3 s |
+| `question.unknown` | the user asked something the notebook does not support, or a visiting examiner's question opens its doubt card | unsure, thought: tilted question mark | | 3 s |
 | `guess.proposed` | the pupil offers a conclusion and asks if it is right | curious | yes | 5 s |
 | `guess.confirmed` | the user said yes; the guess is stored | proud | yes | 2 s |
 | `guess.rejected` | the user said no; the guess is dropped | unsure | | 1.8 s |
 | `exam.started` | the exam begins | focused | | until the next event |
 | `exam.answer.right` | an answer was graded right | proud | yes | until the next event |
-| `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | unsure | | until the next event |
+| `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | sad | | until the next event |
 | `exam.passed` | the exam ended at or above the pass mark | proud | yes | 4 s |
-| `exam.failed` | the exam ended below the pass mark | unsure | | 4 s |
+| `exam.failed` | the exam ended below the pass mark | verySad | | 4 s |
 | `request.failed` | a request failed and the screen shows an error (noting the first fact, a lesson turn, asking a doubt again, the exam) | upset | | until the next event, which is the user's next action: sending again, starting the exam again, or leaving |
+| `request.failed.again` | shown by `Pupil.tsx` in place of `request.failed` when no request ended well since the last failure | frustrated, thought: scribble | | until the next event |
+| `pupil.idle` | 45 s in the room with no pointer, key or wheel input, and no request, exam or error on screen | whistling, thought: note | | until any input other than a poke on the pupil, which plays `rest` |
+| `pupil.sleepy` | 3 min with no input under the same conditions | sleepy, thought: Z z | | until any input, which plays `rest` |
+| `pupil.tired` | after every 30th lesson turn in one visit to the room, once that turn's events have played | tired | | 4 s |
 | `hover.start` | the pointer is over "Começar" on the first run's welcome | understood | | until the next event |
 | `hover.about` | the pointer is over "Como Funciona" on the welcome | thinking, thought: question mark | | until the next event |
 | `hover.preferences` | the pointer is over "Preferências" on the welcome | thinking, thought: gear | | until the next event |
@@ -125,6 +139,8 @@ The app does not choose expressions. It reports what happened, and the table ins
 After the hold time the face returns to `attentive`.
 
 The thought bubble is HTML drawn by `Pupil.tsx` over the canvas, beside the notebook's head, and stays until the next event; any event without a thought removes it. Leaving one of the welcome's links plays `rest`, and so does pressing "Começar", so a tap on a touch screen does not carry the smile into the next step. The live pupil is only on the welcome, so the same links on the shelf have no reaction.
+
+Sad, frustrated and upset follow the exam's grading and the app's failures only. Teaching never triggers them: a wrong fact gets the same reaction as a right one. Waiting, reasoning, calculating, idle, hover and `rest` are marked `ongoing` in the table, so they do not count as a request that ended well and keep the count of failures in a row.
 
 `pupil.arrived` also plays the arrival: over 1.2 s the notebook rises from below the floor, turns a full circle to its resting angle and settles with a small overshoot; when the hold ends it hops once. With `prefers-reduced-motion` the notebook is simply in place.
 

@@ -2,6 +2,7 @@
 
 import { type RefObject, useRef, useState } from 'react'
 import { post, stream } from '../../lib/api'
+import { stepEvent } from '../../lib/core/events'
 import { DONT_KNOW } from '../../lib/core/lines'
 import type { ExamQuestion, PupilRecord } from '../../lib/pupils'
 import { withStep } from '../../lib/trail'
@@ -69,6 +70,8 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
         let current: LiveQuestion = { step: index + 1, examiner: '', question: '', trail: [] }
         setLive(current)
         const graded = await askOne(sealed, record, index, (step) => {
+          const event = stepEvent(step)
+          if (event) character.current?.play([event])
           current =
             step.kind === 'asked' ? { ...current, examiner: step.examiner, question: step.question } : { ...current, trail: withStep(current.trail, step) }
           setLive(current)

@@ -1,9 +1,12 @@
+import type { Step } from './steps'
 import type { Turn } from './turn'
 
 /** The events the pupil character reacts to. The list and the reactions are in docs/pupil-character.md. */
 export type PupilEvent =
   | 'pupil.arrived'
   | 'turn.waiting'
+  | 'turn.reasoning'
+  | 'turn.calculating'
   | 'fact.added'
   | 'fact.removed'
   | 'fact.conflict'
@@ -20,6 +23,10 @@ export type PupilEvent =
   | 'exam.passed'
   | 'exam.failed'
   | 'request.failed'
+  | 'request.failed.again'
+  | 'pupil.idle'
+  | 'pupil.sleepy'
+  | 'pupil.tired'
   | 'hover.start'
   | 'hover.about'
   | 'hover.preferences'
@@ -39,4 +46,11 @@ export function turnEvents(turn: Turn): PupilEvent[] {
   else if (turn.move === null) events.push(turn.lines.some((l) => l.fact != null) ? 'question.answered' : 'question.unknown')
   else if (turn.move !== 'unclear' && turn.lines.at(-1)?.text.trim().endsWith('?')) events.push('question.asked')
   return events
+}
+
+/** The event a finished step shows while the request is still in flight: joining facts, or doing a sum. */
+export function stepEvent(step: Step): PupilEvent | null {
+  if (step.kind === 'premises' && step.facts.length) return 'turn.reasoning'
+  if (step.kind === 'calculated') return 'turn.calculating'
+  return null
 }

@@ -90,6 +90,7 @@ export async function guess(notebook: Fact[], request: string, inExam: boolean):
     if (!conclusoes.length) return null
     const said = conclusoes.flatMap((c) => close(c, used) ?? []).filter((s) => s && !kept.some((g) => g.text === s))
     if (said.length) {
+      if (conclusoes.some((c) => c.conta && close(c, used))) report({ kind: 'calculated' })
       const { frase } = await ask(
         choice,
         inExam ? WHICH : FOLLOWS,

@@ -3,7 +3,7 @@
 import { type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import type { PupilEvent } from '../../lib/core/events'
 import styles from './Pupil.module.css'
-import { REACTIONS, type Sections, type Thought } from './reactions'
+import { afterFailures, REACTIONS, type Sections, type Thought } from './reactions'
 import { createPupilScene, type PupilScene } from './scene'
 import { flatStill } from './stills'
 
@@ -12,11 +12,38 @@ export type PupilHandle = {
   play(events: PupilEvent[]): void
 }
 
+const QUESTION = (
+  <>
+    <path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-.9.4-1.5 1.3-1.5 2.3v.5" />
+    <circle cx="12" cy="18.5" r=".6" />
+  </>
+)
+
 const ICONS: Record<Thought, React.ReactNode> = {
-  question: (
+  dots: (
     <>
-      <path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-.9.4-1.5 1.3-1.5 2.3v.5" />
-      <circle cx="12" cy="18.5" r=".6" />
+      <circle cx="6" cy="12" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="18" cy="12" r="1" />
+    </>
+  ),
+  link: (
+    <>
+      <circle cx="5.5" cy="12" r="2.5" />
+      <circle cx="18.5" cy="12" r="2.5" />
+      <path d="M8.5 12h7M13.5 10l2 2-2 2" />
+    </>
+  ),
+  sum: <path d="M4 8h6M7 5v6M14 8h6M9 15.5h6M9 19h6" />,
+  question: QUESTION,
+  doubt: <g transform="rotate(-20 12 12) translate(2.4 2.4) scale(.8)">{QUESTION}</g>,
+  scribble: <path d="M3 11c2-5 3 5 5 0s3 5 5 0 3 5 5 0 2 3 3 1M5 17c3-2 6 2 9 0s4 1 5 0" />,
+  zz: <path d="M4 10h6l-6 7h6M14 4h5l-5 6h5" />,
+  note: (
+    <>
+      <path d="M9 18V6l10-2v12" />
+      <circle cx="7" cy="18" r="2" />
+      <circle cx="17" cy="16" r="2" />
     </>
   ),
   gear: (
@@ -40,6 +67,7 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
   const queue = useRef<ReturnType<typeof setTimeout>[]>([])
   const first = useRef({ color, sections })
   const [thought, setThought] = useState<Thought | null>(null)
+  const failures = useRef(0)
 
   useEffect(() => {
     if (!host.current) return
@@ -73,8 +101,10 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
       for (const event of events) {
         queue.current.push(
           setTimeout(() => {
-            scene.current?.react(event)
-            setThought(REACTIONS[event].thought ?? null)
+            const [shown, inRow] = afterFailures(event, failures.current)
+            failures.current = inRow
+            scene.current?.react(shown)
+            setThought(REACTIONS[shown].thought ?? null)
           }, at),
         )
         at += REACTIONS[event].hold ?? 0
