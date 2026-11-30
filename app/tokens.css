@@ -54,6 +54,8 @@
   --text-speech: calc(18px * var(--text-scale));
   --text-lg: calc(20px * var(--text-scale));
   --text-xl: calc(24px * var(--text-scale));
+  --text-sm: var(--text-xs);
+  --text-display: var(--text-xl);
   --leading-tight: 1.15;
   --tracking: -0.01em;
   --tracking-tight: -0.03em;
@@ -89,6 +91,8 @@
   --duration-fast: 150ms;
   --duration-base: 240ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease: var(--ease-out);
+  --ease-bounce: var(--ease-out);
 }
 
 :root[data-text="1"] { --text-scale: 1.1; }
