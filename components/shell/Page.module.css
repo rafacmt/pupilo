@@ -168,6 +168,20 @@
   }
 }
 
+@container (max-width: 560px) {
+  .head[data-pupil-head] {
+    flex-wrap: wrap;
+  }
+
+  .head[data-pupil-head] .action {
+    flex: 1 0 100%;
+  }
+
+  .lessonActions {
+    justify-content: flex-start;
+  }
+}
+
 @media print {
   .toprow,
   .head,

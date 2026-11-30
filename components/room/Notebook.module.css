@@ -20,7 +20,7 @@
 
 /* The lesson moves left so the conversation stays beside the panel. */
 @media (min-width: 900px) {
-  :global(main):has(> .panel) {
+  :global(#content):has(.panel) {
     margin-right: calc(var(--width, 400px) + var(--space-5));
     width: min(680px, 100% - 400px - var(--space-5));
   }
