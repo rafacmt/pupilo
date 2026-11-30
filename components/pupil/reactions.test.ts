@@ -22,9 +22,9 @@ it('every event reacts with a known expression', () => {
 it('eases the face toward an expression, or jumps at rate 1', () => {
   const shown = { ...NEUTRAL }
   easeFace(shown, 'proud', 0.5)
-  expect(shown.mouthWidth).toBe(29)
+  expect(shown.mouthWidth).toBe(21)
   easeFace(shown, 'proud', 1)
-  expect(shown.mouthWidth).toBe(34)
+  expect(shown.mouthWidth).toBe(18)
 })
 
 it('wakes a blank notebook only through pupil.awoke, curious, and holds before it rests', () => {

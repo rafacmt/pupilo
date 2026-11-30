@@ -18,7 +18,9 @@ Every visible part carries one piece of state. Nothing is decoration.
 | --- | --- | --- |
 | Cover colour | Which pupil this is | `setColor` |
 | Four side tabs | Which sections of the notebook have content | `sections` |
-| Face | What the pupil is feeling right now | `react`, `setExpression` |
+| Face | What the pupil is feeling right now, and where it looks | `react`, `setExpression`, `look`, `talk` |
+| Calculator, note, Z's | A sum in progress, a whistle, sleep | the expression |
+| Glasses, patch, teeth, hat | Items the user's badges released, worn by this pupil | `worn` |
 | Magnifier and flying pages | The pupil is looking something up | `react`, `setActivity` |
 | Seals pressed into the cover | Achievements this pupil's record earns on its own, three at most, each with one ring per tier | `seals` |
 | Grain, groove on the cover, page lines | Nothing. They make it read as a real notebook. | fixed |
@@ -75,18 +77,40 @@ The user can drag the notebook to turn it and double-click to face it front. Tha
 
 ## Expressions
 
-The face is two eyes and a mouth in one ink colour, printed on the cover. An expression is a set of numbers (eye size, top lid, lid tilt, cheek, glint position, mouth curve and width). Changing expression eases every number toward the new set, so one shape morphs into the next.
+The face is two eyes and a mouth in one ink colour, printed on the cover. An expression is a set of numbers (eye size and place, top lid, lid tilt, cheek, glint position, mouth curve, width and place, and how much of each shaped eye, brow, tear, flush, calculator and note shows). Changing expression eases every number toward the new set, so one shape morphs into the next and a shaped eye grows in and shrinks out. The numbers and the names are those of the 3D pupil on main (Vini's #41 to #46), drawn on the notebook in `components/pupil/drawing.ts`; eye heights are scaled to the drawn oval eye, and the drawn face keeps its cheeks. Only `annoyed` and `angry` tilt the lids inward, and they come from poking the 3D pupil, never from what was taught.
 
 | Name | Reads as | Shape |
 | --- | --- | --- |
 | `attentive` | listening, at rest | round eyes, short smile |
-| `understood` | "got it" | half-moon eyes, smile |
-| `curious` | has a question | one eye larger, small round mouth |
+| `understood` | "got it" | eyes shut as arcs bowing up, cheeks, smile |
+| `curious` | has a question | both eyes looking from one side to the other as if searching, the mouth an O far to one side |
 | `confused` | two things do not fit | one eye half closed, mouth slightly down |
 | `unsure` | "I don't know that yet" | eyes open, looking aside, small flat mouth |
-| `thinking` | working something out | both eyes open, looking up and aside, small mouth off-centre |
-| `pondering` | weighing the exam about to start | one eye narrowed, both looking up to the side, small mouth to one side (the drawn form of the 3D pupil's arched brow) |
-| `proud` | did well | half-moon eyes, open smile |
+| `thinking` | working something out | both eyes moved up and aside, small mouth off-centre |
+| `pondering` | weighing the exam about to start | the right brow arched and the left level, both eyes wide open, the right a little larger |
+| `proud` | did well | the whole face lifted, eyes shut as arcs bowing up, cheeks, a small open mouth |
+| `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
+| `angry` | several quick pokes | lids lowered and tilted inward, frown, the top of the cover flushed: the cover colour turned toward `--pupil-red` and ink, fading out by the middle |
+| `reasoning` | joining facts into a conclusion | lids lowered and level, looking aside, flat mouth off-centre |
+| `calculating` | doing a sum | eyes whole, moved up to the side thinking does not use, small mouth, a calculator held up in front |
+| `upset` | something failed | lids half lowered, mouth slightly down |
+| `frustrated` | failed again | eyes squeezed, wide flat mouth |
+| `sad` | an exam answer was wrong | lids drooping outward, mouth turned down |
+| `verySad` | failed the exam | lids drooping further, mouth well down, a large light blue tear with a glint under one eye (`--section-facts`) |
+| `tired` | a long lesson | heavy lids, flat mouth |
+| `sleepy` | nothing happened for minutes | eyes shut as arcs bowing down, a round mouth that breathes every 3 s, three Z's rising from it (`--section-guesses`) |
+| `whistling` | distracted while nothing happens | looking up and aside, the mouth an O that widens once per note, one note floating beside the notebook (`--section-exam`) |
+| `smitten` | was just given a name | heart eyes in `--pupil-red` that beat, the face lifted a little |
+| `starry` | passed the exam | star eyes in `--pupil-yellow` that sway and twinkle, a wide open mouth |
+| `dizzy` | was spun round fast | ink swirl eyes that keep turning, small open mouth |
+
+Hearts and stars are not pressed into the cover: they stand off it on a shadow in the cover's own shade, with a rim of their colour mixed toward ink, so they show on a cover of the same colour. The flush, like every other mark on the cover, derives from the cover colour.
+
+The pupil looks by moving both eyes (`look`, a point on the page), and while its voice reads a reply the mouth opens and shuts in quick uneven flaps (`talk`), an O mouth growing instead; the flaps do not follow the words. With reduced motion the search, the shaped eyes, the note, the Z's and the flaps hold still.
+
+### What it wears
+
+The items the user's badges release are drawn as flat illustration over the face: glasses (`reading`, `sun`, `heart`, `cat`, `juliet`), each a thick frame in one colour over a see-through tinted lens with two slanted bands of light and the frame's shadow on the cover, with the eyes 15% smaller behind them; the pirate patch, which hides the right eye on a strap across the face; the vampire teeth, two fangs from the line of the mouth; and the Christmas hat, red cloth rising from a white brim on the top edge and drooping to one side, where a white ball hangs. These are the parts that do not derive from the cover colour, since none is pressed into it. The back-cover stickers, the leather cover, the bookmark ribbon and the tab shapes are not drawn: the drawn pupil shows only its front. A still image (`stillOf`) clips the hat at the top of its box.
 
 ## Activities
 
