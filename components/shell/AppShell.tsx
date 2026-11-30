@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
+import { useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { Icon } from '../icons'
@@ -13,13 +14,48 @@ import styles from './AppShell.module.css'
 import { LanguageToggle, ThemeToggle } from './Corner'
 import { List, ListRow } from './ListRow'
 
-type Section = { href: string; label: string; figure: StationeryName }
+const TEXT = {
+  pt: {
+    shelf: 'Prateleira',
+    progress: 'Progresso',
+    class: 'Turma',
+    help: 'Como funciona',
+    settings: 'Ajustes',
+    doubts: (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`),
+    skip: 'Pular para o conteúdo',
+    main: 'Principal',
+    expand: 'Expandir menu',
+    collapse: 'Recolher menu',
+    create: 'Novo pupilo',
+    pupils: 'Pupilos',
+    privacy: 'Privacidade',
+    close: 'Fechar',
+  },
+  en: {
+    shelf: 'Shelf',
+    progress: 'Progress',
+    class: 'Class',
+    help: 'How it works',
+    settings: 'Settings',
+    doubts: (n: number) => (n === 1 ? '1 open doubt' : `${n} open doubts`),
+    skip: 'Skip to content',
+    main: 'Main',
+    expand: 'Expand menu',
+    collapse: 'Collapse menu',
+    create: 'New pupil',
+    pupils: 'Pupils',
+    privacy: 'Privacy',
+    close: 'Close',
+  },
+}
 
-const SHELF: Section = { href: '/app', label: 'Prateleira', figure: 'cards' }
-const PROGRESS: Section = { href: '/progress', label: 'Progresso', figure: 'report' }
-const CLASS: Section = { href: '/teacher', label: 'Turma', figure: 'slate' }
-const HELP: Section = { href: '/about', label: 'Como funciona', figure: 'guide' }
-const SETTINGS: Section = { href: '/settings', label: 'Ajustes', figure: 'eraser' }
+type Section = { href: string; label: 'shelf' | 'progress' | 'class' | 'help' | 'settings'; figure: StationeryName }
+
+const SHELF: Section = { href: '/app', label: 'shelf', figure: 'cards' }
+const PROGRESS: Section = { href: '/progress', label: 'progress', figure: 'report' }
+const CLASS: Section = { href: '/teacher', label: 'class', figure: 'slate' }
+const HELP: Section = { href: '/about', label: 'help', figure: 'guide' }
+const SETTINGS: Section = { href: '/settings', label: 'settings', figure: 'eraser' }
 
 const LessonRail = createContext<(on: boolean) => void>(() => {})
 
@@ -32,8 +68,6 @@ export function useLessonRail(open: boolean) {
   }, [open, set])
 }
 
-const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
-
 /** `page` on the link to this very URL, `true` on the row of the section it belongs to. */
 function current(path: string, href: string) {
   if (path === href) return 'page'
@@ -43,6 +77,7 @@ function current(path: string, href: string) {
 /** One pupil in the menu, like a conversation in a chat app: its cover, its name and its open doubts. */
 function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
   const href = `/pupils/${pupil.id}`
+  const t = useText(TEXT)
   return (
     <ListRow
       href={href}
@@ -62,7 +97,7 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
         pupil.doubts.length > 0 && (
           <span className={styles.count}>
             <span aria-hidden="true">{pupil.doubts.length}</span>
-            <span className={styles.hidden}>, {doubtLabel(pupil.doubts.length)}</span>
+            <span className={styles.hidden}>, {t.doubts(pupil.doubts.length)}</span>
           </span>
         )
       }
@@ -83,6 +118,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter()
   const [pupils, update] = usePupils()
   const [creating, setCreating] = useState(false)
+  const t = useText(TEXT)
   const sheet = useRef<HTMLDialogElement>(null)
   const section = path.split('/')[1]
   const entered = useRef(section)
@@ -128,7 +164,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <li className={phone ? undefined : styles.wide}>
       <Link href={s.href} className={styles.row} aria-current={current(path, s.href)}>
         <Stationery name={s.figure} size={32} className={styles.figure} seated />
-        <span className={styles.label}>{s.label}</span>
+        <span className={styles.label}>{t[s.label]}</span>
       </Link>
     </li>
   )
@@ -137,14 +173,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className={styles.shell} data-rail={rail || undefined}>
       <a href="#content" className={`quiet ${styles.skip}`}>
-        Pular para o conteúdo
+        {t.skip}
       </a>
-      <nav className={styles.menu} aria-label="Principal">
+      <nav className={styles.menu} aria-label={t.main}>
         <div className={styles.top}>
           <Link href="/app" className={styles.brand}>
             Pupilo
           </Link>
-          <button type="button" className="icon" onClick={toggle} aria-label={rail ? 'Expandir menu' : 'Recolher menu'} aria-keyshortcuts="Meta+\ Control+\">
+          <button type="button" className="icon" onClick={toggle} aria-label={rail ? t.expand : t.collapse} aria-keyshortcuts="Meta+\ Control+\">
             <Icon name="sidebar" />
           </button>
         </div>
@@ -152,7 +188,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className={styles.cover} aria-hidden="true">
             <PupilFront ghost />
           </span>
-          <span className={styles.label}>Novo pupilo</span>
+          <span className={styles.label}>{t.create}</span>
         </button>
         <ul className={styles.places}>
           {place(SHELF)}
@@ -166,14 +202,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className={styles.stack} data-pupil={pupils[0]?.color} aria-hidden="true">
                 <PupilFront />
               </span>
-              Pupilos
+              {t.pupils}
             </button>
           </li>
           {place(PROGRESS)}
           {place(CLASS, false)}
         </ul>
         <div className={styles.pupils}>
-          <span className={styles.group}>Pupilos</span>
+          <span className={styles.group}>{t.pupils}</span>
           <List>
             {pupils
               .filter((p) => !p.archived)
@@ -188,7 +224,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </ul>
         <div className={styles.foot}>
           <Link href="/settings/privacy" className={`small ${styles.help}`} aria-current={path === '/settings/privacy' ? 'page' : undefined}>
-            Privacidade
+            {t.privacy}
           </Link>
           <ThemeToggle />
           <LanguageToggle />
@@ -197,8 +233,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: a click on the backdrop closes the sheet; Escape does the same from the keyboard */}
       <dialog ref={sheet} className={styles.sheet} aria-labelledby="pupils-title" onClick={(e) => e.target === sheet.current && close()}>
         <div className={styles.sheetHead}>
-          <h2 id="pupils-title">Pupilos</h2>
-          <button type="button" className="close" aria-label="Fechar" onClick={close}>
+          <h2 id="pupils-title">{t.pupils}</h2>
+          <button type="button" className="close" aria-label={t.close} onClick={close}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
@@ -221,16 +257,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             }}
           >
             <Icon name="plus" />
-            Novo pupilo
+            {t.create}
           </button>
           <Link href="/teacher" className="quiet" onClick={close}>
-            Turma
+            {t.class}
           </Link>
           <Link href="/about" className="quiet" onClick={close}>
-            Como funciona
+            {t.help}
           </Link>
           <Link href="/settings/privacy" className="quiet" onClick={close}>
-            Privacidade
+            {t.privacy}
           </Link>
           <span className={styles.corner}>
             <ThemeToggle />

@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { type CSSProperties, useState } from 'react'
 import { returningDoubts } from '../../lib/doubts'
-import { LEVELS, levelOf, MISSIONS, missionOf } from '../../lib/levels'
+import { useLocale, useText } from '../../lib/i18n'
+import { LEVELS, levelOf, missionLine, missionOf } from '../../lib/levels'
 import type { PupilRecord } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
@@ -20,16 +21,48 @@ import { CoverFlow } from './CoverFlow'
 import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
 
-const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
+const TEXT = {
+  pt: {
+    open: (name: string, topic: string) => `Abrir ${name}, ${topic}`,
+    openDoubts: (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`),
+    doubts: (n: number) => (n === 1 ? '1 dúvida' : `${n} dúvidas`),
+    createOne: 'Criar um pupilo',
+    create: 'Novo pupilo',
+    shelf: 'Prateleira',
+    review: 'Hora de revisar',
+    back: (name: string, doubts: string) => `${name} voltou da prova com ${doubts}.`,
+    reviewWith: (name: string) => `Revisar com ${name}`,
+    archived: 'Arquivados',
+    archivedHint: 'Para trazer um de volta, abra e use “Desarquivar” no menu “…”.',
+    next: 'Próximo passo',
+    teach: 'Ensinar',
+  },
+  en: {
+    open: (name: string, topic: string) => `Open ${name}, ${topic}`,
+    openDoubts: (n: number) => (n === 1 ? '1 open doubt' : `${n} open doubts`),
+    doubts: (n: number) => (n === 1 ? '1 doubt' : `${n} doubts`),
+    createOne: 'Create a pupil',
+    create: 'New pupil',
+    shelf: 'Shelf',
+    review: 'Time to review',
+    back: (name: string, doubts: string) => `${name} came back from the exam with ${doubts}.`,
+    reviewWith: (name: string) => `Review with ${name}`,
+    archived: 'Archived',
+    archivedHint: 'To bring one back, open it and use “Unarchive” in the “…” menu.',
+    next: 'Next step',
+    teach: 'Teach',
+  },
+}
 
 function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
+  const t = useText(TEXT)
   return (
     <button
       type="button"
       className={styles.slot}
       data-pupil={pupil.color}
       onClick={open}
-      aria-label={`Abrir ${pupil.name}, ${pupil.topic}${pupil.doubts.length ? `, ${doubtLabel(pupil.doubts.length)}` : ''}`}
+      aria-label={`${t.open(pupil.name, pupil.topic)}${pupil.doubts.length ? `, ${t.openDoubts(pupil.doubts.length)}` : ''}`}
     >
       <ShelfBook />
     </button>
@@ -42,6 +75,8 @@ export function Shelf() {
   const [preferences] = usePreferences()
   const [creating, setCreating] = useState(false)
   const router = useRouter()
+  const locale = useLocale()
+  const t = useText(TEXT)
   if (!pupils) return null
   const shelved = pupils.filter((p) => !p.archived)
   const archived = pupils.filter((p) => p.archived)
@@ -57,8 +92,11 @@ export function Shelf() {
           <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
         ))}
         {withNew && (
-          <button type="button" className={styles.new} onClick={() => setCreating(true)} aria-label="Criar um pupilo">
+          <button type="button" className={styles.new} onClick={() => setCreating(true)} aria-label={t.createOne}>
             <ShelfBook ghost />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
           </button>
         )}
       </div>
@@ -66,24 +104,17 @@ export function Shelf() {
         {list.map((p) => (
           <div key={p.id} className={`${styles.label} small`} data-pupil={p.color}>
             <b>
-              <LevelMark level={levelOf(p)} label={LEVELS[levelOf(p) - 1].name} /> {p.name}
+              <LevelMark level={levelOf(p)} label={locale === 'pt' ? LEVELS[levelOf(p) - 1].name : LEVELS[levelOf(p) - 1].en.name} /> {p.name}
             </b>
             <span className={`muted ${styles.topic}`}>{p.topic}</span>
             {p.doubts.length > 0 && (
-              <span className={styles.doubt} title={doubtLabel(p.doubts.length)}>
-                {p.doubts.length === 1 ? '1 dúvida' : `${p.doubts.length} dúvidas`}
+              <span className={styles.doubt} title={t.openDoubts(p.doubts.length)}>
+                {t.doubts(p.doubts.length)}
               </span>
             )}
           </div>
         ))}
-        {withNew && (
-          <div className={`${styles.label} small muted`}>
-            <span>
-              <i className={styles.strut} />
-              Novo pupilo
-            </span>
-          </div>
-        )}
+        {withNew && <div className={`${styles.label} small muted`}>{t.create}</div>}
       </div>
     </div>
   )
@@ -104,23 +135,21 @@ export function Shelf() {
 
   return (
     <Page
-      title="Prateleira"
+      title={t.shelf}
       action={
         <button type="button" className="quiet" onClick={() => setCreating(true)}>
-          Novo pupilo
+          {t.create}
         </button>
       }
     >
       {review && reviewed && (
-        <section className={styles.review} data-pupil={review.color} aria-label="Hora de revisar">
+        <section className={styles.review} data-pupil={review.color} aria-label={t.review}>
           <div>
-            <span className={styles.eyebrow}>Hora de revisar</span>
+            <span className={styles.eyebrow}>{t.review}</span>
             <h2>{review.topic}</h2>
-            <p>
-              {review.name} voltou da prova com {review.doubts === 1 ? '1 dúvida' : `${review.doubts} dúvidas`}.
-            </p>
+            <p>{t.back(review.name, t.doubts(review.doubts))}</p>
             <Link className="primary" href={`/pupils/${review.id}`}>
-              Revisar com {review.name}
+              {t.reviewWith(review.name)}
             </Link>
           </div>
           <PupilBook className={styles.still} />
@@ -131,13 +160,13 @@ export function Shelf() {
 
       {archived.length > 0 && (
         <section className={styles.archive} aria-labelledby="archive-title">
-          <h2 id="archive-title">Arquivados</h2>
-          <p className="muted small">Para trazer um de volta, abra e use “Desarquivar” no menu “…”.</p>
+          <h2 id="archive-title">{t.archived}</h2>
+          <p className="muted small">{t.archivedHint}</p>
           {board(archived, false)}
         </section>
       )}
 
-      <Card title="Próximo passo">
+      <Card title={t.next}>
         <ul className={styles.steps}>
           {shelved.map((p) => (
             <li key={p.id} data-pupil={p.color}>
@@ -145,12 +174,12 @@ export function Shelf() {
                 <PupilAvatar pupil={p} className={styles.face} />
                 <span>
                   <b>{p.name}</b>
-                  <span className="muted small">{MISSIONS[missionOf(p)](p.name)}</span>
+                  <span className="muted small">{missionLine(missionOf(p), p.name, locale)}</span>
                 </span>
                 <Icon name="chevron" className={styles.chevron} />
               </Link>
               <Link className="quiet" href={`/pupils/${p.id}`}>
-                Ensinar
+                {t.teach}
               </Link>
             </li>
           ))}

@@ -1,5 +1,6 @@
 'use client'
 
+import { useLocale, useText } from '../../lib/i18n'
 import { type Preferences as Settings, TEXT_SIZES } from '../../lib/preferences'
 import { AREAS } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
@@ -7,7 +8,88 @@ import { useVoice } from '../room/useVoice'
 import { Section } from '../shell/Section'
 import styles from './Preferences.module.css'
 
-type Choice<T extends string> = { value: T; label: string }
+type Choice<T extends string> = { value: T; label: string; lang?: string }
+
+const TEXT = {
+  pt: {
+    appearance: 'Aparência',
+    language: 'Idioma',
+    languageLine: 'O idioma de todas as telas neste navegador.',
+    theme: 'Tema',
+    themeLine: 'Sistema segue o tema do aparelho.',
+    system: 'Sistema',
+    light: 'Claro',
+    dark: 'Escuro',
+    pupilStyle: 'Estilo do pupilo',
+    pupilStyleLine: 'Muda o desenho de todos os pupilos.',
+    drawn: 'Desenhado',
+    textSize: 'Tamanho do texto',
+    textSizeLine: 'Aumenta o texto de todas as telas neste navegador.',
+    motion: 'Movimento',
+    motionLine: 'Reduzir para as animações.',
+    followSystem: 'Seguir o sistema',
+    reduce: 'Reduzir',
+    study: 'Estudo',
+    areas: 'O que você quer estudar?',
+    areasLine: 'Os assuntos sugeridos ao criar um pupilo vêm das áreas escolhidas. Pode ser mais de uma, ou nenhuma.',
+    drawing: 'Modo desenho',
+    drawingLine: 'Mostra na aula um botão para desenhar. O pupilo pode perguntar o que é uma parte do desenho que você não explicou.',
+    on: 'Ligado',
+    off: 'Desligado',
+    experimental: 'Em teste',
+    coverFlow: 'Prateleira giratória',
+    coverFlowLine: 'Em teste. Mostra os pupilos numa fileira que gira.',
+    onF: 'Ligada',
+    offF: 'Desligada',
+    voiceTitle: 'Voz e microfone',
+    voice: 'Voz do pupilo',
+    voiceLine: 'Lê em voz alta o que o pupilo diz na aula, com uma voz instalada neste aparelho.',
+    noVoice: 'Este navegador não tem uma voz em português do Brasil neste aparelho, então o pupilo não fala.',
+    teach: 'Como você prefere ensinar?',
+    teachLine: 'Falando deixa o microfone em destaque. Dá para digitar do mesmo jeito.',
+    speaking: 'Falando',
+    writing: 'Escrevendo',
+  },
+  en: {
+    appearance: 'Appearance',
+    language: 'Language',
+    languageLine: 'The language of every screen in this browser.',
+    theme: 'Theme',
+    themeLine: 'System follows the theme of the device.',
+    system: 'System',
+    light: 'Light',
+    dark: 'Dark',
+    pupilStyle: 'Pupil style',
+    pupilStyleLine: 'Changes the drawing of every pupil.',
+    drawn: 'Drawn',
+    textSize: 'Text size',
+    textSizeLine: 'Makes the text bigger on every screen in this browser.',
+    motion: 'Motion',
+    motionLine: 'Reduce it for the animations.',
+    followSystem: 'Follow the system',
+    reduce: 'Reduce',
+    study: 'Study',
+    areas: 'What do you want to study?',
+    areasLine: 'The topics suggested when you create a pupil come from the areas you choose. It can be more than one, or none.',
+    drawing: 'Drawing mode',
+    drawingLine: "Shows a drawing button in the lesson. The pupil may ask what a part of the drawing you didn't explain is.",
+    on: 'On',
+    off: 'Off',
+    experimental: 'Experimental',
+    coverFlow: 'Turning shelf',
+    coverFlowLine: 'Experimental. Shows the pupils in a row that turns.',
+    onF: 'On',
+    offF: 'Off',
+    voiceTitle: 'Voice and microphone',
+    voice: "Pupil's voice",
+    voiceLine: 'Reads aloud what the pupil says in the lesson, with a voice installed on this device.',
+    noVoice: "This browser has no English voice on this device, so the pupil doesn't speak.",
+    teach: 'How do you prefer to teach?',
+    teachLine: 'Speaking puts the microphone up front. You can still type.',
+    speaking: 'Speaking',
+    writing: 'Writing',
+  },
+}
 
 function Setting<T extends string>({
   name,
@@ -30,7 +112,7 @@ function Setting<T extends string>({
       <p className="muted small">{line}</p>
       <div className={styles.choices}>
         {choices.map((c) => (
-          <label key={c.value}>
+          <label key={c.value} lang={c.lang}>
             <input type="radio" name={name} checked={value === c.value} onChange={() => choose(c.value)} />
             {c.label}
           </label>
@@ -40,35 +122,48 @@ function Setting<T extends string>({
   )
 }
 
-/** The appearance: theme, the pupil's style, text size and motion. */
+/** The appearance: language, theme, the pupil's style, text size and motion. */
 export function Appearance() {
   const [preferences, set] = usePreferences()
+  const t = useText(TEXT)
+  const locale = useLocale()
   const choose =
     <K extends keyof Settings>(key: K) =>
     (value: Settings[K]) =>
       set({ [key]: value })
 
   return (
-    <Section title="Aparência">
+    <Section title={t.appearance}>
       <div className={styles.list}>
         <Setting
-          name="theme"
-          title="Tema"
-          line="Sistema segue o tema do aparelho."
+          name="locale"
+          title={t.language}
+          line={t.languageLine}
           choices={[
-            { value: 'system', label: 'Sistema' },
-            { value: 'light', label: 'Claro' },
-            { value: 'dark', label: 'Escuro' },
+            { value: 'pt', label: 'Português', lang: 'pt-BR' },
+            { value: 'en', label: 'English', lang: 'en' },
+          ]}
+          value={locale}
+          choose={(value) => set({ locale: value })}
+        />
+        <Setting
+          name="theme"
+          title={t.theme}
+          line={t.themeLine}
+          choices={[
+            { value: 'system', label: t.system },
+            { value: 'light', label: t.light },
+            { value: 'dark', label: t.dark },
           ]}
           value={preferences.theme}
           choose={choose('theme')}
         />
         <Setting
           name="pupilStyle"
-          title="Estilo do pupilo"
-          line="Muda o desenho de todos os pupilos."
+          title={t.pupilStyle}
+          line={t.pupilStyleLine}
           choices={[
-            { value: 'drawn', label: 'Desenhado' },
+            { value: 'drawn', label: t.drawn },
             { value: '3d', label: '3D' },
           ]}
           value={preferences.pupilStyle}
@@ -76,19 +171,19 @@ export function Appearance() {
         />
         <Setting
           name="text"
-          title="Tamanho do texto"
-          line="Aumenta o texto de todas as telas neste navegador."
+          title={t.textSize}
+          line={t.textSizeLine}
           choices={TEXT_SIZES.map((size, i) => ({ value: String(i), label: `${size}%` }))}
           value={String(preferences.text)}
           choose={(value) => set({ text: Number(value) })}
         />
         <Setting
           name="motion"
-          title="Movimento"
-          line="Reduzir para as animações."
+          title={t.motion}
+          line={t.motionLine}
           choices={[
-            { value: 'system', label: 'Seguir o sistema' },
-            { value: 'reduce', label: 'Reduzir' },
+            { value: 'system', label: t.followSystem },
+            { value: 'reduce', label: t.reduce },
           ]}
           value={preferences.motion}
           choose={choose('motion')}
@@ -101,13 +196,15 @@ export function Appearance() {
 /** The study areas that pick the suggested topics, and "Modo desenho". */
 export function Study() {
   const [preferences, set] = usePreferences()
+  const t = useText(TEXT)
+  const locale = useLocale()
 
   return (
-    <Section title="Estudo">
+    <Section title={t.study}>
       <div className={styles.list}>
         <fieldset className={styles.setting}>
-          <legend>O que você quer estudar?</legend>
-          <p className="muted small">Os assuntos sugeridos ao criar um pupilo vêm das áreas escolhidas. Pode ser mais de uma, ou nenhuma.</p>
+          <legend>{t.areas}</legend>
+          <p className="muted small">{t.areasLine}</p>
           <div className={styles.choices}>
             {AREAS.map((a) => (
               <label key={a.value}>
@@ -118,18 +215,18 @@ export function Study() {
                     set({ areas: preferences.areas.includes(a.value) ? preferences.areas.filter((x) => x !== a.value) : [...preferences.areas, a.value] })
                   }
                 />
-                {a.label}
+                {locale === 'pt' ? a.label : a.en}
               </label>
             ))}
           </div>
         </fieldset>
         <Setting
           name="drawing"
-          title="Modo desenho"
-          line="Mostra na aula um botão para desenhar. O pupilo pode perguntar o que é uma parte do desenho que você não explicou."
+          title={t.drawing}
+          line={t.drawingLine}
           choices={[
-            { value: 'on', label: 'Ligado' },
-            { value: 'off', label: 'Desligado' },
+            { value: 'on', label: t.on },
+            { value: 'off', label: t.off },
           ]}
           value={preferences.drawing ? 'on' : 'off'}
           choose={(value) => set({ drawing: value === 'on' })}
@@ -142,16 +239,17 @@ export function Study() {
 /** Ideas in test, which may change or go. */
 export function DevTools() {
   const [preferences, set] = usePreferences()
+  const t = useText(TEXT)
 
   return (
-    <Section title="Em teste">
+    <Section title={t.experimental}>
       <Setting
         name="coverFlow"
-        title="Prateleira giratória"
-        line="Em teste. Mostra os pupilos numa fileira que gira."
+        title={t.coverFlow}
+        line={t.coverFlowLine}
         choices={[
-          { value: 'on', label: 'Ligada' },
-          { value: 'off', label: 'Desligada' },
+          { value: 'on', label: t.onF },
+          { value: 'off', label: t.offF },
         ]}
         value={preferences.coverFlow ? 'on' : 'off'}
         choose={(value) => set({ coverFlow: value === 'on' })}
@@ -164,21 +262,18 @@ export function DevTools() {
 export function VoiceSettings() {
   const [preferences, set] = usePreferences()
   const voice = useVoice(() => {})
+  const t = useText(TEXT)
 
   return (
-    <Section title="Voz e microfone">
+    <Section title={t.voiceTitle}>
       <div className={styles.list}>
         <Setting
           name="voice"
-          title="Voz do pupilo"
-          line={
-            voice.canSpeak
-              ? 'Lê em voz alta o que o pupilo diz na aula, com uma voz instalada neste aparelho.'
-              : 'Este navegador não tem uma voz em português do Brasil neste aparelho, então o pupilo não fala.'
-          }
+          title={t.voice}
+          line={voice.canSpeak ? t.voiceLine : t.noVoice}
           choices={[
-            { value: 'on', label: 'Ligada' },
-            { value: 'off', label: 'Desligada' },
+            { value: 'on', label: t.onF },
+            { value: 'off', label: t.offF },
           ]}
           value={voice.on ? 'on' : 'off'}
           choose={(value) => (value === 'on') !== voice.on && voice.toggleOn()}
@@ -186,11 +281,11 @@ export function VoiceSettings() {
         {voice.canListen && (
           <Setting
             name="teach"
-            title="Como você prefere ensinar?"
-            line="Falando deixa o microfone em destaque. Dá para digitar do mesmo jeito."
+            title={t.teach}
+            line={t.teachLine}
             choices={[
-              { value: 'speaking', label: 'Falando' },
-              { value: 'writing', label: 'Escrevendo' },
+              { value: 'speaking', label: t.speaking },
+              { value: 'writing', label: t.writing },
             ]}
             value={preferences.teach}
             choose={(teach) => set({ teach })}

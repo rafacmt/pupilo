@@ -3,6 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { post } from '../../lib/api'
 import type { Fact } from '../../lib/core/notebook'
+import { useLocale, useText } from '../../lib/i18n'
 import { COLORS, newPupil, type PupilColor, type PupilRecord, suggestedTopics } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
 import { isObscene } from '../../lib/topic'
@@ -12,6 +13,67 @@ import styles from './CreatePupil.module.css'
 
 const BLANK = { facts: 0, guesses: 0, doubts: 0, exam: null }
 const STEPS = 3
+
+const TEXT = {
+  pt: {
+    askName: 'Oi! Eu ainda não tenho nome. Como você quer me chamar?',
+    askTopic: (name: string) => `Prazer, eu sou ${name}. O que você vai me ensinar?`,
+    askStart: (topic: string) => `Eu começo do zero ou você já quer me contar um pouco de ${topic}?`,
+    title: 'Novo pupilo',
+    step: (n: number, of: number) => `Passo ${n} de ${of}`,
+    close: 'Fechar',
+    pupilName: 'Nome do pupilo',
+    namePlaceholder: 'Um nome curto',
+    color: 'Cor',
+    topic: 'Assunto',
+    topicPlaceholder: 'Um assunto que você estuda',
+    refused: 'Escolha outro assunto para o seu pupilo.',
+    topicHint: 'Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.',
+    knows: 'O que ele já sabe?',
+    blank: 'Começar do zero',
+    recommended: 'Recomendado',
+    blankHint: 'O caderno começa em branco.',
+    some: 'Já sabe um pouco',
+    someHint: (name: string) => `Você escreve o que ${name} já sabe antes da primeira aula.`,
+    prior: (name: string) => `O que ${name} já sabe`,
+    priorPlaceholder: 'Uma frase por linha, com as suas palavras',
+    failed: 'Não deu para anotar agora. Tente de novo ou comece do zero.',
+    back: 'Voltar',
+    cancel: 'Cancelar',
+    next: 'Continuar',
+    noting: 'Anotando…',
+    create: 'Criar pupilo',
+  },
+  en: {
+    askName: "Hi! I don't have a name yet. What do you want to call me?",
+    askTopic: (name: string) => `Nice to meet you, I'm ${name}. What are you going to teach me?`,
+    askStart: (topic: string) => `Do I start from zero, or do you want to tell me a bit about ${topic} now?`,
+    title: 'New pupil',
+    step: (n: number, of: number) => `Step ${n} of ${of}`,
+    close: 'Close',
+    pupilName: "Pupil's name",
+    namePlaceholder: 'A short name',
+    color: 'Color',
+    topic: 'Topic',
+    topicPlaceholder: 'A topic you are studying',
+    refused: 'Choose another topic for your pupil.',
+    topicHint: 'Choose something that fits in one conversation. A chapter works better than a whole subject.',
+    knows: 'What does it already know?',
+    blank: 'Start from zero',
+    recommended: 'Recommended',
+    blankHint: 'The notebook starts blank.',
+    some: 'Knows a little',
+    someHint: (name: string) => `You write down what ${name} already knows before the first lesson.`,
+    prior: (name: string) => `What ${name} already knows`,
+    priorPlaceholder: 'One sentence per line, in your own words',
+    failed: "Couldn't take notes right now. Try again or start from zero.",
+    back: 'Back',
+    cancel: 'Cancel',
+    next: 'Continue',
+    noting: 'Taking notes…',
+    create: 'Create pupil',
+  },
+}
 
 /**
  * The modal that creates a pupil in three steps, the pupil asking in a bubble: its name and cover colour, its
@@ -23,6 +85,8 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
   const pupil = useRef<PupilHandle>(null)
   const [step, setStep] = useState(1)
   const [preferences] = usePreferences()
+  const locale = useLocale()
+  const t = useText(TEXT)
   const [name, setName] = useState('')
   const [topic, setTopic] = useState('')
   const [color, setColor] = useState<PupilColor>(COLORS[0].name)
@@ -39,11 +103,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
 
   const refused = isObscene(topic.trim())
   const ready = [name.trim(), topic.trim() && !refused, !knows || prior.trim()][step - 1]
-  const bubble = [
-    'Oi! Eu ainda não tenho nome. Como você quer me chamar?',
-    `Prazer, eu sou ${name.trim()}. O que você vai me ensinar?`,
-    `Eu começo do zero ou você já quer me contar um pouco de ${topic.trim()}?`,
-  ][step - 1]
+  const bubble = [t.askName, t.askTopic(name.trim()), t.askStart(topic.trim())][step - 1]
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -78,23 +138,16 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
       <form className={styles.sheet} onSubmit={submit}>
         <header>
           <div>
-            <h2 id="create-title">Novo pupilo</h2>
-            <p className="muted small">Passo {step} de 3</p>
+            <h2 id="create-title">{t.title}</h2>
+            <p className="muted small">{t.step(step, STEPS)}</p>
           </div>
-          <button type="button" className="close" aria-label="Fechar" onClick={() => dialog.current?.close()}>
+          <button type="button" className="close" aria-label={t.close} onClick={() => dialog.current?.close()}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
         </header>
-        <div
-          className={styles.progress}
-          role="progressbar"
-          aria-valuemin={1}
-          aria-valuemax={STEPS}
-          aria-valuenow={step}
-          aria-label={`Passo ${step} de ${STEPS}`}
-        >
+        <div className={styles.progress} role="progressbar" aria-valuemin={1} aria-valuemax={STEPS} aria-valuenow={step} aria-label={t.step(step, STEPS)}>
           <i style={{ width: `${(step / STEPS) * 100}%` }} />
         </div>
         <div className={styles.preview}>
@@ -107,11 +160,11 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
         {step === 1 && (
           <>
             <label className={styles.field}>
-              <span>Nome do pupilo</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} autoComplete="off" placeholder="Um nome curto" />
+              <span>{t.pupilName}</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} autoComplete="off" placeholder={t.namePlaceholder} />
             </label>
             <fieldset className={styles.field}>
-              <legend>Cor</legend>
+              <legend>{t.color}</legend>
               <div className={styles.swatches}>
                 {COLORS.map((c) => (
                   <button
@@ -119,7 +172,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
                     type="button"
                     className={styles.swatch}
                     style={{ background: `var(--pupil-${c.name})` }}
-                    aria-label={c.label}
+                    aria-label={locale === 'pt' ? c.label : c.en}
                     aria-pressed={color === c.name}
                     onClick={() => {
                       setColor(c.name)
@@ -134,66 +187,53 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
 
         {step === 2 && (
           <div className={styles.field}>
-            <label htmlFor="topic">Assunto</label>
-            <input
-              id="topic"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              maxLength={80}
-              autoComplete="off"
-              placeholder="Um assunto que você estuda"
-            />
+            <label htmlFor="topic">{t.topic}</label>
+            <input id="topic" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} autoComplete="off" placeholder={t.topicPlaceholder} />
             <div className={styles.chips}>
-              {suggestedTopics(preferences.areas).map((t) => (
-                <button key={t} type="button" className={styles.chip} onClick={() => setTopic(t)}>
-                  {t}
+              {suggestedTopics(preferences.areas, locale).map((s) => (
+                <button key={s} type="button" className={styles.chip} onClick={() => setTopic(s)}>
+                  {s}
                 </button>
               ))}
             </div>
             {refused ? (
               <p className="small" role="alert">
-                Escolha outro assunto para o seu pupilo.
+                {t.refused}
               </p>
             ) : (
-              <p className="muted small">Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.</p>
+              <p className="muted small">{t.topicHint}</p>
             )}
           </div>
         )}
 
         {step === 3 && (
           <fieldset className={styles.field}>
-            <legend>O que ele já sabe?</legend>
+            <legend>{t.knows}</legend>
             <div className={styles.options}>
               <label>
                 <input type="radio" name="start" checked={!knows} onChange={() => setKnows(false)} />
                 <span>
-                  <b>Começar do zero</b> <em>Recomendado</em>
-                  <small>O caderno começa em branco.</small>
+                  <b>{t.blank}</b> <em>{t.recommended}</em>
+                  <small>{t.blankHint}</small>
                 </span>
               </label>
               <label>
                 <input type="radio" name="start" checked={knows} onChange={() => setKnows(true)} />
                 <span>
-                  <b>Já sabe um pouco</b>
-                  <small>Você escreve o que {name.trim()} já sabe antes da primeira aula.</small>
+                  <b>{t.some}</b>
+                  <small>{t.someHint(name.trim())}</small>
                 </span>
               </label>
             </div>
             {knows && (
               <label className={styles.field}>
-                <span>O que {name.trim()} já sabe</span>
-                <textarea
-                  value={prior}
-                  onChange={(e) => setPrior(e.target.value)}
-                  rows={4}
-                  maxLength={1000}
-                  placeholder="Uma frase por linha, com as suas palavras"
-                />
+                <span>{t.prior(name.trim())}</span>
+                <textarea value={prior} onChange={(e) => setPrior(e.target.value)} rows={4} maxLength={1000} placeholder={t.priorPlaceholder} />
               </label>
             )}
             {failed && (
               <p className={styles.failed} role="alert">
-                Não deu para anotar agora. Tente de novo ou comece do zero.
+                {t.failed}
               </p>
             )}
           </fieldset>
@@ -201,10 +241,10 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
 
         <footer>
           <button type="button" className="quiet" onClick={() => (step > 1 ? setStep(step - 1) : dialog.current?.close())}>
-            {step > 1 ? 'Voltar' : 'Cancelar'}
+            {step > 1 ? t.back : t.cancel}
           </button>
           <button type="submit" className="primary" disabled={!ready || noting}>
-            {step < STEPS ? 'Continuar' : noting ? 'Anotando…' : 'Criar pupilo'}
+            {step < STEPS ? t.next : noting ? t.noting : t.create}
           </button>
         </footer>
       </form>

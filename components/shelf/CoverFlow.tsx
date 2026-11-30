@@ -1,13 +1,24 @@
 'use client'
 
 import { type CSSProperties, type RefObject, useEffect, useRef, useState } from 'react'
+import { useText } from '../../lib/i18n'
 import { reducedMotion } from '../../lib/preferences'
 import type { PupilRecord } from '../../lib/pupils'
 import { useStill } from '../pupil/Still'
 import styles from './CoverFlow.module.css'
 
-const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
-const doubtBadge = (n: number) => (n === 1 ? '1 dúvida' : `${n} dúvidas`)
+const TEXT = {
+  pt: {
+    open: (name: string, topic: string) => `Abrir ${name}, ${topic}`,
+    openDoubts: (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`),
+    doubts: (n: number) => (n === 1 ? '1 dúvida' : `${n} dúvidas`),
+  },
+  en: {
+    open: (name: string, topic: string) => `Open ${name}, ${topic}`,
+    openDoubts: (n: number) => (n === 1 ? '1 open doubt' : `${n} open doubts`),
+    doubts: (n: number) => (n === 1 ? '1 doubt' : `${n} doubts`),
+  },
+}
 
 const RAMP = 3
 const CLEAR = 0.2
@@ -39,6 +50,7 @@ function useSize(row: RefObject<HTMLDivElement | null>) {
 function Book({ pupil, place, sliding, select, open }: { pupil: PupilRecord; place: number; sliding: boolean; select: () => void; open: () => void }) {
   const selectOnly = useRef(false)
   const still = useStill(pupil)
+  const t = useText(TEXT)
   const selected = place === 0
   return (
     <div
@@ -64,7 +76,7 @@ function Book({ pupil, place, sliding, select, open }: { pupil: PupilRecord; pla
           }
           open()
         }}
-        aria-label={`Abrir ${pupil.name}, ${pupil.topic}${pupil.doubts.length ? `, ${doubtLabel(pupil.doubts.length)}` : ''}`}
+        aria-label={`${t.open(pupil.name, pupil.topic)}${pupil.doubts.length ? `, ${t.openDoubts(pupil.doubts.length)}` : ''}`}
       >
         {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
         {still && <img src={still} alt="" />}
@@ -72,7 +84,7 @@ function Book({ pupil, place, sliding, select, open }: { pupil: PupilRecord; pla
       <div className={`${styles.label} small`} aria-hidden={!selected || undefined}>
         <b>{pupil.name}</b>
         <span className={`muted ${styles.topic}`}>{pupil.topic}</span>
-        {pupil.doubts.length > 0 && <span className={styles.doubt}>{doubtBadge(pupil.doubts.length)}</span>}
+        {pupil.doubts.length > 0 && <span className={styles.doubt}>{t.doubts(pupil.doubts.length)}</span>}
       </div>
     </div>
   )

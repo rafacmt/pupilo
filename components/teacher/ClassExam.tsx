@@ -2,11 +2,61 @@
 
 import { useState } from 'react'
 import { post } from '../../lib/api'
+import { useText } from '../../lib/i18n'
 import { authorOf } from '../../lib/pupils'
 import { isObscene } from '../../lib/topic'
 import { Card } from '../shell/Card'
 import { classLink } from './link'
 import styles from './Teacher.module.css'
+
+const TEXT = {
+  pt: {
+    intro: 'Um link que dá as mesmas 6 perguntas a todos que abrirem.',
+    topic: 'Assunto',
+    placeholder: 'Um assunto que caiba em uma aula',
+    busy: 'Criando…',
+    retry: 'Tentar de novo',
+    create: 'Criar a prova',
+    refused: 'Escolha outro assunto para a prova.',
+    failed: 'Não deu para criar a prova agora. O assunto continua no campo.',
+    linkOf: (topic: string) => `Link da prova de ${topic}`,
+    long: 'O link é longo. Copie e cole inteiro.',
+    link: 'Link da prova',
+    copied: 'Link copiado',
+    copy: 'Copiar link',
+    same: 'Todos que abrirem este link fazem a mesma prova na 1ª rodada. Da 2ª rodada em diante, cada pessoa recebe perguntas diferentes.',
+    hidden: 'As respostas esperadas ficam escondidas. Nem você nem os alunos veem.',
+    site: 'O link só funciona neste site.',
+    questions: 'As perguntas não aparecem aqui. Para ver, abra o link e faça a prova.',
+    nothing:
+      'Nada volta para você por este link. O Pupilo não guarda quem abriu nem as notas. Para ver o resultado de um aluno, peça a folha para o professor.',
+    team: 'Estas perguntas foram escritas pela equipe do Pupilo.',
+    model: 'Estas perguntas foram escritas por IA. Ninguém revisou.',
+  },
+  en: {
+    intro: 'A link that gives the same 6 questions to everyone who opens it.',
+    topic: 'Topic',
+    placeholder: 'A topic that fits in one class',
+    busy: 'Creating…',
+    retry: 'Try again',
+    create: 'Create the exam',
+    refused: 'Choose another topic for the exam.',
+    failed: "Couldn't create the exam right now. The topic is still in the field.",
+    linkOf: (topic: string) => `Exam link for ${topic}`,
+    long: 'The link is long. Copy and paste all of it.',
+    link: 'Exam link',
+    copied: 'Link copied',
+    copy: 'Copy link',
+    same: 'Everyone who opens this link takes the same exam in round 1. From round 2 on, each person gets different questions.',
+    hidden: 'The expected answers stay hidden. Neither you nor the students see them.',
+    site: 'The link works only on this site.',
+    questions: 'The questions do not show here. To see them, open the link and take the exam.',
+    nothing:
+      "Nothing comes back to you through this link. Pupilo doesn't keep who opened it or the scores. To see a student's result, ask for the Teacher's sheet.",
+    team: 'These questions were written by the Pupilo team.',
+    model: 'These questions were written by AI. No one reviewed them.',
+  },
+}
 
 /**
  * For a teacher: writes and seals one exam for a topic and gives a link that carries it, so every student who
@@ -17,6 +67,7 @@ export function ClassExam() {
   const [link, setLink] = useState('')
   const [made, setMade] = useState('')
   const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'copied'>('idle')
+  const t = useText(TEXT)
 
   async function create() {
     setState('busy')
@@ -32,8 +83,8 @@ export function ClassExam() {
 
   return (
     <>
-      <p className="muted">Um link que dá as mesmas 6 perguntas a todos que abrirem.</p>
-      <Card title="Assunto">
+      <p className="muted">{t.intro}</p>
+      <Card title={t.topic}>
         <form
           className={styles.row}
           onSubmit={(e) => {
@@ -41,25 +92,25 @@ export function ClassExam() {
             if (topic.trim() && !isObscene(topic)) create()
           }}
         >
-          <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} aria-label="Assunto" placeholder="Um assunto que caiba em uma aula" />
+          <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} aria-label={t.topic} placeholder={t.placeholder} />
           <button type="submit" className="primary" disabled={!topic.trim() || isObscene(topic) || state === 'busy'}>
-            {state === 'busy' ? 'Criando…' : state === 'failed' ? 'Tentar de novo' : 'Criar a prova'}
+            {state === 'busy' ? t.busy : state === 'failed' ? t.retry : t.create}
           </button>
         </form>
         {isObscene(topic) && (
           <p className="small" role="alert">
-            Escolha outro assunto para a prova.
+            {t.refused}
           </p>
         )}
         {state === 'failed' && (
           <p className="small" role="alert">
-            Não deu para criar a prova agora. O assunto continua no campo.
+            {t.failed}
           </p>
         )}
       </Card>
       {link && (
-        <Card title={`Link da prova de ${made}`} line="O link é longo. Copie e cole inteiro.">
-          <input className={styles.link} value={link} readOnly aria-label="Link da prova" onFocus={(e) => e.target.select()} />
+        <Card title={t.linkOf(made)} line={t.long}>
+          <input className={styles.link} value={link} readOnly aria-label={t.link} onFocus={(e) => e.target.select()} />
           <div>
             <button
               type="button"
@@ -69,22 +120,16 @@ export function ClassExam() {
                 setState('copied')
               }}
             >
-              {state === 'copied' ? 'Link copiado' : 'Copiar link'}
+              {state === 'copied' ? t.copied : t.copy}
             </button>
           </div>
           <ul className={styles.notes}>
-            <li>Todos que abrirem este link fazem a mesma prova na 1ª rodada. Da 2ª rodada em diante, cada pessoa recebe perguntas diferentes.</li>
-            <li>As respostas esperadas ficam escondidas. Nem você nem os alunos veem.</li>
-            <li>O link só funciona neste site.</li>
-            <li>As perguntas não aparecem aqui. Para ver, abra o link e faça a prova.</li>
-            <li>
-              Nada volta para você por este link. O Pupilo não guarda quem abriu nem as notas. Para ver o resultado de um aluno, peça a folha para o professor.
-            </li>
-            <li>
-              {authorOf(made, 1) === 'team'
-                ? 'Estas perguntas foram escritas pela equipe do Pupilo.'
-                : 'Estas perguntas foram escritas por IA. Ninguém revisou.'}
-            </li>
+            <li>{t.same}</li>
+            <li>{t.hidden}</li>
+            <li>{t.site}</li>
+            <li>{t.questions}</li>
+            <li>{t.nothing}</li>
+            <li>{authorOf(made, 1) === 'team' ? t.team : t.model}</li>
           </ul>
         </Card>
       )}

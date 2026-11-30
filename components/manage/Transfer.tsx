@@ -1,17 +1,40 @@
 'use client'
 
 import { type ChangeEvent, useRef, useState } from 'react'
+import { useText } from '../../lib/i18n'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName, importPupil, MAX_BYTES } from '../../lib/transfer'
 import { PupilAvatar } from '../pupil/Still'
 import { List, ListRow } from '../shell/ListRow'
 import styles from './ManagePage.module.css'
 
+const TEXT = {
+  pt: {
+    notPupil: 'Esse arquivo não é um pupilo exportado do Pupilo.',
+    arrived: (name: string) => `${name} chegou à prateleira.`,
+    full: 'Não coube neste navegador. Apague um pupilo e tente de novo.',
+    list: 'Exportar um pupilo',
+    exportOne: (name: string) => `Exportar ${name}`,
+    export: 'Exportar',
+    import: 'Importar um pupilo',
+  },
+  en: {
+    notPupil: "This file isn't a pupil exported from Pupilo.",
+    arrived: (name: string) => `${name} is on the shelf.`,
+    full: "It didn't fit in this browser. Delete a pupil and try again.",
+    list: 'Export a pupil',
+    exportOne: (name: string) => `Export ${name}`,
+    export: 'Export',
+    import: 'Import a pupil',
+  },
+}
+
 /** Exports one pupil as a file, and imports such a file as a new pupil. Neither reaches the server. */
 export function Transfer() {
   const [pupils, update] = usePupils()
   const picker = useRef<HTMLInputElement>(null)
   const [said, setSaid] = useState<string | null>(null)
+  const t = useText(TEXT)
 
   function download(id: string) {
     const pupil = pupils?.find((p) => p.id === id)
@@ -28,18 +51,18 @@ export function Transfer() {
     event.target.value = ''
     if (!chosen) return
     const pupil = chosen.size <= MAX_BYTES ? importPupil(await chosen.text(), crypto.randomUUID()) : null
-    if (!pupil) return setSaid('Esse arquivo não é um pupilo exportado do Pupilo.')
+    if (!pupil) return setSaid(t.notPupil)
     try {
       update((all) => [...all, pupil])
-      setSaid(`${pupil.name} chegou à prateleira.`)
+      setSaid(t.arrived(pupil.name))
     } catch {
-      setSaid('Não coube neste navegador. Apague um pupilo e tente de novo.')
+      setSaid(t.full)
     }
   }
 
   return (
     <div className={styles.transfer}>
-      <List label="Exportar um pupilo" divided>
+      <List label={t.list} divided>
         {pupils?.map((p) => (
           <ListRow
             key={p.id}
@@ -51,8 +74,8 @@ export function Transfer() {
             title={p.name}
             line={p.topic}
             trailing={
-              <button type="button" className="quiet" onClick={() => download(p.id)} aria-label={`Exportar ${p.name}`}>
-                Exportar
+              <button type="button" className="quiet" onClick={() => download(p.id)} aria-label={t.exportOne(p.name)}>
+                {t.export}
               </button>
             }
           />
@@ -60,7 +83,7 @@ export function Transfer() {
       </List>
       <div>
         <button type="button" className="quiet" onClick={() => picker.current?.click()}>
-          Importar um pupilo
+          {t.import}
         </button>
         <input ref={picker} type="file" accept="application/json,.json" hidden onChange={read} />
       </div>

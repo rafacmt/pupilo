@@ -3,12 +3,42 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { useText } from '../../lib/i18n'
 import { COLORS, newPupil } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { Card } from '../shell/Card'
 import { Page } from '../shell/Page'
 import { readClassLink } from './link'
 import styles from './Teacher.module.css'
+
+const TEXT = {
+  pt: {
+    broken: 'Este link de prova está incompleto.',
+    again: 'Peça o link de novo e cole inteiro.',
+    shelf: 'Ir para a prateleira',
+    line: 'Prova da turma: as mesmas 6 perguntas para todos que abriram o link.',
+    intro: (topic: string) => `Prova da turma sobre ${topic}. Você cria um pupilo, ensina e ele faz a mesma prova que os colegas.`,
+    fixed: (topic: string) => `Assunto: ${topic}. Veio do link e não dá para trocar.`,
+    name: 'Dê um nome ao seu pupilo',
+    nameLine: 'Ele começa sem saber nada e aprende só com você.',
+    pupilName: 'Nome do pupilo',
+    placeholder: 'Um nome curto',
+    start: 'Começar',
+  },
+  en: {
+    broken: 'This exam link is incomplete.',
+    again: 'Ask for the link again and paste all of it.',
+    shelf: 'Go to the shelf',
+    line: 'Class exam: the same 6 questions for everyone who opened the link.',
+    intro: (topic: string) => `Class exam on ${topic}. You create a pupil, teach it, and it takes the same exam as your classmates.`,
+    fixed: (topic: string) => `Topic: ${topic}. It came from the link and can't be changed.`,
+    name: 'Give your pupil a name',
+    nameLine: 'It starts knowing nothing and learns only from you.',
+    pupilName: "Pupil's name",
+    placeholder: 'A short name',
+    start: 'Start',
+  },
+}
 
 /** What a student sees on opening a class link: the fixed topic and a name, then the lesson with the class's exam. */
 export function ClassJoin() {
@@ -19,12 +49,13 @@ export function ClassJoin() {
 }
 
 function NoExam() {
+  const t = useText(TEXT)
   return (
-    <Page title="Este link de prova está incompleto.">
-      <p className="muted">Peça o link de novo e cole inteiro.</p>
+    <Page title={t.broken}>
+      <p className="muted">{t.again}</p>
       <div>
         <Link className="primary" href="/app">
-          Ir para a prateleira
+          {t.shelf}
         </Link>
       </div>
     </Page>
@@ -35,6 +66,7 @@ function Join({ exam }: { exam: { sealed: string; topic: string } }) {
   const [, update] = usePupils()
   const router = useRouter()
   const [name, setName] = useState('')
+  const t = useText(TEXT)
 
   function start() {
     const color = COLORS[Math.floor(Math.random() * COLORS.length)].name
@@ -44,10 +76,10 @@ function Join({ exam }: { exam: { sealed: string; topic: string } }) {
   }
 
   return (
-    <Page title={exam.topic} line="Prova da turma: as mesmas 6 perguntas para todos que abriram o link.">
-      <p className="muted">Prova da turma sobre {exam.topic}. Você cria um pupilo, ensina e ele faz a mesma prova que os colegas.</p>
-      <p className="muted small">Assunto: {exam.topic}. Veio do link e não dá para trocar.</p>
-      <Card title="Dê um nome ao seu pupilo" line="Ele começa sem saber nada e aprende só com você.">
+    <Page title={exam.topic} line={t.line}>
+      <p className="muted">{t.intro(exam.topic)}</p>
+      <p className="muted small">{t.fixed(exam.topic)}</p>
+      <Card title={t.name} line={t.nameLine}>
         <form
           className={styles.row}
           onSubmit={(e) => {
@@ -55,9 +87,9 @@ function Join({ exam }: { exam: { sealed: string; topic: string } }) {
             if (name.trim()) start()
           }}
         >
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} aria-label="Nome do pupilo" placeholder="Um nome curto" />
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} aria-label={t.pupilName} placeholder={t.placeholder} />
           <button type="submit" className="primary" disabled={!name.trim()}>
-            Começar
+            {t.start}
           </button>
         </form>
       </Card>

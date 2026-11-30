@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
+import { useLocale, useText } from '../../lib/i18n'
 import { LEVELS, levelOf } from '../../lib/levels'
 import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
@@ -12,6 +13,11 @@ import page from './Page.module.css'
 import { Pill } from './Pill'
 import styles from './PupilFrame.module.css'
 
+const TEXT = {
+  pt: { missing: 'Este pupilo não está neste navegador.', shelf: 'Ir para a prateleira', teach: 'Ensinar' },
+  en: { missing: 'This pupil is not in this browser.', shelf: 'Go to the shelf', teach: 'Teach' },
+}
+
 /**
  * A pupil's screen, in its colour: one slim bar, like a chat app's title bar, with the pupil at 32px, its name, level
  * and topic (the name alone below 900px, where the bottom bar leads back), over the lesson, which fills the column and fills the two places the bar leaves, the live pupil and the
@@ -20,15 +26,17 @@ import styles from './PupilFrame.module.css'
  */
 export function PupilFrame({ id, children }: { id: string; children: ReactNode }) {
   const [pupils] = usePupils()
+  const t = useText(TEXT)
+  const locale = useLocale()
   const path = usePathname()
   if (!pupils) return null
   const pupil = pupils.find((p) => p.id === id)
   if (!pupil)
     return (
-      <Page title="Este pupilo não está neste navegador." back>
+      <Page title={t.missing} back>
         <div>
           <Link className="primary" href="/app">
-            Ir para a prateleira
+            {t.shelf}
           </Link>
         </div>
       </Page>
@@ -51,7 +59,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
           <div id={lesson ? 'lesson-who' : undefined} className={styles.who}>
             <h1 tabIndex={-1}>{pupil.name}</h1>
             <Pill>
-              <LevelMark level={level} label={LEVELS[level - 1].name} showLabel />
+              <LevelMark level={level} label={locale === 'pt' ? LEVELS[level - 1].name : LEVELS[level - 1].en.name} showLabel />
             </Pill>
             <span className={`muted ${styles.topic}`}>{pupil.topic}</span>
           </div>
@@ -59,7 +67,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
             <div id="lesson-actions" className={styles.actions} />
           ) : (
             <Link className="primary" href={base}>
-              Ensinar
+              {t.teach}
             </Link>
           )}
         </header>

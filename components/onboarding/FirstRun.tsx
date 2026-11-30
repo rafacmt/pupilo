@@ -3,9 +3,10 @@
 import Link from 'next/link'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { post } from '../../lib/api'
-import { DIDNT_GET, OWN_WORDS } from '../../lib/core/lines'
+import { linesFor } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
 import { firstLesson, notedLine, notedTag } from '../../lib/firstRun'
+import { useLocale, useText } from '../../lib/i18n'
 import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { AREAS, type Area, COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, suggestedTopics, TOPICS } from '../../lib/pupils'
@@ -23,13 +24,99 @@ import styles from './FirstRun.module.css'
 const STEPS = ['welcome', 'name', 'topic', 'fact', 'noted', 'next'] as const
 type Step = (typeof STEPS)[number]
 
-const SHORT: Record<Area, string> = { languages: 'Linguagens', math: 'Matemática', nature: 'Natureza', humanities: 'Humanas' }
+const TEXT = {
+  pt: {
+    short: { languages: 'Linguagens', math: 'Matemática', nature: 'Natureza', humanities: 'Humanas' } as Record<Area, string>,
+    teamExam: 'Na 1ª rodada, a prova é igual para todo mundo: 6 perguntas escritas pela equipe do Pupilo. Depois, as perguntas são escritas por IA.',
+    modelExam: 'As perguntas deste assunto são escritas por IA na hora e mudam de uma pessoa para outra.',
+    askName: 'Oi! Acabei de abrir os olhos e ainda não tenho nome. Como você quer me chamar?',
+    askTopic: (name: string) => `Prazer, eu sou ${name}. O que você vai me ensinar?`,
+    noting: 'Anotando…',
+    askFact: (subject: string) => `Me conta a primeira coisa sobre ${subject}.`,
+    retry: 'Tentar de novo',
+    teach: 'Ensinar',
+    start: 'Começar',
+    keepGoing: 'Continuar a aula',
+    next: 'Continuar',
+    back: 'Voltar',
+    step: (at: number, of: number) => `Passo ${at} de ${of}`,
+    blank: 'Este é um caderno em branco.',
+    intro1: 'Você ensina um assunto com as suas palavras. O pupilo anota e só sabe o que você explicou.',
+    intro2: 'Depois, três especialistas fazem 6 perguntas a ele. O que ele não souber volta para você.',
+    intro3: 'Ele não corrige você: se você ensinar algo errado, ele anota do mesmo jeito.',
+    pupilName: 'Nome do pupilo',
+    namePlaceholder: 'Um nome curto',
+    color: 'Cor',
+    topic: 'Assunto',
+    areas: 'Áreas dos assuntos sugeridos',
+    topicPlaceholder: 'Um assunto que você estuda',
+    refused: 'Escolha outro assunto para o seu pupilo.',
+    topicHint: 'Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.',
+    known: (subject: string) => `Quanto você já sabe sobre ${subject}?`,
+    optional: 'Opcional',
+    firstFact: (name: string) => `O que ${name} vai aprender primeiro`,
+    factHint: 'Com as suas palavras. Uma frase basta.',
+    stopListening: 'Parar de ouvir',
+    micOn: 'Ligando o microfone…',
+    talk: 'Toque e fale',
+    failed: 'Não deu para anotar agora. O seu texto continua aqui.',
+    later: 'Enviar depois',
+    notebook: (name: string) => `Caderno de ${name} · Fatos`,
+    examiners: (name: string) => `Três especialistas vão testar ${name}.`,
+    examinersHint: 'Ele responde só com o que está no caderno. O que ele não souber volta para você como dúvida.',
+    footnote: 'O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador.',
+    about: 'Como funciona',
+    settings: 'Ajustes',
+    privacy: 'Privacidade',
+  },
+  en: {
+    short: { languages: 'Languages', math: 'Math', nature: 'Nature', humanities: 'Humanities' } as Record<Area, string>,
+    teamExam: 'In round 1, the exam is the same for everyone: 6 questions written by the Pupilo team. After that, the questions are written by AI.',
+    modelExam: 'The questions on this topic are written by AI on the spot and change from one person to the next.',
+    askName: "Hi! I just opened my eyes and I don't have a name yet. What do you want to call me?",
+    askTopic: (name: string) => `Nice to meet you, I'm ${name}. What are you going to teach me?`,
+    noting: 'Taking notes…',
+    askFact: (subject: string) => `Tell me the first thing about ${subject}.`,
+    retry: 'Try again',
+    teach: 'Teach',
+    start: 'Start',
+    keepGoing: 'Continue the lesson',
+    next: 'Continue',
+    back: 'Back',
+    step: (at: number, of: number) => `Step ${at} of ${of}`,
+    blank: 'This is a blank notebook.',
+    intro1: 'You teach a topic in your own words. The pupil takes notes and knows only what you explained.',
+    intro2: "Then three experts ask it 6 questions. Whatever it doesn't know comes back to you.",
+    intro3: "It doesn't correct you: if you teach something wrong, it writes it down just the same.",
+    pupilName: "Pupil's name",
+    namePlaceholder: 'A short name',
+    color: 'Color',
+    topic: 'Topic',
+    areas: 'Areas of the suggested topics',
+    topicPlaceholder: 'A topic you are studying',
+    refused: 'Choose another topic for your pupil.',
+    topicHint: 'Choose something that fits in one conversation. A chapter works better than a whole subject.',
+    known: (subject: string) => `How much do you already know about ${subject}?`,
+    optional: 'Optional',
+    firstFact: (name: string) => `What ${name} will learn first`,
+    factHint: 'In your own words. One sentence is enough.',
+    stopListening: 'Stop listening',
+    micOn: 'Turning on the microphone…',
+    talk: 'Tap and talk',
+    failed: "Couldn't take notes right now. Your text is still here.",
+    later: 'Send later',
+    notebook: (name: string) => `${name}'s notebook · Facts`,
+    examiners: (name: string) => `Three experts will test ${name}.`,
+    examinersHint: "It answers only with what is in the notebook. Whatever it doesn't know comes back to you as a doubt.",
+    footnote: 'The pupil is an artificial intelligence. No sign-up. It stays in this browser.',
+    about: 'How it works',
+    settings: 'Settings',
+    privacy: 'Privacy',
+  },
+}
 
-/** Which exam a topic gets. A topic has the hand-written one in its first round by the rule the answer-key route uses. */
-const examLine = (topic: string) =>
-  TOPICS.some((t) => t.toLowerCase() === topic.toLowerCase().replace(/[?.!\s]+$/, ''))
-    ? 'Na 1ª rodada, a prova é igual para todo mundo: 6 perguntas escritas pela equipe do Pupilo. Depois, as perguntas são escritas por IA.'
-    : 'As perguntas deste assunto são escritas por IA na hora e mudam de uma pessoa para outra.'
+/** Whether a topic gets the hand-written exam in its first round, by the rule the answer-key route uses. */
+const teamWrites = (topic: string) => TOPICS.some((t) => t.toLowerCase() === topic.toLowerCase().replace(/[?.!\s]+$/, ''))
 
 const MIC = 'M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3'
 
@@ -64,8 +151,12 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     setSpoken(true)
   })
 
+  const locale = useLocale()
+  const t = useText(TEXT)
+  const lines = linesFor(locale)
+  const examLine = (topic: string) => (teamWrites(topic) ? t.teamExam : t.modelExam)
   const at = STEPS.indexOf(step)
-  const topics = suggestedTopics(preferences.areas)
+  const topics = suggestedTopics(preferences.areas, locale)
 
   useEffect(() => setCover(awake ? coverColor(color) : getComputedStyle(document.documentElement).getPropertyValue('--pupil-blank').trim()), [awake, color])
 
@@ -88,10 +179,10 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
   const subject = topic.trim()
   const refused = isObscene(subject)
   const bubbles: Partial<Record<Step, string>> = {
-    name: 'Oi! Acabei de abrir os olhos e ainda não tenho nome. Como você quer me chamar?',
-    topic: `Prazer, eu sou ${pupilName}. O que você vai me ensinar?`,
-    fact: noting ? 'Anotando…' : ownWords ? OWN_WORDS : lost ? DIDNT_GET[0] : `Me conta a primeira coisa sobre ${subject}.`,
-    noted: notedLine(facts.length),
+    name: t.askName,
+    topic: t.askTopic(pupilName),
+    fact: noting ? t.noting : ownWords ? lines.OWN_WORDS : lost ? lines.DIDNT_GET[0] : t.askFact(subject),
+    noted: notedLine(facts.length, locale),
   }
   const bubble = step === 'name' && !spoke ? undefined : bubbles[step]
 
@@ -124,7 +215,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
       setTaught({ message, facts: notebook, how, reexplained })
       setStep('noted')
       pupil.current?.play(['fact.added'])
-      voice.speak(notedLine(notebook.length))
+      voice.speak(notedLine(notebook.length, locale))
     } catch {
       setFailed(true)
       pupil.current?.play(['request.failed', 'rest'])
@@ -149,12 +240,12 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     if (step !== 'next') return go(STEPS[at + 1])
     if (!taught) return
     const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
-    start({ ...firstLesson(fresh, taught.message, taught.facts, taught.how), ...(taught.reexplained && { ownWords: 1 }) })
+    start({ ...firstLesson(fresh, taught.message, taught.facts, taught.how, undefined, locale), ...(taught.reexplained && { ownWords: 1 }) })
   }
 
   const ready = step === 'name' ? pupilName : step === 'topic' ? subject && !refused : step === 'fact' ? draft.trim() && !noting : true
-  const teachLabel = noting ? 'Anotando…' : failed ? 'Tentar de novo' : 'Ensinar'
-  const action = { welcome: 'Começar', fact: teachLabel, next: 'Continuar a aula' }[step as string] ?? 'Continuar'
+  const teachLabel = noting ? t.noting : failed ? t.retry : t.teach
+  const action = { welcome: t.start, fact: teachLabel, next: t.keepGoing }[step as string] ?? t.next
 
   return (
     <form
@@ -167,7 +258,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     >
       {step !== 'welcome' && (
         <div className={styles.top}>
-          <button type="button" className={`round ${styles.back}`} aria-label="Voltar" disabled={noting} onClick={() => go(STEPS[at - 1])}>
+          <button type="button" className={`round ${styles.back}`} aria-label={t.back} disabled={noting} onClick={() => go(STEPS[at - 1])}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 6l-6 6 6 6" />
             </svg>
@@ -179,7 +270,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             aria-valuemin={1}
             aria-valuemax={STEPS.length - 1}
             aria-valuenow={at}
-            aria-label={`Passo ${at} de ${STEPS.length - 1}`}
+            aria-label={t.step(at, STEPS.length - 1)}
           >
             {STEPS.slice(1).map((s, i) => (
               <i key={s} data-done={i < at || undefined} />
@@ -203,7 +294,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             <div className={styles.say}>
               {step === 'noted' && (
                 <Pill tone="pupil" dot="var(--pupil)">
-                  {notedTag(facts)}
+                  {notedTag(facts, locale)}
                 </Pill>
               )}
               <p id="run-bubble" className={styles.bubble} aria-live="polite">
@@ -215,21 +306,21 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
         {step === 'welcome' && (
           <div className={styles.copy}>
-            <h1 id="run-title">Este é um caderno em branco.</h1>
-            <p>Você ensina um assunto com as suas palavras. O pupilo anota e só sabe o que você explicou.</p>
-            <p>Depois, três especialistas fazem 6 perguntas a ele. O que ele não souber volta para você.</p>
-            <p className="muted">Ele não corrige você: se você ensinar algo errado, ele anota do mesmo jeito.</p>
+            <h1 id="run-title">{t.blank}</h1>
+            <p>{t.intro1}</p>
+            <p>{t.intro2}</p>
+            <p className="muted">{t.intro3}</p>
           </div>
         )}
 
         {step === 'name' && (
           <div className={styles.fields}>
             <label className={create.field}>
-              <span>Nome do pupilo</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} autoComplete="off" placeholder="Um nome curto" />
+              <span>{t.pupilName}</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} autoComplete="off" placeholder={t.namePlaceholder} />
             </label>
             <fieldset className={create.field}>
-              <legend>Cor</legend>
+              <legend>{t.color}</legend>
               <div className={create.swatches}>
                 {COLORS.map((c) => (
                   <button
@@ -237,7 +328,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
                     type="button"
                     className={create.swatch}
                     style={{ background: `var(--pupil-${c.name})` }}
-                    aria-label={c.label}
+                    aria-label={locale === 'pt' ? c.label : c.en}
                     aria-pressed={color === c.name}
                     onClick={() => {
                       setColor(c.name)
@@ -253,28 +344,28 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
         {step === 'topic' && (
           <div className={styles.fields}>
             <div className={create.field}>
-              <label htmlFor="topic">Assunto</label>
+              <label htmlFor="topic">{t.topic}</label>
               <fieldset className={styles.areas}>
-                <legend className={styles.hidden}>Áreas dos assuntos sugeridos</legend>
+                <legend className={styles.hidden}>{t.areas}</legend>
                 {AREAS.map((a) => (
                   <button
                     key={a.value}
                     type="button"
-                    aria-label={a.label}
+                    aria-label={locale === 'pt' ? a.label : a.en}
                     aria-pressed={preferences.areas.includes(a.value)}
                     onClick={() =>
                       set({ areas: preferences.areas.includes(a.value) ? preferences.areas.filter((x) => x !== a.value) : [...preferences.areas, a.value] })
                     }
                   >
-                    {SHORT[a.value]}
+                    {t.short[a.value]}
                   </button>
                 ))}
               </fieldset>
               <div className={styles.options}>
-                {topics.map((t) => (
-                  <button key={t} type="button" aria-pressed={topic === t} onClick={() => setTopic(t)}>
-                    {t}
-                    {topic === t && <span className="muted small">{examLine(t)}</span>}
+                {topics.map((s) => (
+                  <button key={s} type="button" aria-pressed={topic === s} onClick={() => setTopic(s)}>
+                    {s}
+                    {topic === s && <span className="muted small">{examLine(s)}</span>}
                   </button>
                 ))}
               </div>
@@ -284,29 +375,27 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
                 onChange={(e) => setTopic(e.target.value)}
                 maxLength={80}
                 autoComplete="off"
-                placeholder="Um assunto que você estuda"
+                placeholder={t.topicPlaceholder}
               />
               {refused ? (
                 <p className="small" role="alert">
-                  Escolha outro assunto para o seu pupilo.
+                  {t.refused}
                 </p>
               ) : (
                 <p className="muted small" aria-live="polite">
-                  {subject && !topics.includes(topic)
-                    ? examLine(subject)
-                    : 'Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.'}
+                  {subject && !topics.includes(topic) ? examLine(subject) : t.topicHint}
                 </p>
               )}
             </div>
             {subject && !refused && (
               <fieldset className={create.field}>
                 <legend>
-                  Quanto você já sabe sobre {subject}? <span className="muted">Opcional</span>
+                  {t.known(subject)} <span className="muted">{t.optional}</span>
                 </legend>
                 <div className={styles.options}>
                   {KNOWN.map((k) => (
                     <button key={k.value} type="button" aria-pressed={known === k.value} onClick={() => setKnown(known === k.value ? null : k.value)}>
-                      {k.label}
+                      {locale === 'pt' ? k.label : k.en}
                     </button>
                   ))}
                 </div>
@@ -336,12 +425,12 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
                 }}
                 rows={3}
                 maxLength={500}
-                aria-label={`O que ${pupilName} vai aprender primeiro`}
+                aria-label={t.firstFact(pupilName)}
                 aria-describedby="say-hint"
               />
             </div>
             <p id="say-hint" className="muted small">
-              Com as suas palavras. Uma frase basta.
+              {t.factHint}
             </p>
             {voice.canListen && (
               <button
@@ -357,14 +446,14 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   {voice.listening ? <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" /> : <path d={MIC} />}
                 </svg>
-                {voice.listening ? (voice.hearing ? 'Parar de ouvir' : 'Ligando o microfone…') : 'Toque e fale'}
+                {voice.listening ? (voice.hearing ? t.stopListening : t.micOn) : t.talk}
               </button>
             )}
             {failed && (
               <div className={styles.failed} role="alert">
-                <p>Não deu para anotar agora. O seu texto continua aqui.</p>
+                <p>{t.failed}</p>
                 <button type="button" className="quiet" onClick={later}>
-                  Enviar depois
+                  {t.later}
                 </button>
               </div>
             )}
@@ -373,7 +462,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
         {((step === 'fact' && noting) || step === 'noted') && (
           <section className={styles.page} aria-labelledby="run-title" data-waiting={noting || undefined} tabIndex={noting ? -1 : undefined}>
-            <h1 id="run-title">Caderno de {pupilName} · Fatos</h1>
+            <h1 id="run-title">{t.notebook(pupilName)}</h1>
             <ol>
               {noting ? (
                 <li data-empty>
@@ -401,8 +490,8 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
               <span className={styles.dot} data-tone="2" />
               <span className={styles.dot} data-tone="3" />
             </div>
-            <h1 id="run-title">Três especialistas vão testar {pupilName}.</h1>
-            <p className="muted">Ele responde só com o que está no caderno. O que ele não souber volta para você como dúvida.</p>
+            <h1 id="run-title">{t.examiners(pupilName)}</h1>
+            <p className="muted">{t.examinersHint}</p>
           </div>
         )}
       </div>
@@ -413,11 +502,11 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
         </button>
         {step === 'welcome' && (
           <>
-            <p className="muted small">O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador.</p>
+            <p className="muted small">{t.footnote}</p>
             <nav className={`small ${styles.links}`}>
-              <Link href="/about">Como funciona</Link>
-              <Link href="/settings">Ajustes</Link>
-              <Link href="/settings/privacy">Privacidade</Link>
+              <Link href="/about">{t.about}</Link>
+              <Link href="/settings">{t.settings}</Link>
+              <Link href="/settings/privacy">{t.privacy}</Link>
             </nav>
           </>
         )}

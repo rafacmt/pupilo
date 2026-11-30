@@ -1,8 +1,13 @@
+'use client'
+
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { useText } from '../../lib/i18n'
 import { Icon } from '../icons'
 import styles from './Page.module.css'
 import { type Tab, Tabs } from './Tabs'
+
+const TEXT = { pt: { back: 'Voltar para a prateleira' }, en: { back: 'Back to the shelf' } }
 
 /**
  * A page inside the shell: under 900px a top row with the brand (or, on a pupil's pages, the way back to the
@@ -29,11 +34,12 @@ export function Page({
   fill?: boolean
   children: ReactNode
 }) {
+  const t = useText(TEXT)
   return (
     <main id="content" tabIndex={-1} className={styles.page} data-fill={fill || undefined}>
       <div className={styles.toprow}>
         {back ? (
-          <Link className="round" href="/app" aria-label="Voltar para a prateleira">
+          <Link className="round" href="/app" aria-label={t.back}>
             <Icon name="back" />
           </Link>
         ) : (
