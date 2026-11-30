@@ -224,6 +224,8 @@ const SECTIONS: Record<string, string> = { fatos: 'facts', palpites: 'facts', fo
 /** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
 /** Every this many lesson turns the pupil shows it is tired, as Vini set it. */
 const TIRED_EVERY = 30
+// How long the pupil stays above the exam once it ends, so its face at the result is seen.
+const RESULT_HOLD_MS = 2400
 
 const INTRO = [1300, 1900, 2500, 3100]
 
@@ -238,6 +240,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const lines = linesFor(locale)
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
+  const [onStage, setOnStage] = useState(false)
   const [failed, setFailed] = useState<'turn' | 'retry' | null>(null)
   /** The notebook panel: closed, or open at a section, moving focus to it only when the user opened it. */
   const [reading, setReading] = useState<false | { section: string; focus: boolean }>(false)
@@ -625,7 +628,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   async function testPupil(next: PupilRecord, predicted?: number) {
     setDoubt(null)
-    if (await exam.run({ ...next, drawingQuestion: undefined }, predicted)) {
+    setOnStage(true)
+    const missed = await exam.run({ ...next, drawingQuestion: undefined }, predicted)
+    setTimeout(() => setOnStage(false), RESULT_HOLD_MS)
+    if (missed) {
       setFolded(false)
       setDoubt(0)
     }
@@ -747,6 +753,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const offerSettings = calm && !preferences.settingsOffered && taught(pupil.notebook).length > 0
   const ways = !offerSettings && taught(pupil.notebook).length < 3 && !draft && calm
   const big = welcome || ways
+  const live = (className: string) => (
+    <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} seals={sealsOf(pupil)} worn={wornBy(pupil, badges)} className={className} />
+  )
   const pick = (start: string) => {
     setDraft(start)
     requestAnimationFrame(() => {
@@ -838,14 +847,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         )}
       {big ? (
         <div className={styles.hero}>
-          <Pupil
-            ref={character}
-            color={coverColor(pupil.color)}
-            sections={counts}
-            seals={sealsOf(pupil)}
-            worn={wornBy(pupil, badges)}
-            className={styles.view}
-          />
+          {live(styles.view)}
           {welcome && (
             <div className={styles.hello} aria-live="polite">
               {greeting(pupil, t).map((line, i) => (
@@ -856,19 +858,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             </div>
           )}
         </div>
+      ) : onStage ? (
+        <div className={styles.stage}>{live(styles.onStage)}</div>
       ) : (
-        slots.pupil &&
-        createPortal(
-          <Pupil
-            ref={character}
-            color={coverColor(pupil.color)}
-            sections={counts}
-            seals={sealsOf(pupil)}
-            worn={wornBy(pupil, badges)}
-            className={styles.small}
-          />,
-          slots.pupil,
-        )
+        slots.pupil && createPortal(live(styles.small), slots.pupil)
       )}
       <div
         className={styles.log}

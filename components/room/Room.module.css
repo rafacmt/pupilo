@@ -116,6 +116,17 @@
   }
 }
 
+.stage {
+  display: grid;
+  flex-shrink: 0;
+  justify-items: center;
+}
+
+.onStage {
+  width: 120px;
+  height: clamp(64px, 12vh, 112px);
+}
+
 .view {
   width: 220px;
   height: clamp(150px, 30vh, 250px);
