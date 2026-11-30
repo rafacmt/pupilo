@@ -43,7 +43,7 @@ A pupil earns points from its own record. When a pupil reaches an achievement's 
 | Casca Grossa | Silver | 5 exams finished | Pirate eye patch | A dark patch over the right eye, on a strap across the face |
 | Lenda da Sala | Gold | 15 exams finished | Juliet glasses | Angular lenses with an orange tint in a steel frame |
 | Passou de Ano | Bronze | one exam with 5 of 6 | Stickers | Up to three emoji, each on a round paper sticker on the back cover; this badge releases the first set of eight |
-| Mão Quente | Silver | 3 exams with 5 of 6 or more | Christmas hat | A red cone with a white brim and a white ball, straight on the top edge |
+| Mão Quente | Silver | 3 exams with 5 of 6 or more | Christmas hat | Red cloth that rises from a puffy white brim, leans over and droops to one side, where a white ball hangs. The brim sits straight on the top edge |
 | Orgulho do Mestre | Gold | 6 exams with 5 of 6 or more | Leather cover | Soft creases and a row of stitches added to the cover's bump map, so they take the cover colour |
 | Agora Vai | Bronze | one question missed in an exam and answered right later | Heart glasses | Heart-shaped lenses with a pink tint in a red frame |
 | Desata-Nós | Silver | 3 such questions | Cat-eye glasses | A purple frame with the outer corners swept up |

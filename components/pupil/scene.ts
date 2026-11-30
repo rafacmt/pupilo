@@ -152,6 +152,37 @@ function tabShape(kind: TabShape) {
 }
 
 /**
+ * The cloth of a floppy hat: rings that shrink along a curve, so the body rises from a round base 1 wide, leans
+ * over and droops to the side. The curve lies flat, so each ring is drawn across it and through the depth.
+ */
+function hatCloth(from: THREE.Vector2, bend: THREE.Vector2, tip: THREE.Vector2) {
+  const curve = new THREE.QuadraticBezierCurve(from, bend, tip)
+  const RINGS = 26
+  const AROUND = 24
+  const positions: number[] = []
+  const index: number[] = []
+  for (let i = 0; i <= RINGS; i++) {
+    const t = i / RINGS
+    const at = curve.getPoint(t)
+    const along = curve.getTangent(t)
+    const radius = 0.5 * (1 - t) ** 1.5 + 0.02
+    for (let j = 0; j < AROUND; j++) {
+      const a = (j / AROUND) * Math.PI * 2
+      positions.push(at.x + along.y * Math.cos(a) * radius, at.y - along.x * Math.cos(a) * radius, Math.sin(a) * radius)
+      if (i === RINGS) continue
+      const here = i * AROUND + j
+      const next = i * AROUND + ((j + 1) % AROUND)
+      index.push(here, here + AROUND, next, next, here + AROUND, next + AROUND)
+    }
+  }
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geometry.setIndex(index)
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+/**
  * The pupil character: a 3D notebook with a face on its cover, drawn into `container`.
  * The app reports events with `react`; the character picks the expression. It holds no knowledge.
  */
@@ -276,14 +307,16 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const ribbon = new THREE.Mesh(new THREE.ShapeGeometry(band), ribbonMaterial)
   ribbon.position.x = WIDTH / 2 - 0.2
 
-  // The hat is cloth, not cover: red with a white brim and a white ball. It sits straight on the top edge.
+  // The hat is cloth, not cover: red with a white brim and a white ball. Its brim sits straight on the top edge, and
+  // its body leans over and droops to one side, where the ball hangs.
   const cloth = matte(token('--pupil-red'), 0.95)
+  cloth.side = THREE.DoubleSide
   const wool = matte(PAPER, 1)
-  const brim = new THREE.Mesh(slab(1.34, 0.24, 1, 0.11, 0.02), wool)
-  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.3, 28), cloth)
-  cone.position.y = 0.26
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.085, 18, 14), wool)
-  ball.position.y = 0.43
+  const brim = new THREE.Mesh(slab(1.4, 0.27, 1, 0.135, 0.05), wool)
+  const tip = new THREE.Vector2(0.62, 0.2)
+  const cone = new THREE.Mesh(hatCloth(new THREE.Vector2(-0.06, 0.06), new THREE.Vector2(0.06, 0.52), tip), cloth)
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.1, 18, 14), wool)
+  ball.position.set(tip.x, tip.y, 0)
   const hat = new THREE.Group()
   hat.add(brim, cone, ball)
   hat.position.y = HEIGHT / 2 - 0.05
@@ -771,7 +804,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     stickers.position.z = -face.position.z
     ribbon.position.z = face.position.z - 0.002
     brim.scale.z = thickness + COVER * 2 + 0.14
-    cone.scale.z = (thickness + COVER * 2 + 0.1) / 1.12
+    cone.scale.z = thickness + COVER * 2 + 0.1
     tabs.forEach((tab, i) => {
       tab.position.z = thickness * (0.3 - i * 0.2)
     })
