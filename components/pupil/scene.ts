@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { BARE, type TabShape, type Worn } from '../../lib/achievements'
 import type { PupilEvent } from '../../lib/core/events'
 import { reducedMotion } from '../../lib/preferences'
 import {
@@ -30,6 +31,10 @@ import {
 } from './reactions'
 
 const INK = '#1b1c24'
+const PAPER = '#f6f6f9'
+const STEEL = '#a7adb8'
+const PATCH = '#2b2d3a'
+const PATCH_LIGHT = '#3c3f52'
 const WIDTH = 1.86
 const HEIGHT = 2.62
 const COVER = 0.05
@@ -37,6 +42,8 @@ const FLOOR = -HEIGHT / 2
 const SIZE = 0.6
 const TAB = 0.5
 const FACE = 1.84
+/** The face sits a little right of the cover's middle, clear of the groove. */
+const FACE_X = 0.06
 const LEFT_EYE = [142, 246] as const
 const RIGHT_EYE = [370, 246] as const
 /** How far toward the middle a shaped eye sits from the plain eye's place, and its size. */
@@ -45,6 +52,13 @@ const SHAPES = { heart: { inward: 20, size: 77.7 }, star: { inward: 5.5, size: 5
 const STAR_OUTLINE =
   'M-4.6 -61.2C-2.8 -65.1 2.8 -65.1 4.5 -61.2L18.5 -30.6C19.2 -29 20.8 -27.9 22.5 -27.7L55.9 -23.9C60.2 -23.4 61.9 -18.1 58.8 -15.2L33.9 7.5C32.6 8.7 32 10.5 32.4 12.2L39.1 45.2C40 49.4 35.5 52.7 31.8 50.6L2.5 34C0.9 33.1 -0.9 33.1 -2.5 34L-31.8 50.6C-35.5 52.7 -40 49.4 -39.1 45.2L-32.4 12.2C-32 10.5 -32.6 8.7 -33.9 7.5L-58.7 -15.2C-61.9 -18.1 -60.2 -23.4 -55.9 -23.9L-22.5 -27.7C-20.7 -27.9 -19.2 -29 -18.5 -30.6L-4.6 -61.2Z'
 const MOUTH = [256, 346] as const
+const EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif'
+/** Where each sticker sits on the back cover, in the pixels of its 512 by 720 drawing, and how far it is turned. */
+const STICKER_SPOTS = [
+  [170, 190, -0.2],
+  [340, 360, 0.16],
+  [200, 540, -0.08],
+] as const
 /** Seconds between two puffs of a whistle: the mouth puckers once per note in the speech bubble. */
 const WHISTLE_BEAT = 0.8
 /** Seconds of one breath through the mouth while asleep. */
@@ -59,11 +73,17 @@ export type Pose = { lid: number; x: number; y: number; face: Face; expression: 
 export type PupilScene = {
   setColor(color: string): void
   setSections(next: Partial<Sections>): void
+  /** The accessories the pupil earned and wears. */
+  setAccessories(worn: Worn): void
   react(event: PupilEvent): void
-  /** Renders one frame and returns it as an image, turned `turn` radians from its usual pose. Only for scenes created with `animate: false`. */
-  capture(turn?: number): string
-  /** Draws one frame into `target`, turned `turn` radians, with its face in `pose` and its body still, and keeps the place of the mouth on `target`'s parent while it whistles or sleeps. Only for scenes created with `animate: false`. */
-  paint(target: HTMLCanvasElement, turn: number, pose: Pose): void
+  /** Renders one frame and returns it as an image. Only for scenes created with `animate: false`. */
+  capture(): string
+  /**
+   * Renders one frame turned `turn` radians from the usual pose and returns the canvas, to copy at once. With a `pose` the
+   * face is set from it and the body stays still, and the place of the mouth is kept on `host` while it whistles or
+   * sleeps. Only for scenes created with `animate: false`.
+   */
+  render(turn?: number, pose?: Pose, host?: HTMLElement | null): HTMLCanvasElement
   /** Looks at a point on the page, in client coordinates, over the mouse; `null` goes back to following the mouse. */
   look(point: { x: number; y: number } | null): void
   /** Moves the mouth as if talking, while `on`. */
@@ -71,7 +91,7 @@ export type PupilScene = {
   dispose(): void
 }
 
-type Options = { color: string; sections?: Partial<Sections>; animate?: boolean; size?: { width: number; height: number } }
+type Options = { color: string; sections?: Partial<Sections>; accessories?: Worn; animate?: boolean; size?: { width: number; height: number } }
 
 const canvas = (width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] => {
   const c = document.createElement('canvas')
@@ -108,6 +128,29 @@ function slab(width: number, height: number, depth: number, radius: number, beve
   return geometry
 }
 
+/** One side tab, `TAB` long, with its outer end cut in the given shape. Its length is its x scale, so the cut scales with it. */
+function tabShape(kind: TabShape) {
+  if (kind === 'flag') return slab(TAB, 0.28, 0.018, 0.05, 0.005)
+  const w = TAB / 2
+  const h = 0.14
+  const cut = 0.12
+  const shape = new THREE.Shape()
+  shape.moveTo(-w, -h)
+  if (kind === 'round') {
+    shape.lineTo(w - h, -h)
+    shape.absarc(w - h, 0, h, -Math.PI / 2, Math.PI / 2, false)
+  } else {
+    shape.lineTo(kind === 'point' ? w - cut : w, -h)
+    shape.lineTo(kind === 'point' ? w : w - cut, 0)
+    shape.lineTo(kind === 'point' ? w - cut : w, h)
+  }
+  shape.lineTo(-w, h)
+  shape.closePath()
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.008, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.005, bevelSegments: 6 })
+  geometry.center()
+  return geometry
+}
+
 /**
  * The pupil character: a 3D notebook with a face on its cover, drawn into `container`.
  * The app reports events with `react`; the character picks the expression. It holds no knowledge.
@@ -132,27 +175,57 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const notebook = new THREE.Group()
   scene.add(notebook)
 
-  // The grain and the pressed groove are one bump map, so both follow the cover colour.
-  const [relief, rc] = canvas(512, 720)
-  const grain = rc.createImageData(512, 720)
-  for (let i = 0; i < grain.data.length; i += 4) {
-    const v = 125 + Math.random() * 6
-    grain.data[i] = grain.data[i + 1] = grain.data[i + 2] = v
-    grain.data[i + 3] = 255
+  // The grain, the pressed groove and the leather are one bump map, so all of them follow the cover colour.
+  function pressed(leather: boolean) {
+    const [relief, rc] = canvas(512, 720)
+    const grain = rc.createImageData(512, 720)
+    for (let i = 0; i < grain.data.length; i += 4) {
+      const v = 125 + Math.random() * 6
+      grain.data[i] = grain.data[i + 1] = grain.data[i + 2] = v
+      grain.data[i + 3] = 255
+    }
+    rc.putImageData(grain, 0, 0)
+    if (leather) {
+      // Leather is creases between pebbles, and a row of stitches pressed along the edge.
+      // Soft and shallow: leather should read at a second look, not shout over the face.
+      // The creases are drawn apart and laid down blurred in one pass: a blur on each stroke would stall the page.
+      const [creases, cc] = canvas(512, 720)
+      cc.strokeStyle = 'rgba(70,70,70,.24)'
+      cc.lineWidth = 2
+      for (let i = 0; i < 1100; i++) {
+        cc.beginPath()
+        cc.ellipse(Math.random() * 512, Math.random() * 720, 7 + Math.random() * 9, 5 + Math.random() * 7, Math.random() * 3, 0, 7)
+        cc.stroke()
+      }
+      rc.filter = 'blur(1.2px)'
+      rc.drawImage(creases, 0, 0)
+      rc.filter = 'none'
+      rc.strokeStyle = 'rgb(92,92,92)'
+      rc.lineWidth = 3
+      rc.lineCap = 'round'
+      rc.setLineDash([10, 11])
+      rc.beginPath()
+      rc.roundRect(100, 24, 388, 672, 22)
+      rc.stroke()
+      rc.setLineDash([])
+    }
+    const groove = rc.createLinearGradient(40, 0, 76, 0)
+    for (const [at, v] of [
+      [0, 128],
+      [0.22, 150],
+      [0.5, 46],
+      [0.78, 150],
+      [1, 128],
+    ])
+      groove.addColorStop(at, `rgb(${v},${v},${v})`)
+    rc.fillStyle = groove
+    rc.fillRect(40, 0, 36, 720)
+    return new THREE.CanvasTexture(relief)
   }
-  rc.putImageData(grain, 0, 0)
-  const groove = rc.createLinearGradient(40, 0, 76, 0)
-  for (const [at, v] of [
-    [0, 128],
-    [0.22, 150],
-    [0.5, 46],
-    [0.78, 150],
-    [1, 128],
-  ])
-    groove.addColorStop(at, `rgb(${v},${v},${v})`)
-  rc.fillStyle = groove
-  rc.fillRect(40, 0, 36, 720)
-  const coverMaterial = new THREE.MeshStandardMaterial({ roughness: 0.66, bumpMap: new THREE.CanvasTexture(relief), bumpScale: 0.32 })
+  // Each relief is drawn once: its grain is random, and a still must look the same every time it is drawn.
+  const plain = pressed(false)
+  let leather: THREE.CanvasTexture | undefined
+  const coverMaterial = new THREE.MeshStandardMaterial({ roughness: 0.66, bumpMap: plain, bumpScale: 0.32 })
   const wrap = (geometry: THREE.ExtrudeGeometry) => {
     const position = geometry.attributes.position
     const uv = geometry.attributes.uv
@@ -163,7 +236,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const back = new THREE.Mesh(wrap(slab(WIDTH, HEIGHT, COVER, 0.1, 0.012)), coverMaterial)
 
   const [stripes, sc] = canvas(4, 16)
-  sc.fillStyle = '#f6f6f9'
+  sc.fillStyle = PAPER
   sc.fillRect(0, 0, 4, 16)
   sc.fillStyle = '#b3b6c6'
   sc.fillRect(0, 0, 4, 4)
@@ -182,10 +255,45 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const TEAR = token('--section-facts')
   let cover = ''
   const star = new Path2D(STAR_OUTLINE)
+  // The stickers are paper stuck on the back cover, so they keep their own colours.
+  const [stickerCanvas, kc] = canvas(512, 720)
+  const stickerTexture = new THREE.CanvasTexture(stickerCanvas)
+  stickerTexture.encoding = THREE.sRGBEncoding
+  const stickers = new THREE.Mesh(
+    new THREE.PlaneGeometry(WIDTH, HEIGHT),
+    new THREE.MeshBasicMaterial({ map: stickerTexture, transparent: true, depthWrite: false }),
+  )
+  stickers.rotation.y = Math.PI
+  // The ribbon runs the whole height of the front cover near its right edge, where a notebook's band sits, in a
+  // darker shade of the cover.
+  const band = new THREE.Shape()
+  band.moveTo(-0.075, -HEIGHT / 2 + 0.012)
+  band.lineTo(0.075, -HEIGHT / 2 + 0.012)
+  band.lineTo(0.075, HEIGHT / 2 - 0.012)
+  band.lineTo(-0.075, HEIGHT / 2 - 0.012)
+  band.closePath()
+  const ribbonMaterial = new THREE.MeshStandardMaterial({ roughness: 0.8 })
+  const ribbon = new THREE.Mesh(new THREE.ShapeGeometry(band), ribbonMaterial)
+  ribbon.position.x = WIDTH / 2 - 0.2
+
+  // The hat is cloth, not cover: red with a white brim and a white ball. It sits straight on the top edge.
+  const cloth = matte(token('--pupil-red'), 0.95)
+  const wool = matte(PAPER, 1)
+  const brim = new THREE.Mesh(slab(1.34, 0.24, 1, 0.11, 0.02), wool)
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.3, 28), cloth)
+  cone.position.y = 0.26
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.085, 18, 14), wool)
+  ball.position.y = 0.43
+  const hat = new THREE.Group()
+  hat.add(brim, cone, ball)
+  hat.position.y = HEIGHT / 2 - 0.05
+  notebook.add(stickers, ribbon, hat)
+  let worn = BARE
+
   const counts: Sections = { facts: 0, guesses: 0, doubts: 0, exam: null }
   const tabs = SECTIONS.map((section, i) => {
     const color = token(`--section-${section.key}`)
-    const tab = new THREE.Mesh(slab(TAB, 0.28, 0.018, 0.05, 0.005), matte(color, 0.9))
+    const tab = new THREE.Mesh(tabShape('flag'), matte(color, 0.9))
     tab.position.y = 0.82 - i * 0.4
     tab.scale.x = 0.001
     notebook.add(tab)
@@ -197,7 +305,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   faceTexture.encoding = THREE.sRGBEncoding
   faceTexture.anisotropy = renderer.capabilities.getMaxAnisotropy()
   const face = new THREE.Mesh(new THREE.PlaneGeometry(FACE, FACE), new THREE.MeshBasicMaterial({ map: faceTexture, transparent: true, depthWrite: false }))
-  face.position.x = 0.06
+  face.position.x = FACE_X
   face.renderOrder = 1
   notebook.add(face)
 
@@ -265,7 +373,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
 
   // Each eye is an ellipse cut by a top lid, so one set of numbers morphs into another.
   function drawEye([x, y]: readonly [number, number], side: -1 | 1, color: string, drop: number) {
-    const scale = (side > 0 ? shown.rightScale : 1) * Math.max(0, 1 - eyeSize)
+    const scale = (side > 0 ? shown.rightScale : 1) * Math.max(0, 1 - eyeSize) * (worn.glasses ? 0.85 : 1)
     if (scale < 0.02) return
     const w = shown.width * scale
     const h = Math.max(shown.height * scale * eyelid * (wink?.side === side ? winkLid : 1), 4)
@@ -321,7 +429,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   function drawShaped([x, y]: readonly [number, number], side: -1 | 1, light: string | null, drop: number, t: number) {
     if (!eyeShape || eyeSize < 0.02) return
     if (eyeShape !== 'swirl' && light) return
-    const r = SHAPES[eyeShape].size * eyeSize
+    const fit = worn.glasses ? 0.85 : 1
+    const r = SHAPES[eyeShape].size * eyeSize * fit
     const fill = ([color, other]: string[], path?: Path2D) => {
       // On a cover of its own colour a shape takes its second colour, so it still shows.
       ink.fillStyle = ink.strokeStyle = color.toLowerCase() === cover ? other : color
@@ -357,7 +466,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       })
     } else if (eyeShape === 'star') {
       ink.rotate(Math.sin(t * 2) * 0.35 * side)
-      const twinkle = eyeSize * (1 + 0.1 * Math.sin(t * 7))
+      const twinkle = eyeSize * fit * (1 + 0.1 * Math.sin(t * 7))
       ink.scale(twinkle, twinkle)
       fill(STAR, star)
       ink.lineWidth = 8
@@ -403,9 +512,30 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ink.globalAlpha = 1 - Math.max(shown.asleep, shown.round)
     const width = shown.mouthWidth * (1 + 0.5 * pucker)
     const curve = shown.smile * width * 0.9
+    ink.lineCap = ink.lineJoin = 'round'
+    if (worn.teeth && color === INK && shown.asleep < 0.5) {
+      // Two fangs hang from the line of the mouth: white, with one flat shade on the side away from the light.
+      for (const side of [-1, 1]) {
+        const fx = x + side * Math.max(width * 0.6, 13)
+        const fy = y + curve * 0.34
+        for (const [fill, from] of [
+          ['#fff', -9],
+          ['#d5d8e4', 1],
+        ] as const) {
+          ink.fillStyle = ink.strokeStyle = fill
+          ink.lineWidth = 4
+          ink.beginPath()
+          ink.moveTo(fx + from, fy)
+          ink.lineTo(fx + 9, fy)
+          ink.lineTo(fx + 1, fy + 22)
+          ink.closePath()
+          ink.fill()
+          ink.stroke()
+        }
+      }
+    }
     ink.strokeStyle = ink.fillStyle = color
     ink.lineWidth = 11
-    ink.lineCap = ink.lineJoin = 'round'
     ink.beginPath()
     ink.moveTo(x - width, y)
     ink.quadraticCurveTo(x, y + curve, x + width, y)
@@ -452,6 +582,144 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ink.arc(x - r * 0.35, y - r * 0.1, r * 0.22, 0, 7)
     ink.fill()
   }
+  // Worn things are flat illustration, not ink lines: a thick frame in one colour with one darker shade on its lower
+  // half, a tinted lens with two slanted bands of light, and a soft shadow on the cover under it.
+  const shade = (color: string) => `#${new THREE.Color(color).multiplyScalar(0.7).getHexString()}`
+  const FRAMES: Record<NonNullable<Worn['glasses']>, { frame: string; lens: string; width: number }> = {
+    reading: { frame: INK, lens: 'rgba(255,255,255,.2)', width: 15 },
+    sun: { frame: INK, lens: 'rgba(22,23,32,.62)', width: 16 },
+    heart: { frame: token('--pupil-red'), lens: 'rgba(247,111,211,.45)', width: 15 },
+    cat: { frame: token('--pupil-purple'), lens: 'rgba(255,255,255,.2)', width: 15 },
+    juliet: { frame: STEEL, lens: 'rgba(255,106,31,.6)', width: 16 },
+  }
+  // One lens of each pair, drawn around 0,0 with `side` saying which way is outwards.
+  function lens(kind: NonNullable<Worn['glasses']>, side: -1 | 1) {
+    ink.beginPath()
+    if (kind === 'reading') ink.arc(0, 0, 78, 0, 7)
+    else if (kind === 'sun') ink.roundRect(-80, -62, 160, 128, [30, 30, 62, 62])
+    else if (kind === 'heart') {
+      const r = 72
+      ink.moveTo(0, r * 0.98)
+      ink.bezierCurveTo(-r * 1.4, r * 0.1, -r * 0.7, -r * 1.05, 0, -r * 0.34)
+      ink.bezierCurveTo(r * 0.7, -r * 1.05, r * 1.4, r * 0.1, 0, r * 0.98)
+    } else if (kind === 'cat') {
+      ink.moveTo(-side * 74, 4)
+      ink.bezierCurveTo(-side * 74, -52, -side * 20, -62, side * 26, -60)
+      ink.quadraticCurveTo(side * 70, -62, side * 92, -80)
+      ink.bezierCurveTo(side * 98, -10, side * 70, 62, side * 6, 64)
+      ink.bezierCurveTo(-side * 46, 66, -side * 74, 44, -side * 74, 4)
+    } else {
+      ink.moveTo(-side * 66, -50)
+      ink.quadraticCurveTo(side * 20, -62, side * 84, -44)
+      ink.quadraticCurveTo(side * 92, 0, side * 70, 34)
+      ink.quadraticCurveTo(side * 20, 66, -side * 44, 50)
+      ink.quadraticCurveTo(-side * 70, 20, -side * 66, -50)
+    }
+    ink.closePath()
+  }
+  // Glasses sit on the face and move with it. Every lens is tinted, never opaque: the eyes are how the pupil shows what it feels.
+  function drawGlasses() {
+    const kind = worn.glasses
+    if (!kind) return
+    const { frame, lens: tint, width } = FRAMES[kind]
+    const y = LEFT_EYE[1]
+    const sides = [
+      [LEFT_EYE[0], -1],
+      [RIGHT_EYE[0], 1],
+    ] as const
+    const bridge = () => {
+      ink.beginPath()
+      ink.moveTo(LEFT_EYE[0] + 74, y - 16)
+      ink.quadraticCurveTo(MOUTH[0], y - 34, RIGHT_EYE[0] - 74, y - 16)
+      ink.stroke()
+    }
+    ink.save()
+    ink.translate(gaze.x, gaze.y)
+    ink.lineCap = ink.lineJoin = 'round'
+    ink.lineWidth = width
+    // The shadow the frame casts on the cover.
+    ink.strokeStyle = 'rgba(16,16,40,.16)'
+    for (const [x, side] of sides) {
+      ink.save()
+      ink.translate(x, y + 8)
+      lens(kind, side)
+      ink.stroke()
+      ink.restore()
+    }
+    for (const [x, side] of sides) {
+      ink.save()
+      ink.translate(x, y)
+      lens(kind, side)
+      ink.fillStyle = tint
+      ink.fill()
+      ink.save()
+      ink.clip()
+      ink.rotate(-0.6)
+      ink.fillStyle = 'rgba(255,255,255,.42)'
+      ink.fillRect(-52, -120, 20, 240)
+      ink.fillRect(-22, -120, 9, 240)
+      ink.restore()
+      ink.strokeStyle = frame
+      ink.stroke()
+      // One flat shade on the lower half of the frame gives it body.
+      ink.save()
+      ink.beginPath()
+      ink.rect(-130, 14, 260, 130)
+      ink.clip()
+      lens(kind, side)
+      ink.strokeStyle = shade(frame)
+      ink.stroke()
+      ink.restore()
+      // The hinge, where the arm would leave the frame.
+      ink.fillStyle = frame
+      ink.beginPath()
+      ink.roundRect(side * 78 - 9, -30, 18, 16, 6)
+      ink.fill()
+      ink.restore()
+    }
+    ink.strokeStyle = frame
+    ink.lineWidth = width - 3
+    bridge()
+    ink.restore()
+  }
+  // The patch covers the right eye whole, on a strap across the face. It is the one item that hides an eye.
+  function drawPatch() {
+    if (!worn.patch) return
+    const [x, y] = RIGHT_EYE
+    const strap = () => {
+      ink.beginPath()
+      ink.moveTo(-8, y - 118)
+      ink.quadraticCurveTo(x - 90, y - 104, x, y - 44)
+      ink.quadraticCurveTo(x + 70, y - 12, 520, y - 2)
+      ink.stroke()
+    }
+    const cup = () => {
+      ink.beginPath()
+      ink.roundRect(x - 70, y - 60, 140, 132, [34, 34, 66, 66])
+    }
+    ink.save()
+    ink.translate(gaze.x, gaze.y)
+    ink.lineCap = ink.lineJoin = 'round'
+    ink.translate(0, 8)
+    ink.fillStyle = ink.strokeStyle = 'rgba(16,16,40,.16)'
+    ink.lineWidth = 14
+    strap()
+    cup()
+    ink.fill()
+    ink.translate(0, -8)
+    ink.strokeStyle = PATCH
+    strap()
+    cup()
+    ink.fillStyle = PATCH
+    ink.fill()
+    // One lighter plane on the side the light comes from.
+    ink.clip()
+    ink.fillStyle = PATCH_LIGHT
+    ink.beginPath()
+    ink.ellipse(x - 34, y - 46, 74, 52, -0.5, 0, 7)
+    ink.fill()
+    ink.restore()
+  }
   function drawFace(t: number, frames: number) {
     if (posed) Object.assign(shown, posed.face)
     else easeFace(shown, expression, still ? 1 : eased(0.22, frames))
@@ -487,6 +755,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       if (shown.tear > 0.05 && !light) drawTear()
       if (shown.brow > 0.02) drawBrows(color, drop)
     }
+    drawPatch()
+    drawGlasses()
     faceTexture.needsUpdate = true
   }
 
@@ -498,6 +768,10 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     spine.scale.z = thickness + COVER
     face.position.z = front.position.z + COVER / 2 + 0.004
     flushed.position.z = front.position.z + COVER / 2 + 0.002
+    stickers.position.z = -face.position.z
+    ribbon.position.z = face.position.z - 0.002
+    brim.scale.z = thickness + COVER * 2 + 0.14
+    cone.scale.z = (thickness + COVER * 2 + 0.1) / 1.12
     tabs.forEach((tab, i) => {
       tab.position.z = thickness * (0.3 - i * 0.2)
     })
@@ -715,10 +989,46 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       cover = color.trim().toLowerCase()
       coverMaterial.color.set(color).convertSRGBToLinear()
       spineMaterial.color.copy(coverMaterial.color)
+      ribbonMaterial.color.copy(coverMaterial.color).multiplyScalar(0.55)
     },
     setSections(next) {
       Object.assign(counts, next)
       layOut()
+    },
+    setAccessories(next) {
+      if (JSON.stringify(next) === JSON.stringify(worn)) return
+      if (next.leather !== worn.leather) {
+        leather ??= pressed(true)
+        coverMaterial.bumpMap = next.leather ? leather : plain
+        coverMaterial.roughness = spineMaterial.roughness = next.leather ? 0.56 : 0.66
+        coverMaterial.bumpScale = next.leather ? 0.13 : 0.32
+      }
+      kc.clearRect(0, 0, 512, 720)
+      kc.font = `76px ${EMOJI}`
+      kc.textAlign = 'center'
+      kc.textBaseline = 'middle'
+      next.stickers.forEach((emoji, i) => {
+        const [x, y, turn] = STICKER_SPOTS[i]
+        kc.save()
+        kc.translate(x, y)
+        kc.rotate(turn)
+        kc.fillStyle = PAPER
+        kc.beginPath()
+        kc.arc(0, 0, 62, 0, 7)
+        kc.fill()
+        kc.fillText(emoji, 0, 6)
+        kc.restore()
+      })
+      stickerTexture.needsUpdate = true
+      stickers.visible = next.stickers.length > 0
+      ribbon.visible = next.ribbon
+      hat.visible = next.hat
+      if (next.tabs !== worn.tabs)
+        for (const tab of tabs) {
+          tab.geometry.dispose()
+          tab.geometry = tabShape(next.tabs)
+        }
+      worn = next
     },
     react(event) {
       const reaction = REACTIONS[event]
@@ -735,30 +1045,22 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
           if (reaction.entrance && !still) startHop()
         }, reaction.hold)
     },
-    capture(turn = 0) {
-      spin = turn
-      lastSpin = turn
-      posed = null
-      gaze.x = gaze.y = 0
-      eyelid = 1
-      resize()
-      draw(0)
-      return element.toDataURL('image/png')
+    capture() {
+      return pupil.render().toDataURL('image/png')
     },
-    paint(target, turn, pose) {
+    render(turn = 0, pose, to) {
       spin = turn
       lastSpin = turn
-      posed = pose
-      host = target.parentElement ?? container
+      posed = pose ?? null
+      if (!pose) {
+        gaze.x = gaze.y = 0
+        eyelid = 1
+        resize()
+      }
+      host = to ?? container
       draw(0)
       host = container
-      if (target.width !== element.width || target.height !== element.height) {
-        target.width = element.width
-        target.height = element.height
-      }
-      const context = target.getContext('2d')
-      context?.clearRect(0, 0, target.width, target.height)
-      context?.drawImage(element, 0, 0)
+      return element
     },
     talk(on) {
       talking = on
@@ -782,13 +1084,17 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
           material.dispose()
         }
       })
+      plain.dispose()
+      leather?.dispose()
       renderer.dispose()
       renderer.forceContextLoss()
       element.remove()
     },
   }
 
+  stickers.visible = ribbon.visible = hat.visible = false
   pupil.setColor(options.color)
+  if (options.accessories) pupil.setAccessories(options.accessories)
   pupil.setSections(options.sections ?? {})
   resize()
   if (animate) frame = requestAnimationFrame(loop)

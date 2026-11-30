@@ -2,17 +2,33 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
+import {
+  ACHIEVEMENTS,
+  type AchievementId,
+  EXTRAS,
+  GLASSES,
+  MAX_STICKERS,
+  progressOf,
+  stickersFor,
+  TAB_SHAPES,
+  TIERS,
+  type Tier,
+  tierOf,
+  type Wearing,
+  wornBy,
+} from '../../lib/achievements'
 import { tap } from '../../lib/haptic'
-import { type PupilRecord, sectionsOf } from '../../lib/pupils'
-import { usePupils } from '../../lib/storage'
+import { COLORS, type PupilRecord, QUESTIONS, sectionsOf } from '../../lib/pupils'
+import { useBadges, usePupils } from '../../lib/storage'
 import { exportPupil, fileName, importPupil, MAX_BYTES } from '../../lib/transfer'
+import { Badge } from '../badge/Badge'
+import { useDialog } from '../dialog/useDialog'
 import { Icon } from '../icon/Icon'
 import { PageShell } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
-import { stillOf } from '../pupil/stills'
+import { BACK, stillOf } from '../pupil/stills'
 import { Notebook } from '../room/Notebook'
-import { QUESTIONS } from '../room/useExam'
 import styles from './Insights.module.css'
 import { type PupilInsight, type QuestionStatus, summarise } from './summary'
 
@@ -25,9 +41,9 @@ const GROUPS: { status: QuestionStatus; title: string }[] = [
 const UNDO_MS = 8000
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-function Still({ pupil }: { pupil: PupilRecord }) {
+function Still({ pupil, badges }: { pupil: PupilRecord; badges: AchievementId[] }) {
   // biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise
-  return <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil))} alt="" />
+  return <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil), wornBy(pupil, badges))} alt="" />
 }
 
 function download(pupil: PupilRecord) {
@@ -61,12 +77,210 @@ function ImportPupil({ className, done }: { className: string; done: (pupil: Pup
   )
 }
 
-function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; insight: PupilInsight; rename: (name: string) => void; remove: () => void }) {
-  const [renaming, setRenaming] = useState(false)
+/**
+ * Every badge in a grid. An earned one shows its medal and what the user did to earn it. One still ahead shows the
+ * outline of a medal and how to earn it. Neither says what the badge releases.
+ */
+function AllBadges({ badges, close }: { badges: AchievementId[]; close: () => void }) {
+  const { dismiss, props } = useDialog(close)
+  return (
+    <dialog {...props} className={styles.all} aria-labelledby="badges-title">
+      <header>
+        <h2 id="badges-title">Suas Conquistas</h2>
+        <button type="button" className="close" aria-label="Fechar" onClick={dismiss}>
+          <Icon name="close" />
+        </button>
+      </header>
+      <ul className={styles.grid}>
+        {ACHIEVEMENTS.map((a) => {
+          const has = badges.includes(a.id)
+          return (
+            <li key={a.id}>
+              <Badge id={a.id} earned={has} />
+              <b className={has ? undefined : styles.ahead}>{a.title}</b>
+              {tierOf(a.id) && <span className={styles.tier}>{TIERS[tierOf(a.id) as Tier]}</span>}
+              <span className="muted small">{has ? a.did : a.how}</span>
+            </li>
+          )
+        })}
+      </ul>
+    </dialog>
+  )
+}
+
+/** How many of the latest badges the page shows before "Ver Todas". */
+const LATEST = 3
+
+/** The user's latest badges in a row, newest first, and the button that opens all of them. */
+function Badges({ badges }: { badges: AchievementId[] }) {
+  const [all, setAll] = useState(false)
+  const latest = ACHIEVEMENTS.filter((a) => badges.slice(-LATEST).includes(a.id)).sort((a, b) => badges.indexOf(b.id) - badges.indexOf(a.id))
+  return (
+    <section className={styles.badges} aria-label="Suas Conquistas">
+      <header>
+        <div>
+          <h2>Suas Conquistas</h2>
+          <p className="muted small">
+            {badges.length} de {ACHIEVEMENTS.length}
+          </p>
+        </div>
+        <button type="button" className="quiet" onClick={() => setAll(true)}>
+          Ver Todas
+        </button>
+      </header>
+      {latest.length > 0 ? (
+        <ul className={styles.latest}>
+          {latest.map((a) => (
+            <li key={a.id}>
+              <Badge id={a.id} earned />
+              <b>{a.title}</b>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="muted">Faça uma prova com um pupilo para ganhar a primeira.</p>
+      )}
+      {all && <AllBadges badges={badges} close={() => setAll(false)} />}
+    </section>
+  )
+}
+
+type Edit = Pick<PupilRecord, 'name' | 'color' | 'wearing'>
+
+/** The pupil's name, cover colour and the items it wears, among the ones the user's badges released. Nothing changes until "Salvar". */
+function EditPupil({ pupil, badges, save, close }: { pupil: PupilRecord; badges: AchievementId[]; save: (edit: Edit) => void; close: () => void }) {
+  const { dismiss, props } = useDialog(close)
+  const [name, setName] = useState(pupil.name)
+  const [color, setColor] = useState(pupil.color)
+  const [wearing, setWearing] = useState<Wearing>(pupil.wearing ?? {})
+  const worn = wornBy({ ...pupil, wearing }, badges)
+  const has = (id: AchievementId) => badges.includes(id)
+  const glasses = GLASSES.filter((g) => has(g.badge))
+  const extras = EXTRAS.filter((e) => has(e.badge))
+  const stickers = stickersFor(badges)
+  const still = (turn: number) => stillOf(coverColor(color), sectionsOf(pupil), worn, turn)
+  const chip = (label: string, on: boolean, change: Wearing) => (
+    <button
+      key={label}
+      type="button"
+      className={styles.chip}
+      aria-pressed={on}
+      onClick={() => {
+        tap()
+        setWearing((w) => ({ ...w, ...change }))
+      }}
+    >
+      {label}
+    </button>
+  )
+  const items = (legend: string, chips: ReactNode) => (
+    <fieldset className="field">
+      <legend className="label">{legend}</legend>
+      <div className={styles.chips}>{chips}</div>
+    </fieldset>
+  )
+
+  return (
+    <dialog {...props} className={styles.edit} data-pupil={color} aria-labelledby="edit-title">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (!name.trim()) return
+          save({ name: name.trim(), color, wearing })
+          dismiss()
+        }}
+      >
+        <header>
+          <h2 id="edit-title">Editar Pupilo</h2>
+          <button type="button" className="close" aria-label="Fechar" onClick={dismiss}>
+            <Icon name="close" />
+          </button>
+        </header>
+        <div className={styles.looks}>
+          {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
+          <img src={still(0)} alt="" />
+          {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
+          {worn.stickers.length > 0 && <img src={still(BACK)} alt="" />}
+        </div>
+        <label className="field">
+          <span className="label">Nome</span>
+          <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={16} />
+        </label>
+        <fieldset className="field">
+          <legend className="label">Cor</legend>
+          <div className={styles.swatches}>
+            {COLORS.map((c) => (
+              <button
+                key={c.name}
+                type="button"
+                className={`tint ${styles.swatch}`}
+                style={{ background: `var(--pupil-${c.name})` }}
+                aria-label={c.label}
+                aria-pressed={color === c.name}
+                onClick={() => setColor(c.name)}
+              />
+            ))}
+          </div>
+        </fieldset>
+        {has('exams-1') &&
+          items(
+            'Marcadores',
+            TAB_SHAPES.map((t) => chip(t.label, worn.tabs === t.value, { tabs: t.value })),
+          )}
+        {glasses.length > 0 &&
+          items(
+            'Óculos',
+            <>
+              {chip('Sem Óculos', !worn.glasses, { glasses: undefined })}
+              {glasses.map((g) => chip(g.label, worn.glasses === g.value, { glasses: g.value }))}
+            </>,
+          )}
+        {extras.length > 0 &&
+          items(
+            'Acessórios',
+            extras.map((e) => chip(e.label, worn[e.key], { [e.key]: !worn[e.key] })),
+          )}
+        {stickers.length > 0 &&
+          items(
+            `Adesivos na Contracapa, até ${MAX_STICKERS}`,
+            stickers.map((emoji) => {
+              const on = worn.stickers.includes(emoji)
+              return chip(emoji, on, { stickers: on ? worn.stickers.filter((s) => s !== emoji) : [...worn.stickers, emoji].slice(-MAX_STICKERS) })
+            }),
+          )}
+        {badges.length < ACHIEVEMENTS.length && <p className="muted small">Novas conquistas liberam mais itens.</p>}
+        <footer>
+          <button type="button" className="quiet" onClick={dismiss}>
+            Cancelar
+          </button>
+          <button type="submit" className="primary" disabled={!name.trim()}>
+            Salvar
+          </button>
+        </footer>
+      </form>
+    </dialog>
+  )
+}
+
+function PupilBlock({
+  pupil,
+  insight,
+  badges,
+  edit,
+  archive,
+  remove,
+}: {
+  pupil: PupilRecord
+  insight: PupilInsight
+  badges: AchievementId[]
+  edit: (edit: Edit) => void
+  archive: () => void
+  remove: () => void
+}) {
+  const [editing, setEditing] = useState(false)
   const [menu, setMenu] = useState(false)
   const [reading, setReading] = useState(false)
   const router = useRouter()
-  const [name, setName] = useState(pupil.name)
   const trigger = useRef<HTMLButtonElement>(null)
   const more = useRef<HTMLDivElement>(null)
   const asked = GROUPS.some((g) => insight.questions[g.status].length > 0)
@@ -96,98 +310,90 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
     <section className={styles.pupil} data-pupil={pupil.color} aria-label={pupil.name}>
       <header className={styles.who}>
         <div className={styles.thumb}>
-          <Still pupil={pupil} />
+          <Still pupil={pupil} badges={badges} />
         </div>
-        {renaming ? (
-          <form
-            className={`${styles.rename} appear`}
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (name.trim()) rename(name.trim())
-              setRenaming(false)
-            }}
+
+        <div>
+          <h2>{pupil.name}</h2>
+          <p className="muted small">
+            {pupil.topic} · {count(insight.facts, 'fato', 'fatos')} · {count(progressOf(pupil).points, 'ponto', 'pontos')}
+          </p>
+        </div>
+        <Link className="quiet" href={`/pupils/${pupil.id}`}>
+          Ensinar
+        </Link>
+        <button type="button" className="round" onClick={() => setReading(true)} aria-label={`Caderno de ${pupil.name}`} data-tip="Caderno">
+          <Icon name="menu_book" />
+        </button>
+        <div className={styles.more} ref={more}>
+          <button
+            type="button"
+            ref={trigger}
+            className={`round ${styles.trigger}`}
+            aria-label="Mais Ações"
+            data-tip="Mais Ações"
+            data-tip-place="end"
+            aria-haspopup="menu"
+            aria-expanded={menu}
+            onClick={() => setMenu(!menu)}
           >
-            {/* biome-ignore lint/a11y/noAutofocus: the field appears because the user asked to rename */}
-            <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={16} aria-label="Novo nome" autoFocus />
-            <button type="button" className="quiet" onClick={() => setRenaming(false)}>
-              Cancelar
-            </button>
-            <button type="submit" className="primary" disabled={!name.trim()}>
-              Salvar
-            </button>
-          </form>
-        ) : (
-          <>
-            <div>
-              <h2>{pupil.name}</h2>
-              <p className="muted small">
-                {pupil.topic} · {count(insight.facts, 'fato', 'fatos')}
-              </p>
-            </div>
-            <Link className="quiet" href={`/pupils/${pupil.id}`}>
-              Ensinar
-            </Link>
-            <button type="button" className="round" onClick={() => setReading(true)} aria-label={`Caderno de ${pupil.name}`} data-tip="Caderno">
-              <Icon name="menu_book" />
-            </button>
-            <div className={styles.more} ref={more}>
+            <Icon name="more_horiz" />
+          </button>
+          {menu && (
+            <div className={styles.menu} role="menu">
               <button
                 type="button"
-                ref={trigger}
-                className={`round ${styles.trigger}`}
-                aria-label="Mais Ações"
-                data-tip="Mais Ações"
-                data-tip-place="end"
-                aria-haspopup="menu"
-                aria-expanded={menu}
-                onClick={() => setMenu(!menu)}
+                role="menuitem"
+                className={`tint ${styles.item}`}
+                onClick={() => {
+                  setMenu(false)
+                  setEditing(true)
+                }}
               >
-                <Icon name="more_horiz" />
+                <Icon name="edit" />
+                Editar
               </button>
-              {menu && (
-                <div className={styles.menu} role="menu">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={`tint ${styles.item}`}
-                    onClick={() => {
-                      setMenu(false)
-                      setName(pupil.name)
-                      setRenaming(true)
-                    }}
-                  >
-                    <Icon name="edit" />
-                    Renomear
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={`tint ${styles.item}`}
-                    onClick={() => {
-                      setMenu(false)
-                      download(pupil)
-                    }}
-                  >
-                    <Icon name="download" />
-                    Exportar
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={`tint ${styles.item} ${styles.destructive}`}
-                    onClick={() => {
-                      setMenu(false)
-                      remove()
-                    }}
-                  >
-                    <Icon name="delete" />
-                    Apagar
-                  </button>
-                </div>
+              <button
+                type="button"
+                role="menuitem"
+                className={`tint ${styles.item}`}
+                onClick={() => {
+                  setMenu(false)
+                  download(pupil)
+                }}
+              >
+                <Icon name="download" />
+                Exportar
+              </button>
+              {!pupil.archived && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={`tint ${styles.item}`}
+                  onClick={() => {
+                    setMenu(false)
+                    archive()
+                  }}
+                >
+                  <Icon name="archive" />
+                  Arquivar
+                </button>
               )}
+              <button
+                type="button"
+                role="menuitem"
+                className={`tint ${styles.item} ${styles.destructive}`}
+                onClick={() => {
+                  setMenu(false)
+                  remove()
+                }}
+              >
+                <Icon name="delete" />
+                Apagar
+              </button>
             </div>
-          </>
-        )}
+          )}
+        </div>
       </header>
 
       {insight.history.length > 0 ? (
@@ -227,6 +433,7 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
         </div>
       )}
 
+      {editing && <EditPupil pupil={pupil} badges={badges} save={edit} close={() => setEditing(false)} />}
       {reading && <Notebook pupil={pupil} fresh={[]} close={() => setReading(false)} openDoubt={() => router.push(`/pupils/${pupil.id}`)} />}
     </section>
   )
@@ -235,6 +442,7 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
 /** "Seu Conhecimento": what the records in this browser say about what the user taught and what is still open. */
 export function Insights() {
   const [pupils, update] = usePupils()
+  const badges = useBadges()
   const [removed, setRemoved] = useState<{ pupil: PupilRecord; index: number }>()
   const [notice, setNotice] = useState<string>()
 
@@ -263,7 +471,7 @@ export function Insights() {
       <PageShell title="Seu Conhecimento">
         <div className={`skeleton ${styles.skeletonReview}`} />
         <div className={styles.totals}>
-          {[0, 1, 2, 3].map((i) => (
+          {[0, 1, 2, 3, 4].map((i) => (
             <div key={i} className={`skeleton ${styles.skeletonTile}`} />
           ))}
         </div>
@@ -295,6 +503,7 @@ export function Insights() {
   )
   const { review, totals, pupils: each, teaching } = summarise(pupils)
   const reviewed = review && pupils.find((p) => p.id === review.id)
+  const points = pupils.reduce((sum, p) => sum + progressOf(p).points, 0)
 
   if (pupils.length === 0)
     return (
@@ -329,7 +538,7 @@ export function Insights() {
             Revisar com {review.name}
           </Link>
           <div className={styles.reviewPupil}>
-            <Still pupil={reviewed} />
+            <Still pupil={reviewed} badges={badges} />
           </div>
         </section>
       )}
@@ -340,6 +549,7 @@ export function Insights() {
           [totals.facts, totals.facts === 1 ? 'fato ensinado' : 'fatos ensinados'],
           [totals.exams, totals.exams === 1 ? 'prova feita' : 'provas feitas'],
           [totals.doubts, totals.doubts === 1 ? 'dúvida aberta' : 'dúvidas abertas'],
+          [points, points === 1 ? 'ponto' : 'pontos'],
         ].map(([value, label]) => (
           <div key={label}>
             <dt>{label}</dt>
@@ -347,6 +557,8 @@ export function Insights() {
           </div>
         ))}
       </dl>
+
+      <Badges badges={badges} />
 
       <div className={styles.pupils}>
         {each.map((insight) => {
@@ -357,7 +569,14 @@ export function Insights() {
                 key={pupil.id}
                 pupil={pupil}
                 insight={insight}
-                rename={(name) => update((all) => all.map((p) => (p.id === pupil.id ? { ...p, name } : p)))}
+                badges={badges}
+                edit={(change) => update((all) => all.map((p) => (p.id === pupil.id ? { ...p, ...change } : p)))}
+                archive={() => {
+                  tap()
+                  setRemoved(undefined)
+                  update((all) => all.map((p) => (p.id === pupil.id ? { ...p, archived: true } : p)))
+                  setNotice('Pupilo arquivado. Ele está na prateleira Arquivados, na tela inicial.')
+                }}
                 remove={() => {
                   tap()
                   setNotice(undefined)

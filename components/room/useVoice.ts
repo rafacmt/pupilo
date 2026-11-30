@@ -9,6 +9,7 @@ type Recognition = {
   onresult: ((event: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null
   onerror: ((event: { error: string }) => void) | null
   onend: (() => void) | null
+  onstart: (() => void) | null
   processLocally?: boolean
   start: () => void
   stop: () => void
@@ -19,9 +20,10 @@ type Recognizer = (new () => Recognition) & {
   install?: (options: Local) => Promise<boolean>
 }
 
+// ponytail: the key keeps its old name so the choice made before this split survives; '0' means the voice is on.
 const MUTED = 'pupilo.muted'
 
-/** Why dictation stopped, by the browser's error code. A stop the user asked for ("aborted") says nothing. */
+/** Why dictation stopped on its own, by the browser's error code. */
 const STOPPED: Record<string, string> = {
   'no-speech': 'Não ouvi nada. Toque no microfone e fale de novo.',
   'not-allowed': 'O navegador bloqueou o microfone. Libere o acesso nas permissões do site.',
@@ -48,31 +50,35 @@ const localVoice = () =>
 
 /**
  * Dictation into the message field with the browser's speech recognition in pt-BR, and the pupil's replies read
- * aloud with a local voice. Each part is off where the browser lacks it. The mute choice is kept in this browser.
+ * aloud with a local voice. Each part is off where the browser lacks it. Whether the pupil speaks at all (`on`) is the
+ * preference kept in this browser; `muted` silences it for this visit only.
  * Dictation uses the browser's speech service first, the more accurate in our test; when that service does not
  * answer, it moves to recognition on this device for the rest of the visit, downloading it on a tap if needed.
  * `stopped` says why dictation ended on its own or what it waits for, until the next try or the next words heard.
+ * `listening` turns off the moment the user stops, without waiting for the browser to end the session; `hearing`
+ * is on only while a session has really started, so the screen does not say it listens while the engine starts.
  * `speaking` is true while a reply is being read aloud.
  */
 export function useVoice(onText: (text: string) => void) {
   const [canListen, setCanListen] = useState(false)
   const [canSpeak, setCanSpeak] = useState(false)
   const [listening, setListening] = useState(false)
-  const [muted, setMuted] = useState(true)
+  const [hearing, setHearing] = useState(false)
+  const [on, setOn] = useState(false)
+  const [muted, setMuted] = useState(false)
   const [stopped, setStopped] = useState<string | null>(null)
   const [speaking, setSpeaking] = useState(false)
   const spoken = useRef<SpeechSynthesisUtterance | null>(null)
   const recognition = useRef<Recognition | null>(null)
   // ponytail: the device fallback lasts until the page reloads; the first tap of the next visit tries the service again.
   const remoteFailed = useRef(false)
-  const stopping = useRef(false)
   const preparing = useRef(false)
   const retry = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     setCanListen(Boolean(recognizer()))
     try {
-      setMuted(localStorage.getItem(MUTED) !== '0')
+      setOn(localStorage.getItem(MUTED) === '0')
     } catch {}
     if (!('speechSynthesis' in window)) return
     const check = () => setCanSpeak(Boolean(localVoice()))
@@ -82,20 +88,22 @@ export function useVoice(onText: (text: string) => void) {
       speechSynthesis.removeEventListener('voiceschanged', check)
       speechSynthesis.cancel()
       if (retry.current) clearTimeout(retry.current)
-      stopping.current = true
-      recognition.current?.stop()
+      const r = recognition.current
+      recognition.current = null
+      r?.stop()
     }
   }, [])
 
   async function listen() {
-    if (retry.current) {
-      clearTimeout(retry.current)
+    if (retry.current || recognition.current) {
+      if (retry.current) clearTimeout(retry.current)
       retry.current = null
+      // The session is let go before the browser ends it: a session that never ends must not hold the button.
+      const r = recognition.current
+      recognition.current = null
+      r?.stop()
+      setHearing(false)
       return setListening(false)
-    }
-    if (recognition.current) {
-      stopping.current = true
-      return recognition.current.stop()
     }
     const Make = recognizer()
     if (!Make || preparing.current) return
@@ -123,18 +131,23 @@ export function useVoice(onText: (text: string) => void) {
     r.interimResults = true
     if (local) r.processLocally = true
     let next: 'again' | 'device' | null = null
+    r.onstart = () => {
+      if (recognition.current === r) setHearing(true)
+    }
     r.onresult = (event) => {
       setStopped(null)
       onText(Array.from(event.results, (result) => result[0]?.transcript ?? '').join(''))
     }
     r.onerror = (event) => {
-      if (event.error === 'aborted' && !stopping.current && local && tries < 3) next = 'again'
+      if (recognition.current !== r) return
+      if (event.error === 'aborted' && local && tries < 3) next = 'again'
       else if (event.error === 'network' && !local && Make.available) next = 'device'
-      else if (event.error !== 'aborted') setStopped(STOPPED[event.error] ?? 'O microfone parou. Toque nele para falar de novo.')
+      else setStopped(STOPPED[event.error] ?? 'O microfone parou. Toque nele para falar de novo.')
     }
     r.onend = () => {
+      if (recognition.current !== r) return
       recognition.current = null
-      stopping.current = false
+      setHearing(false)
       if (next === 'again') {
         retry.current = setTimeout(() => {
           retry.current = null
@@ -163,7 +176,7 @@ export function useVoice(onText: (text: string) => void) {
   }
 
   function speak(text: string) {
-    const voice = canSpeak && !muted ? localVoice() : undefined
+    const voice = canSpeak && on && !muted ? localVoice() : undefined
     if (!voice || !text) return
     const line = new SpeechSynthesisUtterance(text)
     line.voice = voice
@@ -181,13 +194,17 @@ export function useVoice(onText: (text: string) => void) {
   }
 
   function toggleMute() {
-    const next = !muted
-    setMuted(next)
-    if (next) speechSynthesis.cancel()
+    if (!muted) speechSynthesis.cancel()
+    setMuted(!muted)
+  }
+
+  function toggleOn() {
+    if (on) speechSynthesis.cancel()
+    setOn(!on)
     try {
-      localStorage.setItem(MUTED, next ? '1' : '0')
+      localStorage.setItem(MUTED, on ? '1' : '0')
     } catch {}
   }
 
-  return { canListen, canSpeak, listening, muted, stopped, speaking, listen, speak, toggleMute }
+  return { canListen, canSpeak, on, listening, hearing, muted, stopped, speaking, listen, speak, toggleMute, toggleOn }
 }

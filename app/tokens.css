@@ -43,6 +43,17 @@
   --examiner-2: #8d6aa8;
   --examiner-3: #a8853f;
 
+  /* The metals of a medal, each as its highlight, its face and its shaded edge: gold, silver and bronze. Only an earned badge uses them. */
+  --medal-light: #fff1b8;
+  --medal: #f2b632;
+  --medal-shade: #9a6410;
+  --silver-light: #f6f8fb;
+  --silver: #b7bfcc;
+  --silver-shade: #68707e;
+  --bronze-light: #f4c9a0;
+  --bronze: #cd7f3c;
+  --bronze-shade: #7c4416;
+
   --font: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   /* Each size has its line height. Set both wherever a size is set. */
   --text-2xs: 0.75rem;

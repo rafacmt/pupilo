@@ -11,6 +11,10 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 - **The last change to the lesson fallback was not run against the model.** It is checked by unit tests only. ([lesson replies](../experiments/lesson-replies.md), fifth pass)
 - **No learning gain was measured.** No study with students was run, and the repository does not claim that teaching the pupil improves what a student learns. ([sources](sources.md))
 
+## The topic
+
+- **An obscene topic is refused by a word list only.** `lib/topic.ts` matches whole words, so a disguised spelling or a phrase with no listed word passes. No model reads the topic for this, and the check does not read the facts the user teaches.
+
 ## The lesson
 
 - A question of the pupil's that the user never answered does not come back later in the conversation. ([lesson replies](../experiments/lesson-replies.md), third pass)
@@ -20,8 +24,9 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 ## The character and the interface
 
-- The 3D pupil has five recorded limits, among them: its canvas has no accessible name of its own, only one live pupil is shown at a time, and the `searching` state is staged. ([pupil character](pupil-character.md#limitations))
+- The 3D pupil has nine recorded limits, among them: its canvas has no accessible name of its own, only one live pupil is shown at a time, and the `searching` state is staged. ([pupil character](pupil-character.md#limitations))
 - A pupil goes to another browser only as a file the user exports and imports by hand; nothing is synchronised. An exam still open in the file can be finished only on the site that sealed it. The download and the file picker were not exercised in a browser, only the reading of the file in unit tests. ([`lib/transfer.ts`](../lib/transfer.ts))
 - The pupil learns nothing from a drawing itself. The look step only points at a part the text did not explain, and the pupil asks what it is; the facts come from the text. The look step was measured on ten drawn shapes with typed labels, not on handwriting or real drawings by students. Drawing was checked in headless Chromium with a mouse, not with a finger or a pen on a touch device. ([drawing](../experiments/drawing.md))
+- Points, achievements and accessories were added with no measurement of what they change: whether users teach more, split facts to raise the count, or learn anything more was not studied. The accessories were checked in headless Chromium only. ([pupil character](pupil-character.md#accessories))
 - The knowledge map was not checked with a screen reader or on a touch device. ([design system](design-system.md))
 - The screens were measured in one headless browser, Chromium, at two widths. The exam while it runs, a real touch device, Safari, Firefox and a screen reader were not checked, and there is no automated visual regression check. ([design system](design-system.md#what-was-checked))

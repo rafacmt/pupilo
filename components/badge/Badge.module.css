@@ -1,0 +1,224 @@
+/* A badge not earned yet: the outline of the medal and nothing on it. */
+.silhouette {
+  flex-shrink: 0;
+  width: var(--medal-size, var(--control));
+  height: var(--medal-size, var(--control));
+  clip-path: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+  background: var(--fill);
+}
+
+/* A medal with thickness: a hexagonal prism, made of two faces and the six strips between them. */
+.badge {
+  --metal-light: var(--medal-light);
+  --metal: var(--medal);
+  --metal-shade: var(--medal-shade);
+  --size: var(--medal-size, var(--control));
+  --depth: calc(var(--size) * 0.16);
+  --hexagon: polygon(50% 0, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+  flex-shrink: 0;
+  width: var(--size);
+  height: var(--size);
+  perspective: calc(var(--size) * 5);
+}
+
+.badge[data-tier="silver"] {
+  --metal-light: var(--silver-light);
+  --metal: var(--silver);
+  --metal-shade: var(--silver-shade);
+}
+
+.badge[data-tier="bronze"] {
+  --metal-light: var(--bronze-light);
+  --metal: var(--bronze);
+  --metal-shade: var(--bronze-shade);
+}
+
+.coin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-12deg) rotateY(-24deg);
+  animation: turn 6s linear infinite;
+}
+
+/* Side `--i` stands on its edge of the hexagon: half the size long, at the hexagon's inner radius from the centre. Each is lit a little differently. */
+.edge {
+  position: absolute;
+  top: 25%;
+  left: calc(50% - var(--depth) / 2);
+  width: var(--depth);
+  height: 50%;
+  background: var(--metal-shade);
+  filter: brightness(calc(0.8 + var(--i) * 0.09));
+  transform: rotateZ(calc(var(--i) * 60deg)) translateX(calc(var(--size) * 0.433)) rotateY(90deg);
+}
+
+/* A face is the rim's hexagon with a lighter one inside it, so the rim stands as a raised border. */
+.front,
+.back {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--hexagon);
+  display: grid;
+  place-items: center;
+  backface-visibility: hidden;
+  background: linear-gradient(160deg, var(--metal), var(--metal-shade));
+  color: var(--metal-shade);
+  transform: translateZ(calc(var(--depth) / 2));
+}
+
+.back {
+  transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));
+}
+
+:is(.front, .back)::before {
+  content: "";
+  position: absolute;
+  inset: 9%;
+  clip-path: var(--hexagon);
+  background: linear-gradient(160deg, var(--metal-light), var(--metal) 60%);
+}
+
+/* The mark is pressed into the face: dark, with a line of light under it. */
+.coin svg {
+  position: relative;
+  width: 48%;
+  height: 48%;
+  fill: currentColor;
+  filter: drop-shadow(0 1px 0 var(--metal-light));
+}
+
+/* A band of light that crosses the front once each turn. */
+.front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.75) 50%, transparent 60%) 150% 0 / 300% 100% no-repeat;
+  animation: glint 6s linear infinite;
+}
+
+@keyframes turn {
+  from {
+    transform: rotateX(-12deg) rotateY(0deg);
+  }
+
+  to {
+    transform: rotateX(-12deg) rotateY(360deg);
+  }
+}
+
+@keyframes glint {
+  from {
+    background-position: 150% 0;
+  }
+
+  50%,
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.earned {
+  --primary: var(--ink);
+  --on-primary: var(--on-ink);
+  width: min(400px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+.sheet {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.looks {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-5);
+  height: 176px;
+  border-radius: var(--radius-md);
+  background: var(--pupil-tint);
+}
+
+.looks img {
+  height: 100%;
+}
+
+.slide {
+  display: grid;
+  gap: var(--space-5);
+  animation: show var(--duration-base) var(--ease-out);
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+    translate: var(--space-4) 0;
+  }
+}
+
+.what {
+  --medal-size: calc(var(--control) + var(--space-4));
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+}
+
+.what p {
+  margin: 0;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+}
+
+/* Each dot is 8px inside a button the size of a control, so it can be pressed. */
+.dots button {
+  display: grid;
+  place-items: center;
+  width: var(--space-5);
+  height: var(--control);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.dots button::before {
+  content: "";
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--fill);
+}
+
+.dots button[aria-current]::before {
+  background: var(--ink);
+}
+
+.sheet footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 560px) {
+  .sheet footer {
+    flex-direction: column-reverse;
+  }
+
+  .sheet footer button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .coin,
+  .front::after {
+    animation: none;
+  }
+}

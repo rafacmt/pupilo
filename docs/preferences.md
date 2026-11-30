@@ -12,7 +12,7 @@ This page is not legal advice. Where it quotes a law it says only what the text 
 | --- | --- | --- | --- |
 | "Preferências" and "Privacidade" | The line "O pupilo é uma inteligência artificial.", at the top of "Preferências" with "Você não precisa criar conta, e tudo fica guardado neste navegador, inclusive estas escolhas." and at the start of "Privacidade" with "Ele usa um modelo de linguagem para anotar o que você ensina e para responder com base só nisso." | Nothing; it informs. Decreto 12.880/2026, art. 11, I, requires conversational agents to be transparent about their synthetic and automated character. | |
 | Name and colour of the pupil | The pupil's name, not the user's, and one of six colours. | How the pupil is called and drawn. These are personal choices, with no claim about learning. | What the pupil knows. |
-| Topic (required) | One of three prepared topics or the user's own. | The pupil's topic, the exam it can be given, and the first screen of the lesson. | The topic alone adds nothing to the notebook. |
+| Topic (required) | One of three prepared topics or the user's own. A topic with a word from the list in `lib/topic.ts` (vulgar and pornographic words) is refused with "Escolha outro assunto para o seu pupilo." | The pupil's topic, the exam it can be given, and the first screen of the lesson. | The topic alone adds nothing to the notebook. |
 | "Quanto você já sabe sobre {topic}?" (optional) | Three options, none chosen at the start: "Estou começando", "Já sei um pouco", "Sei bem". It sits under the topic on the same screen, so it adds no step. | With "Estou começando", and only when the source search is on, the room offers the search before the user teaches there, until the user answers or sends a message. The answer is kept on the pupil record in the browser. | Every prompt, the pupil's replies, the exam and the grade. The answer is never sent to a route. |
 | First fact | What the user teaches first, in their own words. | The notebook, as taught. | |
 
@@ -25,11 +25,11 @@ This page is not legal advice. Where it quotes a law it says only what the text 
 | Setting | Values | What it changes |
 | --- | --- | --- |
 | Tema | Sistema, Claro, Escuro (each with an icon: a screen, a sun, a moon) | The colours of every screen. "Sistema" takes the light or the dark theme from the device. The pupil's cover colours stay the same. |
-| Voz do Pupilo | On, off (a switch) | Whether the pupil's replies are read aloud with a voice installed on the device. It is the same mute choice as the button beside the pupil's name in the room, which on a phone is in the notebook. |
+| Voz do Pupilo | On, off (a switch) | Whether the pupil's replies are read aloud with a voice installed on the device. When it is off, the room shows no voice button. When it is on, the button beside the pupil's name in the room, which on a phone is in the notebook, silences the pupil for that visit only. |
 | Animações | Sistema, Reduzir | "Reduzir" stops the animations of the pupil and of the screens even when the system does not ask for reduced motion. |
 | Tamanho do Texto | 100, 110, 120, 130, 140% (a slider) | Every text size, as a percentage of the size set in the browser. |
 | Modo Desenho | On, off (a switch); off by default | Whether the room shows the button that attaches a drawing to a message. The facts still come only from the text; the drawing lets the pupil point at a part the text did not explain and ask what it is. |
-| Prateleira em Cover Flow | On, off (a switch, in the "Dev Tools" card); off by default | Whether the shelf is a cover flow: every pupil in one row that turns toward the selected one, which comes forward, every name under its notebook where there is room and only the selected one's where there is not. Off, the shelf is a flat row with a "Novo Pupilo" slot. The "Dev Tools" card holds ideas under test, which may change or go. |
+| Prateleira em Cover Flow | On, off (a switch, in the "Dev Tools" card); on by default | Whether the shelf is a cover flow: every pupil in one row that turns toward the selected one, which comes forward, every name under its notebook where there is room and only the selected one's where there is not. Off, the shelf is a flat row with a "Novo Pupilo" slot. The "Dev Tools" card holds ideas under test, which may change or go. |
 
 ## What the product infers
 

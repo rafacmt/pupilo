@@ -1,6 +1,7 @@
 'use client'
 
 import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { BARE, type Worn } from '../../lib/achievements'
 import type { PupilEvent } from '../../lib/core/events'
 import { Icon } from '../icon/Icon'
 import styles from './Pupil.module.css'
@@ -164,11 +165,23 @@ function Calculator({ open }: { open: boolean }) {
 }
 
 /** The live 3D pupil. The canvas and its thought bubble are decorative: the screen states the pupil's state in text beside it. */
-export function Pupil({ color, sections, ref, className }: { color: string; sections: Sections; ref?: Ref<PupilHandle>; className?: string }) {
+export function Pupil({
+  color,
+  sections,
+  accessories = BARE,
+  ref,
+  className,
+}: {
+  color: string
+  sections: Sections
+  accessories?: Worn
+  ref?: Ref<PupilHandle>
+  className?: string
+}) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<PupilScene | null>(null)
   const queue = useRef<ReturnType<typeof setTimeout>[]>([])
-  const first = useRef({ color, sections })
+  const first = useRef({ color, sections, accessories })
   // The bubble is always drawn, closed, so opening it is a transition. The last icon stays while it closes; a new one fades in over it.
   const [bubble, setBubble] = useState<{ open: boolean; icon: Thought | null }>({ open: false, icon: null })
   const [mouth, setMouth] = useState<Expression | null>(null)
@@ -198,6 +211,7 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
     else if (host.current?.style.background) host.current.style.background = `url("${flatStill(color)}") center / contain no-repeat`
   }, [color])
   useEffect(() => scene.current?.setSections(sections), [sections])
+  useEffect(() => scene.current?.setAccessories(accessories), [accessories])
 
   useImperativeHandle(ref, () => ({
     play(events) {

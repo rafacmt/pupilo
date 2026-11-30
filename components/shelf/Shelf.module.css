@@ -234,3 +234,111 @@
     display: none;
   }
 }
+
+.heading {
+  padding-inline: var(--space-4);
+  margin-bottom: var(--space-2);
+  font-weight: var(--weight-medium);
+}
+
+.spine {
+  --spine: 32px;
+  flex: 0 0 var(--spine);
+  height: 152px;
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: var(--pupil);
+  color: var(--on-pupil);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transition:
+    flex-basis var(--duration-base) var(--ease-out),
+    height var(--duration-base) var(--ease-out),
+    margin var(--duration-base) var(--ease-out),
+    filter var(--duration-fast) ease-out;
+}
+
+.spine span {
+  max-height: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  opacity: 0.4;
+  font-size: var(--text-sm);
+  line-height: var(--lh-sm);
+  font-weight: var(--weight-semibold);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .spine:hover {
+    filter: brightness(1.06);
+  }
+}
+
+.spine[data-open] {
+  flex-basis: var(--slot);
+  height: 172px;
+  margin-bottom: 0;
+  padding: 0;
+  background: none;
+}
+
+.spine img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  animation: turn-out var(--duration-base) var(--ease-out);
+}
+
+@keyframes turn-out {
+  from {
+    transform: perspective(480px) rotateY(-80deg);
+    opacity: 0;
+  }
+}
+
+.spineLabel {
+  flex: 0 0 32px;
+}
+
+.label .unarchive {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control);
+  margin-top: var(--space-1);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.unarchive svg {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 720px) {
+  .spine {
+    height: 120px;
+  }
+
+  .spine[data-open] {
+    height: 136px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spine {
+    transition: none;
+  }
+
+  .spine img {
+    animation: none;
+  }
+}

@@ -1,6 +1,8 @@
 import { z } from 'zod'
+import { GLASSES, MAX_STICKERS, STICKERS, TAB_SHAPES } from './achievements'
 import { isDrawing } from './drawing'
 import { COLORS, KNOWN, type PupilRecord } from './pupils'
+import { isObscene } from './topic'
 
 /** The largest file an import reads. The browser storage holds about 5 MB for every pupil together. */
 export const MAX_BYTES = 2_000_000
@@ -44,7 +46,12 @@ const pupil: z.ZodType<PupilRecord> = z.object({
   id: z.string(),
   name: z.string().trim().min(1).max(16),
   color: z.enum(COLORS.map((c) => c.name)),
-  topic: z.string().trim().min(1).max(80),
+  topic: z
+    .string()
+    .trim()
+    .min(1)
+    .max(80)
+    .refine((t) => !isObscene(t)),
   temperament: z.enum(['curious', 'wary', 'hasty']),
   notebook: z.array(
     guess.extend({
@@ -74,6 +81,19 @@ const pupil: z.ZodType<PupilRecord> = z.object({
   known: z.enum(KNOWN.map((k) => k.value)).optional(),
   offered: z.literal(true).optional(),
   unsent: z.object({ text: z.string(), pasted: z.number(), spoken: z.boolean() }).optional(),
+  archived: z.literal(true).optional(),
+  wearing: z
+    .object({
+      glasses: z.enum(GLASSES.map((g) => g.value)).optional(),
+      leather: z.boolean().optional(),
+      ribbon: z.boolean().optional(),
+      teeth: z.boolean().optional(),
+      patch: z.boolean().optional(),
+      hat: z.boolean().optional(),
+      stickers: z.array(z.enum(STICKERS)).max(MAX_STICKERS).optional(),
+      tabs: z.enum(TAB_SHAPES.map((t) => t.value)).optional(),
+    })
+    .optional(),
 } satisfies Record<keyof PupilRecord, z.ZodType>)
 
 const file = z.object({ app: z.literal('pupilo'), version: z.literal(1), pupil })

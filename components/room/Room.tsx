@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { type AchievementId, wornBy } from '../../lib/achievements'
 import { post, stream } from '../../lib/api'
 import { type PupilEvent, stepEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
@@ -17,10 +18,11 @@ import { withContext } from '../../lib/firstRun'
 import { tap } from '../../lib/haptic'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
-import { type ExamQuestion, type Message, type PupilRecord, sectionsOf, taughtAt } from '../../lib/pupils'
-import { usePreferences, usePupils } from '../../lib/storage'
+import { type ExamQuestion, type Message, type PupilRecord, QUESTIONS, sectionsOf, taughtAt } from '../../lib/pupils'
+import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
+import { Earned } from '../badge/Earned'
 import { useDialog } from '../dialog/useDialog'
 import { DoubtCard } from '../exam/DoubtCard'
 import { ExaminerLine } from '../exam/ExaminerLine'
@@ -35,7 +37,7 @@ import { Drawing } from './Drawing'
 import { Notebook } from './Notebook'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
-import { askOne, examAnswer, QUESTIONS, useExam } from './useExam'
+import { askOne, examAnswer, useExam } from './useExam'
 import { useIdle } from './useIdle'
 import { useVoice } from './useVoice'
 
@@ -54,11 +56,11 @@ const noted = (reply: TurnReply): Message[] =>
 /** Which notebook columns a "noted" line names, so its book takes their colours. Older lines say "fato" and "palpite" in lower case. */
 const notedKind = (text: string) => (/palpite/i.test(text) ? (/fato/i.test(text) ? 'both' : 'guesses') : 'facts')
 
-/** The reply as chat lines: an opening reaction in its own bubble, then the rest. The first carries the steps. */
-function replyMessages(lines: Line[], steps: string[], seconds: number): Message[] {
+/** The reply as chat lines: an opening reaction in its own bubble, then the rest. */
+function replyMessages(lines: Line[]): Message[] {
   const split = lines.length > 1 && isReaction(lines[0])
   const parts = split ? [lines.slice(0, 1), lines.slice(1)] : [lines]
-  return parts.map((part, i) => ({ from: 'pupil', text: spoken(part), ...(i === 0 ? { steps, seconds } : {}) }))
+  return parts.map((part) => ({ from: 'pupil', text: spoken(part) }))
 }
 
 /** The rows a question card marks: the marked facts, or "Não sei", which is the last row. */
@@ -89,9 +91,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [reading, setReading] = useState(false)
   const [searching, setSearching] = useState(false)
   const [fresh, setFresh] = useState<number[]>([])
+  /** The facts a "noted" line names, lit up in the notebook it opens. */
+  const [showing, setShowing] = useState<number[]>([])
   const [shortcuts, setShortcuts] = useState(false)
   const [trail, setTrail] = useState<string[]>([])
-  const [opened, setOpened] = useState<number | null>(null)
   const [doubt, setDoubt] = useState<number | null>(null)
   const [folded, setFolded] = useState(false)
   const [explained, setExplained] = useState<number | undefined>(undefined)
@@ -116,7 +119,18 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   useEffect(() => character.current?.talk(voice.speaking), [voice.speaking])
   const pressed = useRef<{ x: number; y: number } | null>(null)
   const lessonTurns = useRef(0)
-  const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)
+  const badges = useBadges()
+  const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character, badges)
+  // The badges the user had when the room opened, so that one earned during the conversation is announced once.
+  const had = useRef<AchievementId[] | null>(null)
+  const [won, setWon] = useState<AchievementId[]>([])
+  useEffect(() => {
+    if (!pupils) return
+    const before = had.current
+    had.current = badges
+    const now = before ? badges.filter((b) => !before.includes(b)) : []
+    if (now.length) setWon(now)
+  }, [pupils, badges])
   const log = useRef<HTMLDivElement>(null)
   const dock = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
@@ -294,7 +308,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setBusy(true)
     character.current?.play(['turn.waiting'])
     setTrail([])
-    const started = Date.now()
     let steps: string[] = []
     let shownNote = false
     try {
@@ -338,7 +351,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         chat: [
           ...asked.chat,
           ...noted(reply),
-          ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000)),
+          ...replyMessages(reply.lines),
           ...(asking ? [{ from: 'pupil' as const, text: WHAT_IS_THIS, drawing: asking }] : []),
         ],
       }
@@ -490,7 +503,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < 8) setReading(true)
         }}
       >
-        <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} className={styles.view} />
+        <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} accessories={wornBy(pupil, badges)} className={styles.view} />
         {welcome ? (
           <div className={styles.hello} aria-live="polite">
             {greeting(pupil).map((line, i) => (
@@ -505,7 +518,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               <button type="button" className={styles.who} onClick={() => setReading(true)} aria-haspopup="dialog" data-tip="Abrir Caderno">
                 <b>{pupil.name}</b>
               </button>
-              {voice.canSpeak && (
+              {voice.canSpeak && voice.on && (
                 <button
                   type="button"
                   className="close"
@@ -581,21 +594,25 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 unknown={m.unknown}
                 onFindSource={findSource}
               />
+            ) : m.from === 'noted' ? (
+              <button
+                // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
+                key={i}
+                id={`message-${i}`}
+                type="button"
+                className={`tint ${styles.noted}`}
+                data-kind={notedKind(m.text)}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setShowing((m.text.match(/\d+/g) ?? []).map(Number))
+                  setReading(true)
+                }}
+              >
+                {m.text}
+              </button>
             ) : (
               // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
-              <div key={i} id={`message-${i}`} className={styles[m.from]} data-kind={m.from === 'noted' ? notedKind(m.text) : undefined}>
-                {m.steps && m.steps.length > 0 && (
-                  <>
-                    <StepTrail
-                      steps={[]}
-                      collapsed
-                      expanded={opened === i}
-                      summary={`${m.steps.length} ${m.steps.length === 1 ? 'passo' : 'passos'} · ${m.seconds} s`}
-                      onToggle={() => setOpened(opened === i ? null : i)}
-                    />
-                    {opened === i && <StepTrail steps={m.steps.map((label) => ({ label, state: 'done' }))} />}
-                  </>
-                )}
+              <div key={i} id={`message-${i}`} className={styles[m.from]}>
                 {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
                 {m.drawing && <img className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? 'Seu desenho' : 'Parte do seu desenho'} />}
                 <p>{m.text}</p>
@@ -783,7 +800,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 exam.running
                   ? 'Prova em andamento'
                   : voice.listening
-                    ? 'Ouvindo…'
+                    ? voice.hearing
+                      ? 'Ouvindo…'
+                      : 'Ligando o microfone…'
                     : drawing
                       ? `Explique o desenho para ${pupil.name}…`
                       : open
@@ -809,10 +828,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               <button
                 type="button"
                 className={`round ${styles.send}`}
-                data-listening={voice.listening || undefined}
+                data-listening={voice.hearing || undefined}
                 disabled={busy || exam.running}
                 onClick={() => {
-                  before.current = draft.trim()
+                  if (!voice.listening) before.current = draft.trim()
                   voice.listen()
                 }}
                 aria-pressed={voice.listening}
@@ -834,8 +853,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         <Notebook
           pupil={pupil}
           fresh={fresh}
+          showing={showing}
           close={() => {
             setReading(false)
+            setShowing([])
             const message = jump.current === null ? null : document.getElementById(`message-${jump.current}`)
             jump.current = null
             if (!message) return
@@ -863,7 +884,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 jump.current = at
               }
           }}
-          voice={voice.canSpeak ? { muted: voice.muted, toggle: voice.toggleMute } : undefined}
+          voice={voice.canSpeak && voice.on ? { muted: voice.muted, toggle: voice.toggleMute } : undefined}
           findSource={search ? () => findSource(pupil.topic) : undefined}
           openDoubt={(question) => {
             const at = misses.findIndex((q) => q.question === question)
@@ -876,6 +897,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         />
       )}
       {shortcuts && <Shortcuts close={() => setShortcuts(false)} />}
+      {won.length > 0 && <Earned fresh={won} pupil={pupil} badges={badges} wear={(wearing) => save({ ...pupil, wearing })} close={() => setWon([])} />}
       {drawingOpen && <Drawing attach={setDrawing} close={() => setDrawingOpen(false)} kept={sketch} keep={setSketch} />}
       {searching && <SourceSearch pupil={pupil} query={query} save={(sources) => save({ ...pupil, sources })} close={() => setSearching(false)} />}
     </main>
