@@ -1,10 +1,13 @@
 'use client'
 
 import Link from 'next/link'
-import { type CSSProperties, type ReactNode, useSyncExternalStore } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import type { PupilEvent } from '../../lib/core/events'
 import { useLocale } from '../../lib/i18n'
+import { reducedMotion } from '../../lib/preferences'
 import { Medal } from '../achievements/Medal'
 import { type ICONS, Icon as SharedIcon } from '../icons'
+import { LanguageToggle } from '../shell/Corner'
 import { SHELF } from '../stationery/figures'
 import { PupilBook, PupilFront, ShelfBoard, ShelfBook, Stationery } from '../stationery/Stationery'
 import { COPY } from './copy'
@@ -189,6 +192,85 @@ const moments = (t: Copy) => [
   </Piece>,
 ]
 
+/** The hero lesson's beats: when each line shows, in ms from the start, and what the pupil plays then. */
+const BEATS: [number, PupilEvent[]?][] = [[400], [1300, ['fact.added']], [2900], [3700, ['question.asked']]]
+const HOLD = 9000
+const LOOP = HOLD + 1200
+
+/**
+ * The lesson under the hero as a small scene: the user's message is sent, the receipt comes, the pupil reacts and
+ * answers in two lines. It plays when the stage comes into view and again after a pause while it stays there. Before
+ * it runs, and with reduced motion, every line is shown as the final state.
+ */
+function Lesson({ t }: { t: Copy }) {
+  const stage = useRef<HTMLDivElement>(null)
+  const [step, setStep] = useState<number | null>(null)
+  const [cue, setCue] = useState<PupilEvent[]>()
+  useEffect(() => {
+    if (!stage.current || reducedMotion()) return
+    let timers: ReturnType<typeof setTimeout>[] = []
+    const stop = () => {
+      for (const timer of timers) clearTimeout(timer)
+      timers = []
+    }
+    const play = () => {
+      setStep(0)
+      timers = BEATS.map(([at, events], i) =>
+        setTimeout(() => {
+          setStep(i + 1)
+          if (events) setCue(events)
+        }, at),
+      )
+      timers.push(
+        setTimeout(() => setStep(0), HOLD),
+        setTimeout(play, LOOP),
+      )
+    }
+    setStep(0)
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        stop()
+        if (entry.isIntersecting) play()
+      },
+      { threshold: 0.5 },
+    )
+    observer.observe(stage.current)
+    return () => {
+      stop()
+      observer.disconnect()
+    }
+  }, [])
+  const hidden = (beat: number) => (step !== null && step < beat) || undefined
+  return (
+    <div ref={stage} className={`${styles.stage} paper`} style={nth(5)}>
+      <Stationery name="cards" size={72} className={styles.prop} />
+      <Stationery name="pencil" size={72} className={styles.prop} />
+      <Piece label={t.lesson.label}>
+        <p className={styles.speaker} data-hidden={hidden(1)}>
+          {t.lesson.youLabel}
+        </p>
+        <p className={styles.me} data-hidden={hidden(1)}>
+          {t.lesson.you}
+        </p>
+        <p className={styles.noted} data-hidden={hidden(2)}>
+          {t.lesson.noted}
+        </p>
+      </Piece>
+      <LivePupil cue={cue} />
+      <Piece label={t.lesson.label}>
+        <p className={styles.speaker} data-hidden={hidden(3)}>
+          {t.lesson.pupilLabel}
+        </p>
+        {t.lesson.pupil.map((line, i) => (
+          <p key={line} className={styles.says} data-hidden={hidden(3 + i)}>
+            {line}
+          </p>
+        ))}
+      </Piece>
+    </div>
+  )
+}
+
 const noSubscription = () => () => {}
 
 /**
@@ -222,6 +304,7 @@ export function Landing() {
             <Icon name="out" />
           </a>
         </nav>
+        <LanguageToggle className={styles.language} />
         <Link className="primary" href="/app">
           {t.nav.try}
         </Link>
@@ -248,26 +331,7 @@ export function Landing() {
           <p className="muted small" style={nth(4)}>
             {t.note}
           </p>
-          <div className={`${styles.stage} paper`} style={nth(5)}>
-            <Stationery name="cards" size={72} className={styles.prop} />
-            <Stationery name="pencil" size={72} className={styles.prop} />
-            <Piece label={t.lesson.label}>
-              <p className={styles.bubble} style={nth(8)}>
-                {t.lesson.you}
-              </p>
-              <p className={styles.noted} style={nth(11)}>
-                {t.lesson.noted}
-              </p>
-            </Piece>
-            <LivePupil />
-            <Piece label={t.lesson.label}>
-              {t.lesson.pupil.map((line, i) => (
-                <p key={line} className={styles.speech} style={nth(14 + i * 2)}>
-                  {line}
-                </p>
-              ))}
-            </Piece>
-          </div>
+          <Lesson t={t} />
         </section>
 
         <section id="how" className={styles.block} aria-labelledby="how-title">

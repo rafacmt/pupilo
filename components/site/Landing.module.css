@@ -241,6 +241,47 @@
   font-size: var(--text-speech);
 }
 
+/* The hero's lesson in the app's own bubbles: the user's tinted, the pupil's flat with a tail toward the drawing. */
+.speaker {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.stage .piece:first-of-type .speaker {
+  justify-self: end;
+}
+
+.me {
+  justify-self: end;
+  max-width: 22em;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+  background: var(--pupil-tint);
+}
+
+.says {
+  --bubble: light-dark(var(--surface), color-mix(in oklch, var(--surface) 88%, var(--ink)));
+  position: relative;
+  justify-self: start;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--bubble);
+  font-size: var(--text-speech);
+}
+
+.speaker + .says::before {
+  content: "";
+  position: absolute;
+  top: var(--space-3);
+  left: calc(-1 * var(--space-1));
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-xs);
+  background: var(--bubble);
+  rotate: 45deg;
+}
+
 .block {
   display: grid;
   gap: var(--space-7);
@@ -895,16 +936,31 @@
  * seen. Without Reveal, or with reduced motion, none of it applies and the page is complete as drawn above.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .hero > *,
-  .stage .bubble,
-  .stage .speech {
+  .hero > * {
     animation: rise var(--enter) var(--ease-out) backwards;
     animation-delay: calc(var(--i) * var(--stagger));
   }
 
-  .stage .noted {
-    animation: pop var(--duration-base) var(--ease-out) backwards;
-    animation-delay: calc(var(--i) * var(--stagger));
+  /* The hero lesson's lines leave together at the end of a loop and come back one by one. */
+  .stage :is(.speaker, .me, .noted, .says) {
+    transition:
+      opacity var(--enter) var(--ease-out),
+      translate var(--enter) var(--ease-out),
+      scale var(--duration-base) var(--ease-out);
+  }
+
+  .stage [data-hidden] {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  .stage .me[data-hidden] {
+    translate: var(--space-5) 0;
+  }
+
+  .stage .noted[data-hidden] {
+    translate: 0;
+    scale: 0.9;
   }
 
   .site[data-ready] [data-reveal] {
@@ -981,6 +1037,15 @@
     order: 1;
   }
 
+  .stage .piece:last-of-type {
+    order: 2;
+  }
+
+  .speaker + .says::before {
+    top: calc(-1 * var(--space-1));
+    left: var(--space-4);
+  }
+
   .measured > span,
   .prop {
     display: none;
@@ -994,6 +1059,15 @@
 
   .top {
     justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .top > :global(.primary) {
+    white-space: nowrap;
+  }
+
+  .language {
+    margin-inline-start: auto;
   }
 }
 

@@ -13,6 +13,8 @@ const en = {
     label: 'A lesson, as an example',
     you: 'The Moon has no light of its own. It reflects the light of the Sun.',
     noted: 'Noted in the notebook · fact 1, fact 2',
+    youLabel: 'You',
+    pupilLabel: 'Pupil',
     pupil: ['Oh, got it!', 'Why does that happen?'],
   },
   howLead:
@@ -154,6 +156,8 @@ const pt: typeof en = {
     label: 'Uma aula, como exemplo',
     you: 'A Lua não tem luz própria. Ela reflete a luz do Sol.',
     noted: 'Anotado no caderno · fato 1, fato 2',
+    youLabel: 'Você',
+    pupilLabel: 'Pupilo',
     pupil: ['Ah, entendi!', 'Por que isso acontece?'],
   },
   howLead:
