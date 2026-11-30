@@ -395,8 +395,8 @@
   justify-self: end;
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
-  background: var(--success);
-  color: var(--page);
+  background: var(--pupil);
+  color: var(--on-pupil);
   font-size: var(--text-xs);
 }
 
@@ -426,11 +426,13 @@
   width: var(--space-5);
   height: var(--space-1);
   border-radius: var(--radius-full);
-  background: var(--success);
+  background: var(--pupil);
 }
 
 .marks li[data-mark="wrong"] {
-  background: var(--danger);
+  background: none;
+  outline: 1.5px dashed var(--disabled);
+  outline-offset: -1.5px;
 }
 
 .label {
