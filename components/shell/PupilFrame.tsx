@@ -6,7 +6,7 @@ import type { ReactNode } from 'react'
 import { LEVELS, levelOf } from '../../lib/levels'
 import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
-import { PupilFront } from '../stationery/Stationery'
+import { PupilAvatar } from '../pupil/Still'
 import { Page } from './Page'
 import page from './Page.module.css'
 import { Pill } from './Pill'
@@ -45,7 +45,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
             <div id="lesson-pupil" className={styles.avatar} />
           ) : (
             <span className={styles.avatar}>
-              <PupilFront />
+              <PupilAvatar pupil={pupil} />
             </span>
           )}
           <div id={lesson ? 'lesson-who' : undefined} className={styles.who}>

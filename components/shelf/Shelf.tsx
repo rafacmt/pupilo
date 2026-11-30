@@ -11,10 +11,11 @@ import { LevelMark } from '../achievements/LevelMark'
 import { Icon } from '../icons'
 import { summarise } from '../insights/summary'
 import { FirstRun } from '../onboarding/FirstRun'
+import { PupilAvatar } from '../pupil/Still'
 import { Card } from '../shell/Card'
 import { Page } from '../shell/Page'
 import { SHELF } from '../stationery/figures'
-import { PupilBook, PupilFront, ShelfBoard, ShelfBook } from '../stationery/Stationery'
+import { PupilBook, ShelfBoard, ShelfBook } from '../stationery/Stationery'
 import { CoverFlow } from './CoverFlow'
 import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
@@ -135,7 +136,7 @@ export function Shelf() {
           {shelved.map((p) => (
             <li key={p.id} data-pupil={p.color}>
               <Link className={styles.who} href={`/pupils/${p.id}`}>
-                <PupilFront className={styles.face} />
+                <PupilAvatar pupil={p} className={styles.face} />
                 <span>
                   <b>{p.name}</b>
                   <span className="muted small">{MISSIONS[missionOf(p)](p.name)}</span>

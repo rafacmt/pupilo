@@ -3,8 +3,8 @@
 import { type ChangeEvent, useRef, useState } from 'react'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName, importPupil, MAX_BYTES } from '../../lib/transfer'
+import { PupilAvatar } from '../pupil/Still'
 import { List, ListRow } from '../shell/ListRow'
-import { PupilFront } from '../stationery/Stationery'
 import styles from './ManagePage.module.css'
 
 /** Exports one pupil as a file, and imports such a file as a new pupil. Neither reaches the server. */
@@ -45,7 +45,7 @@ export function Transfer() {
             key={p.id}
             leading={
               <span className={styles.cover} data-pupil={p.color} aria-hidden="true">
-                <PupilFront />
+                <PupilAvatar pupil={p} />
               </span>
             }
             title={p.name}

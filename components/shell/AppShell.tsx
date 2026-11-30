@@ -6,6 +6,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import type { PupilRecord } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { Icon } from '../icons'
+import { PupilAvatar } from '../pupil/Still'
 import { CreatePupil } from '../shelf/CreatePupil'
 import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
 import styles from './AppShell.module.css'
@@ -36,7 +37,7 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
       current={path === href}
       leading={
         <span className={styles.cover} data-pupil={pupil.color} aria-hidden="true">
-          <PupilFront />
+          <PupilAvatar pupil={pupil} />
         </span>
       }
       title={

@@ -1,16 +1,21 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { type ComponentProps, useRef, useState } from 'react'
 import { progressOf, sealsOf, titleOf } from '../../lib/achievements'
 import { LEVELS, levelOf } from '../../lib/levels'
-import { sectionsOf } from '../../lib/pupils'
+import type { PupilRecord } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { Diploma } from '../achievements/Diploma'
 import { LevelMark } from '../achievements/LevelMark'
-import { coverColor } from '../pupil/color'
-import { stillOf } from '../pupil/stills'
+import { useStill } from '../pupil/Still'
 import { Empty } from '../shell/Card'
 import styles from './DiplomaPage.module.css'
+
+/** The diploma with the pupil's still in the chosen style, once the still is drawn. */
+function PupilDiploma({ pupil, ...props }: Omit<ComponentProps<typeof Diploma>, 'cover'> & { pupil: PupilRecord }) {
+  const cover = useStill(pupil, sealsOf(pupil))
+  return cover ? <Diploma cover={cover} {...props} /> : null
+}
 
 /**
  * The diploma of a pupil at the top level, drawn in this browser. The name the user types is kept only while the
@@ -77,9 +82,9 @@ export function DiplomaPage({ id }: { id: string }) {
         <p className="muted small">O diploma é montado neste navegador. Nada é enviado.</p>
       </div>
       <div className={styles.sheet}>
-        <Diploma
+        <PupilDiploma
           ref={sheet}
-          cover={stillOf(coverColor(pupil.color), sectionsOf(pupil), seals)}
+          pupil={pupil}
           title="Diploma"
           body={`${pupil.name} é Especialista em ${pupil.topic}.`}
           taught={name ? `Ensinado por ${name}.` : 'Ensinado por quem escreveu este caderno.'}

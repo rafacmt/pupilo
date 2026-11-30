@@ -2,9 +2,8 @@
 
 import { type CSSProperties, type RefObject, useEffect, useRef, useState } from 'react'
 import { reducedMotion } from '../../lib/preferences'
-import { type PupilRecord, sectionsOf } from '../../lib/pupils'
-import { coverColor } from '../pupil/color'
-import { stillOf } from '../pupil/stills'
+import type { PupilRecord } from '../../lib/pupils'
+import { useStill } from '../pupil/Still'
 import styles from './CoverFlow.module.css'
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
@@ -39,10 +38,8 @@ function useSize(row: RefObject<HTMLDivElement | null>) {
 
 function Book({ pupil, place, sliding, select, open }: { pupil: PupilRecord; place: number; sliding: boolean; select: () => void; open: () => void }) {
   const selectOnly = useRef(false)
-  const [still, setStill] = useState('')
+  const still = useStill(pupil)
   const selected = place === 0
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the still changes with the colour and the counts the cover shows
-  useEffect(() => setStill(stillOf(coverColor(pupil.color), sectionsOf(pupil))), [pupil.color, JSON.stringify(sectionsOf(pupil))])
   return (
     <div
       className={styles.item}

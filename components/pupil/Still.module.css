@@ -1,0 +1,14 @@
+/* The 3D still has room around the notebook; the avatar shows the notebook at the size of the stationery front. */
+.avatar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  scale: 1.5;
+}
