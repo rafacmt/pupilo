@@ -14,6 +14,7 @@ import {
   type EyeShape,
   eased,
   easeFace,
+  type Face,
   HOP_SECONDS,
   hop,
   NEUTRAL,
@@ -43,8 +44,11 @@ const WHISTLE_BEAT = 0.8
 /** Seconds of one breath through the mouth while asleep. */
 const SLEEP_BREATH = 3
 
-/** A face set from outside: how open the eyes are, from 0 to 1, and where they look, in -1..1. */
-export type Pose = { lid: number; x: number; y: number }
+/**
+ * A face set from outside: how open the eyes are, from 0 to 1, where they look, in -1..1, the numbers that draw it, the
+ * expression they are easing toward and the time in seconds, which moves the whistle and the sleeping breath.
+ */
+export type Pose = { lid: number; x: number; y: number; face: Face; expression: Expression; t: number }
 
 export type PupilScene = {
   setColor(color: string): void
@@ -52,7 +56,7 @@ export type PupilScene = {
   react(event: PupilEvent): void
   /** Renders one frame and returns it as an image, turned `turn` radians from its usual pose. Only for scenes created with `animate: false`. */
   capture(turn?: number): string
-  /** Draws one frame into `target`, turned `turn` radians, with its face in `pose` and its body still. Only for scenes created with `animate: false`. */
+  /** Draws one frame into `target`, turned `turn` radians, with its face in `pose` and its body still, and keeps the place of the mouth on `target`'s parent while it whistles or sleeps. Only for scenes created with `animate: false`. */
   paint(target: HTMLCanvasElement, turn: number, pose: Pose): void
   /** Looks at a point on the page, in client coordinates, over the mouse; `null` goes back to following the mouse. */
   look(point: { x: number; y: number } | null): void
@@ -377,7 +381,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ink.fill()
   }
   function drawFace(t: number, frames: number) {
-    easeFace(shown, expression, still ? 1 : eased(0.22, frames))
+    if (posed) Object.assign(shown, posed.face)
+    else easeFace(shown, expression, still ? 1 : eased(0.22, frames))
+    const clock = posed ? posed.t : still ? null : t
     const wanted = EYES[expression] ?? null
     if (eyeShape) eyeLeave = Math.min(1, eyeLeave + (wanted === eyeShape ? 1 : -1) * (still ? 1 : 0.16 * frames))
     if (eyeShape && eyeLeave <= 0) eyeShape = null
@@ -387,8 +393,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       eyeLeave = 1
     }
     eyeSize = eyeShape ? (still ? 1 : bounce((t - eyeSince) / EYE_BOUNCE_SECONDS)) * Math.max(0, eyeLeave) : 0
-    const pucker = expression === 'whistling' && !still ? Math.max(0, Math.sin((t * Math.PI * 2) / WHISTLE_BEAT)) : 0
-    const breath = still ? 0.5 : 0.5 + 0.5 * Math.sin((t * Math.PI * 2) / SLEEP_BREATH)
+    const pucker = (posed?.expression ?? expression) === 'whistling' && clock !== null ? Math.max(0, Math.sin((clock * Math.PI * 2) / WHISTLE_BEAT)) : 0
+    const breath = clock === null ? 0.5 : 0.5 + 0.5 * Math.sin((clock * Math.PI * 2) / SLEEP_BREATH)
     ink.clearRect(0, 0, 512, 512)
     // A faint light copy below the ink reads as the edge of a pressed shape.
     for (const [color, drop] of [
@@ -543,6 +549,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let frame = 0
   let drawnAt = -1
   let posed: Pose | null = null
+  // The element that gets the place of the mouth: the pupil's own, or the parent of the canvas being painted.
+  let host = container
   let restTimer: ReturnType<typeof setTimeout> | undefined
   function draw(t: number) {
     // Frames of 1/60 s since the last draw, so every ease below lasts the same at any refresh rate. A tab left in the background resumes as one slow frame.
@@ -607,12 +615,13 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     drawFace(t, frames)
     renderer.render(scene, camera)
     // The whistle's bubble and the sleeping Z's are HTML over the canvas: they follow the corner of the mouth on screen.
-    if (expression === 'whistling' || expression === 'sleepy') {
+    const acting = posed?.expression ?? expression
+    if (acting === 'whistling' || acting === 'sleepy') {
       const corner = (MOUTH[0] + shown.mouthX + gaze.x + shown.mouthWidth) / 512
       mouth.set((corner - 0.5) * FACE, (0.5 - (MOUTH[1] + gaze.y) / 512) * FACE, 0)
       face.localToWorld(mouth).project(camera)
-      container.style.setProperty('--mouth-x', `${((mouth.x + 1) / 2) * 100}%`)
-      container.style.setProperty('--mouth-y', `${((1 - mouth.y) / 2) * 100}%`)
+      host.style.setProperty('--mouth-x', `${((mouth.x + 1) / 2) * 100}%`)
+      host.style.setProperty('--mouth-y', `${((1 - mouth.y) / 2) * 100}%`)
     }
   }
   const loop = (ms: number) => {
@@ -658,7 +667,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       spin = turn
       lastSpin = turn
       posed = pose
+      host = target.parentElement ?? container
       draw(0)
+      host = container
       if (target.width !== element.width || target.height !== element.height) {
         target.width = element.width
         target.height = element.height

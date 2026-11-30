@@ -5,9 +5,10 @@ import { tap } from '../../lib/haptic'
 import { reducedMotion } from '../../lib/preferences'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { coverColor } from '../pupil/color'
-import { ThoughtBubble } from '../pupil/Pupil'
+import { Snore, ThoughtBubble, Whistle } from '../pupil/Pupil'
 import { stillOf } from '../pupil/stills'
 import { useLiveStills } from '../pupil/useLiveStills'
+import { type Act, facesOf, useActs } from './acts'
 import styles from './CoverFlow.module.css'
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
@@ -90,46 +91,12 @@ function useSize(row: RefObject<HTMLDivElement | null>) {
   return size
 }
 
-const SHOWN = 2600
-
-/**
- * The pupil whose doubt bubble is open, one at a time: after 1 to 4 s one of the pupils with doubts wonders for a
- * moment, then every 6 to 11 s another, never the same one twice in a row when there is a choice.
- */
-function useWondering(pupils: PupilRecord[]) {
-  const [id, setId] = useState<string | null>(null)
-  const doubting = pupils.filter((p) => p.doubts.length > 0).map((p) => p.id)
-  const key = doubting.join()
-  useEffect(() => {
-    const ids = key ? key.split(',') : []
-    if (!ids.length || reducedMotion()) return
-    let last: string | null = null
-    let timer: ReturnType<typeof setTimeout>
-    const hide = () => {
-      setId(null)
-      timer = setTimeout(show, 6000 + Math.random() * 5000)
-    }
-    const show = () => {
-      const choice = ids.length > 1 ? ids.filter((x) => x !== last) : ids
-      last = choice[Math.floor(Math.random() * choice.length)]
-      setId(last)
-      timer = setTimeout(hide, SHOWN)
-    }
-    timer = setTimeout(show, 1000 + Math.random() * 3000)
-    return () => {
-      clearTimeout(timer)
-      setId(null)
-    }
-  }, [key])
-  return id
-}
-
 function Book({
   pupil,
   place,
   sliding,
   named,
-  wondering,
+  act,
   select,
   open,
 }: {
@@ -137,7 +104,7 @@ function Book({
   place: number
   sliding: boolean
   named: boolean
-  wondering: boolean
+  act?: Act
   select: () => void
   open: () => void
 }) {
@@ -148,7 +115,7 @@ function Book({
     <div
       className={styles.item}
       data-selected={selected || undefined}
-      style={{ '--shift': Math.sign(place), zIndex: wondering ? 200 : 100 - Math.abs(place) } as CSSProperties}
+      style={{ '--shift': Math.sign(place), zIndex: act ? 200 : 100 - Math.abs(place) } as CSSProperties}
     >
       <button
         type="button"
@@ -174,7 +141,9 @@ function Book({
         {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
         <img src={first} alt="" />
         <canvas />
-        <ThoughtBubble open={wondering} icon="doubt" />
+        <ThoughtBubble open={act === 'wondering'} icon="doubt" />
+        <Whistle open={act === 'whistling'} />
+        <Snore open={act === 'sleepy'} />
       </button>
       <div className={`${styles.label} small`} aria-hidden={!named || undefined}>
         <b>{pupil.name}</b>
@@ -228,8 +197,8 @@ export function CoverFlow({ pupils, open }: { pupils: PupilRecord[]; open: (id: 
   const at = Math.min(selected, pupils.length - 1)
   const sliding = useNarrow()
   const { width, slot } = useSize(row)
-  const wondering = useWondering(pupils)
-  useLiveStills(row, pupils, useTurn(row, pupils, at))
+  const acts = useActs(pupils)
+  useLiveStills(row, pupils, facesOf(acts), useTurn(row, pupils, at))
   const clear = sliding ? slot * CLEAR : 0
   const fit = pupils.length > 1 ? Math.min(slot, Math.max(slot * TIGHT, (width - slot) / (pupils.length - 1))) : slot
   const pitch = sliding ? slot * SLIDE : fit
@@ -275,7 +244,7 @@ export function CoverFlow({ pupils, open }: { pupils: PupilRecord[]; open: (id: 
             place={i - at}
             sliding={sliding}
             named={i === at || !(sliding || pitch < NAME)}
-            wondering={p.id === wondering}
+            act={acts[p.id]}
             select={() => (sliding ? toMiddle(i, reducedMotion() ? 'instant' : 'smooth') : setSelected(i))}
             open={() => open(p.id)}
           />

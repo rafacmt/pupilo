@@ -112,6 +112,35 @@ export function ThoughtBubble({ open, icon }: { open: boolean; icon: Thought | n
   )
 }
 
+/** The whistle's speech bubble, closed unless `open`. Its parent must be a size container that holds `--mouth-x` and `--mouth-y`. */
+export function Whistle({ open }: { open: boolean }) {
+  return (
+    <svg className={styles.speech} data-open={open || undefined} viewBox="0 0 160 100" aria-hidden="true">
+      <path className={styles.bubble} d={SPEECH} />
+      {[0, 1].map((i) => (
+        <g key={i} className={styles.note} style={{ '--i': i } as React.CSSProperties}>
+          <svg x={i ? 114 : 86} y={i ? 10 : 20} width="30" height="30" aria-hidden="true">
+            <Icon name="music_note" />
+          </svg>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+/** The Z's of a sleeping pupil, hidden unless `open`. Its parent is as for `Whistle`. */
+export function Snore({ open }: { open: boolean }) {
+  return (
+    <svg className={styles.sleep} data-open={open || undefined} viewBox="0 0 60 60" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <text key={i} className={styles.z} style={{ '--i': i } as React.CSSProperties} x="6" y="54">
+          Z
+        </text>
+      ))}
+    </svg>
+  )
+}
+
 /** The live 3D pupil. The canvas and its thought bubble are decorative: the screen states the pupil's state in text beside it. */
 export function Pupil({ color, sections, ref, className }: { color: string; sections: Sections; ref?: Ref<PupilHandle>; className?: string }) {
   const host = useRef<HTMLDivElement>(null)
@@ -175,23 +204,8 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
   return (
     <div ref={host} className={`${styles.host} ${className ?? ''}`} aria-hidden="true">
       <ThoughtBubble open={bubble.open} icon={bubble.icon} />
-      <svg className={styles.speech} data-open={mouth === 'whistling' || undefined} viewBox="0 0 160 100" aria-hidden="true">
-        <path className={styles.bubble} d={SPEECH} />
-        {[0, 1].map((i) => (
-          <g key={i} className={styles.note} style={{ '--i': i } as React.CSSProperties}>
-            <svg x={i ? 114 : 86} y={i ? 10 : 20} width="30" height="30" aria-hidden="true">
-              <Icon name="music_note" />
-            </svg>
-          </g>
-        ))}
-      </svg>
-      <svg className={styles.sleep} data-open={mouth === 'sleepy' || undefined} viewBox="0 0 60 60" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <text key={i} className={styles.z} style={{ '--i': i } as React.CSSProperties} x="6" y="54">
-            Z
-          </text>
-        ))}
-      </svg>
+      <Whistle open={mouth === 'whistling'} />
+      <Snore open={mouth === 'sleepy'} />
     </div>
   )
 }

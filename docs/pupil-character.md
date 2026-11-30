@@ -160,7 +160,17 @@ The pass mark is 5 of 6, the same threshold the knowledge-leakage eval uses.
 
 ## On the shelf
 
-The pupils on the shelf and in the cover flow are not live scenes. Each is a still image with a canvas over it, and `useLiveStills` has the shared scene paint that canvas when the pupil's face changes: it blinks at its own times, every 2.4 to 5 s, and its eyes and mouth follow the mouse while its body stays as it stands. At most four pupils are painted in a frame; the others wait for the next. With twelve pupils and the mouse sweeping the row, a headless Chromium on an Apple M3 Max held 118 frames a second on a 120 Hz frame clock; no slower machine was measured. On a touch screen there is no mouse, so they only blink. With reduced motion, or without WebGL, the stills stay. They show no other expression yet.
+The pupils on the shelf and in the cover flow are not live scenes. Each is a still image with a canvas over it, and `useLiveStills` has the shared scene paint that canvas when the pupil's face changes: it blinks at its own times, every 2.4 to 5 s, and its eyes and mouth follow the mouse while its body stays as it stands. At most four pupils are painted in a frame; the others wait for the next. With twelve pupils and the mouse sweeping the row, a headless Chromium on an Apple M3 Max held 118 frames a second on a 120 Hz frame clock; no slower machine was measured. On a touch screen there is no mouse, so they only blink. With reduced motion, or without WebGL, the stills stay.
+
+Now and then one of them does something by itself (`components/shelf/acts.ts`): after 1 to 4 s one pupil starts an act, then every 4 to 9 s another. No two pupils do the same act at once, and a pupil does one at a time, so with more pupils than acts most of them only blink and look.
+
+| Act | Face | Shows | Lasts |
+| --- | --- | --- | --- |
+| whistling | `whistling` | the speech bubble with notes | 5 s |
+| sleepy | `sleepy` | the Z's; its eyes stop following the mouse | 12 s |
+| wondering, only a pupil with an open doubt | `unsure` | the `doubt` thought bubble | 2.6 s |
+
+These are drawn at random, not from the 45 s and 3 min without input that bring the same faces in the room, and none of them is a face of the exam's grading or of a failure. With reduced motion no pupil does any.
 
 ## How the app connects to it
 

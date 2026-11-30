@@ -9,8 +9,10 @@ import { usePreferences, usePupils } from '../../lib/storage'
 import { Icon } from '../icon/Icon'
 import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
+import { Snore, ThoughtBubble, Whistle } from '../pupil/Pupil'
 import { stillOf } from '../pupil/stills'
 import { useLiveStills } from '../pupil/useLiveStills'
+import { type Act, facesOf, useActs } from './acts'
 import { CoverFlow } from './CoverFlow'
 import styles from './Shelf.module.css'
 
@@ -19,11 +21,12 @@ const NONE: PupilRecord[] = []
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
 const doubtBadge = (n: number) => (n === 1 ? '1 dúvida' : `${n} dúvidas`)
 
-function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
+function Book({ pupil, act, open }: { pupil: PupilRecord; act?: Act; open: () => void }) {
   return (
     <button
       type="button"
       className={styles.slot}
+      data-acting={act}
       onClick={() => {
         tap()
         open()
@@ -33,6 +36,9 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
       {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
       <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil))} alt="" />
       <canvas />
+      <ThoughtBubble open={act === 'wondering'} icon="doubt" />
+      <Whistle open={act === 'whistling'} />
+      <Snore open={act === 'sleepy'} />
     </button>
   )
 }
@@ -43,7 +49,9 @@ export function Shelf() {
   const [{ coverFlow }] = usePreferences()
   const router = useRouter()
   const books = useRef<HTMLDivElement>(null)
-  useLiveStills(books, coverFlow ? NONE : (pupils ?? NONE))
+  const onShelf = coverFlow ? NONE : (pupils ?? NONE)
+  const acts = useActs(onShelf)
+  useLiveStills(books, onShelf, facesOf(acts))
   if (!pupils) {
     return (
       <main className={styles.page} aria-busy="true">
@@ -93,7 +101,7 @@ export function Shelf() {
         <div className={styles.shelf}>
           <div className={styles.books} ref={books}>
             {pupils.map((p) => (
-              <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
+              <Book key={p.id} pupil={p} act={acts[p.id]} open={() => router.push(`/pupils/${p.id}`)} />
             ))}
             <Link href="/pupils/new" className={`tint ${styles.new}`} aria-label="Criar um pupilo">
               <Icon name="add" />
