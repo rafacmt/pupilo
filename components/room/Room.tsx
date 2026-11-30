@@ -36,7 +36,6 @@ import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { PupilAvatar } from '../pupil/Still'
-import { useLessonRail } from '../shell/AppShell'
 import { Pill } from '../shell/Pill'
 import { Drawing } from './Drawing'
 import { examLog, type LogItem } from './examLog'
@@ -403,8 +402,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     const asked = SECTIONS[new URLSearchParams(location.search).get('caderno') ?? '']
     if (asked || matchMedia('(min-width: 1280px)').matches) setReading({ section: asked ?? 'facts', focus: Boolean(asked) })
   }, [])
-
-  useLessonRail(Boolean(reading))
 
   const badges = useBadges()
   // The badges the user had when the lesson opened, so one earned here, in a lesson or an exam, is told once. It waits
