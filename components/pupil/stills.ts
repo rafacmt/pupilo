@@ -13,11 +13,11 @@ export const flatStill = (color: string) =>
   )}`
 
 /**
- * A still image of a pupil. Browsers allow only a few WebGL contexts, so the shelf does not open one per
+ * A still image of a pupil, turned `turn` radians from its usual three-quarter pose. Browsers allow only a few WebGL contexts, so the shelf does not open one per
  * notebook: a single hidden scene draws each pupil once and the image is kept until its colour or counts change.
  */
-export function stillOf(color: string, sections: Sections): string {
-  const key = JSON.stringify([color, sections])
+export function stillOf(color: string, sections: Sections, turn = 0): string {
+  const key = JSON.stringify([color, sections, turn])
   const cached = cache.get(key)
   if (cached) return cached
   if (flat) return flatStill(color)
@@ -36,7 +36,7 @@ export function stillOf(color: string, sections: Sections): string {
   }
   shared.setColor(color)
   shared.setSections(sections)
-  const image = shared.capture()
+  const image = shared.capture(turn)
   cache.set(key, image)
   return image
 }

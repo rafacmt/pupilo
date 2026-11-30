@@ -79,6 +79,30 @@ const SPEECH = 'M2 98Q70 86 100 64H128A28 28 0 0 0 128 8H104A28 28 0 0 0 88 59Q5
 const CLOUD =
   'M72 10A16.5 16.5 0 0 1 97.7 17A13.9 13.9 0 0 1 111.4 34.8A12.9 12.9 0 0 1 106.6 55A15.4 15.4 0 0 1 85.7 68.2A17 17 0 0 1 58.3 68.2A15.4 15.4 0 0 1 37.4 55A12.9 12.9 0 0 1 32.6 34.8A13.9 13.9 0 0 1 46.3 17A16.5 16.5 0 0 1 72 10Z'
 
+/** The thought bubble beside the pupil's head, closed unless `open`. Its parent must be a size container. */
+export function ThoughtBubble({ open, icon }: { open: boolean; icon: Thought | null }) {
+  return (
+    <svg className={styles.thought} data-open={open || undefined} viewBox="0 0 120 100" aria-hidden="true">
+      <circle className={styles.puff} style={{ '--i': 0 } as React.CSSProperties} cx="13" cy="92" r="5" />
+      <circle className={styles.puff} style={{ '--i': 1 } as React.CSSProperties} cx="27" cy="77" r="8" />
+      <g className={styles.cloud} style={{ '--i': 2 } as React.CSSProperties}>
+        <path className={styles.puff} d={CLOUD} />
+        {(Object.keys(ICONS) as Thought[]).map((name) => (
+          <g
+            key={name}
+            className={styles.icon}
+            data-on={name === icon || undefined}
+            style={{ color: ICONS[name].color }}
+            transform="translate(44.4 12.4) scale(2.3)"
+          >
+            {ICONS[name].icon}
+          </g>
+        ))}
+      </g>
+    </svg>
+  )
+}
+
 /** The live 3D pupil. The canvas and its thought bubble are decorative: the screen states the pupil's state in text beside it. */
 export function Pupil({ color, sections, ref, className }: { color: string; sections: Sections; ref?: Ref<PupilHandle>; className?: string }) {
   const host = useRef<HTMLDivElement>(null)
@@ -138,24 +162,7 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
 
   return (
     <div ref={host} className={`${styles.host} ${className ?? ''}`} aria-hidden="true">
-      <svg className={styles.thought} data-open={bubble.open || undefined} viewBox="0 0 120 100" aria-hidden="true">
-        <circle className={styles.puff} style={{ '--i': 0 } as React.CSSProperties} cx="13" cy="92" r="5" />
-        <circle className={styles.puff} style={{ '--i': 1 } as React.CSSProperties} cx="27" cy="77" r="8" />
-        <g className={styles.cloud} style={{ '--i': 2 } as React.CSSProperties}>
-          <path className={styles.puff} d={CLOUD} />
-          {(Object.keys(ICONS) as Thought[]).map((name) => (
-            <g
-              key={name}
-              className={styles.icon}
-              data-on={name === bubble.icon || undefined}
-              style={{ color: ICONS[name].color }}
-              transform="translate(44.4 12.4) scale(2.3)"
-            >
-              {ICONS[name].icon}
-            </g>
-          ))}
-        </g>
-      </svg>
+      <ThoughtBubble open={bubble.open} icon={bubble.icon} />
       <svg className={styles.speech} data-open={mouth === 'whistling' || undefined} viewBox="0 0 160 100" aria-hidden="true">
         <path className={styles.bubble} d={SPEECH} />
         {[0, 1].map((i) => (
