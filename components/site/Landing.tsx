@@ -228,6 +228,8 @@ export function Landing() {
             {t.note}
           </p>
           <div className={`${styles.stage} paper`} style={nth(5)}>
+            <Stationery name="cards" size={72} className={styles.prop} />
+            <Stationery name="pencil" size={72} className={styles.prop} />
             <Piece label={t.lesson.label}>
               <p className={styles.bubble} style={nth(8)}>
                 {t.lesson.you}

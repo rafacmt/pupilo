@@ -171,6 +171,16 @@
   background: var(--subtle);
 }
 
+.prop {
+  position: absolute;
+  left: var(--space-5);
+  bottom: var(--space-4);
+}
+
+.prop + .prop {
+  inset: var(--space-4) var(--space-5) auto auto;
+}
+
 .live {
   width: 100%;
   aspect-ratio: 128 / 172;
@@ -963,7 +973,8 @@
     order: 1;
   }
 
-  .measured > span {
+  .measured > span,
+  .prop {
     display: none;
   }
 }
