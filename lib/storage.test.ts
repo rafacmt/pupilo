@@ -12,12 +12,13 @@ it("erases every key Pupilo wrote and leaves other sites' keys alone", () => {
   vi.unstubAllGlobals()
 })
 
-it('places the example pupils in the chosen language, only on a browser that never stored pupils', async () => {
+it('places the example pupils once per browser, in the chosen language, after the pupils it keeps', async () => {
   vi.doMock('react', () => ({ useCallback: (f: unknown) => f, useSyncExternalStore: (_: unknown, read: () => unknown) => read() }))
   for (const [kept, first] of [
     [{ 'pupilo.preferences': '{"locale":"pt"}' }, 'Clorofila'],
     [{ 'pupilo.preferences': '{"locale":"en"}' }, 'Chlorophyll'],
-    [{ 'pupilo.pupils': '[]' }, undefined],
+    [{ 'pupilo.pupils': '[{"id":"mine","name":"Stuart"}]' }, 'Stuart'],
+    [{ 'pupilo.pupils': '[]', 'pupilo.examples': '1' }, undefined],
   ] as const) {
     const store: Record<string, string> = { ...kept }
     Object.defineProperty(store, 'getItem', { value: (key: string) => store[key] ?? null, enumerable: false })
@@ -27,6 +28,7 @@ it('places the example pupils in the chosen language, only on a browser that nev
     const { usePupils: readPupils } = await import('./storage')
     const [pupils] = readPupils()
     expect(pupils?.[0]?.name).toBe(first)
+    if (first === 'Stuart') expect(pupils?.length).toBe(4)
     vi.unstubAllGlobals()
   }
   vi.doUnmock('react')

@@ -2,24 +2,28 @@
 
 import { useCallback, useSyncExternalStore } from 'react'
 import { type AchievementId, badgesOf } from './badges'
-import { EXAMPLES } from './examples'
+import { EXAMPLES, isExample } from './examples'
 import { DEFAULTS, PREFERENCES_KEY, type Preferences, parsePreferences } from './preferences'
 import type { PupilRecord } from './pupils'
 
 const KEY = 'pupilo.pupils'
 const BADGES_KEY = 'pupilo.badges'
+const EXAMPLES_KEY = 'pupilo.examples'
 const NO_BADGES: AchievementId[] = []
 const listeners = new Set<() => void>()
 let cached: { raw: string | null; pupils: PupilRecord[] } = { raw: null, pupils: [] }
 let seeded = false
 
 /**
- * A browser that never stored pupils starts with the example pupils. Deleting them all stores an empty list, so they
- * stay deleted; it runs once per page load, so "Apagar tudo" leaves the shelf empty until a reload.
+ * Each browser gets the example pupils once, after any pupils it already keeps, and `pupilo.examples` remembers it, so
+ * a deleted example stays deleted; it runs once per page load, so "Apagar tudo" leaves the shelf empty until a reload.
  */
 function seed() {
   seeded = true
-  if (localStorage.getItem(KEY) === null) localStorage.setItem(KEY, JSON.stringify(EXAMPLES[currentLocale()]))
+  if (localStorage.getItem(EXAMPLES_KEY) !== null) return
+  localStorage.setItem(EXAMPLES_KEY, '1')
+  const kept: PupilRecord[] = JSON.parse(localStorage.getItem(KEY) ?? '[]')
+  if (!kept.some(isExample)) localStorage.setItem(KEY, JSON.stringify([...kept, ...EXAMPLES[currentLocale()]]))
 }
 
 function read(): PupilRecord[] {
