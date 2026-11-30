@@ -331,6 +331,7 @@ Rules:
 - A loop runs only for something happening now: the step the pupil is on, a skeleton, a spinner, the microphone while it listens (R98).
 - Hover styles apply only where a mouse exists (`hover: hover` and `pointer: fine`), so a tap does not leave a control looking hovered.
 - With `prefers-reduced-motion`, movement and scaling are removed. Colour changes stay. "Reduzir" on the preferences page sets `data-motion="reduce"` on the root, which stops every CSS animation and transition, and the 3D pupil, the room's greeting and the notebook's scroll check it beside the system setting (`reducedMotion` in `lib/preferences.ts`).
+- Between the first screen and "Como Funciona" the pupil is one shared element: both screens wrap it in React's `<ViewTransition name="pupil">`, and the browser moves and resizes a picture of it from one place to the other over 360ms, in both directions. The picture is still while it travels and the live pupil takes over when it lands. `Pupil` creates its scene in a layout effect so the new screen's pupil is drawn when the transition starts. The browser's own back button and a browser without view transitions change screens with no animation. With `prefers-reduced-motion` or "Reduzir" the pupil does not travel.
 
 ## Accessibility
 

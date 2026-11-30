@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState, ViewTransition } from 'react'
 import { post } from '../../lib/api'
 import { DIDNT_GET, OWN_WORDS } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
@@ -148,9 +148,11 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
       <div className={styles.body}>
         <div className={styles.scene}>
-          {cover && (
-            <Pupil ref={pupil} color={cover} sections={{ facts: step === 5 ? facts.length : 0, guesses: 0, doubts: 0, exam: null }} className={styles.view} />
-          )}
+          <ViewTransition name="pupil" share="pupil" default="none">
+            <div className={styles.view}>
+              {cover && <Pupil ref={pupil} color={cover} sections={{ facts: step === 5 ? facts.length : 0, guesses: 0, doubts: 0, exam: null }} />}
+            </div>
+          </ViewTransition>
           {step > 1 && step < 6 && (
             <p id="run-bubble" className={styles.bubble} aria-live="polite">
               {bubble}

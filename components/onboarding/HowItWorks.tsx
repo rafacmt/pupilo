@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, ViewTransition } from 'react'
 import { EXAMINERS } from '../../lib/core/examiners'
 import { tap } from '../../lib/haptic'
 import { ExaminerName, type ExaminerTone } from '../exam/ExaminerName'
@@ -26,6 +26,10 @@ const STEPS = [
 /** What each examiner asks, in the order of `EXAMINERS`. It matches the roles the exam prompt gives them. */
 const ASKS = ['Pergunta fatos diretos', 'Pergunta as causas', 'Pergunta casos do dia a dia']
 
+/** The cover colour is read from the page's styles, which the server does not have: nothing changes it afterwards. */
+const never = () => () => {}
+const orange = () => coverColor('orange')
+
 /** When the sample fact of the first step is noted, after its bubble has entered. */
 const NOTED_AFTER = 900
 
@@ -35,10 +39,9 @@ const NOTED_AFTER = 900
  */
 export function HowItWorks() {
   const pupil = useRef<PupilHandle>(null)
-  const [cover, setCover] = useState('')
+  const cover = useSyncExternalStore(never, orange, () => '')
   const [at, setAt] = useState(0)
   const [noted, setNoted] = useState(false)
-  useEffect(() => setCover(coverColor('orange')), [])
 
   useEffect(() => {
     if (!cover) return
@@ -62,14 +65,11 @@ export function HowItWorks() {
   return (
     <section className={styles.how} data-pupil="orange" aria-roledescription="carrossel" aria-label="Como Funciona">
       <div className={styles.stage}>
-        {cover && (
-          <Pupil
-            ref={pupil}
-            color={cover}
-            sections={{ facts: at || noted ? 1 : 0, guesses: 0, doubts: at === 2 ? 1 : 0, exam: null }}
-            className={styles.view}
-          />
-        )}
+        <ViewTransition name="pupil" share="pupil" default="none">
+          <div className={styles.view}>
+            {cover && <Pupil ref={pupil} color={cover} sections={{ facts: at || noted ? 1 : 0, guesses: 0, doubts: at === 2 ? 1 : 0, exam: null }} />}
+          </div>
+        </ViewTransition>
         <div key={at} className={styles.scene} aria-hidden={at !== 1}>
           {at === 0 && (
             <>

@@ -79,6 +79,10 @@
   height: 200px;
 }
 
+.view > div {
+  height: 100%;
+}
+
 .run[data-step="1"] .scene {
   grid-template-columns: minmax(0, 1fr);
 }

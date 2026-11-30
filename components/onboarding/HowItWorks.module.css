@@ -20,6 +20,10 @@
   height: 200px;
 }
 
+.view > div {
+  height: 100%;
+}
+
 .scene {
   display: grid;
   gap: var(--space-2);
