@@ -412,7 +412,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             <nav className={`small ${styles.links}`}>
               <Link href="/about">Como funciona</Link>
               <Link href="/settings">Preferências</Link>
-              <Link href="/settings#privacidade">Privacidade</Link>
+              <Link href="/privacy">Privacidade</Link>
             </nav>
           </>
         )}
