@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { stream } from '../../lib/api'
 import { type PupilEvent, stepEvent } from '../../lib/core/events'
@@ -10,6 +10,7 @@ import { type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
 import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
+import { dayBreaks } from '../../lib/day'
 import { tap } from '../../lib/haptic'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
@@ -41,10 +42,13 @@ const noted = (reply: TurnReply): Message[] =>
     ? [
         {
           from: 'noted',
-          text: `Anotado no caderno · ${reply.added.map((n) => `${reply.notebook.find((f) => f.n === n)?.from ? 'palpite' : 'fato'} ${n}`).join(', ')}`,
+          text: `Anotado no caderno · ${new Intl.ListFormat('pt-BR').format(reply.added.map((n) => `${reply.notebook.find((f) => f.n === n)?.from ? 'Palpite' : 'Fato'} ${n}`))}`,
         },
       ]
     : []
+
+/** Which notebook columns a "noted" line names, so its book takes their colours. Older lines say "fato" and "palpite" in lower case. */
+const notedKind = (text: string) => (/palpite/i.test(text) ? (/fato/i.test(text) ? 'both' : 'guesses') : 'facts')
 
 /** The reply as chat lines: an opening reaction in its own bubble, then the rest. The first carries the steps. */
 function replyMessages(lines: Line[], steps: string[], seconds: number): Message[] {
@@ -93,6 +97,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [explained, setExplained] = useState<number | undefined>(undefined)
   const [query, setQuery] = useState<string | undefined>(undefined)
   const [scrolled, setScrolled] = useState(false)
+  const [away, setAway] = useState(false)
+  const [docked, setDocked] = useState(0)
   const [pasted, setPasted] = useState(0)
   const [spokenDraft, setSpokenDraft] = useState(false)
   const [ownWords, setOwnWords] = useState<string | null>(null)
@@ -105,6 +111,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const lessonTurns = useRef(0)
   const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)
   const log = useRef<HTMLDivElement>(null)
+  const dock = useRef<HTMLDivElement>(null)
+  const pinned = useRef(true)
   const room = useRef<HTMLElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const [shown, setShown] = useState(0)
@@ -161,6 +169,21 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   useEffect(() => {
     log.current?.scrollTo(0, log.current.scrollHeight)
   }, [messages, busy, offering, introduced])
+
+  // The log keeps room under it for the bar at the bottom, and stays on the newest message while either changes size.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the bar and the log are drawn only once the pupil has loaded
+  useEffect(() => {
+    const bar = dock.current
+    const list = log.current
+    if (!bar || !list) return
+    const observer = new ResizeObserver(() => {
+      setDocked(bar.offsetHeight)
+      if (pinned.current) list.scrollTo(0, list.scrollHeight)
+    })
+    observer.observe(bar)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [hasPupil])
 
   const firstDoubt = pupil?.failed?.findIndex((q) => !q.learned) ?? -1
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the room opens, so a skipped doubt stays closed
@@ -243,7 +266,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     const asked: PupilRecord = {
       ...pupil,
       unsent: undefined,
-      chat: [...pupil.chat, { from: 'me', text: message }],
+      chat: [...pupil.chat, { from: 'me', text: message, at: Date.now() }],
       ...(pupil.known === 'starting' && { offered: true }),
     }
     setDraft('')
@@ -340,7 +363,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         visited: [...(record.visited ?? []), index],
         chat: [
           ...record.chat,
-          { from: 'system', text: `Visita · ${graded.examiner} passou para perguntar. Sem nota.` },
+          { from: 'system', text: `Visita · ${graded.examiner} passou para perguntar. Sem nota.`, at: Date.now() },
           { from: 'question', question: { ...graded, index, answer: examAnswer(graded.answer), ungraded: true } },
         ],
       })
@@ -376,7 +399,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         doubts: learned ? pupil.doubts.filter((q) => q !== open.question) : pupil.doubts,
         chat: [
           ...pupil.chat.map((m) => (m.from === 'question' ? { ...m, question: mark(m.question) } : m)),
-          { from: 'system', text: `Dúvida anterior · ${open.examiner} perguntou de novo` },
+          { from: 'system', text: `Dúvida anterior · ${open.examiner} perguntou de novo`, at: Date.now() },
           { from: 'question', question: { ...graded, index: open.index, answer: examAnswer(graded.answer), right: false, learned } },
           { from: 'pupil', text: learned ? 'Agora eu soube responder. Obrigado por me ensinar!' : 'Ainda não sei responder isso. Me explica de outro jeito?' },
         ],
@@ -393,6 +416,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
 
   const counts = sectionsOf(pupil)
+  const days = dayBreaks(pupil.chat)
   const sendOnEnter = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
     e.preventDefault()
@@ -481,244 +505,272 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         )}
       </div>
 
-      <div
-        className={styles.log}
-        ref={log}
-        aria-live="polite"
-        hidden={welcome && !failed}
-        data-scrolled={scrolled || undefined}
-        onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
-      >
-        {!welcome && <p className={`${styles.pupil} ${styles.greeting}`}>{greeting(pupil).join(' ')}</p>}
-        {pupil.chat.map((m, i) =>
-          m.from === 'question' ? (
-            <QuestionCard
+      <div className={styles.stage}>
+        <div
+          className={styles.log}
+          ref={log}
+          aria-live="polite"
+          hidden={welcome && !failed}
+          data-scrolled={scrolled || undefined}
+          style={{ '--dock': `${docked}px` } as CSSProperties}
+          onScroll={(e) => {
+            const { scrollTop, scrollHeight, clientHeight } = e.currentTarget
+            setScrolled(scrollTop > 0)
+            const below = scrollHeight - scrollTop - clientHeight
+            pinned.current = below < 2
+            setAway(below > clientHeight / 2)
+          }}
+        >
+          {!welcome && <p className={`${styles.pupil} ${styles.greeting}`}>{greeting(pupil).join(' ')}</p>}
+          {pupil.chat.flatMap((m, i) => [
+            days.has(i) && (
               // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
-              key={i}
-              step={m.question.index + 1}
-              total={QUESTIONS}
-              examiner={m.question.examiner}
-              tone={toneOf(m.question.examiner)}
-              question={m.question.question}
-              alternatives={m.question.alternatives}
-              marked={markedRows(m.question)}
-              answer={m.question.answer}
-              verdict={verdictOf(m.question)}
-            />
-          ) : m.from === 'result' ? (
-            <ResultCard
+              <p key={`day-${i}`} className={styles.day}>
+                {days.get(i)}
+              </p>
+            ),
+            m.from === 'question' ? (
+              <QuestionCard
+                // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
+                key={i}
+                step={m.question.index + 1}
+                total={QUESTIONS}
+                examiner={m.question.examiner}
+                tone={toneOf(m.question.examiner)}
+                question={m.question.question}
+                alternatives={m.question.alternatives}
+                marked={markedRows(m.question)}
+                answer={m.question.answer}
+                verdict={verdictOf(m.question)}
+              />
+            ) : m.from === 'result' ? (
+              <ResultCard
+                // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
+                key={i}
+                pupilName={pupil.name}
+                results={m.results}
+                known={m.known}
+                rejected={m.rejected}
+                unknown={m.unknown}
+                onFindSource={findSource}
+              />
+            ) : (
               // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
-              key={i}
-              pupilName={pupil.name}
-              results={m.results}
-              known={m.known}
-              rejected={m.rejected}
-              unknown={m.unknown}
-              onFindSource={findSource}
-            />
-          ) : (
-            // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
-            <div key={i} className={styles[m.from]}>
-              {m.steps && m.steps.length > 0 && (
-                <>
-                  <StepTrail
-                    steps={[]}
-                    collapsed
-                    expanded={opened === i}
-                    summary={`${m.steps.length} ${m.steps.length === 1 ? 'passo' : 'passos'} · ${m.seconds} s`}
-                    onToggle={() => setOpened(opened === i ? null : i)}
-                  />
-                  {opened === i && <StepTrail steps={m.steps.map((label) => ({ label, state: 'done' }))} />}
-                </>
-              )}
-              <p>{m.text}</p>
-            </div>
-          ),
-        )}
-        {exam.live &&
-          (exam.live.graded ? (
-            <QuestionCard
-              step={exam.live.step}
-              total={QUESTIONS}
-              examiner={exam.live.graded.examiner}
-              tone={toneOf(exam.live.graded.examiner)}
-              question={exam.live.graded.question}
-              alternatives={exam.live.graded.alternatives}
-              scanning={exam.live.scanning}
-            />
-          ) : (
-            <div className={styles.asking} role="status">
-              {exam.live.question && (
-                <ExaminerLine examiner={exam.live.examiner} tone={toneOf(exam.live.examiner)}>
-                  {exam.live.question}
-                </ExaminerLine>
-              )}
+              <div key={i} className={styles[m.from]} data-kind={m.from === 'noted' ? notedKind(m.text) : undefined}>
+                {m.steps && m.steps.length > 0 && (
+                  <>
+                    <StepTrail
+                      steps={[]}
+                      collapsed
+                      expanded={opened === i}
+                      summary={`${m.steps.length} ${m.steps.length === 1 ? 'passo' : 'passos'} · ${m.seconds} s`}
+                      onToggle={() => setOpened(opened === i ? null : i)}
+                    />
+                    {opened === i && <StepTrail steps={m.steps.map((label) => ({ label, state: 'done' }))} />}
+                  </>
+                )}
+                <p>{m.text}</p>
+              </div>
+            ),
+          ])}
+          {exam.live &&
+            (exam.live.graded ? (
+              <QuestionCard
+                step={exam.live.step}
+                total={QUESTIONS}
+                examiner={exam.live.graded.examiner}
+                tone={toneOf(exam.live.graded.examiner)}
+                question={exam.live.graded.question}
+                alternatives={exam.live.graded.alternatives}
+                scanning={exam.live.scanning}
+              />
+            ) : (
+              <div className={styles.asking} role="status">
+                {exam.live.question && (
+                  <ExaminerLine examiner={exam.live.examiner} tone={toneOf(exam.live.examiner)}>
+                    {exam.live.question}
+                  </ExaminerLine>
+                )}
+                <StepTrail
+                  steps={[
+                    ...exam.live.trail.map((label) => ({ label, state: 'done' as const })),
+                    { label: exam.live.question ? 'Procurando no caderno' : 'Lendo a pergunta', state: 'active' },
+                  ]}
+                />
+              </div>
+            ))}
+          {busy && (
+            <div className={styles.pupil} role="status">
               <StepTrail
                 steps={[
-                  ...exam.live.trail.map((label) => ({ label, state: 'done' as const })),
-                  { label: exam.live.question ? 'Procurando no caderno' : 'Lendo a pergunta', state: 'active' },
+                  ...trail.map((label) => ({ label, state: 'done' as const })),
+                  { label: trail.length ? 'Pensando no que dizer' : 'Lendo o que você escreveu', state: 'active' },
                 ]}
               />
             </div>
-          ))}
-        {busy && (
-          <div className={styles.pupil} role="status">
-            <StepTrail
-              steps={[
-                ...trail.map((label) => ({ label, state: 'done' as const })),
-                { label: trail.length ? 'Pensando no que dizer' : 'Lendo o que você escreveu', state: 'active' },
-              ]}
-            />
-          </div>
-        )}
-        {failed && (
-          <div className="notice appear" role="alert">
-            <p>{pupil.name} se distraiu e não ouviu.</p>
-            <button type="button" className="danger" onClick={(e) => (draft.trim() ? send(e) : retry())}>
-              Tentar de Novo
-            </button>
-          </div>
-        )}
-      </div>
+          )}
+          {failed && (
+            <div className="notice appear" role="alert">
+              <p>{pupil.name} se distraiu e não ouviu.</p>
+              <button type="button" className="danger" onClick={(e) => (draft.trim() ? send(e) : retry())}>
+                Tentar de Novo
+              </button>
+            </div>
+          )}
+        </div>
 
-      {open && doubt !== null && (
-        <div className={`appear ${styles.stack}`}>
-          <DoubtCard
-            step={doubt + 1}
-            total={misses.length}
-            examiner={open.examiner}
-            tone={toneOf(open.examiner)}
-            question={open.question}
-            answer={open.marked.length ? open.answer : undefined}
-            actions={doubtActions}
-            noted={explained}
-            onRetry={busy ? undefined : retry}
-            collapsed={folded}
-            onToggle={() => setFolded(!folded)}
-            onClose={() => setDoubt(null)}
-          />
-        </div>
-      )}
-      {offering && !open && !exam.running && (
-        <section className={styles.invite} aria-label="Fontes">
-          <div>
-            <p>Quer ler uma fonte sobre {pupil.topic} antes de continuar?</p>
-            <p className="muted small">Você lê e depois explica com as suas palavras.</p>
-          </div>
-          <div className={styles.actions}>
-            <button type="button" className="quiet" onClick={() => save({ ...pupil, offered: true })}>
-              Agora Não
-            </button>
+        <div className={styles.dock} ref={dock}>
+          {away && (
             <button
               type="button"
-              className="primary"
-              onClick={() => {
-                save({ ...pupil, offered: true })
-                findSource(pupil.topic)
+              className={`round ${styles.down}`}
+              onClick={() => log.current?.scrollTo({ top: log.current.scrollHeight, behavior: reducedMotion() ? 'auto' : 'smooth' })}
+              aria-label="Ir para o Fim"
+              data-tip="Ir para o Fim"
+            >
+              <Icon name="keyboard_arrow_down" />
+            </button>
+          )}
+          {open && doubt !== null && (
+            <div className={`appear ${styles.stack}`}>
+              <DoubtCard
+                step={doubt + 1}
+                total={misses.length}
+                examiner={open.examiner}
+                tone={toneOf(open.examiner)}
+                question={open.question}
+                answer={open.marked.length ? open.answer : undefined}
+                actions={doubtActions}
+                noted={explained}
+                onRetry={busy ? undefined : retry}
+                collapsed={folded}
+                onToggle={() => setFolded(!folded)}
+                onClose={() => setDoubt(null)}
+              />
+            </div>
+          )}
+          {offering && !open && !exam.running && (
+            <section className={styles.invite} aria-label="Fontes">
+              <div>
+                <p>Quer ler uma fonte sobre {pupil.topic} antes de continuar?</p>
+                <p className="muted small">Você lê e depois explica com as suas palavras.</p>
+              </div>
+              <div className={styles.actions}>
+                <button type="button" className="quiet" onClick={() => save({ ...pupil, offered: true })}>
+                  Agora Não
+                </button>
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => {
+                    save({ ...pupil, offered: true })
+                    findSource(pupil.topic)
+                  }}
+                >
+                  Procurar
+                </button>
+              </div>
+            </section>
+          )}
+          {!open && pupil.invited && !exam.running && (
+            <section className={`appear ${styles.invite}`} aria-label="Nova Rodada">
+              <div>
+                <p>Os especialistas têm perguntas novas para {pupil.name}.</p>
+                <p className="muted small">São 6 perguntas diferentes sobre o mesmo assunto.</p>
+              </div>
+              <div className={styles.actions}>
+                <button type="button" className="quiet" onClick={() => save({ ...pupil, invited: false })}>
+                  Agora Não
+                </button>
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() =>
+                    testPupil({
+                      ...pupil,
+                      invited: false,
+                      sealed: null,
+                      previous: [...(pupil.previous ?? []), ...(pupil.sealed ? [pupil.sealed] : [])],
+                      visited: [],
+                      round: (pupil.round ?? 1) + 1,
+                    })
+                  }
+                >
+                  Nova Rodada
+                </button>
+              </div>
+            </section>
+          )}
+          {exam.verdict && (
+            <div className={styles.verdict} data-right={exam.verdict.right || undefined} role="status">
+              <b>{exam.verdict.right ? 'Certo' : 'Errado'}</b>
+              {/* biome-ignore lint/a11y/noAutofocus: the verdict's only action takes focus, so Enter moves the exam on */}
+              <button type="button" className="primary" onClick={exam.advance} autoFocus>
+                {exam.verdict.last ? 'Ver Nota' : 'Continuar'}
+              </button>
+            </div>
+          )}
+          {exam.running && (
+            <p className={`muted small appear ${styles.status}`} role="status">
+              {pupil.name} está fazendo a prova. Você volta a ensinar no fim.
+            </p>
+          )}
+          {introduced && unsent && draft === unsent.text && (
+            <p className={`muted small ${styles.status}`} role="status">
+              Este texto ainda não foi anotado.
+            </p>
+          )}
+          {voice.stopped && (
+            <p className={`muted small ${styles.status}`} role="status">
+              {voice.stopped}
+            </p>
+          )}
+          <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined}>
+            <textarea
+              ref={input}
+              rows={1}
+              value={draft}
+              onChange={(e) => {
+                setDraft(e.target.value)
+                if (!e.target.value) {
+                  setPasted(0)
+                  setSpokenDraft(false)
+                }
               }}
-            >
-              Procurar
-            </button>
-          </div>
-        </section>
-      )}
-      {!open && pupil.invited && !exam.running && (
-        <section className={`appear ${styles.invite}`} aria-label="Nova Rodada">
-          <div>
-            <p>Os especialistas têm perguntas novas para {pupil.name}.</p>
-            <p className="muted small">São 6 perguntas diferentes sobre o mesmo assunto.</p>
-          </div>
-          <div className={styles.actions}>
-            <button type="button" className="quiet" onClick={() => save({ ...pupil, invited: false })}>
-              Agora Não
-            </button>
-            <button
-              type="button"
-              className="primary"
-              onClick={() =>
-                testPupil({
-                  ...pupil,
-                  invited: false,
-                  sealed: null,
-                  previous: [...(pupil.previous ?? []), ...(pupil.sealed ? [pupil.sealed] : [])],
-                  visited: [],
-                  round: (pupil.round ?? 1) + 1,
-                })
+              onKeyDown={sendOnEnter}
+              onPaste={(e) => setPasted(pasted + e.clipboardData.getData('text').length)}
+              maxLength={500}
+              autoComplete="off"
+              placeholder={
+                exam.running ? 'Prova em andamento' : voice.listening ? 'Ouvindo…' : open ? `Explique para ${pupil.name}…` : `Ensine algo para ${pupil.name}…`
               }
-            >
-              Nova Rodada
-            </button>
-          </div>
-        </section>
-      )}
-      {exam.verdict && (
-        <div className={styles.verdict} data-right={exam.verdict.right || undefined} role="status">
-          <b>{exam.verdict.right ? 'Certo' : 'Errado'}</b>
-          {/* biome-ignore lint/a11y/noAutofocus: the verdict's only action takes focus, so Enter moves the exam on */}
-          <button type="button" className="primary" onClick={exam.advance} autoFocus>
-            {exam.verdict.last ? 'Ver Nota' : 'Continuar'}
-          </button>
+              disabled={exam.running}
+              aria-label={exam.running ? 'Campo de mensagem desativado durante a prova' : 'Sua mensagem'}
+            />
+            {voice.canListen && (voice.listening || !draft.trim()) ? (
+              <button
+                type="button"
+                className={`round ${styles.send}`}
+                data-listening={voice.listening || undefined}
+                disabled={busy || exam.running}
+                onClick={() => {
+                  before.current = draft.trim()
+                  voice.listen()
+                }}
+                aria-pressed={voice.listening}
+                aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
+                data-tip={voice.listening ? 'Parar' : 'Falar'}
+              >
+                <Icon name={voice.listening ? 'stop' : 'mic'} />
+              </button>
+            ) : (
+              <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label="Enviar" data-tip="Enviar">
+                <Icon name="arrow_upward" />
+              </button>
+            )}
+          </form>
         </div>
-      )}
-      {exam.running && (
-        <p className={`muted small appear ${styles.status}`} role="status">
-          {pupil.name} está fazendo a prova. Você volta a ensinar no fim.
-        </p>
-      )}
-      {introduced && unsent && draft === unsent.text && (
-        <p className={`muted small ${styles.status}`} role="status">
-          Este texto ainda não foi anotado.
-        </p>
-      )}
-      {voice.stopped && (
-        <p className={`muted small ${styles.status}`} role="status">
-          {voice.stopped}
-        </p>
-      )}
-      <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined}>
-        <textarea
-          ref={input}
-          rows={1}
-          value={draft}
-          onChange={(e) => {
-            setDraft(e.target.value)
-            if (!e.target.value) {
-              setPasted(0)
-              setSpokenDraft(false)
-            }
-          }}
-          onKeyDown={sendOnEnter}
-          onPaste={(e) => setPasted(pasted + e.clipboardData.getData('text').length)}
-          maxLength={500}
-          autoComplete="off"
-          placeholder={
-            exam.running ? 'Prova em andamento' : voice.listening ? 'Ouvindo…' : open ? `Explique para ${pupil.name}…` : `Ensine algo para ${pupil.name}…`
-          }
-          disabled={exam.running}
-          aria-label={exam.running ? 'Campo de mensagem desativado durante a prova' : 'Sua mensagem'}
-        />
-        {voice.canListen && (voice.listening || !draft.trim()) ? (
-          <button
-            type="button"
-            className={`round ${styles.send}`}
-            data-listening={voice.listening || undefined}
-            disabled={busy || exam.running}
-            onClick={() => {
-              before.current = draft.trim()
-              voice.listen()
-            }}
-            aria-pressed={voice.listening}
-            aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
-            data-tip={voice.listening ? 'Parar' : 'Falar'}
-          >
-            <Icon name={voice.listening ? 'stop' : 'mic'} />
-          </button>
-        ) : (
-          <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label="Enviar" data-tip="Enviar">
-            <Icon name="arrow_upward" />
-          </button>
-        )}
-      </form>
+      </div>
 
       {reading && (
         <Notebook

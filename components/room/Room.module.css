@@ -1,4 +1,5 @@
 .room {
+  --room-bg: var(--page);
   height: 100%;
   width: min(var(--page-width), 100%);
   margin-inline: auto;
@@ -167,6 +168,69 @@
 .log {
   --fade: var(--space-7);
   padding-top: var(--fade);
+  padding-bottom: calc(var(--dock, 0px) + var(--space-2));
+}
+
+/* The log runs under the bar at the bottom; its padding keeps the newest message above the bar. */
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.stage > * {
+  grid-area: 1 / 1;
+}
+
+.dock {
+  align-self: end;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-7);
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--room-bg) 72%, transparent));
+  pointer-events: none;
+}
+
+.dock > * {
+  pointer-events: auto;
+}
+
+.room[data-welcome] .stage {
+  flex: none;
+}
+
+.room[data-welcome] .dock {
+  padding-top: 0;
+  background: none;
+}
+
+.dock > .down {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  animation: rise var(--duration-base) var(--ease-bounce);
+}
+
+.down svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* The day a stretch of the conversation happened, so it is easy to find again. */
+.day {
+  align-self: center;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-medium);
 }
 
 .log[data-scrolled] {
@@ -196,13 +260,21 @@
   text-align: left;
 }
 
-/* What the pupil says sits in a bubble on its side; the steps above it and the trail while it thinks stay bare. */
+/* What the pupil says sits in a bubble of its cover colour; the steps above it and the trail while it thinks stay bare. */
 .pupil > p,
 p.pupil {
   width: fit-content;
   padding: var(--space-3);
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
-  background: var(--fill);
+  background: var(--pupil);
+  color: var(--on-pupil);
+}
+
+/* Trimmed to the capitals and the baseline, the text sits the same distance from every edge of its bubble. */
+.pupil > p,
+p.pupil,
+.me p {
+  text-box: trim-both cap alphabetic;
 }
 
 .me {
@@ -221,21 +293,30 @@ p.pupil {
   gap: var(--space-2);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
-  background: var(--pupil-tint);
+  background: var(--fill);
   font-size: var(--text-xs);
   line-height: var(--lh-xs);
   font-weight: var(--weight-medium);
 }
 
+/* The book takes the colour of the notebook column the line names: facts, guesses, or half of each. */
 .noted::before {
   content: "";
   flex-shrink: 0;
   width: 16px;
   height: 16px;
-  background: var(--muted);
+  background: var(--section-facts);
   mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M561.5-386.63q8.5-8.62 8.5-21.37v-102h102q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H570v-102q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v102H408q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5h102v102q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63ZM260-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h560q24 0 42 18t18 42v560q0 24-18 42t-42 18H260Zm0-60h560v-560H260v560ZM140-80q-24 0-42-18t-18-42v-590q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v590h590q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q742.75-80 730-80H140Zm120-740v560-560Z'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M481.62-184.62q-51-35.69-109.85-54.84-58.85-19.16-120.69-19.16-32.77 0-63.93 6.7-31.15 6.69-62.69 17.38-23 10.23-43.73-4.35Q60-253.46 60-279.46v-420.31q0-15.77 7.77-29.04t22.54-19.88q37.77-16.54 78.46-24.31 40.69-7.77 82.31-7.77 70.38 0 124.54 18.73 54.15 18.73 110.69 54.43 8 5 13 13.88 5 8.89 5 19.5v421.92q50.38-26.54 99.92-39.42 49.54-12.89 104.69-12.89 37.23 0 73.31 5.23 36.08 5.24 60.08 13.31 4.61 1.93 8.46-.57 3.84-2.5 3.84-7.89v-459.84q4.16 1.46 8 2.92 3.85 1.46 8 3.54 14 7 21.7 19.69 7.69 12.69 7.69 28.46v420.31q0 27.23-22.31 41.73-22.31 14.5-45.08 2.42-30.15-10.92-60.92-17.11-30.77-6.2-62.77-6.2-61.84 0-119.27 19.46-57.42 19.47-108.03 54.54Zm126.53-205.84v-422.23L750.77-860v423.46l-142.62 46.08Z'/%3E%3C/svg%3E")
     center / contain no-repeat;
+}
+
+.noted[data-kind="guesses"]::before {
+  background: var(--section-guesses);
+}
+
+.noted[data-kind="both"]::before {
+  background: linear-gradient(90deg, var(--section-facts) 50%, var(--section-guesses) 50%);
 }
 
 .composer {
@@ -252,7 +333,8 @@ p.pupil {
   padding: var(--space-2);
   padding-left: var(--space-5);
   border-radius: calc(var(--control) / 2 + var(--space-2));
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  backdrop-filter: blur(12px);
   box-shadow: inset 0 0 0 1px var(--border);
   transition:
     opacity var(--duration-base) var(--ease),
@@ -355,12 +437,14 @@ p.pupil {
     transition: opacity var(--duration-base) var(--ease);
   }
 
-  .send[data-listening] {
+  .send[data-listening],
+  .dock > .down {
     animation: none;
   }
 }
 
 .room[data-exam] {
+  --room-bg: var(--page-dim);
   background: var(--page-dim);
   box-shadow: 0 0 0 100vmax var(--page-dim);
   clip-path: inset(0 -100vmax);

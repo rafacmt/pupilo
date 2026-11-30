@@ -80,7 +80,7 @@ export function HowItWorks() {
               </div>
               <div className={styles.say} data-from="pupil">
                 <span className="muted small">Pupilo</span>
-                <p>Anotado no caderno · fato 1</p>
+                <p>Anotado no caderno · Fato 1</p>
               </div>
             </>
           )}

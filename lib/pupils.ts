@@ -26,11 +26,15 @@ export const KNOWN = [
 ] as const
 export type Known = (typeof KNOWN)[number]['value']
 
-/** A line of the conversation. A pupil reply keeps the steps the pipeline finished for it and how long it took. */
-export type Message =
+/**
+ * A line of the conversation. A pupil reply keeps the steps the pipeline finished for it and how long it took.
+ * `at` is set on the message that starts an exchange; the lines that follow it belong to its day.
+ */
+export type Message = (
   | { from: 'me' | 'pupil' | 'noted' | 'system'; text: string; steps?: string[]; seconds?: number }
   | { from: 'question'; question: ExamQuestion }
   | { from: 'result'; results: boolean[]; known: string[]; rejected?: string[]; unknown: string[] }
+) & { at?: number }
 
 /** One exam question as it was asked and answered. `alternatives` are the user's facts shown as options. */
 export type ExamQuestion = {
