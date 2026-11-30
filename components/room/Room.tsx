@@ -590,7 +590,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     try {
       const graded = await askOne(pupil.sealed, pupil, open.index, () => {})
       const learned = graded.right
-      const mark = (q: ExamQuestion) => (q.index === open.index ? { ...q, learned } : q)
+      // The index repeats in every round, so the question's own text says which one this is.
+      const mark = (q: ExamQuestion) => (q.index === open.index && q.question === open.question ? { ...q, learned } : q)
       save({
         ...pupil,
         failed: pupil.failed?.map(mark),
