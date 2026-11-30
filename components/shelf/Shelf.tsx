@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { sealsOf } from '../../lib/achievements'
+import { returningDoubts } from '../../lib/doubts'
 import { LEVELS, levelOf, MISSIONS, missionOf } from '../../lib/levels'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
@@ -40,7 +41,8 @@ export function Shelf() {
   const [creating, setCreating] = useState(false)
   const router = useRouter()
   if (!pupils) return null
-  const review = summarise(pupils).review
+  const back = pupils.filter((p) => returningDoubts(p)).sort((a, b) => b.doubts.length - a.doubts.length)[0]
+  const review = summarise(back ? [back] : pupils).review
   const reviewed = review && pupils.find((p) => p.id === review.id)
   if (!pupils.length)
     return (

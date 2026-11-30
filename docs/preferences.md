@@ -53,6 +53,10 @@ It has no streak, no "days in a row", no goal, points or ranking, and no notific
 
 After a round, the exams page offers "Ensinar de novo, de cabeça": a new pupil with a blank notebook, the same topic and colour and the same six questions of round 1. The pupil's notebook never forgets, so asking the same pupil again later would test nothing about the user; teaching a blank pupil again is the user's own retrieval. The two round-1 scores sit side by side. It is a choice, never a reminder, a date or a prompt to come back (Decreto 12.880/2026 art. 9).
 
+## Doubts on a later day
+
+When a pupil with open doubts is opened on a day after the exam that left them, its first doubt card says "Voltei com 2 dúvidas da prova de 28 de novembro.", and the shelf's "Hora de revisar" shows that pupil first. Spacing a doubt over days helps it stick, so the doubt waits where the user will see it. It states the exam's day only: it counts no days, keeps no streak, says nothing about time away and sends nothing (Decreto 12.880/2026 art. 9).
+
 ## Before each exam
 
 When "Testar" starts an exam, the room asks once, under "Antes de começar": "Quantas das 6 perguntas você acha que {name} vai acertar?", with the numbers 0 to 6 and "Pular". The answer is kept on that exam in this browser and shown beside the score ("Você disse 4. Nina acertou 2 de 6.", or "Nina acertou 2 de 6." when skipped, and "Sua previsão: 4" on the exams page). It asks about the pupil's score, never about a fact. It changes no score, earns nothing, and the gap is not commented on. This is a judgment of learning, a prediction of how well something was learned; comparing it with the result is called calibration. The studies on it are not yet in [sources.md](sources.md).
