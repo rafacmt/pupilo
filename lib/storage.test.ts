@@ -31,3 +31,14 @@ it('places the example pupils in the chosen language, only on a browser that nev
   }
   vi.doUnmock('react')
 })
+
+it("uses the browser's language until the user picks one", async () => {
+  const store: Record<string, string> = {}
+  Object.defineProperty(store, 'getItem', { value: (key: string) => store[key] ?? null, enumerable: false })
+  vi.stubGlobal('localStorage', store)
+  vi.stubGlobal('navigator', { language: 'en-US' })
+  vi.resetModules()
+  const { currentLocale } = await import('./storage')
+  expect(currentLocale()).toBe('en')
+  vi.unstubAllGlobals()
+})
