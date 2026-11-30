@@ -1,8 +1,9 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { CSSProperties, ReactNode } from 'react'
-import { SealMark } from '../achievements/SealMark'
+import { Medal } from '../achievements/Medal'
 import { type ICONS, Icon as SharedIcon } from '../icons'
+import { SHELF } from '../stationery/figures'
+import { PupilBook, PupilFront, ShelfBoard, ShelfBook, Stationery } from '../stationery/Stationery'
 import { COPY as t } from './copy'
 import styles from './Landing.module.css'
 import { LivePupil } from './LivePupil'
@@ -26,7 +27,8 @@ function Piece({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-const RULE_ICONS = ['notebook', 'shield', 'pencil', 'book'] as const
+const STEP_OBJECTS = ['pencil', 'report', 'eraser'] as const
+const RULE_OBJECTS = ['cards', 'ruler', 'pencil'] as const
 const TABS = ['facts', 'guesses', 'doubts', 'exam']
 const TAB_WIDTHS = [3, 2, 3, 4]
 const tabColor = (i: number) => ({ '--tab': `var(--section-${TABS[i]})`, '--w': `var(--space-${TAB_WIDTHS[i]})` }) as CSSProperties
@@ -73,7 +75,10 @@ const PIECES = [
   </Piece>,
   <Piece key="result" label={t.result.label}>
     <div className={styles.card}>
-      <p className={styles.score}>{t.result.score}</p>
+      <div className={styles.grade}>
+        <Stationery name="star" size={64} />
+        <p className={styles.score}>{t.result.score}</p>
+      </div>
       <ul className={styles.marks}>
         {t.result.marks.map((mark, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list of six marks
@@ -164,16 +169,18 @@ const MOMENTS = [
     </div>
   </Piece>,
   <div key="blank" className={styles.awake} role="img" aria-label={t.blank}>
-    <Image src="/site/awake-blank.webp" alt="" width={486} height={620} sizes="180px" />
-    <Image className={styles.eyes} src="/site/awake-pupil.webp" alt="" width={486} height={620} sizes="180px" />
+    <LivePupil asleep />
   </div>,
-  <div key="seals" className={styles.cover} role="img" aria-label={t.seals}>
-    {(['facts', 'spoken', 'connected'] as const).map((id, i) => (
-      <span key={id} style={nth(i)}>
-        <SealMark id={id} tier={(3 - i) as 1 | 2 | 3} />
-      </span>
-    ))}
-  </div>,
+  <Piece key="medals" label={t.medals.label}>
+    <ul className={styles.medals}>
+      {(['facts', 'spoken', 'connected'] as const).map((id, i) => (
+        <li key={id} style={nth(i)}>
+          <Medal id={id} tier={(i + 1) as 1 | 2 | 3} />
+          {t.medals.tiers[i]}
+        </li>
+      ))}
+    </ul>
+  </Piece>,
 ]
 
 /** The public page that presents Pupilo before launch. Static: it reads nothing from the browser and calls no route. */
@@ -183,6 +190,7 @@ export function Landing() {
       <Reveal />
       <header className={styles.top}>
         <Link className={styles.brand} href="/site">
+          <PupilFront />
           Pupilo
         </Link>
         <nav className={styles.nav} aria-label={t.nav.label}>
@@ -220,6 +228,8 @@ export function Landing() {
             {t.note}
           </p>
           <div className={`${styles.stage} paper`} style={nth(5)}>
+            <Stationery name="cards" size={72} className={styles.prop} />
+            <Stationery name="pencil" size={72} className={styles.prop} />
             <Piece label={t.lesson.label}>
               <p className={styles.bubble} style={nth(8)}>
                 {t.lesson.you}
@@ -246,11 +256,14 @@ export function Landing() {
           <ol className={styles.steps}>
             {t.steps.map((step, i) => (
               <li key={step.title} data-reveal style={nth(i)}>
-                <div className={`${styles.well} paper`}>{PIECES[i]}</div>
-                <span className={styles.number} aria-hidden="true">
-                  {i + 1}
-                </span>
-                <h3>{step.title}</h3>
+                <div className={styles.well}>{PIECES[i]}</div>
+                <Stationery name={STEP_OBJECTS[i]} size={64} />
+                <h3>
+                  <span className={styles.number} aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  {step.title}
+                </h3>
                 <p className="muted">{step.text}</p>
               </li>
             ))}
@@ -264,16 +277,14 @@ export function Landing() {
               <ul>
                 {t.rules.map((rule, i) => (
                   <li key={rule.title} className={styles.rule}>
-                    <span className={styles.tile}>
-                      <Icon name={RULE_ICONS[i]} />
-                    </span>
+                    {i < RULE_OBJECTS.length ? <Stationery name={RULE_OBJECTS[i]} size={56} /> : <PupilBook className={styles.closed} />}
                     <h3>{rule.title}</h3>
                     <p className="muted">{rule.text}</p>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className={`${styles.well} paper`} data-reveal>
+            <div className={styles.well} data-reveal>
               <Piece label={t.notebook.label}>
                 <div className={styles.page}>
                   <p className={styles.question}>{t.notebook.title}</p>
@@ -313,6 +324,7 @@ export function Landing() {
             </div>
           </div>
           <aside className={styles.measured} aria-labelledby="measured-title" data-reveal>
+            <Stationery name="ruler" size={72} />
             <div>
               <h3 id="measured-title">{t.measured.title}</h3>
               <p className={styles.figure}>{t.measured.number}</p>
@@ -333,7 +345,7 @@ export function Landing() {
           <ul className={styles.moments}>
             {t.moments.map((moment, i) => (
               <li key={moment.title} data-reveal style={nth(i % 2)}>
-                <div className={`${styles.well} paper`}>{MOMENTS[i]}</div>
+                <div className={styles.well}>{MOMENTS[i]}</div>
                 <h3>{moment.title}</h3>
                 <p className="muted">{moment.text}</p>
               </li>
@@ -341,22 +353,35 @@ export function Landing() {
           </ul>
         </section>
 
-        <section className={styles.block} aria-labelledby="who-title">
+        <section className={`${styles.block} ${styles.split}`} aria-labelledby="who-title">
           <div className={styles.who} data-reveal>
             <h2 id="who-title">{t.who.title}</h2>
             <p className={styles.lead}>{t.who.lead}</p>
             <p className="muted">{t.who.belief}</p>
+            <p className="muted small">{t.who.shelf}</p>
           </div>
-          <ul className={styles.shelf} data-reveal>
-            {t.who.pupils.map((pupil, i) => (
-              <li key={pupil.color} style={nth(i)}>
-                <Image src={`/site/pupil-${pupil.color}.webp`} alt="" width={440} height={500} sizes="(max-width: 700px) 30vw, 170px" />
-                <b>{pupil.name}</b>
-                <span className="muted small">{pupil.topic}</span>
-              </li>
+          <div className={styles.bookcase} style={{ '--book': SHELF.book, '--below': SHELF.below } as CSSProperties} data-reveal>
+            {[0, 3].map((from) => (
+              <div key={from} className={styles.shelf}>
+                <div className={styles.books} aria-hidden="true">
+                  <ShelfBoard className={styles.board} />
+                  {t.who.pupils.slice(from, from + 3).map((pupil, i) => (
+                    <span key={pupil.color} data-pupil={pupil.color} style={nth(from + i)}>
+                      <ShelfBook />
+                    </span>
+                  ))}
+                </div>
+                <ul className={styles.labels}>
+                  {t.who.pupils.slice(from, from + 3).map((pupil) => (
+                    <li key={pupil.color}>
+                      <b>{pupil.name}</b>
+                      <span className="muted">{pupil.topic}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
-          <p className={`muted small ${styles.caption}`}>{t.who.shelf}</p>
+          </div>
         </section>
 
         <section className={`${styles.launch} ruled`} aria-labelledby="soon-title" data-reveal>
@@ -379,7 +404,10 @@ export function Landing() {
       </main>
 
       <footer className={styles.foot}>
-        <span className={styles.brand}>Pupilo</span>
+        <span className={styles.brand}>
+          <PupilFront />
+          Pupilo
+        </span>
         <nav aria-label={t.foot.label}>
           <Link href="/">{t.foot.demo}</Link>
           <Link href="/about">{t.nav.how}</Link>
