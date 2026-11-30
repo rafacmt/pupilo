@@ -1,7 +1,8 @@
-import { FIGURES } from './figures'
+import type { CSSProperties } from 'react'
+import { FIGURES, SHELF } from './figures'
 import styles from './Stationery.module.css'
 
-export type StationeryName = Exclude<keyof typeof FIGURES, 'pupil' | 'front' | 'shelfLeft' | 'shelfMiddle' | 'shelfRight'>
+export type StationeryName = Exclude<keyof typeof FIGURES, 'pupil' | 'front' | 'shelfLeft' | 'shelfMiddle' | 'shelfRight' | 'shelfBook' | 'shelfGhost'>
 
 /**
  * One object of school stationery, drawn in isometric view in the tokens' colours. The same object for every topic:
@@ -40,10 +41,21 @@ export function PupilFront({ className }: { className?: string }) {
   )
 }
 
-/** The shelf board, level and as wide as its parent: two fixed ends with brackets and a plain middle that stretches. */
+/** A pupil standing on the shelf, in the shelf's view, in the colour of the nearest `data-pupil` scope; `ghost` is the dashed outline of the empty place. */
+export function ShelfBook({ ghost, className }: { ghost?: boolean; className?: string }) {
+  return (
+    <span
+      className={`${styles.figure} ${className ?? ''}`}
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
+      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.shelfGhost : FIGURES.shelfBook }}
+    />
+  )
+}
+
+/** The shelf board, in the shelf's view and as wide as its parent: two fixed ends with brackets and a plain middle that stretches. Its parent sets `--unit`, the pixels of one shelf unit. */
 export function ShelfBoard({ className }: { className?: string }) {
   return (
-    <span className={`${styles.figure} ${styles.board} ${className ?? ''}`} aria-hidden="true">
+    <span className={`${styles.figure} ${styles.board} ${className ?? ''}`} style={{ '--cap': SHELF.cap } as CSSProperties} aria-hidden="true">
       {(['shelfLeft', 'shelfMiddle', 'shelfRight'] as const).map((piece) => (
         // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
         <span key={piece} dangerouslySetInnerHTML={{ __html: FIGURES[piece] }} />

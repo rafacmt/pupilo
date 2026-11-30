@@ -211,34 +211,103 @@ export function pupilFront() {
   ].join('')
 }
 
-const SHELF = { depth: 56, thick: 16, bracket: 22, pad: 3 }
-const screws = (points) => D(points, { size: 0.6, tone: 'hi' })
+/**
+ * The shelf's view: an oblique projection with the shelf's length level and its depth receding up and to the right,
+ * so a row of books on it stays level. It is the kit's camera turned to look along the same direction, followed by one
+ * flat transform, so the kit decides which faces show exactly as it does for its own views.
+ */
+const OBLIQUE = (() => {
+  const c = 0.62 * Math.cos((36 * Math.PI) / 180)
+  const d = 0.62 * Math.sin((36 * Math.PI) / 180)
+  const A = Math.atan2(1, c)
+  const E = Math.atan(d * Math.sin(A))
+  const k = Math.sqrt(1.6)
+  const m22 = 1 / (Math.cos(E) * k)
+  const m = [1 / (Math.sin(A) * k), (-m22 * Math.cos(A) * Math.sin(E)) / Math.sin(A), 0, m22]
+  const P = { origin: [0, 0], scale: 1, azimuth: (A * 180) / Math.PI, elevation: (E * 180) / Math.PI }
+  return { P, c, d, at: ([x, y, z]) => [x - c * y, d * y - z], matrix: `matrix(${m.map((n) => n.toFixed(5)).join(' ')} 0 0)` }
+})()
+
+const box = (minX, minY, maxX, maxY) => `${minX.toFixed(2)} ${minY.toFixed(2)} ${(maxX - minX).toFixed(2)} ${(maxY - minY).toFixed(2)}`
+const oblique = (viewBox, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><g transform="${OBLIQUE.matrix}">${body}</g></svg>`
+
+/** Where a book stands: its front cover's bottom edge at depth `FRONT`, behind the board's front edge at `SHELF.front`. */
+const FRONT = 4.2
+const SHELF = { length: 200, front: FRONT + 6, back: FRONT - 30, thick: 6, panel: 22, bracket: 10, cap: 36 }
+const BOOK_BOX = { minX: -21 - OBLIQUE.c * FRONT - 2, maxX: 27 + OBLIQUE.c * FRONT + 2, minY: -OBLIQUE.d * FRONT - 61, maxY: OBLIQUE.d * FRONT }
+
+/** A pupil standing on the shelf, in the shelf's view, with a contact shadow under it. Its box ends at the cover's bottom edge. */
+export function shelfBook() {
+  const P = OBLIQUE.P
+  const { back, tabs, front, plane } = pupilParts(P, '--pupil')
+  const shadow = `<path class="iso-halo" style="filter:blur(2.4px);opacity:calc(var(--stationery-halo-opacity) * 1.6)" d="${k.haloOf({ x: -22, y: -4.6, w: 47, d: 9.6, r: 2 }, 0, 0.1, P)}"/>`
+  const face = `<g class="face" transform="${plane}"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`
+  return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), shadow + back + tabs.join('') + front + face)
+}
+
+/** The empty place on the shelf: the outline of a book in dashes, in the same view and box as `shelfBook`. */
+export function shelfGhost() {
+  const { at } = OBLIQUE
+  const poly = (points) =>
+    `<polygon points="${points
+      .map((p) =>
+        at(p)
+          .map((n) => n.toFixed(2))
+          .join(' '),
+      )
+      .join(' ')}"/>`
+  const [x0, x1, y0, y1, H] = [-21, 21, FRONT, -FRONT, 58]
+  const faces = [
+    poly([
+      [x0, y0, 0],
+      [x1, y0, 0],
+      [x1, y0, H],
+      [x0, y0, H],
+    ]),
+    poly([
+      [x0, y0, H],
+      [x1, y0, H],
+      [x1, y1, H],
+      [x0, y1, H],
+    ]),
+    poly([
+      [x1, y0, 0],
+      [x1, y1, 0],
+      [x1, y1, H],
+      [x1, y0, H],
+    ]),
+  ].join('')
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY)}"><g style="fill:none;stroke:var(--stationery-lo);stroke-width:1.5;stroke-dasharray:4 3;stroke-linejoin:round;vector-effect:non-scaling-stroke">${faces}</g></svg>`
+}
 
 /**
- * One piece of the shelf board, seen head-on from the pupils' elevation so the board runs level and can stretch to any
- * number of pupils: `middle` is plain and stretches; `left` and `right` are fixed ends with a bracket and screws.
+ * The shelf in the shelf's view: a board with its thickness, a short back panel, a bracket under each end and a screw
+ * on the top face near each end. `left`, `middle` and `right` are windows on the same drawing: the ends are fixed,
+ * the middle is plain and stretches to any length.
  */
 export function shelfPiece(part) {
-  const { depth: D, thick: T, bracket: B, pad } = SHELF
-  const width = part === 'middle' ? 100 : 32
-  const height = Math.ceil(pad * 2 + D * 0.5 + (T + B) * Math.cos(Math.PI / 6))
-  const P = { origin: [0, pad + D * 0.5], scale: 1 / Math.sqrt(1.6), azimuth: 90, elevation: 30 }
-  const { at } = world(P)
-  const board = { middle: { x: -10, w: 120 }, left: { x: 4, w: 60 }, right: { x: -32, w: 60 } }[part]
+  const P = OBLIQUE.P
+  const { at } = OBLIQUE
+  const { length: Lx, front: yf, back: yb, thick: T, panel, bracket: B, cap } = SHELF
   const out = []
-  if (part !== 'middle') {
-    const x = part === 'left' ? 11 : width - 19
-    const plate = { x, y: -D * 0.6, w: 8, d: D * 0.6 - 3, r: 1 }
-    out.push(S(k.slabOf(plate, -T - B, B, P, 3), { tone: 'hi' }))
-    out.push(screws([at([x + 4, -3, -T - 6]), at([x + 4, -3, -T - B + 5])]))
+  out.push(S(k.slabOf({ x: 0, y: yb - 2, w: Lx, d: 2, r: 0 }, 0, panel, P, 3), { tone: 'hi' }))
+  for (const x of [9, Lx - 17]) {
+    out.push(S(k.slabOf({ x, y: yb + 4, w: 8, d: yf - yb - 8, r: 1 }, -T - B, B, P, 3), { tone: 'hi' }))
+    out.push(D([at([x + 4, yf - 4, -T - 4]), at([x + 4, yf - 4, -T - B + 4])], { size: 0.6, tone: 'hi' }))
   }
-  const plan = { x: board.x, y: -D, w: board.w, d: D, r: 0 }
+  const plan = { x: 0, y: yb, w: Lx, d: yf - yb, r: 0 }
   out.push(S(k.slabOf(plan, -T, T, P, 4), { tone: 'hi', inner: L(k.sideSeam(plan, -T / 2, P, 4), { tone: 'faint' }) }))
-  if (part !== 'middle') {
-    const x = part === 'left' ? 15 : width - 15
-    out.push(L(k.ring(x, -D * 0.3, 2.4, 0, P, 16), { tone: 'lo' }), screws([at([x, -D * 0.3, 0])]))
-  }
-  return k.figureSvg({ width, height, label: '', body: [`<g style="${tint('--shelf')}">${out.join('')}</g>`] })
+  for (const x of [13, Lx - 13]) out.push(L(k.ring(x, (yf + yb) / 2, 2, 0, P, 16), { tone: 'lo' }))
+  const [minX, maxX] = [at([0, yf, 0])[0] - 1, at([Lx, yb, 0])[0] + 1]
+  const [minY, maxY] = [at([0, yb - 2, panel])[1] - 1, at([0, yf, -T - B])[1] + 1]
+  const window = { left: [minX, minX + cap], middle: [minX + 60, minX + 100], right: [maxX - cap, maxX] }[part]
+  return oblique(box(window[0], minY, window[1], maxY), `<g style="${tint('--shelf')}">${out.join('')}</g>`)
+}
+
+/** The numbers the shelf's layout needs, in the shelf's units: the width of a book's box, of an end, and how far the shelf reaches below a book's feet. */
+export function shelfLayout() {
+  const { at } = OBLIQUE
+  return { book: BOOK_BOX.maxX - BOOK_BOX.minX, cap: SHELF.cap, below: at([0, SHELF.front, -SHELF.thick - SHELF.bracket])[1] + 1 - BOOK_BOX.maxY }
 }
 
 /**

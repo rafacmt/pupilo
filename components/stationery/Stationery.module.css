@@ -40,7 +40,7 @@
 
 .board > span {
   flex: none;
-  width: 32px;
+  width: calc(var(--unit) * var(--cap));
 }
 
 .board > span:nth-child(2) {
