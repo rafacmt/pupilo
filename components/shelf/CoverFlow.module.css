@@ -188,8 +188,8 @@
 
 @media (max-width: 720px) {
   .stage {
-    --slot: 96px;
-    --book: 136px;
+    --slot: 128px;
+    --book: 172px;
   }
 
   /* The row slides under it, so the board runs to both edges of the window, with no ends. */
