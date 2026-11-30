@@ -3,6 +3,7 @@ import { QUESTIONS } from '../components/room/useExam'
 import type { Locale } from './core/locale'
 import { taught } from './core/notebook'
 import { alone, knowledgeMap } from './map'
+import { documentLocale } from './preferences'
 import { areaOf, type PupilRecord } from './pupils'
 
 /**
@@ -41,7 +42,7 @@ type Definition = {
   description: string | ((n: number) => string)
   /** One threshold per tier, lowest first. An achievement without tiers has one threshold. */
   tiers: number[]
-  value: (pupils: PupilRecord[], summary: ReturnType<typeof summarise>) => number
+  value: (pupils: PupilRecord[], summary: ReturnType<typeof summarise>, locale: Locale) => number
   /** The name and description in English. */
   en: { name: string; description: string | ((n: number) => string) }
 }
@@ -99,7 +100,7 @@ export const ACHIEVEMENTS: Definition[] = [
     name: 'Tudo ligado',
     description: (n) => `Um mapa com ${n} fatos ou mais e nenhum fato solto.`,
     tiers: [6, 12, 24],
-    value: (pupils) => most(pupils.map((p) => (alone(knowledgeMap(p.notebook, [])).length ? 0 : taught(p.notebook).length))),
+    value: (pupils, _summary, locale) => most(pupils.map((p) => (alone(knowledgeMap(p.notebook, [], locale)).length ? 0 : taught(p.notebook).length))),
     en: { name: 'All connected', description: (n) => `A map with ${n} facts or more and no fact on its own.` },
   },
   {
@@ -227,7 +228,7 @@ export function progressOf(pupils: PupilRecord[], locale: Locale = 'pt'): Progre
   return ACHIEVEMENTS.map((a) => {
     const { id, tiers, value } = a
     const { name, description } = locale === 'pt' ? a : a.en
-    const v = value(pupils, summary)
+    const v = value(pupils, summary, locale)
     const tier = tiers.filter((t) => v >= t).length
     const next = tiers[tier] ?? null
     const told = (n: number) => (typeof description === 'string' ? description : description(n))
@@ -248,6 +249,6 @@ export const titleOf = (p: Progress, locale: Locale = 'pt') =>
  * being newer.
  */
 export const sealsOf = (pupil: PupilRecord) =>
-  progressOf([pupil])
+  progressOf([pupil], documentLocale())
     .flatMap((p) => (p.tier > 0 ? [{ id: p.id, tier: p.tier as 1 | 2 | 3 }] : []))
     .sort((a, b) => b.tier - a.tier)

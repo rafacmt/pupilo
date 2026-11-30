@@ -380,6 +380,7 @@ The map:
 - Node size follows the field's width, with a cap of 44, 38, 34, 30 and 26px at the five sizes. Below the cap it is a share of the width, so nodes never touch in a narrow panel. These nodes are under the 44px target on purpose: the notebook list is the full-size way to read the same entries.
 - Treatments: a taught fact is a filled circle in `--section-facts`; a spoken fact has a second ring; a pasted fact has square corners; a guess is filled in `--section-guesses` and joined to its source facts by a thicker line of the same colour; an open exam question is a dashed "?" on the rim.
 - An open question has no line to any fact. A line from a question to the facts that answer it would be a hint about the exam.
+- The map ignores function words in the selected language and matches shared terms using that language's word roots. The “Tudo ligado” achievement counts the same connections.
 - When the map has more than two lines per entry, the lines between facts rest at 20% opacity, and selecting a node draws its own lines in ink.
 - A node in `fresh` enters with opacity and a 0.9 scale over `--duration-base`, and its lines fade in after it. Under reduced motion nothing animates.
 
