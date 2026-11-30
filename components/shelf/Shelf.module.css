@@ -76,7 +76,7 @@
   display: none;
 }
 
-/* The slot shrinks, down to 80px, so a row of up to seven fits the page with the bookend in view; a longer row scrolls. */
+/* The slot shrinks, down to 80px, so a row of up to seven fits the page with the board's end and its bookend in view after the last slot; a longer row scrolls. */
 .shelf {
   container-type: inline-size;
   position: relative;
@@ -86,7 +86,7 @@
 }
 
 .shelf > * {
-  --slot: clamp(80px, (100cqi - 2 * var(--space-4) - (var(--count) - 1) * var(--space-3)) / var(--count), 128px);
+  --slot: clamp(80px, (100cqi - 2 * var(--space-4) - (var(--count) - 1) * var(--space-3)) / (var(--count) + var(--cap) / var(--book)), 128px);
   --unit: calc(var(--slot) / var(--book));
 }
 
@@ -103,6 +103,7 @@
   min-width: 100%;
   width: max-content;
   padding-top: var(--space-2);
+  padding-right: calc(var(--space-4) + var(--unit) * var(--cap));
   padding-bottom: calc(var(--unit) * var(--below));
 }
 

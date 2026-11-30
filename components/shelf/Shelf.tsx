@@ -47,7 +47,10 @@ export function Shelf() {
   const archived = pupils.filter((p) => p.archived)
   /** One wall shelf of pupils, in the oblique view: the main shelf with "Novo pupilo" at its end, or the archive. */
   const board = (list: PupilRecord[], withNew: boolean) => (
-    <div className={styles.shelf} style={{ '--book': SHELF.book, '--below': SHELF.below, '--count': list.length + (withNew ? 1 : 0) } as CSSProperties}>
+    <div
+      className={styles.shelf}
+      style={{ '--book': SHELF.book, '--below': SHELF.below, '--cap': SHELF.cap, '--count': list.length + (withNew ? 1 : 0) } as CSSProperties}
+    >
       <div className={styles.books}>
         <ShelfBoard wall className={styles.board} />
         {list.map((p) => (
