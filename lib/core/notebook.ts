@@ -1,5 +1,6 @@
 /** A notebook entry. Taught facts have no `from`; guesses list the facts they were derived from. */
 export type Fact = { n: number; text: string; from?: number[]; how?: 'spoken' | 'typed' | 'pasted' }
+export const NOTEBOOK_LIMIT = 40
 export type Guess = { text: string; from: number[] }
 
 export type Edit = { kind: 'add' | 'replace' | 'remove'; n: number | null; text: string | null }

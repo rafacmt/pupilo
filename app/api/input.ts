@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { NOTEBOOK_LIMIT } from '../../lib/core/notebook'
 import { withSteps } from '../../lib/core/steps'
 import { isObscene } from '../../lib/topic'
 
@@ -13,7 +14,7 @@ export const topic = line(80)
   .min(1)
   .refine((t) => !isObscene(t))
 const from = z.array(z.number().int().positive()).min(1).max(3)
-export const notebook = z.array(z.object({ n: z.number().int().positive(), text: line(300).min(1), from: from.optional() })).max(40)
+export const notebook = z.array(z.object({ n: z.number().int().positive(), text: line(300).min(1), from: from.optional() })).max(NOTEBOOK_LIMIT)
 export const guess = z.object({ text: line(300).min(1), from })
 /** The language the pupil speaks and writes in. A client from before there were two sends none: Portuguese. */
 export const locale = z.enum(['pt', 'en']).default('pt')

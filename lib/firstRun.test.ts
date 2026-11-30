@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { NOTEBOOK_LIMIT } from './core/notebook'
 import { contextOf, firstLesson, notedLine, notedTag, withContext } from './firstRun'
 import { newPupil } from './pupils'
 
@@ -82,4 +83,14 @@ it('swaps the facts of the old context for those of the new one and drops the gu
   ])
   expect(record.pending).toBeNull()
   expect(record.context).toEqual({ text: 'X e Y', facts: [5, 6] })
+})
+
+it('keeps the existing notebook when a context rewrite would exceed its capacity', () => {
+  const notebook = Array.from({ length: NOTEBOOK_LIMIT }, (_, i) => ({ n: i + 1, text: String(i + 1) }))
+  const pupil = { ...newPupil('p', 'Bia', 'Numbers', 'blue'), notebook, context: { text: '1', facts: [1] } }
+  const one = { n: 1, text: 'One' }
+  expect(withContext(pupil, 'One', [one]).notebook).toHaveLength(NOTEBOOK_LIMIT)
+  expect(() => withContext(pupil, 'One and two', [one, { n: 2, text: 'Two' }])).toThrow(RangeError)
+  expect(pupil.notebook[0]).toEqual({ n: 1, text: '1' })
+  expect(pupil.notebook).toHaveLength(NOTEBOOK_LIMIT)
 })
