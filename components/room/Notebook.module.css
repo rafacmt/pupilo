@@ -43,6 +43,15 @@
   margin: 0;
 }
 
+.head .mute {
+  display: none;
+}
+
+/* On a wide screen the print button sits in the header's row; on a phone the tools go under the title. */
+.tools {
+  display: contents;
+}
+
 .tabs {
   position: relative;
   grid-column: 1 / -1;
@@ -467,5 +476,76 @@
     color: var(--muted);
     font-size: var(--text-xs);
     line-height: var(--lh-xs);
+  }
+}
+
+/* On a phone the notebook is a sheet that rises from the bottom edge, its tools under the title. */
+@media (max-width: 480px) {
+  .dialog {
+    width: 100%;
+    height: calc(100% - var(--space-7));
+    margin: auto 0 0;
+    padding-bottom: max(var(--space-5), env(safe-area-inset-bottom));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .dialog[open] {
+    animation: sheet-up 320ms var(--ease-out);
+  }
+
+  .dialog[data-closing] {
+    animation: sheet-down var(--duration-base) var(--ease) forwards;
+  }
+
+  /* The header is where the sheet is pulled down from; its grabber says so. It only pans sideways, for the tabs. */
+  .head {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: 0;
+    margin-top: calc(var(--space-2) - var(--space-5));
+    touch-action: pan-x;
+    user-select: none;
+  }
+
+  .head::before {
+    content: "";
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: center;
+    width: 36px;
+    height: 4px;
+    margin-bottom: var(--space-4);
+    border-radius: var(--radius-full);
+    background: var(--border);
+  }
+
+  .head > :global(.close) {
+    grid-area: 2 / 3;
+  }
+
+  .tools {
+    grid-area: 3 / 2;
+    display: flex;
+    margin-left: calc(-1 * var(--space-3));
+  }
+
+  .head .mute {
+    display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] {
+    animation: none;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes sheet-down {
+  to {
+    translate: 0 100%;
   }
 }

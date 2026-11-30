@@ -61,14 +61,19 @@ export function Notebook({
   close,
   openDoubt,
   findSource,
+  voice,
 }: {
   pupil: PupilRecord
   fresh: number[]
   close: () => void
+  /** The pupil's voice, muted or not. Its button shows here only on a phone, where the room has no room for it. */
+  voice?: { muted: boolean; toggle: () => void }
   openDoubt: (question: string) => void
   findSource?: () => void
 }) {
-  const { dismiss, props } = useDialog(close)
+  const { dismiss, props, ref: sheet } = useDialog(close)
+  const head = useRef<HTMLElement>(null)
+  const pull = useRef<{ id: number; y: number; moved: boolean; last: number; lastAt: number; speed: number } | null>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const tabs = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
@@ -177,6 +182,43 @@ export function Notebook({
     },
   ]
 
+  // On a phone the notebook is a sheet: pulled down by its top, past a quarter of its height or quickly, it closes.
+  function pullFrom(e: PointerEvent) {
+    const box = sheet.current?.getBoundingClientRect()
+    const bottom = head.current?.getBoundingClientRect().bottom
+    if (!box || !bottom || !matchMedia('(max-width: 480px)').matches) return
+    if (e.clientY < box.top || e.clientY > bottom) return
+    pull.current = { id: e.pointerId, y: e.clientY, moved: false, last: e.clientY, lastAt: e.timeStamp, speed: 0 }
+  }
+
+  function pullTo(e: PointerEvent) {
+    const p = pull.current
+    const dialog = sheet.current
+    if (!p || !dialog || e.pointerId !== p.id) return
+    const dy = e.clientY - p.y
+    if (!p.moved) {
+      if (dy < -8) pull.current = null
+      if (dy < 8) return
+      p.moved = true
+      dialog.setPointerCapture(e.pointerId)
+    }
+    dialog.style.translate = `0 ${Math.max(0, dy)}px`
+    const speed = (e.clientY - p.last) / Math.max(1, e.timeStamp - p.lastAt)
+    pull.current = { ...p, last: e.clientY, lastAt: e.timeStamp, speed }
+  }
+
+  function letGo(e: PointerEvent) {
+    const p = pull.current
+    const dialog = sheet.current
+    pull.current = null
+    if (!p?.moved || !dialog) return
+    const dy = e.clientY - p.y
+    if (e.type === 'pointerup' && (dy > dialog.offsetHeight / 4 || p.speed > 0.5)) return dismiss()
+    dialog.style.transition = 'translate var(--duration-base) var(--ease-out)'
+    dialog.style.translate = ''
+    dialog.addEventListener('transitionend', () => dialog.style.removeProperty('transition'), { once: true })
+  }
+
   function goTo(i: number) {
     const next = Math.max(0, Math.min(sections.length - 1, i))
     setAt(next)
@@ -237,24 +279,48 @@ export function Notebook({
   }
 
   return (
-    <dialog {...props} className={styles.dialog} aria-labelledby="notebook-title">
-      <header className={styles.head}>
+    <dialog
+      {...props}
+      className={styles.dialog}
+      aria-labelledby="notebook-title"
+      onPointerDown={(e) => {
+        props.onPointerDown(e)
+        pullFrom(e)
+      }}
+      onPointerMove={pullTo}
+      onPointerUp={letGo}
+      onPointerCancel={letGo}
+    >
+      <header ref={head} className={styles.head}>
         <span className={styles.cover} style={{ color: `var(--pupil-${pupil.color})` }}>
           <Icon name="book_2_filled" />
         </span>
         <h2 id="notebook-title" ref={title} tabIndex={-1}>
           Caderno de {pupil.name}
         </h2>
-        <button
-          type="button"
-          className={`close ${styles.close}`}
-          aria-label="Imprimir folha"
-          data-tip="Imprimir"
-          data-tip-place="below"
-          onClick={() => print()}
-        >
-          <Icon name="print" />
-        </button>
+        <div className={styles.tools}>
+          {voice && (
+            <button
+              type="button"
+              className={`close ${styles.close} ${styles.mute}`}
+              onClick={voice.toggle}
+              aria-pressed={!voice.muted}
+              aria-label={voice.muted ? 'Ligar Voz' : 'Desligar Voz'}
+            >
+              <Icon name={voice.muted ? 'volume_off' : 'volume_up'} />
+            </button>
+          )}
+          <button
+            type="button"
+            className={`close ${styles.close}`}
+            aria-label="Imprimir folha"
+            data-tip="Imprimir"
+            data-tip-place="below"
+            onClick={() => print()}
+          >
+            <Icon name="print" />
+          </button>
+        </div>
         <button type="button" className={`close ${styles.close}`} aria-label="Fechar" onClick={dismiss}>
           <Icon name="close" />
         </button>

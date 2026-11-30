@@ -45,12 +45,6 @@
   font-weight: var(--weight-semibold);
 }
 
-.pill svg {
-  display: none;
-  width: 20px;
-  height: 20px;
-}
-
 .pill b {
   font-variant-numeric: tabular-nums;
   color: var(--muted);
@@ -139,6 +133,30 @@
 /* Compact, the buttons overhang the name's line instead of making it taller, so the topic sits right under the name. */
 .room:is([data-doubt], [data-compact]) .name > :global(.close) {
   margin-block: calc(-1 * var(--space-3));
+}
+
+/* The name opens the notebook. */
+.who {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Trimmed to its capitals the name is short, so on a touch screen its tap area reaches 44px. */
+@media (pointer: coarse) {
+  .who {
+    position: relative;
+  }
+
+  .who::before {
+    content: "";
+    position: absolute;
+    inset: calc((var(--control) - 100%) / -2) calc(-1 * var(--space-2));
+  }
 }
 
 .topic {
@@ -665,27 +683,13 @@ p.pupil,
 }
 
 @media (max-width: 480px) {
-  /* On a phone the notebook button is its book and a quiet count; the word stays for screen readers. */
-  .pill {
-    padding: 0 var(--space-3);
-    gap: var(--space-1);
+  .top .pill {
+    display: none;
   }
 
-  .pill svg {
-    display: block;
-  }
-
-  .pill span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .pill b {
-    font-size: var(--text-xs);
+  /* On a phone the notebook and the voice open from the pupil or its name, in the notebook modal. */
+  .name > :global(.close) {
+    display: none;
   }
 
   .room:not([data-welcome]) .view {
@@ -697,8 +701,11 @@ p.pupil,
     gap: var(--space-3);
   }
 
+  /* Without the notebook button the top bar has room in the middle, so the folded pupil rises into it too. */
   .room:is([data-doubt], [data-compact]) .hero {
     gap: 0;
+    align-self: center;
+    margin-top: calc(-1 * (var(--control) + var(--space-3)));
   }
 
   .room:is([data-doubt], [data-compact]) .view {

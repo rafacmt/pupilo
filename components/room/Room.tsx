@@ -115,6 +115,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setSpokenDraft(true)
   })
   const character = useRef<PupilHandle>(null)
+  const pressed = useRef<{ x: number; y: number } | null>(null)
   const lessonTurns = useRef(0)
   const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)
   const log = useRef<HTMLDivElement>(null)
@@ -456,7 +457,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </Link>
         <div className={styles.actions}>
           <button type="button" className={`tint ${styles.pill}`} onClick={() => setReading(true)}>
-            <Icon name="menu_book" />
             <span>Caderno</span> <b>{counts.facts + counts.guesses}</b>
           </button>
           <button
@@ -473,7 +473,20 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </div>
       </header>
 
-      <div className={styles.hero}>
+      {/* On a phone a tap on the pupil opens its notebook; a drag still turns it. */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: the name beside it is the button for keyboards and screen readers */}
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: the name beside it is the button for keyboards and screen readers */}
+      <div
+        className={styles.hero}
+        onPointerDown={(e) => {
+          pressed.current = { x: e.clientX, y: e.clientY }
+        }}
+        onClick={(e) => {
+          const from = pressed.current
+          if (!from || !(e.target instanceof HTMLCanvasElement) || !matchMedia('(max-width: 480px)').matches) return
+          if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < 8) setReading(true)
+        }}
+      >
         <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} className={styles.view} />
         {welcome ? (
           <div className={styles.hello} aria-live="polite">
@@ -486,7 +499,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         ) : (
           <>
             <div className={styles.name}>
-              <b>{pupil.name}</b>
+              <button type="button" className={styles.who} onClick={() => setReading(true)} aria-haspopup="dialog" data-tip="Abrir Caderno">
+                <b>{pupil.name}</b>
+              </button>
               {voice.canSpeak && (
                 <button
                   type="button"
@@ -817,6 +832,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           pupil={pupil}
           fresh={fresh}
           close={() => setReading(false)}
+          voice={voice.canSpeak ? { muted: voice.muted, toggle: voice.toggleMute } : undefined}
           findSource={search ? () => findSource(pupil.topic) : undefined}
           openDoubt={(question) => {
             const at = misses.findIndex((q) => q.question === question)

@@ -25,7 +25,7 @@ This page is not legal advice. Where it quotes a law it says only what the text 
 | Setting | Values | What it changes |
 | --- | --- | --- |
 | Tema | Sistema, Claro, Escuro (each with an icon: a screen, a sun, a moon) | The colours of every screen. "Sistema" takes the light or the dark theme from the device. The pupil's cover colours stay the same. |
-| Voz do Pupilo | On, off (a switch) | Whether the pupil's replies are read aloud with a voice installed on the device. It is the same mute choice as the button in the room. |
+| Voz do Pupilo | On, off (a switch) | Whether the pupil's replies are read aloud with a voice installed on the device. It is the same mute choice as the button beside the pupil's name in the room, which on a phone is in the notebook. |
 | Animações | Sistema, Reduzir | "Reduzir" stops the animations of the pupil and of the screens even when the system does not ask for reduced motion. |
 | Tamanho do Texto | 100, 110, 120, 130, 140% (a slider) | Every text size, as a percentage of the size set in the browser. |
 | Modo Desenho | On, off (a switch); off by default | Whether the room shows the button that attaches a drawing to a message. The facts still come only from the text; the drawing lets the pupil point at a part the text did not explain and ask what it is. |
