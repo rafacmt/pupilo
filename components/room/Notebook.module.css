@@ -246,7 +246,7 @@
     padding-inline: var(--space-4);
   }
 
-  :global(body):has(.panel) :global(nav[aria-label="Principal"]) {
+  :global(body):has(.panel) :global(nav[data-app-menu]) {
     display: none;
   }
 }

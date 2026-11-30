@@ -111,7 +111,7 @@
 }
 
 @media (max-width: 899px) {
-  :global(html[data-lesson-quiet]) :global(nav[aria-label="Principal"]) {
+  :global(html[data-lesson-quiet]) :global(nav[data-app-menu]) {
     display: none;
   }
 }

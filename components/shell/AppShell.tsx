@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#content" className={`quiet ${styles.skip}`}>
         {t.skip}
       </a>
-      <nav className={styles.menu} aria-label={t.main}>
+      <nav className={styles.menu} aria-label={t.main} data-app-menu>
         <div className={styles.top}>
           <Link href="/app" className={styles.brand}>
             Pupilo
