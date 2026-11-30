@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
@@ -56,17 +56,6 @@ const PROGRESS: Section = { href: '/progress', label: 'progress', figure: 'repor
 const CLASS: Section = { href: '/teacher', label: 'class', figure: 'slate' }
 const HELP: Section = { href: '/about', label: 'help', figure: 'guide' }
 const SETTINGS: Section = { href: '/settings', label: 'settings', figure: 'eraser' }
-
-const LessonRail = createContext<(on: boolean) => void>(() => {})
-
-/** Collapses the menu to its rail while the lesson's notebook panel is open below 1280px, leaving the stored choice as it is. */
-export function useLessonRail(open: boolean) {
-  const set = useContext(LessonRail)
-  useEffect(() => {
-    set(open && matchMedia('(min-width: 900px) and (max-width: 1279px)').matches)
-    return () => set(false)
-  }, [open, set])
-}
 
 /** `page` on the link to this very URL, `true` on the row of the section it belongs to. */
 function current(path: string, href: string) {
@@ -123,10 +112,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const section = path.split('/')[1]
   const entered = useRef(section)
   const [preferences, setPreferences] = usePreferences()
-  const [lessonRail, setLessonRail] = useState(false)
-  const rail = preferences.sidebar === 'rail' || lessonRail
+  const rail = preferences.sidebar === 'rail'
   const toggle = () => {
-    setLessonRail(false)
     setPreferences({ sidebar: rail ? 'open' : 'rail' })
   }
 
@@ -274,9 +261,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </div>
       </dialog>
-      <div className={styles.content}>
-        <LessonRail.Provider value={setLessonRail}>{children}</LessonRail.Provider>
-      </div>
+      <div className={styles.content}>{children}</div>
       {creating && (
         <CreatePupil
           close={() => setCreating(false)}

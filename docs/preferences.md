@@ -23,7 +23,7 @@ The first run does not ask how the user prefers to teach, whether the pupil spea
 
 ## The preferences page
 
-The settings are in "Ajustes" in the app menu, linked from the first run's welcome as "Ajustes". Every setting is stored in this browser. Lesson, exam and source-search requests include the selected language (`locale`). The other settings stay on the device. The same record keeps `settingsOffered`, whether the lesson already offered the one-time card that points to these settings. It also keeps `sidebar`, whether the menu from 900px up is the full sidebar (`open`, the default) or its rail of icons (`rail`); it is chosen with the button beside "Pupilo" or with Cmd+\ (Mac) / Ctrl+\, not on this page. In the lesson, opening the notebook panel below 1280px shows the rail without changing the stored choice.
+The settings are in "Ajustes" in the app menu, linked from the first run's welcome as "Ajustes". Every setting is stored in this browser. Lesson, exam and source-search requests include the selected language (`locale`). The other settings stay on the device. The same record keeps `settingsOffered`, whether the lesson already offered the one-time card that points to these settings. It also keeps `sidebar`, whether the menu from 900px up is the full sidebar (`open`, the default) or its rail of icons (`rail`); it is chosen with the button beside "Pupilo" or with Cmd+\ (Mac) / Ctrl+\, not on this page.
 
 | Setting | Values | What it changes |
 | --- | --- | --- |

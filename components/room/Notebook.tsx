@@ -139,14 +139,15 @@ export function Notebook({
   // biome-ignore lint/correctness/useExhaustiveDependencies: `focus` is read only when the panel opens
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null
-    if (focus) title.current?.focus()
+    // No scroll: the panel is fixed inside the lesson's scroller, which some browsers would scroll sideways to it.
+    if (focus) title.current?.focus({ preventScroll: true })
     const esc = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape' && !event.defaultPrevented) closing.current()
     }
     document.addEventListener('keydown', esc)
     return () => {
       document.removeEventListener('keydown', esc)
-      if (focus) back?.focus()
+      if (focus) back?.focus({ preventScroll: true })
     }
   }, [])
 
@@ -157,64 +158,67 @@ export function Notebook({
     event.preventDefault()
     const next = sections[(to + sections.length) % sections.length]
     setAt(next.key)
-    document.getElementById(`notebook-tab-${next.key}`)?.focus()
+    document.getElementById(`notebook-tab-${next.key}`)?.focus({ preventScroll: true })
   }
 
   return (
-    <section className={styles.panel} role="dialog" aria-labelledby="notebook-title">
-      <i className={styles.handle} aria-hidden="true" />
-      <header className={styles.head}>
-        <Stationery name="cards" size={40} />
-        <div>
-          <h2 id="notebook-title" ref={title} tabIndex={-1}>
-            {t.title}
-          </h2>
-          <p className="muted small">{t.counts(facts, guesses)}</p>
-        </div>
-        <button type="button" className="close" aria-label={t.close} onClick={close}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
-      </header>
-
-      <div className={styles.tabs} role="tablist" aria-label={t.tabs} onKeyDown={keys}>
-        {sections.map((s) => (
-          <button
-            key={s.key}
-            type="button"
-            role="tab"
-            id={`notebook-tab-${s.key}`}
-            aria-selected={s === current}
-            aria-controls={`notebook-panel-${s.key}`}
-            tabIndex={s === current ? 0 : -1}
-            onClick={() => setAt(s.key)}
-          >
-            {s.mark && <i style={{ '--mark': s.mark } as CSSProperties} aria-hidden="true" />}
-            {s.label}
-            {s.count !== undefined && <span className={styles.hidden}>, {s.count}</span>}
-          </button>
-        ))}
-      </div>
-
-      <div className={styles.body}>
-        {sections.map((s) => (
-          <div
-            key={s.key}
-            id={`notebook-panel-${s.key}`}
-            role="tabpanel"
-            aria-labelledby={`notebook-tab-${s.key}`}
-            className={styles.section}
-            data-key={s.key}
-            data-current={s === current || undefined}
-            data-printed={PRINTED.includes(s.key) || undefined}
-          >
-            <h3>{s.label}</h3>
-            {s.key === 'facts' && context && <Context text={context} rewrite={rewrite} />}
-            {s.body}
+    <>
+      <div className={styles.backdrop} aria-hidden="true" onClick={close} />
+      <section className={styles.panel} role="dialog" aria-labelledby="notebook-title">
+        <i className={styles.handle} aria-hidden="true" />
+        <header className={styles.head}>
+          <Stationery name="cards" size={40} />
+          <div>
+            <h2 id="notebook-title" ref={title} tabIndex={-1}>
+              {t.title}
+            </h2>
+            <p className="muted small">{t.counts(facts, guesses)}</p>
           </div>
-        ))}
-      </div>
-    </section>
+          <button type="button" className="close" aria-label={t.close} onClick={close}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </header>
+
+        <div className={styles.tabs} role="tablist" aria-label={t.tabs} onKeyDown={keys}>
+          {sections.map((s) => (
+            <button
+              key={s.key}
+              type="button"
+              role="tab"
+              id={`notebook-tab-${s.key}`}
+              aria-selected={s === current}
+              aria-controls={`notebook-panel-${s.key}`}
+              tabIndex={s === current ? 0 : -1}
+              onClick={() => setAt(s.key)}
+            >
+              {s.mark && <i style={{ '--mark': s.mark } as CSSProperties} aria-hidden="true" />}
+              {s.label}
+              {s.count !== undefined && <span className={styles.hidden}>, {s.count}</span>}
+            </button>
+          ))}
+        </div>
+
+        <div className={styles.body}>
+          {sections.map((s) => (
+            <div
+              key={s.key}
+              id={`notebook-panel-${s.key}`}
+              role="tabpanel"
+              aria-labelledby={`notebook-tab-${s.key}`}
+              className={styles.section}
+              data-key={s.key}
+              data-current={s === current || undefined}
+              data-printed={PRINTED.includes(s.key) || undefined}
+            >
+              <h3>{s.label}</h3>
+              {s.key === 'facts' && context && <Context text={context} rewrite={rewrite} />}
+              {s.body}
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
   )
 }
