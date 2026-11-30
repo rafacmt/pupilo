@@ -20,7 +20,8 @@ export const NEUTRAL = {
 export type Face = typeof NEUTRAL
 
 // Both eyes share the same lid, except in `confused` and `curious`: one narrowed eye reads as a facial droop.
-// Lids never tilt inward (that reads as angry) and `unsure` never droops (not knowing is a pupil's normal state).
+// Lids tilt inward (that reads as angry) only in `annoyed` and `angry`, which come from the user poking an eye, never from
+// what was taught. `unsure` never droops (not knowing is a pupil's normal state).
 export const EXPRESSIONS = {
   attentive: {},
   understood: { cheek: 0.62, glint: 0, smile: 1, mouthWidth: 28 },
@@ -30,6 +31,8 @@ export const EXPRESSIONS = {
   thinking: { glintX: 14, glintY: -8, smile: 0.25, mouthWidth: 12, mouthX: 14 },
   focused: { height: 56, lid: 0.16, glintY: 4, smile: 0.1, mouthWidth: 15 },
   proud: { cheek: 0.5, glint: 0, smile: 1, mouthOpen: 1, mouthWidth: 34 },
+  annoyed: { lid: 0.2, lidTilt: 0.1, smile: -0.35, mouthWidth: 16, mouthX: 6 },
+  angry: { lid: 0.32, lidTilt: 0.34, glint: 0.5, smile: -0.9, mouthWidth: 22 },
 } satisfies Record<string, Partial<Face>>
 export type Expression = keyof typeof EXPRESSIONS
 
@@ -55,6 +58,13 @@ export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boole
   'exam.failed': { expression: 'unsure', hold: 4000 },
   rest: { expression: 'attentive' },
 }
+
+export const POKE_WINDOW = 2000
+const POKES_TO_ANGER = 4
+
+/** The face for being poked in the eye: annoyed, or angry after several pokes within `POKE_WINDOW` ms. */
+export const pokedFace = (pokes: number[], now: number): Expression =>
+  pokes.filter((at) => now - at < POKE_WINDOW).length >= POKES_TO_ANGER ? 'angry' : 'annoyed'
 
 /** How much each part of the notebook holds. `exam: null` means no exam yet; `exam: 0` is an exam scored zero. */
 export type Sections = { facts: number; guesses: number; doubts: number; exam: number | null }

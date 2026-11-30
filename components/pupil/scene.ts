@@ -1,7 +1,20 @@
 import * as THREE from 'three'
 import type { PupilEvent } from '../../lib/core/events'
 import { reducedMotion } from '../../lib/preferences'
-import { ARRIVAL_SECONDS, arrival, type Expression, easeFace, NEUTRAL, pageThickness, REACTIONS, SECTIONS, type Sections, tabLength } from './reactions'
+import {
+  ARRIVAL_SECONDS,
+  arrival,
+  type Expression,
+  easeFace,
+  NEUTRAL,
+  POKE_WINDOW,
+  pageThickness,
+  pokedFace,
+  REACTIONS,
+  SECTIONS,
+  type Sections,
+  tabLength,
+} from './reactions'
 
 const INK = '#1b1c24'
 const WIDTH = 1.86
@@ -166,12 +179,19 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let eyelid = 1
   const shown = { ...NEUTRAL }
   const [eyeCanvas, ec] = canvas(220, 220)
+  const gaze = { x: 0, y: 0 }
+  // Pressing an eye closes it at once and annoys the pupil; it stays shut while held and opens on release.
+  // A quick click still shows a full blink: the eye stays shut for at least `until`.
+  let wink: { side: -1 | 1; held: boolean; until: number } | null = null
+  let pokes: number[] = []
+  let calm: Expression = 'attentive'
+  let winkLid = 1
 
   // Each eye is an ellipse cut by a top lid and a cheek, so one set of numbers morphs into another.
   function drawEye([x, y]: readonly [number, number], side: -1 | 1, color: string, drop: number) {
     const scale = side > 0 ? shown.rightScale : 1
     const w = shown.width * scale
-    const h = Math.max(shown.height * scale * eyelid, 4)
+    const h = Math.max(shown.height * scale * eyelid * (wink?.side === side ? winkLid : 1), 4)
     const lid = shown.lid + (side > 0 ? shown.rightLid : 0)
     ec.clearRect(0, 0, 220, 220)
     ec.save()
@@ -202,11 +222,11 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     }
     ec.restore()
     ec.globalCompositeOperation = 'source-over'
-    ink.drawImage(eyeCanvas, x - 110, y - 110 + drop)
+    ink.drawImage(eyeCanvas, x - 110 + gaze.x, y - 110 + drop + gaze.y)
   }
   function drawMouth(color: string, drop: number) {
-    const x = MOUTH[0] + shown.mouthX
-    const y = MOUTH[1] + drop
+    const x = MOUTH[0] + shown.mouthX + gaze.x
+    const y = MOUTH[1] + drop + gaze.y
     const curve = shown.smile * shown.mouthWidth * 0.9
     ink.strokeStyle = ink.fillStyle = color
     ink.lineWidth = 11
@@ -250,21 +270,54 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     shadow.scale.set(SIZE * (WIDTH + 0.7), SIZE * (thickness + 0.9), 1)
   }
 
-  const pointer = { x: 0, y: 0 }
+  // Where the mouse is, relative to the pupil, in -1..1. The eyes follow it; the body only leans a little.
+  const pointer = { x: 0, y: 0, active: false }
   const lean = { x: 0, y: 0 }
   let spin = 0
   let tilt = 0
   let momentum = 0
   let drag: { x: number; y: number } | null = null
+  const raycaster = new THREE.Raycaster()
   const element = renderer.domElement
   element.style.cssText = 'display:block;width:100%;height:100%;touch-action:none'
   const release = () => {
     drag = null
+    if (!wink?.held) return
+    wink.held = false
+    clearTimeout(restTimer)
+    restTimer = setTimeout(
+      () => {
+        expression = calm
+      },
+      expression === 'angry' ? 2500 : 900,
+    )
+  }
+  const eyeAt = (e: PointerEvent) => {
+    const box = element.getBoundingClientRect()
+    raycaster.setFromCamera({ x: ((e.clientX - box.left) / box.width) * 2 - 1, y: -((e.clientY - box.top) / box.height) * 2 + 1 }, camera)
+    const uv = raycaster.intersectObject(face)[0]?.uv
+    if (!uv) return null
+    const x = uv.x * 512 - gaze.x
+    const y = (1 - uv.y) * 512 - gaze.y
+    if (Math.hypot(x - LEFT_EYE[0], y - LEFT_EYE[1]) < 72) return -1
+    if (Math.hypot(x - RIGHT_EYE[0], y - RIGHT_EYE[1]) < 72) return 1
+    return null
   }
   const onDown = (e: PointerEvent) => {
+    element.setPointerCapture(e.pointerId)
+    const side = eyeAt(e)
+    if (side) {
+      const now = performance.now()
+      if (expression !== 'annoyed' && expression !== 'angry') calm = expression
+      pokes = [...pokes.filter((at) => now - at < POKE_WINDOW), now]
+      wink = { side, held: true, until: now / 1000 + 0.12 }
+      clearTimeout(restTimer)
+      expression = pokedFace(pokes, now)
+      if (expression === 'angry' && !still) hop = 1
+      return
+    }
     drag = { x: e.clientX, y: e.clientY }
     momentum = 0
-    element.setPointerCapture(e.pointerId)
   }
   const onMove = (e: PointerEvent) => {
     if (drag) {
@@ -272,15 +325,19 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       spin += momentum
       tilt = Math.max(-0.5, Math.min(0.5, tilt + (e.clientY - drag.y) * 0.006))
       drag = { x: e.clientX, y: e.clientY }
-      pointer.x = pointer.y = 0
-      return
     }
+  }
+  // The whole page is watched, so the pupil follows the mouse anywhere on screen, not only over its canvas.
+  const onLook = (e: PointerEvent) => {
+    if (drag || e.pointerType === 'touch') return
     const box = element.getBoundingClientRect()
-    pointer.x = ((e.clientX - box.left) / box.width) * 2 - 1
-    pointer.y = ((e.clientY - box.top) / box.height) * 2 - 1
+    if (!box.width || !box.height) return
+    pointer.x = Math.tanh(((e.clientX - box.left) / box.width - 0.5) * 2)
+    pointer.y = Math.tanh(((e.clientY - box.top) / box.height - 0.4) * 2)
+    pointer.active = true
   }
   const onLeave = () => {
-    pointer.x = pointer.y = 0
+    pointer.active = false
   }
   const faceFront = () => {
     spin = tilt = momentum = 0
@@ -290,10 +347,15 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ['pointerup', release],
     ['pointercancel', release],
     ['pointermove', onMove],
-    ['pointerleave', onLeave],
     ['dblclick', faceFront],
   ] as const
   if (animate) for (const [name, handler] of listeners) element.addEventListener(name, handler as EventListener)
+  const following = animate && !still
+  if (following) {
+    window.addEventListener('pointermove', onLook)
+    document.documentElement.addEventListener('pointerleave', onLeave)
+    window.addEventListener('blur', onLeave)
+  }
 
   function resize() {
     const w = options.size?.width ?? container.clientWidth
@@ -316,8 +378,11 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let frame = 0
   let restTimer: ReturnType<typeof setTimeout> | undefined
   function draw(t: number) {
-    lean.x += (pointer.x - lean.x) * 0.08
-    lean.y += (pointer.y - lean.y) * 0.08
+    const watching = pointer.active && !drag
+    lean.x += ((watching ? pointer.x : 0) - lean.x) * 0.1
+    lean.y += ((watching ? pointer.y : 0) - lean.y) * 0.1
+    gaze.x = lean.x * 50
+    gaze.y = lean.y * 36
     hop *= 0.9
     const jump = Math.sin(hop * Math.PI) * 0.3
     const breath = still ? 0 : Math.sin(t * 1.6) * 0.004
@@ -332,12 +397,17 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     const { rise, turn } = arrivedAt < 0 ? { rise: 0, turn: 0 } : arrival((t - arrivedAt) / ARRIVAL_SECONDS)
     notebook.position.y += rise
     shadowMaterial.opacity *= Math.max(0, 1 + rise / 0.6)
-    notebook.rotation.set(tilt + lean.y * 0.06, -0.4 + spin + turn + lean.x * 0.3, 0)
+    notebook.rotation.set(tilt + lean.y * 0.08, -0.4 + spin + turn + lean.x * 0.25, 0)
     ground.rotation.y = notebook.rotation.y
     if (!still && t > nextBlink) {
       const phase = (t - nextBlink) / 0.16
       eyelid = phase < 1 ? Math.abs(1 - phase * 2) : 1
       if (phase >= 1) nextBlink = t + 2.4 + Math.random() * 2.6
+    }
+    if (wink) {
+      const shut = wink.held || t < wink.until
+      winkLid += ((shut ? 0 : 1) - winkLid) * (still ? 1 : 0.55)
+      if (!shut && winkLid > 0.98) wink = null
     }
     tabs.forEach((tab, i) => {
       tab.scale.x += (tabLength(SECTIONS[i].key, counts) - tab.scale.x) * (still ? 1 : 0.18)
@@ -384,6 +454,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       clearTimeout(restTimer)
       observer.disconnect()
       for (const [name, handler] of listeners) element.removeEventListener(name, handler as EventListener)
+      window.removeEventListener('pointermove', onLook)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
+      window.removeEventListener('blur', onLeave)
       scene.traverse((object) => {
         if (!(object instanceof THREE.Mesh)) return
         object.geometry.dispose()

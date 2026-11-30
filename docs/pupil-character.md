@@ -59,7 +59,7 @@ const pupil = PupilNotebook.create(container, { color, sections })
 
 `PupilNotebook.EXPRESSIONS`, `PupilNotebook.EVENTS` and `PupilNotebook.SECTIONS` list the valid names. An unknown expression or event throws, so a typo fails loudly during development.
 
-The user can drag the notebook to turn it and double-click to face it front. That needs no code from the app.
+The user can drag the notebook to turn it, double-click to face it front, and press an eye to make the pupil shut it: the eye closes at once, stays shut while held and opens on release. A poke annoys it and several quick pokes make it angry; these two faces come only from poking, never from what was taught. That needs no code from the app.
 
 ## Expressions
 
@@ -75,12 +75,14 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `thinking` | working something out | both eyes open, looking up and aside, small mouth off-centre |
 | `focused` | concentrating before a test | both lids slightly lowered and level, looking ahead, small firm mouth |
 | `proud` | did well | half-moon eyes, open smile |
+| `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
+| `angry` | four pokes within two seconds | lids lowered and tilted inward, frown, a hop |
 
 ## Activities
 
 | Name | What happens |
 | --- | --- |
-| `idle` | Blinks, breathes, follows the pointer slightly. |
+| `idle` | Blinks, breathes, and looks at the mouse pointer anywhere on the page: the eyes and the mouth follow it, the body leans only slightly. |
 | `reading` | Lids lower in focus and the eyes run along a line and jump back, about 2.6 lines per second. |
 | `searching` | A magnifier sits over one eye, which appears larger, and small web pages fly in and into the notebook. |
 
