@@ -77,7 +77,7 @@ function answersOf(pupil: PupilRecord) {
 }
 
 /**
- * Everything the "Meu conhecimento" page shows, computed from the records in the browser.
+ * Everything the "Seu Conhecimento" page shows, computed from the records in the browser.
  * It reads questions and counts only: never an answer key, and never a criterion.
  */
 export function summarise(pupils: PupilRecord[]): Insights {

@@ -53,6 +53,16 @@ If a task seems to need breaking one of these, stop and ask.
 - Use design tokens for colour, spacing and type. Never hardcode a value a token covers.
 - Anything pressed or embossed on the notebook cover derives from the cover colour. It is part of the cover's bump map, not a shape in a fixed colour.
 
+## Interface rules
+
+The interface follows the owner's design rules, each with a code (R01, R12 and so on), as applied in [docs/design-system.md](docs/design-system.md). These are the places where this project departs from them, on purpose:
+
+- **R109:** the keyboard focus ring is ink, not the accent colour. The accent is the pupil's cover colour, and a yellow ring on the page measures 1.5:1.
+- **R18:** on a map with more than eight entries the nodes are smaller than 44px on a touch screen. Larger touch areas would overlap. The notebook list shows the same entries at full size.
+- **R30:** there is one light theme and no dark theme.
+- **R105:** a deleted pupil can be restored for a few seconds from the notice that confirms the deletion. There is no trash that keeps it for 30 days, because nothing is stored outside the page.
+- **R120:** the pupil's reply appears whole, after its steps. It is checked against the notebook before it is shown, so it cannot arrive word by word.
+
 ## Writing
 
 Documentation explains. It does not sell.
@@ -80,7 +90,7 @@ A commit is ready only when all of this is true:
 | Path | Contents |
 | --- | --- |
 | `README.md` | What Pupilo is and why. |
-| `docs/` | Specifications. `pupil-character.md` is the contract for the character, `design-system.md` the rules for the interface and its tokens, `sources.md` the studies and references the design rests on, with how much of each was read, `preferences.md` what the product asks and infers about the user, what each answer changes and what it does not ask. |
+| `docs/` | Specifications. `pupil-character.md` is the contract for the character, `design-system.md` the rules for the interface and its tokens, `sources.md` the studies and references the design rests on, with how much of each was read, `preferences.md` what the product asks and infers about the user, what each answer changes and what it does not ask, `limitations.md` an index of what the product does not do and what was not measured, each line pointing to the file that records it. |
 | `prototypes/` | Early working versions kept as a record. `pupil-notebook/` is the first version of the character, `pupil-flow/` the approved screen flow. |
 | `app/` | The Next.js application. `tokens.css` holds the design tokens, owned by the design system; `globals.css` holds the base styles shared by every screen. |
 | `components/` | Screens and the character. `pupil/` is the 3D pupil, `shelf/` the home screen and the create dialog, `onboarding/FirstRun` the six-step first run shown instead of an empty shelf, `room/` the conversation, the notebook modal, the exam inside the conversation (`useExam.ts`) and the doubt cards. Each has its CSS module. |
@@ -88,12 +98,14 @@ A commit is ready only when all of this is true:
 | `lib/preferences.ts`, `components/preferences/` | The preferences of this browser (motion, text size), the script that applies them before the first paint, and the "Preferências" page, which also holds the pupil's voice through the mute choice of `useVoice`. |
 | `lib/firstRun.ts` | The pupil the first run creates from its first fact, and the pupil's fixed line once it is noted. |
 | `lib/trail.ts` | The line each finished step shows in the trail on screen. |
-| `lib/map.ts`, `components/map/` | The knowledge map: taught facts joined when they share a taught term, matched by the word check's root rule; from six taught facts up, a term in more than half of them joins nothing. Guesses join the facts they came from; open exam questions sit apart with no line, since a line would hint at the answer. Shown as a panel of the notebook and on "Meu conhecimento". `components/voice/OriginMark` is the mark for how a fact was taught. |
+| `components/dialog/useDialog.ts`, `lib/haptic.ts` | The hook every modal uses: it opens a native `dialog`, closes it on Escape and on a click outside, and plays the exit before closing. A light vibration for send, select and confirm on devices that have one. |
+| `app/not-found.tsx`, `app/error.tsx` | The page for an address that does not exist and the page shown when a screen fails to draw, both in Portuguese. |
+| `lib/map.ts`, `components/map/` | The knowledge map: taught facts joined when they share a taught term, matched by the word check's root rule; from six taught facts up, a term in more than half of them joins nothing. Guesses join the facts they came from; open exam questions sit apart with no line, since a line would hint at the answer. Shown as a panel of the notebook and on "Seu Conhecimento". `components/voice/OriginMark` is the mark for how a fact was taught. |
 | `lib/origin.ts`, `components/room/useVoice.ts` | How each fact was taught (spoken, typed or pasted), and when a long paste makes the pupil ask once for the user's own words, by length only. The voice hook dictates into the field with the browser's speech recognition in pt-BR and reads the pupil's replies with a local voice only, with a mute choice kept in the browser. |
 | `lib/visit.ts` | When an examiner visits the lesson: after every fifth lesson turn that noted a fact, with a question of the last exam still open and not asked in a visit before. The card has no grade ("Sem nota") and changes no score; if the pupil has nothing for it, its doubt card opens. |
 | `components/exam/` | Presentational components for the exam and the trail, built by the design system work. |
 | `lib/sources.ts` | The source search: a short list of allowed sites, plain-text snippets, never sent to a model. Sources sit in the notebook's Sources section; they are not facts and the exam never sees them. |
-| `app/me`, `app/about`, `app/privacy`, `app/preferences` | "Meu conhecimento" (what the records in the browser say the user taught and what is open, with rename and delete), "Como funciona", "Privacidade" and "Preferências", built from `components/insights/` and `components/onboarding/`. Every statement on the privacy page is checked against the code. |
+| `app/me`, `app/about`, `app/privacy`, `app/preferences` | "Seu Conhecimento" (what the records in the browser say the user taught and what is open, with rename and a delete that can be undone for a few seconds), "Como Funciona", "Privacidade" and "Preferências", built from `components/insights/` and `components/onboarding/`. Every statement on the privacy page is checked against the code. |
 | `app/api/` | Stateless routes. `turn` runs one teaching turn and streams each finished step, `answer-key` writes or loads an exam and seals it, opening the sealed exams of earlier rounds so a new round repeats none of their questions, `exam` asks and grades one question of a sealed exam, streaming the pupil's steps, `search` finds sources with Firecrawl and is off without `FIRECRAWL_API_KEY`, `notes` notes what a new pupil already knows. `input.ts` holds the input schemas and the wrapper that limits rate and time and hides error details. |
 | `lib/core/` | The pupil's engine, in plain TypeScript with no React or Next. `notebook.ts` is the memory, `vocabulary.ts` the word check, `arithmetic.ts` the sums done by code, `note.ts` the note step, `faithfulness.ts` the judge, `reasoning.ts` the guesses, `reply.ts` what the pupil says, `turn.ts` one teaching turn, `events.ts` the character events for a turn, `steps.ts` the finished stages a route can stream, `exam.ts` the exam (generation, hint check, grading), `seal.ts` the sealed answer key, `prepared.ts` the hand-written exams, and `model.ts` the only place that calls the model. Each module has a `.test.ts` beside it. |
 | `data/exams/` | The three hand-written exams with the teaching the evals use. They hold answer criteria, so only server code reads them. |

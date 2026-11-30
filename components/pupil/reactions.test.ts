@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arrival, EXPRESSIONS, easeFace, NEUTRAL, pageThickness, REACTIONS, tabLength } from './reactions'
+import { arrival, EXPRESSIONS, easeFace, NEUTRAL, pageThickness, pokedFace, REACTIONS, tabLength } from './reactions'
 
 const empty = { facts: 0, guesses: 0, doubts: 0, exam: null }
 
@@ -23,6 +23,12 @@ it('grows the page block with facts and guesses, up to 50', () => {
 
 it('every event reacts with a known expression', () => {
   for (const reaction of Object.values(REACTIONS)) expect(EXPRESSIONS).toHaveProperty(reaction.expression)
+})
+
+it('is annoyed by a poke and angry after several quick ones', () => {
+  expect(pokedFace([1000], 1000)).toBe('annoyed')
+  expect(pokedFace([0, 300, 600, 900], 900)).toBe('angry')
+  expect(pokedFace([0, 300, 600, 3000], 3000)).toBe('annoyed')
 })
 
 it('arrives from below, turned away, and ends exactly in place', () => {

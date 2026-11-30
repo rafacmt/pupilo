@@ -1,12 +1,21 @@
 .card {
+  --primary: var(--ink);
+  --on-primary: var(--surface);
+  position: relative;
   container-type: inline-size;
-  overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow:
-    0 0 0 1px var(--border),
-    var(--shadow);
   text-align: left;
+}
+
+/* Drawn over the footer's fill so the border stays whole. */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border);
+  pointer-events: none;
 }
 
 .head {
@@ -16,7 +25,7 @@
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
 }
 
-.head > :nth-child(2) {
+.head > [data-tone] {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -31,11 +40,12 @@
 
 .count {
   flex: none;
-  padding: 0 var(--space-2);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
-  background: var(--pupil, var(--ink));
-  color: var(--on-pupil, var(--surface));
+  background: var(--fill);
+  color: var(--ink);
   font-size: var(--text-xs);
+  line-height: var(--lh-xs);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
@@ -43,11 +53,20 @@
 .brief {
   flex: 1;
   min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  font-weight: var(--weight-medium);
+}
+
+.brief span {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
 }
 
 .tools {
@@ -55,7 +74,7 @@
   margin-left: auto;
 }
 
-.tools button {
+.tool {
   display: grid;
   place-items: center;
   width: var(--control);
@@ -67,12 +86,12 @@
   color: var(--muted);
 }
 
-.tools svg {
+.tool svg {
   width: 20px;
   height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -83,21 +102,13 @@
   padding: 0 var(--space-5) var(--space-4);
 }
 
-.body h3 {
-  margin: 0;
-  font-size: var(--text-md);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-  text-wrap: balance;
-}
-
 .body p {
-  margin: 0;
   color: var(--muted);
 }
 
 .foot {
   padding: var(--space-2);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   background: var(--subtle);
 }
 
@@ -109,7 +120,8 @@
   list-style: none;
 }
 
-.actions button {
+.action {
+  --press: 0.99;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -118,23 +130,17 @@
   min-height: var(--control);
   padding: 0 var(--space-4);
   border: 0;
-  border-radius: var(--radius-lg);
+  border-radius: calc(var(--radius-lg) - var(--space-2));
   background: none;
   font-weight: var(--weight-medium);
   text-align: left;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    scale var(--duration-fast) var(--ease-out);
-}
-
-.actions button:active {
-  scale: 0.96;
 }
 
 .actions kbd {
   color: var(--muted);
   font: inherit;
   font-size: var(--text-xs);
+  line-height: var(--lh-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -145,22 +151,6 @@
   gap: var(--space-4);
   padding-left: var(--space-4);
   font-size: var(--text-xs);
+  line-height: var(--lh-xs);
   font-weight: var(--weight-medium);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tools button:hover,
-  .actions button:hover {
-    background: var(--border);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .actions button {
-    transition-property: background-color;
-  }
-
-  .actions button:active {
-    scale: none;
-  }
 }

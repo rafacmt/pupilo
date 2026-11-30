@@ -6,9 +6,9 @@ import { stillOf } from '../pupil/stills'
 import styles from './HowItWorks.module.css'
 
 const STEPS = [
-  { title: 'Você ensina', text: 'Explique o assunto com as suas palavras. O pupilo anota cada fato num caderno, e esse caderno é tudo o que ele sabe.' },
-  { title: 'Os especialistas testam', text: 'Três especialistas fazem perguntas sobre o assunto. O pupilo responde só com o que está no caderno.' },
-  { title: 'As dúvidas voltam', text: 'O que ele não soube responder volta para você como pergunta. Assim você vê o que ainda falta ensinar.' },
+  { title: 'Você Ensina', text: 'Explique o assunto com as suas palavras. O pupilo anota cada fato num caderno e não sabe nada além do que está lá.' },
+  { title: 'Os Especialistas Testam', text: 'Três especialistas fazem perguntas sobre o assunto. O pupilo responde só com o que está no caderno.' },
+  { title: 'As Dúvidas Voltam', text: 'O que ele não soube responder volta para você como dúvida, e você vê o que ainda falta ensinar.' },
 ]
 
 /** The three steps of the product, beside a still image of a pupil. Used on its own page. */
@@ -17,7 +17,7 @@ export function HowItWorks() {
   useEffect(() => setStill(stillOf(coverColor('orange'), { facts: 6, guesses: 2, doubts: 0, exam: null })), [])
 
   return (
-    <section className={styles.how} aria-label="Como funciona">
+    <section className={styles.how} aria-label="Como Funciona">
       <div className={styles.pupil}>
         {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
         {still && <img src={still} alt="" />}
@@ -30,7 +30,7 @@ export function HowItWorks() {
             </span>
             <div>
               <h3>{step.title}</h3>
-              <p className="muted">{step.text}</p>
+              <p>{step.text}</p>
             </div>
           </li>
         ))}

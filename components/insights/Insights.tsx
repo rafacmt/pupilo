@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { type CSSProperties, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
+import { tap } from '../../lib/haptic'
 import { knowledgeMap } from '../../lib/map'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
@@ -14,11 +15,12 @@ import styles from './Insights.module.css'
 import { type PupilInsight, type QuestionStatus, summarise } from './summary'
 
 const GROUPS: { status: QuestionStatus; title: string }[] = [
-  { status: 'known', title: 'Já sabe' },
-  { status: 'learned', title: 'Aprendeu depois' },
-  { status: 'rejected', title: 'Respondeu e não foi aceito' },
-  { status: 'open', title: 'Ainda em aberto' },
+  { status: 'known', title: 'Já Sabe' },
+  { status: 'learned', title: 'Aprendeu Depois' },
+  { status: 'rejected', title: 'Respondeu e Não Foi Aceito' },
+  { status: 'open', title: 'Ainda em Aberto' },
 ]
+const UNDO_MS = 8000
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 function Still({ pupil }: { pupil: PupilRecord }) {
@@ -27,9 +29,33 @@ function Still({ pupil }: { pupil: PupilRecord }) {
 }
 
 function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; insight: PupilInsight; rename: (name: string) => void; remove: () => void }) {
-  const [mode, setMode] = useState<'view' | 'rename' | 'remove'>('view')
+  const [renaming, setRenaming] = useState(false)
+  const [menu, setMenu] = useState(false)
   const [name, setName] = useState(pupil.name)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const more = useRef<HTMLDivElement>(null)
   const asked = GROUPS.some((g) => insight.questions[g.status].length > 0)
+
+  useEffect(() => {
+    if (!menu) return
+    const outside = (e: PointerEvent) => {
+      if (!more.current?.contains(e.target as Node)) setMenu(false)
+    }
+    const byEscape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setMenu(false)
+      trigger.current?.focus()
+    }
+    const seen = new IntersectionObserver(([entry]) => entry.isIntersecting || setMenu(false))
+    if (trigger.current) seen.observe(trigger.current)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('keydown', byEscape)
+    return () => {
+      seen.disconnect()
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('keydown', byEscape)
+    }
+  }, [menu])
 
   return (
     <section className={styles.pupil} data-pupil={pupil.color} aria-label={pupil.name}>
@@ -37,15 +63,80 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
         <div className={styles.thumb}>
           <Still pupil={pupil} />
         </div>
-        <div>
-          <h2>{pupil.name}</h2>
-          <p className="muted small">
-            {pupil.topic} · {count(insight.facts, 'fato', 'fatos')}
-          </p>
-        </div>
-        <Link className="quiet" href={`/pupils/${pupil.id}`}>
-          Abrir
-        </Link>
+        {renaming ? (
+          <form
+            className={`${styles.rename} appear`}
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (name.trim()) rename(name.trim())
+              setRenaming(false)
+            }}
+          >
+            {/* biome-ignore lint/a11y/noAutofocus: the field appears because the user asked to rename */}
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={16} aria-label="Novo nome" autoFocus />
+            <button type="button" className="quiet" onClick={() => setRenaming(false)}>
+              Cancelar
+            </button>
+            <button type="submit" className="primary" disabled={!name.trim()}>
+              Salvar
+            </button>
+          </form>
+        ) : (
+          <>
+            <div>
+              <h2>{pupil.name}</h2>
+              <p className="muted small">
+                {pupil.topic} · {count(insight.facts, 'fato', 'fatos')}
+              </p>
+            </div>
+            <Link className="quiet" href={`/pupils/${pupil.id}`}>
+              Abrir
+            </Link>
+            <div className={styles.more} ref={more}>
+              <button
+                type="button"
+                ref={trigger}
+                className={`round ${styles.trigger}`}
+                aria-label="Mais Ações"
+                data-tip="Mais Ações"
+                aria-haspopup="menu"
+                aria-expanded={menu}
+                onClick={() => setMenu(!menu)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h.01M12 12h.01M19 12h.01" />
+                </svg>
+              </button>
+              {menu && (
+                <div className={styles.menu} role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={`tint ${styles.item}`}
+                    onClick={() => {
+                      setMenu(false)
+                      setName(pupil.name)
+                      setRenaming(true)
+                    }}
+                  >
+                    Renomear
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className={`tint ${styles.item} ${styles.destructive}`}
+                    onClick={() => {
+                      setMenu(false)
+                      remove()
+                    }}
+                  >
+                    Apagar
+                  </button>
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </header>
 
       {insight.history.length > 0 ? (
@@ -62,7 +153,7 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
           ))}
         </ol>
       ) : (
-        <p className="muted small">Ainda sem prova.</p>
+        <p className="muted small">Ainda sem prova</p>
       )}
 
       {pupil.notebook.length > 0 && <FactMap map={knowledgeMap(pupil.notebook, pupil.doubts)} />}
@@ -86,89 +177,86 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
           )}
         </div>
       )}
-
-      <footer className={styles.manage}>
-        {mode === 'view' && (
-          <>
-            <button type="button" className="quiet" onClick={() => setMode('rename')}>
-              Renomear
-            </button>
-            <button type="button" className="quiet" onClick={() => setMode('remove')}>
-              Apagar
-            </button>
-          </>
-        )}
-        {mode === 'rename' && (
-          <form
-            className={styles.rename}
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (name.trim()) rename(name.trim())
-              setMode('view')
-            }}
-          >
-            {/* biome-ignore lint/a11y/noAutofocus: the field appears because the user asked to rename */}
-            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} aria-label="Novo nome" autoFocus />
-            <button type="button" className="quiet" onClick={() => setMode('view')}>
-              Cancelar
-            </button>
-            <button type="submit" className="primary" disabled={!name.trim()}>
-              Salvar
-            </button>
-          </form>
-        )}
-        {mode === 'remove' && (
-          <div className={styles.confirm} role="alert">
-            <p>
-              <b>Apagar {pupil.name}?</b> O caderno, a conversa e as provas somem deste navegador. Não tem volta.
-            </p>
-            <button type="button" className="quiet" onClick={() => setMode('view')}>
-              Cancelar
-            </button>
-            <button type="button" className={styles.danger} onClick={remove}>
-              Apagar
-            </button>
-          </div>
-        )}
-      </footer>
     </section>
   )
 }
 
-/** "Meu conhecimento": what the records in this browser say about what the user taught and what is still open. */
+/** "Seu Conhecimento": what the records in this browser say about what the user taught and what is still open. */
 export function Insights() {
   const [pupils, update] = usePupils()
-  if (!pupils) return null
+  const [removed, setRemoved] = useState<{ pupil: PupilRecord; index: number }>()
+
+  useEffect(() => {
+    if (!removed) return
+    const id = setTimeout(() => setRemoved(undefined), UNDO_MS)
+    return () => clearTimeout(id)
+  }, [removed])
+
+  if (!pupils)
+    return (
+      <PageShell title="Seu Conhecimento">
+        <div className={`skeleton ${styles.skeletonReview}`} />
+        <div className={styles.totals}>
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className={`skeleton ${styles.skeletonTile}`} />
+          ))}
+        </div>
+        <div className={`skeleton ${styles.skeletonPupil}`} />
+      </PageShell>
+    )
+
+  const toast = removed && (
+    <div className={styles.toast} role="status">
+      Pupilo apagado
+      <button
+        type="button"
+        className={`tint ${styles.undo}`}
+        onClick={() => {
+          tap()
+          update((all) => [...all.slice(0, removed.index), removed.pupil, ...all.slice(removed.index)])
+          setRemoved(undefined)
+        }}
+      >
+        Desfazer
+      </button>
+    </div>
+  )
   const { review, totals, pupils: each, teaching } = summarise(pupils)
   const reviewed = review && pupils.find((p) => p.id === review.id)
 
   if (pupils.length === 0)
     return (
-      <PageShell title="Meu conhecimento">
-        <div className={styles.empty}>
-          <h2>Ainda não há nada para mostrar</h2>
-          <p className="muted">Crie um pupilo, ensine um assunto e faça uma prova. O que você ensinou e o que ficou em aberto aparece aqui.</p>
+      <PageShell title="Seu Conhecimento">
+        <div className="empty">
+          <span className="empty-mark">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 4h11a1 1 0 0 1 1 1v14H8a2 2 0 0 1-2-2zM6 17a2 2 0 0 1 2-2h10" />
+            </svg>
+          </span>
+          <h2>Nada para Mostrar Ainda</h2>
+          <p className="muted">Ensine um assunto a um pupilo e faça uma prova para ver o que ficou.</p>
           <Link className="primary" href="/">
-            Criar pupilo
+            Criar Pupilo
           </Link>
         </div>
+        {toast}
       </PageShell>
     )
 
   return (
-    <PageShell title="Meu conhecimento">
+    <PageShell title="Seu Conhecimento">
       {review && reviewed && (
-        <section className={styles.review} data-pupil={review.color} aria-label="Hora de revisar">
+        <section className={styles.review} data-pupil={review.color} aria-label="Hora de Revisar">
           <div className={styles.reviewText}>
-            <span className={styles.eyebrow}>Hora de revisar</span>
+            <span className={styles.eyebrow}>Hora de Revisar</span>
             <h2>{review.topic}</h2>
             <p>
               {review.name} voltou da prova com {count(review.doubts, 'dúvida', 'dúvidas')}.
             </p>
-            <Link className="primary" href={`/pupils/${review.id}`}>
-              Revisar com {review.name}
-            </Link>
           </div>
+          <Link className={`primary ${styles.reviewAction}`} href={`/pupils/${review.id}`}>
+            Revisar com {review.name}
+          </Link>
           <div className={styles.reviewPupil}>
             <Still pupil={reviewed} />
           </div>
@@ -198,21 +286,23 @@ export function Insights() {
               pupil={pupil}
               insight={insight}
               rename={(name) => update((all) => all.map((p) => (p.id === pupil.id ? { ...p, name } : p)))}
-              remove={() => update((all) => all.filter((p) => p.id !== pupil.id))}
+              remove={() => {
+                tap()
+                setRemoved({ pupil, index: pupils.findIndex((p) => p.id === pupil.id) })
+                update((all) => all.filter((p) => p.id !== pupil.id))
+              }}
             />
           )
         )
       })}
 
-      <section className={styles.teaching} aria-label="Como você ensina">
-        <h2>Como você ensina</h2>
+      <section className={styles.teaching} aria-label="Como Você Ensina">
+        <h2>Como Você Ensina</h2>
         <ul>
           <li>
-            <b>{teaching.facts}</b> {teaching.facts === 1 ? 'fato ensinado' : 'fatos ensinados'}:
-          </li>
-          <li>
-            <b>{teaching.how.spoken}</b> {teaching.how.spoken === 1 ? 'falado' : 'falados'}, <b>{teaching.how.typed}</b>{' '}
-            {teaching.how.typed === 1 ? 'digitado' : 'digitados'} e <b>{teaching.how.pasted}</b> {teaching.how.pasted === 1 ? 'colado' : 'colados'}.
+            <b>{teaching.facts}</b> {teaching.facts === 1 ? 'fato ensinado' : 'fatos ensinados'}, sendo <b>{teaching.how.spoken}</b>{' '}
+            {teaching.how.spoken === 1 ? 'falado' : 'falados'}, <b>{teaching.how.typed}</b> {teaching.how.typed === 1 ? 'digitado' : 'digitados'} e{' '}
+            <b>{teaching.how.pasted}</b> {teaching.how.pasted === 1 ? 'colado' : 'colados'}.
           </li>
           <li>
             <b>{teaching.corrected}</b> {teaching.corrected === 1 ? 'fato corrigido' : 'fatos corrigidos'} depois de ensinar.
@@ -228,6 +318,7 @@ export function Insights() {
           </li>
         </ul>
       </section>
+      {toast}
     </PageShell>
   )
 }

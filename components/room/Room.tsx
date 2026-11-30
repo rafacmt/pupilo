@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { stream } from '../../lib/api'
 import type { PupilEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
@@ -9,12 +9,14 @@ import { type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
 import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
+import { tap } from '../../lib/haptic'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
+import { useDialog } from '../dialog/useDialog'
 import { DoubtCard } from '../exam/DoubtCard'
 import { ExaminerLine } from '../exam/ExaminerLine'
 import { QuestionCard, type Verdict } from '../exam/QuestionCard'
@@ -75,7 +77,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [reading, setReading] = useState(false)
   const [searching, setSearching] = useState(false)
   const [fresh, setFresh] = useState<number[]>([])
-  const [keyboard, setKeyboard] = useState(false)
+  const [shortcuts, setShortcuts] = useState(false)
   const [trail, setTrail] = useState<string[]>([])
   const [opened, setOpened] = useState<number | null>(null)
   const [doubt, setDoubt] = useState<number | null>(null)
@@ -94,7 +96,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const character = useRef<PupilHandle>(null)
   const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)
   const log = useRef<HTMLDivElement>(null)
-  const input = useRef<HTMLInputElement>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
   const [shown, setShown] = useState(0)
   const pupil = pupils?.find((p) => p.id === id)
   const hasPupil = Boolean(pupil)
@@ -123,17 +125,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }, [hasPupil, welcome])
 
   useEffect(() => {
-    const byKey = (e: KeyboardEvent) => e.key === 'Tab' && setKeyboard(true)
-    const byPointer = () => setKeyboard(false)
-    addEventListener('keydown', byKey)
-    addEventListener('pointerdown', byPointer)
-    return () => {
-      removeEventListener('keydown', byKey)
-      removeEventListener('pointerdown', byPointer)
-    }
-  }, [])
-
-  useEffect(() => {
     if (introduced && welcome) input.current?.focus()
   }, [introduced, welcome])
 
@@ -155,7 +146,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setSearching(true)
   }
   const doubtActions = open
-    ? [...(search ? [{ label: 'Procurar uma fonte', onSelect: () => findSource(open.question) }] : []), { label: 'Pular', onSelect: () => next() }]
+    ? [...(search ? [{ label: 'Procurar uma Fonte', onSelect: () => findSource(open.question) }] : []), { label: 'Pular', onSelect: () => next() }]
     : []
   const next = () => {
     setExplained(undefined)
@@ -163,29 +154,61 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
 
   useEffect(() => {
-    const byNumber = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || folded) return
+    const byNumber = (e: globalThis.KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (e.key === '?' && !document.querySelector('dialog[open]')) {
+        e.preventDefault()
+        return setShortcuts(true)
+      }
+      if (folded) return
       doubtActions[Number(e.key) - 1]?.onSelect()
     }
     addEventListener('keydown', byNumber)
     return () => removeEventListener('keydown', byNumber)
   })
 
-  if (!pupils) return null
+  if (!pupils)
+    return (
+      <main className={styles.room} aria-busy="true">
+        <header className={styles.top}>
+          <span className={`skeleton ${styles.skRound}`} />
+          <div className={styles.actions}>
+            <span className={`skeleton ${styles.skRound}`} />
+            <span className={`skeleton ${styles.skPill}`} />
+            <span className={`skeleton ${styles.skPill}`} />
+          </div>
+        </header>
+        <div className={styles.hero}>
+          <span className={`skeleton ${styles.skView}`} />
+        </div>
+        <div className={styles.log}>
+          <span className={`skeleton ${styles.skLine}`} />
+          <span className={`skeleton ${styles.skLine}`} />
+        </div>
+        <span className={`skeleton ${styles.skComposer}`} />
+      </main>
+    )
   if (!pupil)
     return (
-      <main className={styles.missing}>
-        <h1>Esse pupilo não mora neste navegador.</h1>
+      <main className="empty">
+        <span className="empty-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM5 17a3 3 0 013-3h11" />
+          </svg>
+        </span>
+        <h1>Pupilo Não Encontrado</h1>
+        <p className="muted">Esse pupilo não está salvo neste navegador.</p>
         <Link className="primary" href="/">
-          Ir para a prateleira
+          Ver Prateleira
         </Link>
       </main>
     )
 
-  async function send(event: FormEvent) {
+  async function send(event: { preventDefault: () => void }) {
     event.preventDefault()
     const message = draft.trim().replace(/\s+/g, ' ')
     if (!pupil || !message || busy) return
+    tap()
     const pastedPart = Math.min(pasted, message.length)
     const how = originOf(pastedPart, spokenDraft)
     const asked: PupilRecord = { ...pupil, chat: [...pupil.chat, { from: 'me', text: message }], ...(pupil.known === 'starting' && { offered: true }) }
@@ -330,6 +353,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
 
   const counts = sectionsOf(pupil)
+  const sendOnEnter = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) return
+    e.preventDefault()
+    e.currentTarget.form?.requestSubmit()
+  }
 
   return (
     <main
@@ -341,24 +369,32 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       data-doubt={open ? true : undefined}
     >
       <header className={styles.top}>
-        <Link className="round" href="/" aria-label="Voltar para a prateleira">
+        <Link className="round" href="/" aria-label="Voltar para a prateleira" data-tip="Voltar">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" />
+            <path d="M19 12H5M11 6l-6 6 6 6" />
           </svg>
         </Link>
         <div className={styles.actions}>
           {search && (
-            <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar fontes">
+            <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar Fontes" data-tip="Buscar Fontes">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="6" />
                 <path d="M20 20l-4.5-4.5" />
               </svg>
             </button>
           )}
-          <button type="button" className={styles.pill} onClick={() => setReading(true)}>
+          <button type="button" className={`tint ${styles.pill}`} onClick={() => setReading(true)}>
             Caderno <b>{counts.facts + counts.guesses}</b>
           </button>
-          <button type="button" className="primary" onClick={() => testPupil()} disabled={busy || exam.running}>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => {
+              tap()
+              testPupil()
+            }}
+            disabled={busy || exam.running}
+          >
             Testar
           </button>
         </div>
@@ -381,14 +417,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               {voice.canSpeak && (
                 <button
                   type="button"
-                  className="round"
+                  className={`round ${styles.voice}`}
                   onClick={voice.toggleMute}
-                  aria-pressed={voice.muted}
-                  aria-label={voice.muted ? `Ouvir a voz de ${pupil.name}` : `Silenciar ${pupil.name}`}
+                  aria-pressed={!voice.muted}
+                  aria-label={voice.muted ? 'Ligar Voz' : 'Desligar Voz'}
+                  data-tip={voice.muted ? 'Ligar Voz' : 'Desligar Voz'}
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 10v4h4l5 4V6L8 10z" />
-                    {voice.muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M17 9a4 4 0 010 6" />}
+                    {voice.muted ? <path d="M4 4l16 16" /> : <path d="M17 9a4 4 0 010 6" />}
                   </svg>
                 </button>
               )}
@@ -441,6 +478,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                   <StepTrail
                     steps={[]}
                     collapsed
+                    expanded={opened === i}
                     summary={`${m.steps.length} ${m.steps.length === 1 ? 'passo' : 'passos'} · ${m.seconds} s`}
                     onToggle={() => setOpened(opened === i ? null : i)}
                   />
@@ -488,27 +526,32 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
         )}
         {failed && (
-          <p className={styles.failed} role="alert">
-            {pupil.name} se distraiu e não ouviu. Manda de novo?
-          </p>
+          <div className="notice appear" role="alert">
+            <p>{pupil.name} se distraiu e não ouviu.</p>
+            <button type="button" className="danger" onClick={(e) => (draft.trim() ? send(e) : retry())}>
+              Tentar de Novo
+            </button>
+          </div>
         )}
       </div>
 
       {open && doubt !== null && (
-        <DoubtCard
-          step={doubt + 1}
-          total={misses.length}
-          examiner={open.examiner}
-          tone={toneOf(open.examiner)}
-          question={open.question}
-          answer={open.marked.length ? open.answer : undefined}
-          actions={doubtActions}
-          noted={explained}
-          onRetry={busy ? undefined : retry}
-          collapsed={folded}
-          onToggle={() => setFolded(!folded)}
-          onClose={() => setDoubt(null)}
-        />
+        <div className={`appear ${styles.stack}`}>
+          <DoubtCard
+            step={doubt + 1}
+            total={misses.length}
+            examiner={open.examiner}
+            tone={toneOf(open.examiner)}
+            question={open.question}
+            answer={open.marked.length ? open.answer : undefined}
+            actions={doubtActions}
+            noted={explained}
+            onRetry={busy ? undefined : retry}
+            collapsed={folded}
+            onToggle={() => setFolded(!folded)}
+            onClose={() => setDoubt(null)}
+          />
+        </div>
       )}
       {offering && !open && !exam.running && (
         <section className={styles.invite} aria-label="Fontes">
@@ -518,7 +561,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
           <div className={styles.actions}>
             <button type="button" className="quiet" onClick={() => save({ ...pupil, offered: true })}>
-              Agora não
+              Agora Não
             </button>
             <button
               type="button"
@@ -534,14 +577,14 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </section>
       )}
       {!open && pupil.invited && !exam.running && (
-        <section className={styles.invite} aria-label="Rodada nova">
+        <section className={`appear ${styles.invite}`} aria-label="Nova Rodada">
           <div>
             <p>Os especialistas têm perguntas novas para {pupil.name}.</p>
             <p className="muted small">São 6 perguntas diferentes sobre o mesmo assunto.</p>
           </div>
           <div className={styles.actions}>
             <button type="button" className="quiet" onClick={() => save({ ...pupil, invited: false })}>
-              Agora não
+              Agora Não
             </button>
             <button
               type="button"
@@ -557,7 +600,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 })
               }
             >
-              Fazer a rodada nova
+              Nova Rodada
             </button>
           </div>
         </section>
@@ -567,13 +610,19 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           <b>{exam.verdict.right ? 'Certo' : 'Errado'}</b>
           {/* biome-ignore lint/a11y/noAutofocus: the verdict's only action takes focus, so Enter moves the exam on */}
           <button type="button" className="primary" onClick={exam.advance} autoFocus>
-            {exam.verdict.last ? 'Ver a nota' : 'Continuar'}
+            {exam.verdict.last ? 'Ver Nota' : 'Continuar'}
           </button>
         </div>
       )}
-      <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined} data-keyboard={keyboard || undefined}>
-        <input
+      {exam.running && (
+        <p className={`muted small appear ${styles.status}`} role="status">
+          {pupil.name} está fazendo a prova. Você volta a ensinar no fim.
+        </p>
+      )}
+      <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined}>
+        <textarea
           ref={input}
+          rows={1}
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value)
@@ -582,17 +631,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               setSpokenDraft(false)
             }
           }}
+          onKeyDown={sendOnEnter}
           onPaste={(e) => setPasted(pasted + e.clipboardData.getData('text').length)}
           maxLength={500}
           autoComplete="off"
           placeholder={
-            exam.running
-              ? `${pupil.name} está fazendo a prova. Você volta a ensinar no fim.`
-              : voice.listening
-                ? 'Ouvindo…'
-                : open
-                  ? `Explique para ${pupil.name}…`
-                  : `Ensine algo para ${pupil.name}…`
+            exam.running ? 'Prova em andamento' : voice.listening ? 'Ouvindo…' : open ? `Explique para ${pupil.name}…` : `Ensine algo para ${pupil.name}…`
           }
           disabled={exam.running}
           aria-label={exam.running ? 'Campo de mensagem desativado durante a prova' : 'Sua mensagem'}
@@ -609,6 +653,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             }}
             aria-pressed={voice.listening}
             aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
+            data-tip={voice.listening ? 'Parar' : 'Falar'}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {voice.listening ? (
@@ -619,7 +664,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             </svg>
           </button>
         ) : (
-          <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label="Enviar">
+          <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label="Enviar" data-tip="Enviar">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 19V5M6 11l6-6 6 6" />
             </svg>
@@ -645,7 +690,45 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           }}
         />
       )}
+      {shortcuts && <Shortcuts close={() => setShortcuts(false)} />}
       {searching && <SourceSearch pupil={pupil} query={query} save={(sources) => save({ ...pupil, sources })} close={() => setSearching(false)} />}
     </main>
+  )
+}
+
+/** The keys the room answers to. Opens with `?` when no text field has focus. */
+function Shortcuts({ close }: { close: () => void }) {
+  const { dismiss, props } = useDialog(close)
+  return (
+    <dialog {...props} className={styles.shortcuts} aria-labelledby="shortcuts-title">
+      <div className={styles.sheet}>
+        <header>
+          <h2 id="shortcuts-title">Atalhos</h2>
+          <button type="button" className="close" aria-label="Fechar" onClick={dismiss}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </header>
+        <dl>
+          <dt>
+            <kbd>1</kbd> <kbd>2</kbd>
+          </dt>
+          <dd>Ações da Dúvida</dd>
+          <dt>
+            <kbd>Enter</kbd>
+          </dt>
+          <dd>Enviar</dd>
+          <dt>
+            <kbd>Shift</kbd> <kbd>Enter</kbd>
+          </dt>
+          <dd>Nova Linha</dd>
+          <dt>
+            <kbd>Esc</kbd>
+          </dt>
+          <dd>Fechar Janela</dd>
+        </dl>
+      </div>
+    </dialog>
   )
 }

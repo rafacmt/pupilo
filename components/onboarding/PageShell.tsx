@@ -7,7 +7,7 @@ export function PageShell({ title, children }: { title: string; children: ReactN
   return (
     <main className={styles.page}>
       <header className={styles.top}>
-        <Link className="round" href="/" aria-label="Voltar para a prateleira">
+        <Link className="round" href="/" aria-label="Voltar para a prateleira" data-tip="Voltar">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M19 12H5M11 6l-6 6 6 6" />
           </svg>

@@ -66,7 +66,7 @@ export type PupilRecord = {
   previous?: string[]
   /** Whether the examiners are offering a new round, after an exam the pupil passed. */
   invited?: boolean
-  /** How many times the user replaced a fact they had taught, for the "Meu conhecimento" page. */
+  /** How many times the user replaced a fact they had taught, for the "Seu Conhecimento" page. */
   corrected?: number
   doubts: string[]
   /** The questions of the last exam that were not answered right, for the doubt cards. */

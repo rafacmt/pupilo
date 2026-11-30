@@ -11,7 +11,7 @@ function Questions({ title, questions, onFindSource }: { title: string; question
             <span>{question}</span>
             {onFindSource && (
               <button type="button" className="quiet" onClick={() => onFindSource(question)}>
-                Procurar uma fonte
+                Procurar Fonte
               </button>
             )}
           </li>
@@ -48,9 +48,12 @@ export function ResultCard({
   return (
     <article className={styles.card} aria-label={`Resultado da prova de ${pupilName}`}>
       <header className={styles.head}>
-        <span className={styles.score}>
-          {score} de {results.length}
-        </span>
+        <div className={styles.value}>
+          <span className={styles.label}>Nota da Prova</span>
+          <span className={styles.score}>
+            {score} de {results.length}
+          </span>
+        </div>
         <span className={styles.marks} aria-hidden="true">
           {results.map((right, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: fixed positions, one per question
@@ -59,9 +62,9 @@ export function ResultCard({
         </span>
       </header>
 
-      <Questions title={`O que ${pupilName} já sabe`} questions={known} />
-      <Questions title={`O que ${pupilName} respondeu e não foi aceito`} questions={rejected} onFindSource={onFindSource} />
-      <Questions title={`O que ${pupilName} ainda não sabia que existia`} questions={unknown} onFindSource={onFindSource} />
+      <Questions title="Já Sabe" questions={known} />
+      <Questions title="Respondeu e Não Foi Aceito" questions={rejected} onFindSource={onFindSource} />
+      <Questions title="Ainda Não Sabia" questions={unknown} onFindSource={onFindSource} />
     </article>
   )
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { tap } from '../../lib/haptic'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { FirstRun } from '../onboarding/FirstRun'
@@ -12,13 +13,18 @@ import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
+const doubtBadge = (n: number) => (n === 1 ? '1 dúvida' : `${n} dúvidas`)
 
 function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
   return (
     <button
       type="button"
       className={styles.slot}
-      onClick={open}
+      onClick={() => {
+        tap()
+        open()
+      }}
+      data-tip={`${pupil.name}, ${pupil.topic}`}
       aria-label={`Abrir ${pupil.name}, ${pupil.topic}${pupil.doubts.length ? `, ${doubtLabel(pupil.doubts.length)}` : ''}`}
     >
       {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
@@ -32,7 +38,23 @@ export function Shelf() {
   const [pupils, update] = usePupils()
   const [creating, setCreating] = useState(false)
   const router = useRouter()
-  if (!pupils) return null
+  if (!pupils) {
+    return (
+      <main className={styles.page} aria-busy="true">
+        <header className={styles.top}>
+          <span className={styles.brand}>Pupilo</span>
+          <span className={`skeleton ${styles.waitNav}`} />
+        </header>
+        <div className={styles.shelf}>
+          <div className={styles.books}>
+            <span className={`skeleton ${styles.wait}`} />
+            <span className={`skeleton ${styles.wait}`} />
+            <span className={`skeleton ${styles.wait}`} />
+          </div>
+        </div>
+      </main>
+    )
+  }
   if (!pupils.length)
     return (
       <main>
@@ -50,10 +72,14 @@ export function Shelf() {
       <header className={styles.top}>
         <span className={styles.brand}>Pupilo</span>
         <nav className={styles.nav}>
-          <Link href="/me">Meu conhecimento</Link>
-          <Link href="/about">Como funciona</Link>
+          <Link href="/me" className="tint">
+            Seu Conhecimento
+          </Link>
+          <Link href="/about" className="tint">
+            Como Funciona
+          </Link>
           <button type="button" className="primary" onClick={() => setCreating(true)}>
-            Novo pupilo
+            Novo Pupilo
           </button>
         </nav>
       </header>
@@ -63,7 +89,7 @@ export function Shelf() {
           {pupils.map((p) => (
             <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
           ))}
-          <button type="button" className={styles.new} onClick={() => setCreating(true)} aria-label="Criar um pupilo">
+          <button type="button" className={`tint ${styles.new}`} onClick={() => setCreating(true)} aria-label="Criar um pupilo">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 5v14M5 12h14" />
             </svg>
@@ -74,16 +100,20 @@ export function Shelf() {
             <div key={p.id} className={`${styles.label} small`}>
               <b>{p.name}</b>
               <span className={`muted ${styles.topic}`}>{p.topic}</span>
-              {p.doubts.length > 0 && <span className={styles.doubt}>{doubtLabel(p.doubts.length)}</span>}
+              {p.doubts.length > 0 && <span className={styles.doubt}>{doubtBadge(p.doubts.length)}</span>}
             </div>
           ))}
-          <div className={`${styles.label} small muted`}>Novo pupilo</div>
+          <div className={`${styles.label} small muted`}>Novo Pupilo</div>
         </div>
       </div>
 
       <footer className={`${styles.foot} small`}>
-        <Link href="/preferences">Preferências</Link>
-        <Link href="/privacy">Privacidade</Link>
+        <Link href="/preferences" className="tint">
+          Preferências
+        </Link>
+        <Link href="/privacy" className="tint">
+          Privacidade
+        </Link>
       </footer>
 
       {creating && (

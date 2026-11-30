@@ -1,9 +1,10 @@
 'use client'
 
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { post } from '../../lib/api'
 import type { PupilRecord } from '../../lib/pupils'
 import type { Source } from '../../lib/sources'
+import { useDialog } from '../dialog/useDialog'
 import { StepTrail } from '../exam/StepTrail'
 import styles from './SourceSearch.module.css'
 
@@ -22,13 +23,12 @@ export function SourceSearch({
   save: (sources: Source[]) => void
   close: () => void
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
+  const { dismiss, props } = useDialog(close)
   const [query, setQuery] = useState(start ?? pupil.topic)
   const [found, setFound] = useState<Source[] | 'searching' | 'failed' | null>(null)
   const saved = pupil.sources ?? []
-  useEffect(() => dialog.current?.showModal(), [])
 
-  async function search(event: FormEvent) {
+  async function search(event: { preventDefault: () => void }) {
     event.preventDefault()
     if (query.trim().length < 2) return
     setFound('searching')
@@ -40,22 +40,30 @@ export function SourceSearch({
   }
 
   return (
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby="search-title" onClose={close}>
+    <dialog {...props} className={styles.dialog} aria-labelledby="search-title">
       <div className={styles.sheet}>
         <header>
           <div>
-            <h2 id="search-title">Buscar fontes</h2>
-            <p className="muted small">As fontes ficam no caderno para você ler. {pupil.name} só aprende o que você explicar com as suas palavras.</p>
+            <h2 id="search-title">Buscar Fontes</h2>
+            <p className="muted small">As fontes ficam no caderno para você ler.</p>
           </div>
-          <button type="button" className="close" aria-label="Fechar" onClick={() => dialog.current?.close()}>
+          <button type="button" className="close" aria-label="Fechar" onClick={dismiss}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
         </header>
         <form className={styles.query} onSubmit={search}>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} maxLength={120} aria-label="O que buscar" />
-          <button type="submit" className="primary" disabled={found === 'searching'}>
+          <input
+            type="search"
+            enterKeyHint="search"
+            className="input"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            maxLength={120}
+            aria-label="O que buscar"
+          />
+          <button type="submit" className="primary" disabled={found === 'searching'} aria-busy={found === 'searching'}>
             Buscar
           </button>
         </form>
@@ -68,7 +76,14 @@ export function SourceSearch({
               ]}
             />
           )}
-          {found === 'failed' && <p className={styles.failed}>A busca não deu certo agora. Tente de novo.</p>}
+          {found === 'failed' && (
+            <div className="notice appear">
+              <p>A busca não deu certo agora.</p>
+              <button type="button" className="danger" onClick={search}>
+                Tentar de Novo
+              </button>
+            </div>
+          )}
           {Array.isArray(found) &&
             found.map((s) => {
               const kept = saved.some((k) => k.url === s.url)
@@ -80,7 +95,7 @@ export function SourceSearch({
                   <p className="muted small">{s.snippet}</p>
                   <small className="muted">{new URL(s.url).hostname}</small>
                   <button type="button" className="quiet" disabled={kept} onClick={() => save([...saved, s])}>
-                    {kept ? 'No caderno' : 'Guardar no caderno'}
+                    {kept ? 'No Caderno' : 'Guardar no Caderno'}
                   </button>
                 </article>
               )

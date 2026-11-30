@@ -1,17 +1,16 @@
 :root {
-  --ink: #1d1f27;
-  --muted: #565b6b;
-  --disabled: #9a9fac;
+  --ink: #1c1c1c;
+  --muted: color-mix(in srgb, var(--ink) 64%, transparent);
+  --disabled: color-mix(in srgb, var(--ink) 44%, transparent);
 
-  --page: #fafafb;
+  --page: #fafafa;
   --surface: #fff;
-  --subtle: #f1f2f4;
-  --border: rgb(29 31 39 / 0.08);
+  --subtle: rgb(0 0 0 / 0.04);
+  --fill: rgb(0 0 0 / 0.06);
+  --border: rgb(0 0 0 / 0.1);
   /* Room background while an exam runs inside the conversation. */
-  --page-dim: #eef0f3;
-  --scrim: rgb(29 31 39 / 0.32);
-  /* Blur of the screen behind a centered modal. */
-  --scrim-blur: 8px;
+  --page-dim: #efefef;
+  --scrim: rgb(0 0 0 / 0.4);
 
   --primary: var(--ink);
   --on-primary: #fff;
@@ -20,8 +19,8 @@
   --danger: #a83818;
   --danger-soft: #fde6dc;
 
-  --shelf: #e4e5e9;
-  --shelf-edge: #d3d5db;
+  --shelf: #e5e5e5;
+  --shelf-edge: #d4d4d4;
 
   --pupil-yellow: #ffc22e;
   --pupil-orange: #ff6a1f;
@@ -40,15 +39,22 @@
   --examiner-2: #8d6aa8;
   --examiner-3: #a8853f;
 
-  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --text-xs: 13px;
-  --text-md: 16px;
-  --text-speech: 18px;
-  --text-lg: 20px;
-  --text-xl: 24px;
-  --text-display: clamp(40px, 9vw, 64px);
-  --leading-tight: 1.15;
-  --leading: 1.5;
+  --font: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Each size has its line height. Set both wherever a size is set. */
+  --text-xs: 0.875rem;
+  --lh-xs: 1.25rem;
+  --text-md: 1rem;
+  --lh-md: 1.5rem;
+  --text-speech: 1.125rem;
+  --lh-speech: 1.5rem;
+  --text-lg: 1.375rem;
+  --lh-lg: 1.75rem;
+  --text-xl: 1.625rem;
+  --lh-xl: 2rem;
+  --text-display: 2.5rem;
+  --lh-display: 2.5rem;
+  --tracking-title: -0.25px;
+  --tracking-display: -0.5px;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
@@ -61,6 +67,7 @@
   --space-6: 32px;
   --space-7: 48px;
   --control: 44px;
+  --field: 48px;
 
   --radius-xs: 4px;
   --radius-sm: 8px;
@@ -68,25 +75,38 @@
   --radius-lg: 24px;
   --radius-full: 999px;
 
-  --shadow: 0 8px 24px rgb(29 31 39 / 0.06);
-  --shadow-overlay: 0 24px 64px rgb(29 31 39 / 0.16);
+  --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.08), 0 1px 4px rgb(0 0 0 / 0.04);
 
   --duration-fast: 150ms;
   --duration-base: 240ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease: ease-in-out;
+  --ease-bounce: cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+
+@media (min-width: 560px) {
+  :root {
+    --text-display: 4rem;
+    --lh-display: 4rem;
+  }
 }
 
 /* "Maior" on the preferences page: every text size about 15% larger. */
 :root[data-text="larger"] {
-  --text-xs: 15px;
-  --text-md: 18px;
-  --text-speech: 21px;
-  --text-lg: 23px;
-  --text-xl: 28px;
+  --text-xs: 1rem;
+  --lh-xs: 1.5rem;
+  --text-md: 1.125rem;
+  --lh-md: 1.75rem;
+  --text-speech: 1.3125rem;
+  --lh-speech: 1.75rem;
+  --text-lg: 1.5625rem;
+  --lh-lg: 2rem;
+  --text-xl: 1.875rem;
+  --lh-xl: 2.25rem;
 }
 
 [data-pupil] {
-  --on-pupil: #1d1f27;
+  --on-pupil: #1c1c1c;
   --pupil-tint: color-mix(in oklch, var(--pupil) 16%, var(--page));
   --primary: var(--pupil);
   --on-primary: var(--on-pupil);
@@ -98,17 +118,3 @@
 [data-pupil='cyan'] { --pupil: var(--pupil-cyan); }
 [data-pupil='purple'] { --pupil: var(--pupil-purple); --on-pupil: #fff; }
 [data-pupil='blue'] { --pupil: var(--pupil-blue); --on-pupil: #fff; }
-
-.stage {
-  --page: #17171a;
-  --surface: #26262b;
-  --subtle: #26262b;
-  --ink: #fff;
-  --muted: #a9adb8;
-  --disabled: #6f7480;
-  --border: rgb(255 255 255 / 0.1);
-  --primary: #fff;
-  --on-primary: #1d1f27;
-  --success: #9ed48a;
-  --danger: #f29c7e;
-}

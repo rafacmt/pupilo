@@ -1,18 +1,6 @@
 .dialog {
   width: min(440px, calc(100% - 32px));
   max-height: calc(100% - 32px);
-  border-radius: var(--radius-lg);
-}
-
-.dialog[open] {
-  animation: rise var(--duration-base) var(--ease-out);
-}
-
-@keyframes rise {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-  }
 }
 
 .sheet {
@@ -20,6 +8,12 @@
   flex-direction: column;
   gap: var(--space-5);
   padding: var(--space-5);
+}
+
+.intro,
+.group {
+  display: grid;
+  gap: var(--space-3);
 }
 
 .sheet header {
@@ -31,97 +25,13 @@
 
 .sheet footer {
   position: sticky;
-  bottom: calc(-1 * var(--space-5));
-  margin-inline: calc(-1 * var(--space-5));
-  padding: var(--space-3) var(--space-5) var(--space-5);
+  bottom: 0;
+  margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+  padding: 0 var(--space-5) var(--space-5);
   background: var(--surface);
   display: flex;
   justify-content: flex-end;
   gap: var(--space-2);
-}
-
-.preview {
-  height: 168px;
-  border-radius: var(--radius-md);
-  background: var(--subtle);
-}
-
-.view {
-  height: 100%;
-}
-
-.field {
-  display: grid;
-  gap: var(--space-2);
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.field > span,
-.field > label,
-.field legend {
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-  color: var(--muted);
-  padding: 0;
-  margin-bottom: var(--space-2);
-}
-
-.field input:not([type="radio"]) {
-  width: 100%;
-  min-height: var(--control);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-}
-
-.chips,
-.swatches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.chip {
-  min-height: 32px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-full);
-  background: var(--surface);
-  font-size: var(--text-xs);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .chip:hover {
-    background: var(--subtle);
-  }
-}
-
-.swatch {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 3px solid var(--surface);
-  border-radius: var(--radius-full);
-}
-
-.swatch::after {
-  content: "";
-  position: absolute;
-  inset: -7px;
-}
-
-.swatch[aria-pressed="true"] {
-  box-shadow: 0 0 0 2px var(--ink);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dialog[open] {
-    animation: none;
-  }
 }
 
 .progress {
@@ -135,80 +45,180 @@
   display: block;
   height: 100%;
   background: var(--primary);
-  transition: width var(--duration-base) var(--ease-out);
+  transform-origin: left;
+  transition: scale var(--duration-base) var(--ease-bounce);
 }
 
 .preview {
+  height: 192px;
   display: grid;
   grid-template-columns: minmax(96px, 2fr) 3fr;
   align-items: center;
-  gap: var(--space-2);
-  padding-right: var(--space-3);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--subtle);
+}
+
+.view {
+  height: 100%;
 }
 
 .bubble {
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  box-shadow: inset 0 0 0 1px var(--border);
   font-size: var(--text-xs);
-  line-height: var(--leading);
+  line-height: var(--lh-xs);
 }
 
-.field textarea {
-  width: 100%;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  resize: vertical;
-}
-
-.options {
+.body {
   display: grid;
+  gap: var(--space-5);
+  animation: enter var(--duration-base) var(--ease-bounce);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-2);
+  }
+}
+
+.chips,
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
 }
 
-.options label {
+.swatches {
+  gap: var(--space-3);
+}
+
+.chip {
+  --ring: var(--border);
+  position: relative;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+}
+
+@media (any-pointer: coarse) {
+  .chips {
+    row-gap: var(--space-4);
+  }
+
+  .chip::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-2)) 0;
+  }
+}
+
+.swatch {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+}
+
+.swatch::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+.swatch::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-1));
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease);
+}
+
+.swatch[aria-pressed="true"]::after {
+  opacity: 1;
+}
+
+.card {
+  --ring: var(--border);
+  --press: 0.99;
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3);
   border-radius: var(--radius-md);
   background: var(--subtle);
   cursor: pointer;
 }
 
-.options input[type="radio"] {
-  margin: 3px 0 0;
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-base) var(--ease);
+}
+
+.card:has(input:checked)::after {
+  opacity: 1;
+}
+
+.card:has(input:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.card input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
   accent-color: var(--ink);
 }
 
-.options label span {
+.card input:focus-visible {
+  outline: 0;
+}
+
+.card span {
   display: grid;
   gap: var(--space-1);
+  min-width: 0;
 }
 
-.options em {
+.card em,
+.card small {
+  font-size: var(--text-xs);
+  line-height: var(--lh-xs);
+  color: var(--muted);
+}
+
+.card em {
   font-style: normal;
-  font-size: var(--text-xs);
-  color: var(--muted);
-}
-
-.options small {
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
-.failed {
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--danger-soft);
-  color: var(--danger);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .progress i {
+  .body {
+    animation: none;
+  }
+
+  .progress i,
+  .swatch::after,
+  .card::after {
     transition: none;
   }
 }

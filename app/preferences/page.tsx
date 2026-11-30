@@ -6,7 +6,7 @@ export const metadata = { title: 'Preferências · Pupilo' }
 export default function PreferencesPage() {
   return (
     <PageShell title="Preferências">
-      <p className="muted">Ficam guardadas só neste navegador. Você muda quando quiser.</p>
+      <p className="muted">Estas escolhas valem só para este navegador.</p>
       <Preferences />
     </PageShell>
   )

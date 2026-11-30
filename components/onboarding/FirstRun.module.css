@@ -75,7 +75,7 @@
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--border);
   font-size: var(--text-speech);
-  line-height: var(--leading-tight);
+  line-height: var(--lh-speech);
 }
 
 .copy {
@@ -87,7 +87,7 @@
 .copy h1 {
   font-size: var(--text-xl);
   font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
+  line-height: var(--lh-xl);
 }
 
 .fields {

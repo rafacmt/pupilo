@@ -1,10 +1,20 @@
 .card {
+  position: relative;
   align-self: stretch;
   overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
   text-align: left;
+}
+
+/* Drawn over the footer's fill so the border stays whole. */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--border);
+  pointer-events: none;
 }
 
 .head {
@@ -15,29 +25,30 @@
 }
 
 .count {
-  padding: 0 var(--space-2);
+  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-sm);
-  background: var(--pupil, var(--ink));
-  color: var(--on-pupil, var(--surface));
+  background: var(--fill);
+  color: var(--ink);
   font-size: var(--text-xs);
+  line-height: var(--lh-xs);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;
 }
 
 .question {
   margin: 0;
-  padding: var(--space-3) var(--space-5) var(--space-2);
+  padding: var(--space-3) var(--space-5) 0;
   font-size: var(--text-speech);
+  line-height: var(--lh-speech);
   font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .rows {
   display: grid;
   gap: var(--space-1);
   margin: 0;
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  padding: 0 var(--space-3) var(--space-3);
   list-style: none;
 }
 
@@ -47,7 +58,7 @@
   gap: var(--space-3);
   padding: var(--space-3);
   border-radius: var(--radius-md);
-  transition: background-color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-base) var(--ease);
 }
 
 .rows li[data-scanning] {
@@ -70,29 +81,32 @@
   height: 20px;
   margin-top: 2px;
   border-radius: var(--radius-xs);
-  box-shadow: inset 0 0 0 1.5px var(--disabled);
+  box-shadow: inset 0 0 0 2px var(--disabled);
   color: var(--surface);
-  transition: background-color var(--duration-fast) var(--ease-out);
+  transition:
+    background-color var(--duration-base) var(--ease),
+    box-shadow var(--duration-base) var(--ease);
 }
 
+/* A stroke of 2 stays legible at 16 on the ink fill. */
 .box svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 3;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
   opacity: 0;
   scale: 0.9;
   transition:
-    opacity var(--duration-fast) var(--ease-out),
-    scale var(--duration-fast) var(--ease-out);
+    opacity var(--duration-base) var(--ease),
+    scale var(--duration-base) var(--ease-bounce);
 }
 
 li[data-marked] .box {
   background: var(--ink);
-  box-shadow: none;
+  box-shadow: inset 0 0 0 2px transparent;
 }
 
 li[data-marked] .box svg {
@@ -108,13 +122,13 @@ li[data-marked] .box svg {
 .number {
   color: var(--muted);
   font-size: var(--text-xs);
+  line-height: var(--lh-md);
   font-variant-numeric: tabular-nums;
-  line-height: calc(var(--text-md) * var(--leading));
 }
 
 .nothing {
   margin: 0;
-  padding: var(--space-2) var(--space-5) var(--space-5);
+  padding: var(--space-3) var(--space-5) var(--space-5);
   color: var(--muted);
 }
 
@@ -134,6 +148,7 @@ li[data-marked] .box svg {
   border-radius: var(--radius-full);
   color: var(--page);
   font-size: var(--text-xs);
+  line-height: var(--lh-xs);
   font-weight: var(--weight-semibold);
 }
 

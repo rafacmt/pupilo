@@ -32,13 +32,13 @@ export function useVoice(onText: (text: string) => void) {
   const [canListen, setCanListen] = useState(false)
   const [canSpeak, setCanSpeak] = useState(false)
   const [listening, setListening] = useState(false)
-  const [muted, setMuted] = useState(false)
+  const [muted, setMuted] = useState(true)
   const recognition = useRef<Recognition | null>(null)
 
   useEffect(() => {
     setCanListen(Boolean(recognizer()))
     try {
-      setMuted(localStorage.getItem(MUTED) === '1')
+      setMuted(localStorage.getItem(MUTED) !== '0')
     } catch {}
     if (!('speechSynthesis' in window)) return
     const check = () => setCanSpeak(Boolean(localVoice()))

@@ -5,6 +5,7 @@
   padding: 0;
   list-style: none;
   font-size: var(--text-xs);
+  line-height: var(--lh-xs);
 }
 
 .trail li {
@@ -37,7 +38,7 @@
   height: var(--space-4);
   fill: none;
   stroke: currentColor;
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -56,7 +57,7 @@ li[data-state="active"] .mark::before {
 }
 
 li[data-state="pending"] .mark::before {
-  box-shadow: inset 0 0 0 1.5px currentColor;
+  box-shadow: inset 0 0 0 2px currentColor;
 }
 
 .summary {
@@ -64,13 +65,23 @@ li[data-state="pending"] .mark::before {
   align-items: center;
   gap: var(--space-1);
   min-height: var(--control);
-  padding: 0;
+  margin-inline: calc(-1 * var(--space-2));
+  padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
   color: var(--muted);
   font-size: var(--text-xs);
+  line-height: var(--lh-xs);
   font-variant-numeric: tabular-nums;
+}
+
+.summary svg {
+  transition: rotate var(--duration-base) var(--ease);
+}
+
+.summary[aria-expanded="true"] svg {
+  rotate: 180deg;
 }
 
 @keyframes pulse {
@@ -79,14 +90,12 @@ li[data-state="pending"] .mark::before {
   }
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .summary:hover {
-    color: var(--ink);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   li[data-state="active"] .mark::before {
     animation: none;
+  }
+
+  .summary svg {
+    transition: none;
   }
 }

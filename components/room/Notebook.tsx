@@ -3,9 +3,11 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
 import { because } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
+import { tap } from '../../lib/haptic'
 import { knowledgeMap } from '../../lib/map'
 import { reducedMotion } from '../../lib/preferences'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
+import { useDialog } from '../dialog/useDialog'
 import { FactMap } from '../map/FactMap'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
@@ -15,6 +17,7 @@ import styles from './Notebook.module.css'
 type Entry = { key: string | number; n: number | string; body: React.ReactNode; fresh?: boolean }
 type Section = { key: string; label: string; color: string; empty: string; entries: Entry[]; body?: React.ReactNode }
 
+const STAGGERED = 'notebook-staggered'
 const order = (i: number) => ({ '--i': i }) as CSSProperties
 
 function Guess({ guess, facts }: { guess: Fact; facts: Fact[] }) {
@@ -50,7 +53,7 @@ function Guess({ guess, facts }: { guess: Fact; facts: Fact[] }) {
  * The notebook, read-only, as a centered modal. Each section is a panel side by side with the next one, which
  * shows cut at the edge: what the pupil already knew, the facts the user taught, its guesses with the facts they
  * came from, the doubts from the last exam, and the sources the user saved. Panels change by clicking the next
- * one, the arrow keys, the marks under the header, or dragging.
+ * one, the arrow keys, the tabs under the header, or dragging.
  */
 export function Notebook({
   pupil,
@@ -63,19 +66,37 @@ export function Notebook({
   close: () => void
   openDoubt: (question: string) => void
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
+  const { dismiss, props } = useDialog(close)
   const title = useRef<HTMLHeadingElement>(null)
+  const tabs = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const drag = useRef<{ x: number; left: number } | null>(null)
   const [dragging, setDragging] = useState(false)
   const [at, setAt] = useState(0)
   const [cover, setCover] = useState('')
+  const [stagger] = useState(() => {
+    try {
+      return !sessionStorage.getItem(STAGGERED)
+    } catch {
+      return true
+    }
+  })
+
+  useEffect(() => title.current?.focus(), [])
 
   useEffect(() => {
-    dialog.current?.showModal()
-    title.current?.focus()
-    setCover(stillOf(coverColor(pupil.color), sectionsOf(pupil)))
-  }, [pupil])
+    try {
+      sessionStorage.setItem(STAGGERED, '1')
+    } catch {}
+  }, [])
+
+  useEffect(() => setCover(stillOf(coverColor(pupil.color), sectionsOf(pupil))), [pupil])
+
+  useEffect(() => {
+    const box = tabs.current
+    const tab = box?.children[at] as HTMLElement | undefined
+    if (box && tab) box.scrollTo({ left: tab.offsetLeft - (box.clientWidth - tab.clientWidth) / 2 })
+  }, [at])
 
   const facts = pupil.notebook.filter((f) => !f.from)
   const known = facts.filter((f) => f.prior)
@@ -98,20 +119,20 @@ export function Notebook({
     fresh: fresh.includes(f.n),
   })
   const sections: Section[] = [
-    ...(known.length ? [{ key: 'prior', label: 'Já sabia', color: 'var(--section-facts)', empty: '', entries: known.map((f) => fact(f)) }] : []),
-    { key: 'facts', label: 'Fatos', color: 'var(--section-facts)', empty: 'Ainda em branco. Ensine a primeira coisa.', entries: taught.map((f) => fact(f)) },
+    ...(known.length ? [{ key: 'prior', label: 'Já Sabia', color: 'var(--section-facts)', empty: '', entries: known.map((f) => fact(f)) }] : []),
+    { key: 'facts', label: 'Fatos', color: 'var(--section-facts)', empty: 'Nenhum fato ensinado.', entries: taught.map((f) => fact(f)) },
     {
       key: 'guesses',
       label: 'Palpites',
       color: 'var(--section-guesses)',
-      empty: 'Nenhum ainda. Eles aparecem quando ele tira uma conclusão e você confirma.',
+      empty: 'Nenhum palpite confirmado.',
       entries: guesses.map((g) => ({ key: g.n, n: g.n, body: <Guess guess={g} facts={facts} /> })),
     },
     {
       key: 'doubts',
       label: 'Dúvidas',
       color: 'var(--section-doubts)',
-      empty: 'Nenhuma. Elas aparecem depois de uma prova.',
+      empty: 'Nenhuma dúvida aberta.',
       entries: pupil.doubts.map((text, i) => ({
         key: text,
         n: i + 1,
@@ -134,7 +155,7 @@ export function Notebook({
       key: 'sources',
       label: 'Fontes',
       color: 'var(--subtle)',
-      empty: 'Nenhuma. As fontes que você guardar numa busca aparecem aqui.',
+      empty: 'Nenhuma fonte guardada.',
       entries: sources.map((s, i) => ({
         key: s.url,
         n: i + 1,
@@ -179,6 +200,7 @@ export function Notebook({
     if (to === undefined) return
     event.preventDefault()
     goTo(to)
+    ;(tabs.current?.children[Math.max(0, Math.min(sections.length - 1, to))] as HTMLElement | undefined)?.focus()
   }
   const grab = (event: PointerEvent) => {
     if (event.pointerType !== 'mouse' || !track.current) return
@@ -197,17 +219,12 @@ export function Notebook({
   }
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: a click on the backdrop closes the notebook; Escape already does the same from the keyboard
-    <dialog
-      ref={dialog}
-      className={styles.dialog}
-      aria-labelledby="notebook-title"
-      onClose={close}
-      onClick={(e) => e.target === dialog.current && dialog.current.close()}
-    >
+    <dialog {...props} className={styles.dialog} aria-labelledby="notebook-title">
       <header className={styles.head}>
-        {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
-        {cover && <img src={cover} alt="" className={styles.cover} />}
+        <div className={styles.cover}>
+          {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
+          {cover && <img src={cover} alt="" />}
+        </div>
         <h2 id="notebook-title" ref={title} tabIndex={-1}>
           Caderno de {pupil.name}
         </h2>
@@ -215,27 +232,32 @@ export function Notebook({
           {facts.length} {facts.length === 1 ? 'fato' : 'fatos'} · {guesses.length} {guesses.length === 1 ? 'palpite' : 'palpites'}
         </p>
         <button type="button" className={`quiet ${styles.print}`} onClick={() => print()}>
-          Imprimir folha de estudo
+          Imprimir Folha
         </button>
-        <button type="button" className={styles.close} aria-label="Fechar" onClick={() => dialog.current?.close()}>
+        <button type="button" className={`close ${styles.close}`} aria-label="Fechar" onClick={dismiss}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
-        <div className={styles.marks} role="tablist" aria-label="Seções do caderno" onKeyDown={keys}>
+        <div ref={tabs} className={styles.tabs} role="tablist" aria-label="Seções do caderno" onKeyDown={keys}>
           {sections.map((s, i) => (
             <button
               key={s.key}
               type="button"
               role="tab"
+              className={`tint ${styles.tab}`}
               id={`tab-${s.key}`}
               aria-selected={i === at}
               aria-controls={`panel-${s.key}`}
               aria-label={s.body ? s.label : `${s.label}, ${s.entries.length}`}
               tabIndex={i === at ? 0 : -1}
-              onClick={() => goTo(i)}
+              onClick={() => {
+                tap()
+                goTo(i)
+              }}
             >
-              {i === at && s.label}
+              {s.label}
+              {!s.body && <span>{s.entries.length}</span>}
             </button>
           ))}
         </div>
@@ -252,7 +274,7 @@ export function Notebook({
         data-dragging={dragging || undefined}
       >
         {sections.map((s, i) => (
-          // biome-ignore lint/a11y/useKeyWithClickEvents: the marks above are the keyboard way to change panels
+          // biome-ignore lint/a11y/useKeyWithClickEvents: the tabs above are the keyboard way to change panels
           <section
             key={s.key}
             id={`panel-${s.key}`}
@@ -272,8 +294,8 @@ export function Notebook({
               (s.entries.length ? (
                 <ol>
                   {s.entries.map((e, j) => (
-                    <li key={e.key} style={order(j)} data-fresh={e.fresh || undefined}>
-                      <span>{e.n}</span>
+                    <li key={e.key} style={order(stagger ? j : 0)} data-fresh={e.fresh || undefined}>
+                      <span className={styles.n}>{e.n}</span>
                       <div>{e.body}</div>
                     </li>
                   ))}
