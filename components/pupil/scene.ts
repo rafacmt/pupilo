@@ -333,8 +333,16 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.beginPath()
       ink.arc(x, y + 8, 16 + 10 * breath, 0, Math.PI * 2)
       ink.fill()
-      ink.globalAlpha = 1 - shown.asleep
     }
+    if (shown.round > 0.01) {
+      // Whistling, the mouth is an O that widens with each note.
+      ink.globalAlpha = shown.round
+      ink.fillStyle = color
+      ink.beginPath()
+      ink.ellipse(x, y + 8, 12 + 3 * pucker, 15 + 4 * pucker, 0, 0, Math.PI * 2)
+      ink.fill()
+    }
+    ink.globalAlpha = 1 - Math.max(shown.asleep, shown.round)
     const width = shown.mouthWidth * (1 + 0.5 * pucker)
     const curve = shown.smile * width * 0.9
     ink.strokeStyle = ink.fillStyle = color

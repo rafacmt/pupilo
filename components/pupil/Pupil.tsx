@@ -117,13 +117,11 @@ export function Whistle({ open }: { open: boolean }) {
   return (
     <svg className={styles.speech} data-open={open || undefined} viewBox="0 0 160 100" aria-hidden="true">
       <path className={styles.bubble} d={SPEECH} />
-      {[0, 1].map((i) => (
-        <g key={i} className={styles.note} style={{ '--i': i } as React.CSSProperties}>
-          <svg x={i ? 114 : 86} y={i ? 10 : 20} width="30" height="30" aria-hidden="true">
-            <Icon name="music_note" />
-          </svg>
-        </g>
-      ))}
+      <g className={styles.note}>
+        <svg x="96" y="16" width="40" height="40" aria-hidden="true">
+          <Icon name="music_note" />
+        </svg>
+      </g>
     </svg>
   )
 }

@@ -21,6 +21,8 @@ export const NEUTRAL = {
   brow: 0,
   /** Asleep: the eyes become closed arcs and the mouth a round one that breathes. */
   asleep: 0,
+  /** The mouth as an O, from 0 (the usual curve) to 1. */
+  round: 0,
 }
 export type Face = typeof NEUTRAL
 
@@ -46,7 +48,7 @@ export const EXPRESSIONS = {
   verySad: { height: 54, lid: 0.2, lidTilt: -0.36, glintY: 8, smile: -1, mouthWidth: 18, tear: 1 },
   tired: { lid: 0.46, glintY: 6, smile: -0.1, mouthWidth: 14 },
   sleepy: { lid: 1, glint: 0, smile: 0, mouthOpen: 0.5, mouthWidth: 9, asleep: 1 },
-  whistling: { glintX: 14, glintY: -10, smile: 0, mouthOpen: 1, mouthWidth: 7, mouthX: 18 },
+  whistling: { glintX: 14, glintY: -10, smile: 0, mouthOpen: 1, mouthWidth: 7, mouthX: 18, round: 1 },
   smitten: { smile: 1, mouthWidth: 26 },
   starry: { smile: 1, mouthOpen: 1, mouthWidth: 32 },
   dizzy: { smile: -0.15, mouthOpen: 0.4, mouthWidth: 18, mouthX: 6 },
