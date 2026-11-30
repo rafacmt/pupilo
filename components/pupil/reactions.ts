@@ -4,6 +4,9 @@ import type { PupilEvent } from '../../lib/core/events'
 export const NEUTRAL = {
   width: 46,
   height: 60,
+  /** How far both eyes sit from their place, in px of the 3D pupil's 512 px face: where the pupil looks. */
+  eyeX: 0,
+  eyeY: 0,
   lid: 0,
   rightLid: 0,
   lidTilt: 0,
@@ -16,21 +19,57 @@ export const NEUTRAL = {
   mouthOpen: 0,
   mouthWidth: 24,
   mouthX: 0,
+  mouthY: 0,
+  tear: 0,
+  /** One brow raised over the right eye and the other level over the left, from 0 (no brows) to 1. */
+  brow: 0,
+  /** Asleep: the eyes become closed arcs bowing down and the mouth a round one. */
+  asleep: 0,
+  /** Shut in joy: the eyes become closed arcs bowing up. */
+  happy: 0,
+  /** The mouth as an O, from 0 (the usual curve) to 1. */
+  round: 0,
+  /** Both eyes looking from one side to the other, as if searching. */
+  scan: 0,
+  /** Shaped eyes, from 0 (plain eyes) to 1: hearts and stars in colour, a swirl in ink. */
+  heart: 0,
+  star: 0,
+  swirl: 0,
+  /** The top of the cover flushed, a shade of the cover colour toward red. */
+  flush: 0,
+  /** A calculator held up in front of the notebook. */
+  calculator: 0,
+  /** One note floating beside the mouth. */
+  note: 0,
 }
 export type Face = typeof NEUTRAL
 
-// Both eyes share the same lid, except in `confused`, `curious` and `pondering`: one narrowed eye reads as a facial droop.
-// Lids never tilt inward (that reads as angry) and `unsure` never droops (not knowing is a pupil's normal state).
+// Both eyes share the same lid, except in `confused`: one narrowed eye reads as a facial droop. Lids tilt inward (that
+// reads as angry) only in `annoyed` and `angry`, which come from the user poking an eye, never from what was taught.
+// `unsure` never droops (not knowing is a pupil's normal state). Heights are the 3D pupil's, scaled to the drawn oval eye.
 export const EXPRESSIONS = {
   attentive: {},
-  understood: { cheek: 0.62, glint: 0, smile: 1, mouthWidth: 28 },
-  curious: { rightScale: 1.28, glintY: -6, smile: 0, mouthOpen: 1, mouthWidth: 10 },
+  understood: { cheek: 0.62, lid: 1, glint: 0, happy: 1, smile: 1, mouthWidth: 28 },
+  curious: { smile: 0, mouthOpen: 1, mouthWidth: 10, mouthX: 49.5, round: 1, scan: 1 },
   confused: { rightLid: 0.5, lidTilt: -0.18, smile: -0.35, mouthWidth: 22, mouthX: 8 },
-  unsure: { width: 44, height: 56, lid: 0.1, lidTilt: -0.12, glintX: -12, glintY: 4, smile: -0.18, mouthWidth: 13, mouthX: -8 },
-  thinking: { glintX: 14, glintY: -8, smile: 0.25, mouthWidth: 12, mouthX: 14 },
-  // Main's 3D pupil arched one brow at the exam; the drawn face has no brows, so one eye narrows while both look up to the side.
-  pondering: { rightLid: 0.32, glintX: 12, glintY: -10, smile: 0.05, mouthWidth: 12, mouthX: 10 },
-  proud: { cheek: 0.5, glint: 0, smile: 1, mouthOpen: 1, mouthWidth: 34 },
+  unsure: { width: 44, height: 56, eyeX: -8, eyeY: 8, lid: 0.1, lidTilt: -0.12, smile: -0.18, mouthWidth: 13, mouthX: -8 },
+  thinking: { eyeX: -6, eyeY: -20, smile: 0.25, mouthWidth: 12, mouthX: 14 },
+  pondering: { brow: 1, rightScale: 1.12, glintX: 12, glintY: -10, smile: 0, mouthWidth: 12, mouthX: 12 },
+  proud: { cheek: 0.5, lid: 1, glint: 0, happy: 1, eyeX: 10, eyeY: -40, smile: -0.15, mouthOpen: 0.4, mouthWidth: 18, mouthX: 10, mouthY: -63 },
+  annoyed: { lid: 0.2, lidTilt: 0.1, smile: -0.35, mouthWidth: 16, mouthX: 6 },
+  angry: { lid: 0.32, lidTilt: 0.34, glint: 0.5, smile: -0.9, mouthWidth: 22, flush: 1 },
+  reasoning: { eyeX: 8, eyeY: -8, lid: 0.22, smile: 0, mouthWidth: 14, mouthX: 10 },
+  calculating: { eyeX: 8, eyeY: -20, smile: 0.1, mouthWidth: 9, mouthX: -10, calculator: 1 },
+  upset: { lid: 0.32, smile: -0.3, mouthWidth: 20, mouthX: 6 },
+  frustrated: { height: 50, eyeY: 4, lid: 0.36, smile: -0.12, mouthWidth: 27 },
+  sad: { height: 56, eyeY: 8, lid: 0.14, lidTilt: -0.3, smile: -0.6, mouthWidth: 16 },
+  verySad: { height: 53, eyeY: 10, lid: 0.2, lidTilt: -0.36, smile: -1, mouthWidth: 18, tear: 1 },
+  tired: { eyeY: 6, lid: 0.46, smile: -0.1, mouthWidth: 14 },
+  sleepy: { lid: 1, glint: 0, smile: 0, mouthOpen: 0.5, mouthWidth: 9, asleep: 1 },
+  whistling: { eyeX: -6, eyeY: -20, smile: 0, mouthOpen: 1, mouthWidth: 7, mouthX: 40, round: 1, note: 1 },
+  smitten: { eyeY: -28, mouthY: -28, heart: 1 },
+  starry: { eyeY: -24, smile: -0.15, mouthOpen: 0.72, mouthWidth: 32, mouthY: -26, star: 1 },
+  dizzy: { smile: -0.15, mouthOpen: 0.4, mouthWidth: 18, mouthX: 6, swirl: 1 },
 } satisfies Record<string, Partial<Face>>
 export type Expression = keyof typeof EXPRESSIONS
 
@@ -88,3 +127,6 @@ export function easeFace(shown: Face, expression: Expression, rate: number) {
   const target: Face = { ...NEUTRAL, ...EXPRESSIONS[expression] }
   for (const name of Object.keys(NEUTRAL) as (keyof Face)[]) shown[name] += (target[name] - shown[name]) * rate
 }
+
+/** How open the mouth is at `t` seconds of talking, from 0 to 1: quick flaps of uneven height, like syllables. They do not follow the words. */
+export const chatter = (t: number) => (0.5 + 0.5 * Math.sin(t * 17)) * (0.6 + 0.4 * Math.sin(t * 4.7 + 1))

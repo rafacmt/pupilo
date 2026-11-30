@@ -267,6 +267,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     if (lines.length) save({ ...pupil, wearing, chat: [...pupil.chat, ...lines.map((text) => ({ from: 'system' as const, text }))] })
   }, [badges, settled])
 
+  useEffect(() => character.current?.talk(voice.speaking), [voice.speaking])
+
   const unsent = pupil?.unsent
   // biome-ignore lint/correctness/useExhaustiveDependencies: the text goes back in the field once, when the pupil loads
   useEffect(() => {
@@ -610,7 +612,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             sections={counts}
             seals={sealsOf(pupil)}
             worn={wornBy(pupil, badges)}
-            talking={voice.speaking}
             className={styles.view}
           />
           {welcome && (
@@ -632,7 +633,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             sections={counts}
             seals={sealsOf(pupil)}
             worn={wornBy(pupil, badges)}
-            talking={voice.speaking}
             className={styles.small}
           />,
           slots.pupil,

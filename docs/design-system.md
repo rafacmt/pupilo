@@ -26,6 +26,7 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 - `PupilBook` and `PupilFront`, the pupil seen from the front, take the colour of the nearest `data-pupil` scope. `<PupilFront ghost />` is the empty place for a new pupil: the notebook's outline in dashes with a plus, like the shelf's empty place.
 - An object is the same for every topic and carries no meaning about it. Nothing about an object says whether something taught is right.
 - No object is drawn under 40px: below that the small parts blur. `PupilFront` has no small parts and is the one exception: 24px in the menu, 36px in "Próximo passo".
+- The pupil's faces and the items it wears are drawn in `components/pupil/drawing.ts`, on the cover's plane, in the cover's units; the held calculator is a stationery object from `pupilLive`. Heart and star eyes, the tear, the note, the Z's and the worn items are the only marks on a cover not derived from its colour, since none is pressed into it.
 - `star`, a star sticker in the pupil's colour with a die-cut paper edge, appears only on an exam result; it is the same at any score, so it never rewards one. The stamp is drawn but no screen uses it.
 
 | Place | Objects |
@@ -75,6 +76,7 @@ Six cover colours, one token each. A scope picks one with `data-pupil="blue"`, w
 | `--pupil-purple` | `#8a4dff` | white |
 | `--pupil-blue` | `#2f5bff` | white |
 | `--pupil-cyan` | `#1cb4f5` | ink |
+| `--pupil-red` | `#dc2f33` | the heart eyes, the Christmas hat, the heart glasses' frame and, mixed with the cover colour, the angry flush; main's red cover uses it too |
 | `--pupil-blank` | `#cfd2da` | the first run's blank notebook, before it has a colour; never a pupil's colour |
 
 Rules:

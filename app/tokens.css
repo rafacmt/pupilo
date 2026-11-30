@@ -30,6 +30,7 @@
   --pupil-purple: #8a4dff;
   --pupil-blue: #2f5bff;
   --pupil-cyan: #1cb4f5;
+  --pupil-red: #dc2f33;
   /* The blank notebook of the first run, before it becomes a pupil. */
   --pupil-blank: light-dark(#cfd2da, #5a5e69);
 

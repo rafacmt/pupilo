@@ -160,7 +160,25 @@ export function pupilLive() {
   const halo = `<path class="iso-halo" style="filter:blur(${128 / 24}px)" d="${k.haloOf({ x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }, 0, 0.1, P)}"/>`
   const { back, tabs, front, plane } = pupilParts(P, '--pupil')
   const svg = (body) => k.figureSvg({ width: 128, height: 172, label: '', body: [body] })
-  return { back: svg(halo + back), tabs: tabs.map(svg), front: svg(front), plane }
+  const { calculator, foot } = heldCalculator(P)
+  return { back: svg(halo + back), tabs: tabs.map(svg), front: svg(front), plane, calculator: svg(calculator), calculatorFoot: foot }
+}
+
+/** A calculator held up in front of the notebook, low and to one side: a paper body with a screen and nine keys on its face. `foot` is the point it pops up from. */
+function heldCalculator(P) {
+  const BODY = { x: 2, y: 9, w: 14, d: 2.2, r: 1.4 }
+  const [BASE, TOP] = [2, 20]
+  const face = k.sideMatrix([BODY.x, BODY.y + BODY.d], TOP, P, 'left')
+  const key = (u, v, fill) => `<rect x="${u}" y="${v}" width="2.9" height="2.2" rx="0.6" style="fill:${fill}"/>`
+  const keys = [0, 1, 2].flatMap((row) =>
+    [0, 1, 2].map((column) =>
+      key(1.6 + column * 3.9, 6.6 + row * 3.2, row === 2 && column === 2 ? 'var(--section-doubts)' : 'color-mix(in oklch, var(--card) 80%, var(--deep))'),
+    ),
+  )
+  const calculator =
+    colored('--card', S(k.slabOf(BODY, BASE, TOP - BASE, P, 3), { tone: 'hi' })) +
+    `<g transform="${face}"><rect x="1.6" y="1.6" width="10.8" height="3.6" rx="0.8" style="fill:var(--section-facts)"/>${keys.join('')}</g>`
+  return { calculator, foot: k.iso([BODY.x + BODY.w / 2, BODY.y + BODY.d, BASE], P).map((n) => +n.toFixed(2)) }
 }
 
 /** A report card in a folder: the folder in blue, the card with its ruled rows and a column of marks, and a star sticker. */

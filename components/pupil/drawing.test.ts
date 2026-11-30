@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest'
+import { BARE, faceMarkup, pupilMarkup, STILL } from './drawing'
+import { EXPRESSIONS, type Expression, NEUTRAL } from './reactions'
+
+const faceOf = (expression: Expression) => ({ ...NEUTRAL, ...EXPRESSIONS[expression] })
+const sections = { facts: 0, guesses: 0, doubts: 0, exam: null }
+
+describe('faceMarkup', () => {
+  it('draws every expression without a number that is not one', () => {
+    for (const expression of Object.keys(EXPRESSIONS) as Expression[]) expect(faceMarkup(faceOf(expression))).not.toMatch(/NaN|undefined|Infinity/)
+  })
+  it('gives smitten and starry eyes in colour, and plain eyes none', () => {
+    expect(faceMarkup(faceOf('smitten'))).toContain('var(--pupil-red)')
+    expect(faceMarkup(faceOf('starry'))).toContain('var(--pupil-yellow)')
+    expect(faceMarkup(faceOf('attentive'))).not.toContain('var(--pupil-red)')
+  })
+  it('flushes the cover only when angry, from the cover colour', () => {
+    expect(faceMarkup(faceOf('angry'))).toContain('color-mix(in oklch, var(--pupil) 45%, var(--pupil-red))')
+    expect(faceMarkup(faceOf('annoyed'))).not.toContain('var(--pupil-red)')
+  })
+  it('sheds a tear only when very sad', () => {
+    expect(faceMarkup(faceOf('verySad'))).toContain('var(--section-facts)')
+    expect(faceMarkup(faceOf('sad'))).not.toContain('var(--section-facts)')
+  })
+  it('moves the eyes to look', () => {
+    expect(faceMarkup(faceOf('attentive'), 0, BARE, { ...STILL, look: { x: 1, y: 0 } })).not.toBe(faceMarkup(faceOf('attentive')))
+  })
+  it('opens the mouth while talking', () => {
+    expect(faceMarkup(faceOf('attentive'), 0, BARE, { ...STILL, talk: 1 })).not.toBe(faceMarkup(faceOf('attentive')))
+  })
+  it('hides the right eye under the patch and only there', () => {
+    const eyes = (markup: string) => markup.match(/<ellipse cx="[\d.]+" cy="[\d.]+" rx="[\d.]+" ry="[\d.]+" style="fill:var\(--stationery-deep\)"/g)?.length
+    expect(eyes(faceMarkup(faceOf('attentive')))).toBe(2)
+    expect(eyes(faceMarkup(faceOf('attentive'), 0, { ...BARE, patch: true }))).toBe(1)
+  })
+})
+
+describe('pupilMarkup', () => {
+  it('holds the calculator only while calculating', () => {
+    expect(pupilMarkup(sections, [], faceOf('calculating'))).toContain('var(--section-facts)')
+    expect(pupilMarkup(sections, [], faceOf('thinking'))).not.toContain('var(--section-facts)')
+  })
+  it('floats a note while whistling and Z’s while asleep', () => {
+    expect(pupilMarkup(sections, [], faceOf('whistling'))).toContain('var(--section-exam)')
+    expect(pupilMarkup(sections, [], faceOf('sleepy'))).toContain('var(--section-guesses)')
+  })
+  it('puts the hat on a blank notebook too', () => {
+    expect(pupilMarkup(sections, [], null, 0, { ...BARE, hat: true })).toContain('var(--pupil-red)')
+  })
+})
