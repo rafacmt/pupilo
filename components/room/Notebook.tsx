@@ -116,6 +116,7 @@ function Context({ text, rewrite }: { text: string; rewrite?: (text: string) => 
 export function Notebook({
   pupil,
   fresh,
+  showing = [],
   close,
   openDoubt,
   findSource,
@@ -125,6 +126,8 @@ export function Notebook({
 }: {
   pupil: PupilRecord
   fresh: number[]
+  /** Facts or guesses to scroll to and light up once the notebook opens; the first one ends in view. */
+  showing?: number[]
   close: () => void
   /** The pupil's voice, muted or not. Its button shows here only on a phone, where the room has no room for it. */
   voice?: { muted: boolean; toggle: () => void }
@@ -218,7 +221,7 @@ export function Notebook({
       label: 'Palpites',
       color: 'var(--section-guesses)',
       empty: 'Nenhum palpite confirmado.',
-      entries: guesses.map((g) => ({ key: g.n, n: g.n, body: <Guess guess={g} facts={facts} show={show} /> })),
+      entries: guesses.map((g) => ({ key: g.n, n: g.n, body: <Guess guess={g} facts={facts} show={show} />, id: `fact-${g.n}` })),
     },
     {
       key: 'doubts',
@@ -332,6 +335,11 @@ export function Notebook({
     entry.setAttribute('data-shown', '')
     entry.focus({ preventScroll: true })
   }
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the notebook opens
+  useEffect(() => {
+    for (const n of showing.toReversed()) show(n)
+  }, [])
 
   function settle() {
     const box = track.current

@@ -54,11 +54,11 @@ const noted = (reply: TurnReply): Message[] =>
 /** Which notebook columns a "noted" line names, so its book takes their colours. Older lines say "fato" and "palpite" in lower case. */
 const notedKind = (text: string) => (/palpite/i.test(text) ? (/fato/i.test(text) ? 'both' : 'guesses') : 'facts')
 
-/** The reply as chat lines: an opening reaction in its own bubble, then the rest. The first carries the steps. */
-function replyMessages(lines: Line[], steps: string[], seconds: number): Message[] {
+/** The reply as chat lines: an opening reaction in its own bubble, then the rest. */
+function replyMessages(lines: Line[]): Message[] {
   const split = lines.length > 1 && isReaction(lines[0])
   const parts = split ? [lines.slice(0, 1), lines.slice(1)] : [lines]
-  return parts.map((part, i) => ({ from: 'pupil', text: spoken(part), ...(i === 0 ? { steps, seconds } : {}) }))
+  return parts.map((part) => ({ from: 'pupil', text: spoken(part) }))
 }
 
 /** The rows a question card marks: the marked facts, or "Não sei", which is the last row. */
@@ -89,9 +89,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [reading, setReading] = useState(false)
   const [searching, setSearching] = useState(false)
   const [fresh, setFresh] = useState<number[]>([])
+  /** The facts a "noted" line names, lit up in the notebook it opens. */
+  const [showing, setShowing] = useState<number[]>([])
   const [shortcuts, setShortcuts] = useState(false)
   const [trail, setTrail] = useState<string[]>([])
-  const [opened, setOpened] = useState<number | null>(null)
   const [doubt, setDoubt] = useState<number | null>(null)
   const [folded, setFolded] = useState(false)
   const [explained, setExplained] = useState<number | undefined>(undefined)
@@ -293,7 +294,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setBusy(true)
     character.current?.play(['turn.waiting'])
     setTrail([])
-    const started = Date.now()
     let steps: string[] = []
     let shownNote = false
     try {
@@ -337,7 +337,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         chat: [
           ...asked.chat,
           ...noted(reply),
-          ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000)),
+          ...replyMessages(reply.lines),
           ...(asking ? [{ from: 'pupil' as const, text: WHAT_IS_THIS, drawing: asking }] : []),
         ],
       }
@@ -580,21 +580,25 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 unknown={m.unknown}
                 onFindSource={findSource}
               />
+            ) : m.from === 'noted' ? (
+              <button
+                // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
+                key={i}
+                id={`message-${i}`}
+                type="button"
+                className={`tint ${styles.noted}`}
+                data-kind={notedKind(m.text)}
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setShowing((m.text.match(/\d+/g) ?? []).map(Number))
+                  setReading(true)
+                }}
+              >
+                {m.text}
+              </button>
             ) : (
               // biome-ignore lint/suspicious/noArrayIndexKey: the chat only grows, so an index is a stable key
-              <div key={i} id={`message-${i}`} className={styles[m.from]} data-kind={m.from === 'noted' ? notedKind(m.text) : undefined}>
-                {m.steps && m.steps.length > 0 && (
-                  <>
-                    <StepTrail
-                      steps={[]}
-                      collapsed
-                      expanded={opened === i}
-                      summary={`${m.steps.length} ${m.steps.length === 1 ? 'passo' : 'passos'} · ${m.seconds} s`}
-                      onToggle={() => setOpened(opened === i ? null : i)}
-                    />
-                    {opened === i && <StepTrail steps={m.steps.map((label) => ({ label, state: 'done' }))} />}
-                  </>
-                )}
+              <div key={i} id={`message-${i}`} className={styles[m.from]}>
                 {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
                 {m.drawing && <img className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? 'Seu desenho' : 'Parte do seu desenho'} />}
                 <p>{m.text}</p>
@@ -835,8 +839,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         <Notebook
           pupil={pupil}
           fresh={fresh}
+          showing={showing}
           close={() => {
             setReading(false)
+            setShowing([])
             const message = jump.current === null ? null : document.getElementById(`message-${jump.current}`)
             jump.current = null
             if (!message) return
