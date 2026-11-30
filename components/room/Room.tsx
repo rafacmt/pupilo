@@ -572,6 +572,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             </button>
             <PupilMenu
               pupil={pupil}
+              badges={badges}
               voice={voice.canSpeak && voice.on ? { muted: voice.muted, toggle: voice.toggleMute } : undefined}
               findSource={search && !closedBook ? () => findSource(pupil.topic) : undefined}
               printSheet={() => {

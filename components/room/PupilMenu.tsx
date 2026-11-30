@@ -1,7 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useRef, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
+import { type AchievementId, EXTRAS, GLASSES, MAX_STICKERS, stickersFor, TAB_SHAPES, type Wearing, wornBy } from '../../lib/badges'
 import type { PupilRecord } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName } from '../../lib/transfer'
@@ -10,16 +11,19 @@ import styles from './PupilMenu.module.css'
 
 /**
  * The "…" menu in a pupil's header, for what is done once in a while: the pupil's voice, the source search, rename,
- * export, print the study sheet, the teacher's sheet, delete. Renaming and deleting open a dialog; deleting says it cannot be undone and returns to the
+ * export, print the study sheet, the teacher's sheet, delete, and the accessories its badges released. Renaming, the accessories and deleting open a dialog; deleting says it cannot be undone and returns to the
  * shelf. The menu is the design system's `Menu`.
  */
 export function PupilMenu({
   pupil,
+  badges,
   printSheet,
   voice,
   findSource,
 }: {
   pupil: PupilRecord
+  /** The user's badges, which release the accessories. */
+  badges: AchievementId[]
   printSheet: () => void
   /** The pupil's voice, where the browser speaks: muted or not, and the switch. */
   voice?: { muted: boolean; toggle: () => void }
@@ -31,7 +35,25 @@ export function PupilMenu({
   const [name, setName] = useState(pupil.name)
   const renaming = useRef<HTMLDialogElement>(null)
   const removing = useRef<HTMLDialogElement>(null)
+  const dressing = useRef<HTMLDialogElement>(null)
   const next = name.trim()
+  const [wearing, setWearing] = useState<Wearing>({})
+  const worn = wornBy({ ...pupil, wearing }, badges)
+  const glasses = GLASSES.filter((g) => badges.includes(g.badge))
+  const extras = EXTRAS.filter((e) => badges.includes(e.badge))
+  const stickers = stickersFor(badges)
+  const shapes = badges.includes('exams-1')
+  const chip = (label: string, on: boolean, change: Wearing) => (
+    <button key={label} type="button" className={styles.chip} aria-pressed={on} onClick={() => setWearing((w) => ({ ...w, ...change }))}>
+      {label}
+    </button>
+  )
+  const items = (legend: string, chips: ReactNode) => (
+    <fieldset className={styles.items}>
+      <legend>{legend}</legend>
+      <div>{chips}</div>
+    </fieldset>
+  )
 
   function download() {
     const link = document.createElement('a')
@@ -60,6 +82,17 @@ export function PupilMenu({
               renaming.current?.showModal()
             },
           },
+          ...(shapes || glasses.length || extras.length || stickers.length
+            ? [
+                {
+                  label: 'Acessórios',
+                  onSelect: () => {
+                    setWearing(pupil.wearing ?? {})
+                    dressing.current?.showModal()
+                  },
+                },
+              ]
+            : []),
           { label: 'Exportar', onSelect: download },
           { label: 'Imprimir folha de estudo', onSelect: printSheet },
           { label: 'Folha para o professor', href: `/pupils/${pupil.id}/sheet` },
@@ -88,6 +121,49 @@ export function PupilMenu({
               Cancelar
             </button>
             <button type="submit" className="primary" disabled={!next || next === pupil.name}>
+              Salvar
+            </button>
+          </div>
+        </form>
+      </dialog>
+      <dialog ref={dressing} className={styles.dialog} aria-labelledby="dress-title">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            update((all) => all.map((p) => (p.id === pupil.id ? { ...p, wearing } : p)))
+            dressing.current?.close()
+          }}
+        >
+          <h2 id="dress-title">Acessórios</h2>
+          <p className="muted small">O que as suas conquistas liberaram. Novas conquistas liberam mais.</p>
+          {shapes &&
+            items(
+              'Marcadores',
+              TAB_SHAPES.map((t) => chip(t.label, worn.tabs === t.value, { tabs: t.value })),
+            )}
+          {glasses.length > 0 &&
+            items('Óculos', [
+              chip('Sem óculos', !worn.glasses, { glasses: undefined }),
+              ...glasses.map((g) => chip(g.label, worn.glasses === g.value, { glasses: g.value })),
+            ])}
+          {extras.length > 0 &&
+            items(
+              'Extras',
+              extras.map((e) => chip(e.label, worn[e.key], { [e.key]: !worn[e.key] })),
+            )}
+          {stickers.length > 0 &&
+            items(
+              `Adesivos na contracapa, até ${MAX_STICKERS}`,
+              stickers.map((emoji) => {
+                const on = worn.stickers.includes(emoji)
+                return chip(emoji, on, { stickers: on ? worn.stickers.filter((s) => s !== emoji) : [...worn.stickers, emoji].slice(-MAX_STICKERS) })
+              }),
+            )}
+          <div className={styles.actions}>
+            <button type="button" className="quiet" onClick={() => dressing.current?.close()}>
+              Cancelar
+            </button>
+            <button type="submit" className="primary">
               Salvar
             </button>
           </div>

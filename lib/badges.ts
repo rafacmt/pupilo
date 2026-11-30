@@ -312,7 +312,7 @@ export function dressed(pupil: PupilRecord, fresh: AchievementId[]): Wearing {
 export function award(pupil: PupilRecord, badges: AchievementId[]): { lines: string[]; wearing: Wearing } {
   const fresh = ACHIEVEMENTS.filter((a) => earnedBy(pupil).includes(a.id) && !badges.includes(a.id))
   return {
-    lines: fresh.map((a) => `Conquista · ${a.title} · ${a.reward}`),
+    lines: fresh.map((a) => `Insígnia · ${a.title} · ${a.reward}`),
     wearing: dressed(
       pupil,
       fresh.map((a) => a.id),

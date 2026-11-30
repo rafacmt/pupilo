@@ -111,7 +111,7 @@ it('ignores stored badges that are not badges', () => {
 it('names the badges an exam brings and puts their items on the pupil that earned them', () => {
   const after = pupil({ notebook: facts(20), scores: [6], wearing: { tabs: 'round' } })
   expect(award(after, ['facts-1', 'exams-1'])).toEqual({
-    lines: ['Conquista · Caderno Recheado · Óculos de grau', 'Conquista · Passou de Ano · Adesivos na contracapa'],
+    lines: ['Insígnia · Caderno Recheado · Óculos de grau', 'Insígnia · Passou de Ano · Adesivos na contracapa'],
     wearing: { tabs: 'round', glasses: 'reading', stickers: ['⭐'] },
   })
   expect(award(after, ALL)).toEqual({ lines: [], wearing: { tabs: 'round' } })

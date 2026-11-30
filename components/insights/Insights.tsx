@@ -3,14 +3,17 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { progressOf, titleOf } from '../../lib/achievements'
+import { ACHIEVEMENTS as BADGES, TIERS } from '../../lib/badges'
 import { titleFor } from '../../lib/levels'
 import type { Origin } from '../../lib/origin'
 import { AREAS, type PupilRecord } from '../../lib/pupils'
-import { usePreferences, usePupils } from '../../lib/storage'
+import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { AchievementsPanel } from '../achievements/AchievementsPanel'
 import type { Tier } from '../achievements/seal'
 import { Icon } from '../icons'
 import { Card, Empty } from '../shell/Card'
+import { List, ListRow } from '../shell/ListRow'
+import { Pill } from '../shell/Pill'
 import { Section } from '../shell/Section'
 import { Stationery, type StationeryName } from '../stationery/Stationery'
 import { OriginMark } from '../voice/OriginMark'
@@ -181,6 +184,25 @@ export function Teaching() {
 }
 
 /** "Conquistas" of Progresso: every achievement as a badge, with what is left for the next tier. */
+/** The badges: each one the user earned and the item it released for every pupil, then the ones still to earn and what earns them. */
+export function Badges() {
+  const badges = useBadges()
+  const row = (b: (typeof BADGES)[number], earned: boolean) => (
+    <ListRow
+      key={b.id}
+      title={b.title}
+      line={earned ? `${b.did}. Liberou: ${b.reward}.` : `${b.how}. Libera: ${b.reward}.`}
+      trailing={'tier' in b && b.tier ? <Pill>{TIERS[b.tier]}</Pill> : undefined}
+    />
+  )
+  return (
+    <Section title="Insígnias" line={`${badges.length} de ${BADGES.length} insígnias. Cada uma libera um acessório para os pupilos, em "…" › Acessórios.`}>
+      {badges.length > 0 && <List label="Conquistadas">{BADGES.filter((b) => badges.includes(b.id)).map((b) => row(b, true))}</List>}
+      <List label="Para conquistar">{BADGES.filter((b) => !badges.includes(b.id)).map((b) => row(b, false))}</List>
+    </Section>
+  )
+}
+
 export function Achievements() {
   const [pupils] = usePupils()
   if (!pupils) return null

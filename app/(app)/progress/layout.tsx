@@ -4,6 +4,7 @@ import { SubPages } from '../../../components/shell/SubPages'
 const PAGES = [
   { href: '/progress/overview', label: 'Visão geral', anchor: 'professor' },
   { href: '/progress/achievements', label: 'Conquistas', anchor: 'conquistas' },
+  { href: '/progress/badges', label: 'Insígnias' },
   { href: '/progress/levels', label: 'Níveis e título', anchor: 'niveis' },
   { href: '/progress/teaching', label: 'Como você ensina' },
 ]
