@@ -47,32 +47,59 @@
   }
 }
 
-.me {
+/* A line of the sample conversation: who says it, above a bubble whose point is on that speaker's side. */
+.say {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 100%;
+}
+
+.say[data-from="me"] {
+  justify-self: end;
+  justify-items: end;
+}
+
+.scene > .say[data-from="pupil"] {
+  animation-delay: 900ms;
+}
+
+.say span {
+  padding-inline: var(--space-3);
+}
+
+.say p {
+  position: relative;
+  margin: 0;
   padding: var(--space-3);
-  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
+  border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--border);
 }
 
-.scene > .noted {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  background: var(--pupil-tint);
-  font-size: var(--text-xs);
-  line-height: var(--lh-xs);
-  font-weight: var(--weight-medium);
-  animation-delay: 900ms;
+.say p::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: var(--space-3);
+  height: var(--space-3);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  translate: 0 -50%;
+  rotate: 45deg;
 }
 
-.noted::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: var(--muted);
+.say[data-from="me"] p::after {
+  right: calc(-0.5 * var(--space-3));
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  border-top-right-radius: var(--radius-xs);
+}
+
+.say[data-from="pupil"] p::after {
+  left: calc(-0.5 * var(--space-3));
+  border-top-color: transparent;
+  border-right-color: transparent;
+  border-bottom-left-radius: var(--radius-xs);
 }
 
 .examiner,

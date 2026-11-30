@@ -64,8 +64,14 @@ export function HowItWorks() {
         <div key={at} className={styles.scene} aria-hidden={at !== 1}>
           {at === 0 && (
             <>
-              <p className={styles.me}>A água do mar evapora com o calor do Sol.</p>
-              <p className={styles.noted}>Anotado no caderno · fato 1</p>
+              <div className={styles.say} data-from="me">
+                <span className="muted small">Você</span>
+                <p>A água do mar evapora com o calor do Sol.</p>
+              </div>
+              <div className={styles.say} data-from="pupil">
+                <span className="muted small">Pupilo</span>
+                <p>Anotado no caderno · fato 1</p>
+              </div>
             </>
           )}
           {at === 1 &&
