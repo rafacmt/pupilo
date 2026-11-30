@@ -2,7 +2,7 @@ import styles from './AchievementsPanel.module.css'
 import { Badge, type BadgeProps } from './Badge'
 
 /**
- * Every achievement as a grid of badges under a heading. `count` is a line such as "5 de 18 conquistas". While
+ * Every achievement as a grid of medals under a heading, the earned ones first in their own group. `count` is a line such as "5 de 18 conquistas". While
  * nothing is earned, `empty` says how the first one arrives; the grid stays, so the page does not change shape.
  */
 export function AchievementsPanel({
@@ -29,13 +29,24 @@ export function AchievementsPanel({
           <span>{empty.text}</span>
         </div>
       )}
-      <ul className={styles.grid}>
-        {badges.map((badge) => (
-          <li key={badge.id}>
-            <Badge {...badge} />
-          </li>
-        ))}
-      </ul>
+      {[
+        { title: 'Conquistadas', list: badges.filter((b) => b.tier > 0) },
+        { title: 'Para conquistar', list: badges.filter((b) => b.tier === 0) },
+      ].map(
+        ({ title, list }) =>
+          list.length > 0 && (
+            <section key={title} className={styles.group} aria-label={title}>
+              {!none && <h3>{title}</h3>}
+              <ul className={styles.grid}>
+                {list.map((badge) => (
+                  <li key={badge.id}>
+                    <Badge {...badge} />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ),
+      )}
     </section>
   )
 }

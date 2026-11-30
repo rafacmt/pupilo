@@ -24,20 +24,6 @@
   transform-origin: center;
 }
 
-/* A seal pressed into a cover: darker than the cover, with a faint light edge below, as the face is drawn. */
-.pressed {
-  --cover: var(--pupil, var(--pupil-blank));
-
-  border-radius: var(--radius-full);
-  background: var(--cover);
-  color: color-mix(in oklch, var(--cover) 54%, var(--ink));
-  box-shadow: inset 0 1px 2px color-mix(in oklch, var(--cover) 72%, var(--ink));
-}
-
-.pressed svg {
-  filter: drop-shadow(0 1px 0 color-mix(in srgb, var(--surface) 36%, transparent));
-}
-
 .hidden {
   position: absolute;
   width: 1px;

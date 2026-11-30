@@ -22,7 +22,6 @@
 .disc {
   flex: none;
   width: 56px;
-  padding: var(--space-1);
   animation:
     land var(--duration-base) var(--ease-out) both,
     press var(--duration-fast) var(--ease-out) var(--duration-base);
