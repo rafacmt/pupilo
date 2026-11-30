@@ -27,7 +27,7 @@ The first run does not ask how the user prefers to teach, whether the pupil spea
 
 | Setting | Values | What it changes |
 | --- | --- | --- |
-| Voz do pupilo | Ligada, Desligada | Whether the pupil's replies are read aloud with a voice installed on the device. It is the same mute choice as the button in the room. |
+| Voz do pupilo | Ligada, Desligada; off until the user turns it on | Whether the pupil's replies are read aloud with a voice installed on the device. It is the same mute choice as the button in the room. |
 | Movimento | Seguir o sistema, Reduzir | "Reduzir" stops the animations of the pupil and of the screens even when the system does not ask for reduced motion. |
 | Tamanho do texto | Normal, Maior | "Maior" raises every text size by about 15%. |
 | O que você quer estudar? | Linguagens, Matemática, Ciências da Natureza, Ciências Humanas; any number, or none | The topics suggested when a pupil is created: about three ordinary Ensino Médio chapters per chosen area, from a closed list in `lib/pupils.ts`, those with a prepared exam first. With no area, the three prepared topics. A suggested topic without a prepared exam is like any topic the user types. |

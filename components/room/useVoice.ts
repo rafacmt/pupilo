@@ -69,7 +69,7 @@ export function useVoice(onText: (text: string) => void) {
   useEffect(() => {
     setCanListen(Boolean(recognizer()))
     try {
-      setMuted(localStorage.getItem(MUTED) === '1')
+      setMuted(localStorage.getItem(MUTED) !== '0')
     } catch {}
     if (!('speechSynthesis' in window)) return
     const check = () => setCanSpeak(Boolean(localVoice()))
