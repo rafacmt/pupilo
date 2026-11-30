@@ -29,8 +29,8 @@ const CLEAR = 0.2
 const TIGHT = 0.35
 const SLIDE = 0.55
 
-/** Where a notebook `place`s from the selected one sits on the turn, from -1 to 1: fully turned `RAMP` places away. */
-const reachAt = (place: number) => Math.max(-1, Math.min(1, place / RAMP))
+/** How far a notebook `place`s from the selected one has stepped back, from 0 to 1: fully back `RAMP` places away. */
+const farAt = (place: number) => Math.min(1, Math.abs(place) / RAMP)
 
 /** The row's inner width and a slot's width, measured, for the step between two notebooks. */
 function useSize(row: RefObject<HTMLDivElement | null>) {
@@ -61,7 +61,7 @@ function Book({ pupil, place, sliding, select, open }: { pupil: PupilRecord; pla
     <div
       className={styles.item}
       data-selected={selected || undefined}
-      style={{ '--shift': Math.sign(place), '--reach': reachAt(place), zIndex: 100 - Math.abs(place) } as CSSProperties}
+      style={{ '--shift': Math.sign(place), '--far': farAt(place), zIndex: 100 - Math.abs(place) } as CSSProperties}
     >
       <button
         type="button"
@@ -121,8 +121,9 @@ const nearest = (el: HTMLElement) => {
 }
 
 /**
- * The shelf as a cover flow, an "Em teste" choice in "Ajustes". The selected pupil faces the user and shows its
- * name, and the others turn toward it, more the further away: the drawn still, turned in CSS.
+ * The shelf as a cover flow, an "Em teste" choice in "Ajustes". The selected pupil rises a little and shows its
+ * name, and the others step back, smaller and paler the further away. The still is already drawn in isometric
+ * view, so it is never turned: a turn of a flat picture reads as a skew, not as depth.
  *
  * On a wide window every notebook stays where it stands: the row fits the board, the step between two notebooks
  * between `TIGHT` of a slot and a whole one, and the pupil under the pointer or with the focus, at first the middle

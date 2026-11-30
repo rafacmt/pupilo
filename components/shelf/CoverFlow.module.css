@@ -67,7 +67,7 @@
   transition: translate var(--duration-base) var(--ease-out);
 }
 
-/* Each notebook turns toward the selected one, `--reach` from -1 to 1; on a phone the selected one also comes forward. */
+/* The selected notebook rises; the others step back by `--far`, from 0 to 1. On a phone the selected one also comes forward. */
 .slot {
   position: relative;
   container-type: size;
@@ -122,8 +122,18 @@
   height: 100%;
   object-fit: contain;
   object-position: bottom;
-  transform: perspective(900px) rotateY(calc(var(--reach) * -40deg));
-  transition: transform 420ms var(--ease-out);
+  transform-origin: 50% calc(100% - var(--feet));
+  scale: calc(1 - var(--far) * 0.14);
+  filter: saturate(calc(1 - var(--far) * 0.35));
+  transition:
+    scale var(--duration-base) var(--ease-out),
+    translate var(--duration-base) var(--ease-out),
+    filter var(--duration-base) var(--ease-out);
+}
+
+.item[data-selected] .slot img {
+  translate: 0 calc(var(--space-2) * -1);
+  scale: 1.04;
 }
 
 .label {
