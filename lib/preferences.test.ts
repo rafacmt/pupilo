@@ -10,7 +10,7 @@ it('gives the defaults for nothing stored, broken JSON or unknown values', () =>
 it('keeps the stored choices', () => {
   expect(
     parsePreferences(
-      '{"theme":"dark","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"coverFlow":true,"pupilStyle":"drawn","sidebar":"rail","locale":"en"}',
+      '{"theme":"dark","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"turningShelf":true,"pupilStyle":"drawn","sidebar":"rail","locale":"en"}',
     ),
   ).toEqual({
     theme: 'dark',
@@ -20,7 +20,7 @@ it('keeps the stored choices', () => {
     teach: 'speaking',
     settingsOffered: true,
     drawing: true,
-    coverFlow: true,
+    turningShelf: true,
     pupilStyle: 'drawn',
     sidebar: 'rail',
     locale: 'en',
@@ -42,14 +42,15 @@ it('reads the old larger size as 120%, and an index outside the list as 100%', (
   expect(parsePreferences('{"text":1.5}').text).toBe(0)
 })
 
-it('opens the shelf as the cover flow unless the user turned it off', () => {
-  expect(parsePreferences(null).coverFlow).toBe(true)
-  expect(parsePreferences('{"coverFlow":false}').coverFlow).toBe(false)
+it('opens the wall shelf unless the user turned the turning shelf on, ignoring the coverFlow stored while it was the default', () => {
+  expect(parsePreferences(null).turningShelf).toBe(false)
+  expect(parsePreferences('{"coverFlow":true}').turningShelf).toBe(false)
+  expect(parsePreferences('{"turningShelf":true}').turningShelf).toBe(true)
 })
 
 it('shows the drawn pupil unless the user chose the 3D one, also for preferences stored before the choice existed', () => {
   expect(parsePreferences(null).pupilStyle).toBe('drawn')
-  expect(parsePreferences('{"theme":"dark","coverFlow":false}').pupilStyle).toBe('drawn')
+  expect(parsePreferences('{"theme":"dark","turningShelf":false}').pupilStyle).toBe('drawn')
   expect(parsePreferences('{"pupilStyle":"3d"}').pupilStyle).toBe('3d')
   expect(parsePreferences('{"pupilStyle":"flat"}').pupilStyle).toBe('drawn')
 })

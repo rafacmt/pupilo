@@ -22,8 +22,8 @@ export type Preferences = {
   settingsOffered: boolean
   /** "Modo Desenho": whether the lesson shows the button that attaches a drawing to a message. */
   drawing: boolean
-  /** "Prateleira giratória", on unless the user turned it off in Em teste: the shelf as a row that turns toward the chosen pupil. */
-  coverFlow: boolean
+  /** "Prateleira giratória", off unless the user turned it on in Em teste: the shelf as a row that turns toward the chosen pupil. Stored as `turningShelf`, so the `coverFlow` written while it was the default is not read. */
+  turningShelf: boolean
   /** "Estilo do pupilo": the drawn notebook, the default, or Vini's 3D one. Every pupil on screen follows it. */
   pupilStyle: '3d' | 'drawn'
   /** The menu from 900px up: the full sidebar, or its rail of icons only. */
@@ -40,7 +40,7 @@ export const DEFAULTS: Preferences = {
   teach: 'writing',
   settingsOffered: false,
   drawing: true,
-  coverFlow: true,
+  turningShelf: false,
   pupilStyle: 'drawn',
   sidebar: 'open',
   locale: 'pt',
@@ -60,7 +60,7 @@ export function parsePreferences(raw: string | null, language = 'pt-BR'): Prefer
       teach: stored.teach === 'speaking' ? 'speaking' : 'writing',
       settingsOffered: stored.settingsOffered === true,
       drawing: typeof stored.drawing === 'boolean' ? stored.drawing : DEFAULTS.drawing,
-      coverFlow: typeof stored.coverFlow === 'boolean' ? stored.coverFlow : DEFAULTS.coverFlow,
+      turningShelf: typeof stored.turningShelf === 'boolean' ? stored.turningShelf : DEFAULTS.turningShelf,
       pupilStyle: stored.pupilStyle === '3d' || stored.pupilStyle === 'drawn' ? stored.pupilStyle : DEFAULTS.pupilStyle,
       sidebar: stored.sidebar === 'rail' ? 'rail' : 'open',
       locale: stored.locale === 'pt' || stored.locale === 'en' ? stored.locale : localeOf(language),
