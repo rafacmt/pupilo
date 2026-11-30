@@ -62,7 +62,7 @@ To run it on your own machine you need Node.js 22 or newer and an Anthropic API 
 
 Pupilo is our entry for Hack Brasil 2026, in the "Acesso à educação" (access to education) track.
 
-This repository is being assembled commit by commit. The source code, the unit tests, the evals and the experiment write-ups referenced above land here over the next commits, each with instructions for running it. Until then, this README describes what is being built, not what is already in the tree.
+The source code, the unit tests, the evals and the experiment write-ups referenced above are in this repository: the app in `app/`, `components/` and `lib/`, the evals in `scripts/`, and what each run measured in `experiments/`. Continuous integration runs the type check, the linter, the unit tests and the build on every push and pull request, without calling a model.
 
 The product interface is in Brazilian Portuguese, because its users are Brazilian students. The code and the documentation are in English.
 
