@@ -143,7 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {place(SETTINGS)}
           {place(HELP, false)}
         </ul>
-        <Link href="/privacy" className={`small ${styles.help}`} aria-current={path === '/privacy' ? 'page' : undefined}>
+        <Link href="/settings/privacy" className={`small ${styles.help}`} aria-current={path === '/settings/privacy' ? 'page' : undefined}>
           Privacidade
         </Link>
       </nav>
@@ -180,7 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/about" className="quiet" onClick={close}>
             Como funciona
           </Link>
-          <Link href="/privacy" className="quiet" onClick={close}>
+          <Link href="/settings/privacy" className="quiet" onClick={close}>
             Privacidade
           </Link>
         </div>

@@ -4,7 +4,7 @@ import { type Preferences as Settings, TEXT_SIZES } from '../../lib/preferences'
 import { AREAS } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
 import { useVoice } from '../room/useVoice'
-import { Card } from '../shell/Card'
+import { Section } from '../shell/Section'
 import styles from './Preferences.module.css'
 
 type Choice<T extends string> = { value: T; label: string }
@@ -49,7 +49,7 @@ export function Appearance() {
       set({ [key]: value })
 
   return (
-    <Card title="Aparência">
+    <Section title="Aparência">
       <div className={styles.list}>
         <Setting
           name="theme"
@@ -83,7 +83,7 @@ export function Appearance() {
           choose={choose('motion')}
         />
       </div>
-    </Card>
+    </Section>
   )
 }
 
@@ -92,7 +92,7 @@ export function Study() {
   const [preferences, set] = usePreferences()
 
   return (
-    <Card title="Estudo">
+    <Section title="Estudo">
       <div className={styles.list}>
         <fieldset className={styles.setting}>
           <legend>O que você quer estudar?</legend>
@@ -124,7 +124,7 @@ export function Study() {
           choose={(value) => set({ drawing: value === 'on' })}
         />
       </div>
-    </Card>
+    </Section>
   )
 }
 
@@ -133,7 +133,7 @@ export function DevTools() {
   const [preferences, set] = usePreferences()
 
   return (
-    <Card title="Dev Tools">
+    <Section title="Dev Tools">
       <Setting
         name="coverFlow"
         title="Prateleira em cover flow"
@@ -145,7 +145,7 @@ export function DevTools() {
         value={preferences.coverFlow ? 'on' : 'off'}
         choose={(value) => set({ coverFlow: value === 'on' })}
       />
-    </Card>
+    </Section>
   )
 }
 
@@ -155,7 +155,7 @@ export function VoiceSettings() {
   const voice = useVoice(() => {})
 
   return (
-    <Card title="Voz e fala">
+    <Section title="Voz e fala">
       <div className={styles.list}>
         <Setting
           name="voice"
@@ -186,6 +186,6 @@ export function VoiceSettings() {
           />
         )}
       </div>
-    </Card>
+    </Section>
   )
 }

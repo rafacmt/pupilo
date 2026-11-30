@@ -6,6 +6,7 @@ import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
 import { Icon } from '../icons'
 import { Card, Empty } from '../shell/Card'
+import { Section } from '../shell/Section'
 import styles from './Levels.module.css'
 
 /** "Níveis e título" of Progresso: the user's title among the four, and each pupil at its level. */
@@ -29,8 +30,7 @@ export function Levels() {
   const { title } = titleFor(pupils)
 
   return (
-    <>
-      <p className="muted small">O nível é de cada pupilo e vem das provas. O título é seu e vem dos níveis dos seus pupilos, um por assunto.</p>
+    <Section title="Níveis e título" line="O nível é de cada pupilo e vem das provas. O título é seu e vem dos níveis dos seus pupilos, um por assunto.">
       <Card title="Títulos">
         <ol className={styles.rows}>
           {TITLES.map((t) => (
@@ -73,6 +73,6 @@ export function Levels() {
           })}
         </ol>
       </Card>
-    </>
+    </Section>
   )
 }

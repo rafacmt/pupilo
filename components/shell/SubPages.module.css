@@ -1,0 +1,74 @@
+.split {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+
+.nav {
+  position: sticky;
+  top: var(--space-6);
+}
+
+.pane {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* `.split .pane > a` outranks the page's own rule for quiet links, which would show these on a wide screen. */
+.split .pane > a.back,
+.chevron {
+  display: none;
+}
+
+/* On a phone the list is its own page and a sub-page shows alone, with the way back to the list first. */
+@media (max-width: 899px) {
+  .split {
+    display: block;
+  }
+
+  .nav {
+    position: static;
+  }
+
+  .split[data-index] .pane,
+  .split:not([data-index]) .nav {
+    display: none;
+  }
+
+  /* On the list page no sub-page is open, so no row is marked. */
+  .split[data-index] .nav :global([aria-current]) {
+    background: none;
+  }
+
+  .chevron {
+    display: block;
+    width: 18px;
+    height: 18px;
+    color: var(--muted);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .split .pane > a.back {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline: var(--space-3) var(--space-4);
+  }
+
+  .split .pane > a.back svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}

@@ -5,11 +5,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: '/me', destination: '/progress', permanent: true },
-      { source: '/progress/achievements', destination: '/progress#conquistas', permanent: true },
-      { source: '/progress/levels', destination: '/progress#niveis', permanent: true },
       { source: '/preferences', destination: '/settings', permanent: true },
-      { source: '/settings/privacy', destination: '/privacy', permanent: true },
-      { source: '/settings/voice', destination: '/settings#voz', permanent: true },
+      { source: '/privacy', destination: '/settings/privacy', permanent: true },
       { source: '/settings/about', destination: '/about', permanent: true },
       { source: '/settings/class', destination: '/teacher', permanent: true },
       { source: '/pupils/:id/notebook', destination: '/pupils/:id?caderno=fatos', permanent: true },

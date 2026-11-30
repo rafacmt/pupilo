@@ -9,9 +9,9 @@ import { AREAS, type PupilRecord } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { AchievementsPanel } from '../achievements/AchievementsPanel'
 import type { Tier } from '../achievements/seal'
-import { TeacherTitle } from '../achievements/TeacherTitle'
 import { Icon } from '../icons'
 import { Card, Empty } from '../shell/Card'
+import { Section } from '../shell/Section'
 import { Stationery, type StationeryName } from '../stationery/Stationery'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './Insights.module.css'
@@ -27,7 +27,7 @@ const dayName = (day: string) => {
 /** The user as a teacher, across every pupil: counts only, with no goal, streak or score of their own. */
 function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
   const { title, next } = titleFor(pupils)
-  const { totals, teaching, learned, areas, days } = summary
+  const { totals, teaching, learned, days } = summary
   const tiles: [number, string, string, string, StationeryName][] = [
     [totals.facts, 'fato ensinado', 'fatos ensinados', 'Frases suas no caderno, sem os palpites do pupilo.', 'cards'],
     [totals.topics, 'tema', 'temas', 'Assuntos diferentes entre os seus pupilos.', 'pencil'],
@@ -39,11 +39,7 @@ function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
   const inStrip = days.weeks.flat().filter((d) => d.taught)
 
   return (
-    <>
-      <p className="muted small">Contado a partir do que está guardado neste navegador, somando todos os seus pupilos.</p>
-
-      <TeacherTitle title={`Você é ${title.name}`} caption={`${title.line}${next ? ` Próximo título: ${next.name}. ${next.line}` : ''}`} />
-
+    <Section title={`Você é ${title.name}`} line={`${title.line}${next ? ` Próximo título: ${next.name}. ${next.line}` : ''}`}>
       <div className={styles.two}>
         <Card
           title="Perguntas que viraram fato"
@@ -101,7 +97,16 @@ function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
           ))}
         </dl>
       </Card>
+      <p className="muted small">Contado a partir do que está guardado neste navegador, somando todos os seus pupilos.</p>
+    </Section>
+  )
+}
 
+/** How the facts came and the study areas, across every pupil: "Como você ensina" in Progresso. */
+function HowYouTeach({ summary }: { summary: Summary }) {
+  const { teaching, areas } = summary
+  return (
+    <Section title="Como você ensina" line="Somando todos os seus pupilos.">
       <div className={styles.two}>
         <Card title="Como os fatos chegaram ao caderno" line="Cada fato ensinado, pelo jeito como você o deu.">
           <ul className={styles.how}>
@@ -138,7 +143,7 @@ function You({ summary, pupils }: { summary: Summary; pupils: PupilRecord[] }) {
           </Card>
         )}
       </div>
-    </>
+    </Section>
   )
 }
 
@@ -162,6 +167,15 @@ export function Overview() {
   if (!pupils) return null
   if (!pupils.length) return NONE
   return <You summary={summarise(pupils, preferences.areas)} pupils={pupils} />
+}
+
+/** "Como você ensina" in Progresso: how the facts came to the notebooks, and the study areas. */
+export function Teaching() {
+  const [pupils] = usePupils()
+  const [preferences] = usePreferences()
+  if (!pupils) return null
+  if (!pupils.length) return NONE
+  return <HowYouTeach summary={summarise(pupils, preferences.areas)} />
 }
 
 /** "Conquistas" of Progresso: every achievement as a badge, with what is left for the next tier. */

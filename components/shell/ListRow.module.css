@@ -1,0 +1,123 @@
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  --lead: 0px;
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding-right: var(--space-3);
+  border-radius: var(--radius-sm);
+}
+
+.row:has(> [aria-current]) {
+  background: var(--hover);
+}
+
+.row:has(> .main > .leading) {
+  --lead: calc(32px + var(--space-3));
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  outline-offset: -2px;
+}
+
+.main:has(.line) {
+  min-height: 56px;
+}
+
+.leading {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.leading > svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.text {
+  min-width: 0;
+  display: grid;
+}
+
+.title,
+.line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-weight: var(--weight-medium);
+}
+
+.line {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.trailing {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.list[data-divided] .row + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: calc(var(--space-3) + var(--lead));
+  height: 1px;
+  background: var(--border);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:has(> a.main:hover, > button.main:hover) {
+    background: var(--hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .main:is(a, button) {
+    transition: scale var(--duration-fast) var(--ease-out);
+  }
+
+  .main:is(a, button):active {
+    scale: 0.98;
+  }
+}
