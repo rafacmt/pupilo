@@ -797,6 +797,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           id="composer"
           className={styles.composer}
           onSubmit={send}
+          // Pressing a composer button keeps focus in the field: a blur brings the phone menu bar back and moves the button out from under the finger mid-tap.
+          onPointerDown={(e) => {
+            if (e.target !== input.current && (e.target as HTMLElement).closest('button')) e.preventDefault()
+          }}
           data-hidden={!introduced || undefined}
           data-keyboard={keyboard || undefined}
           data-speaking={speaking || undefined}
