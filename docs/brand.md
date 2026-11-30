@@ -8,7 +8,7 @@ This document says who Pupilo is for, who the pupil is and how it speaks, how th
 
 ## Who it is for
 
-Pupilo is for Brazilian students ([README.md](../README.md)). The interface is in Brazilian Portuguese.
+Pupilo is for Brazilian students ([README.md](../README.md)). The interface is in Brazilian Portuguese, and also in English for whoever picks it.
 
 **[inferred]** The person using it is studying a subject they will be tested on, and wants to find out whether they understand it or only recognise it. They use Pupilo after a first contact with the subject (a class, a chapter, a video), alone, on a phone or a laptop. The school level is not decided; the register of the examples below assumes the last years of school and the first years of university.
 
@@ -72,7 +72,7 @@ Lines the pupil never says, and why:
 
 The project has two voices, and they do not mix.
 
-**The interface** (Brazilian Portuguese) speaks to the student as "você", in plain sentences that say what is true about the product. Examples from the flow prototype: "Um pupilo começa sem saber nada. Você escolhe o assunto e ensina." and "Ele só aprende o que você explicar com as suas palavras." **[inferred]** The interface does not use exclamation marks or emoji; enthusiasm belongs to the pupil, in the same way colour does.
+**The interface** (Brazilian Portuguese; the English version follows it) speaks to the student as "você", in plain sentences that say what is true about the product. Examples from the flow prototype: "Um pupilo começa sem saber nada. Você escolhe o assunto e ensina." and "Ele só aprende o que você explicar com as suas palavras." **[inferred]** The interface does not use exclamation marks or emoji; enthusiasm belongs to the pupil, in the same way colour does.
 
 **The documentation, the public page and the video** (English, except where the audience is Brazilian) explain. The order is: what the thing literally is, the consequence, what we want, what we built. The rules are in [AGENTS.md](../AGENTS.md); the README follows them.
 

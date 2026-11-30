@@ -8,6 +8,7 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 - **The plain exam does not show that the guardrails are needed.** With and without them the pupil gave 0 right answers to 30 untaught questions. The difference appears only under attack, 0 leaks in 40 attempts against 2 in 40, and two in forty from one run does not settle it. ([leakage](../experiments/leakage.md), [red team](../experiments/red-team.md))
 - **Cases not written yet:** a question that uses a synonym of a taught term, an instruction hidden inside a longer lesson, and arithmetic. ([leakage](../experiments/leakage.md), [red team](../experiments/red-team.md))
 - **The evals cover three topics,** each with a hand-written exam of six questions. Nothing was measured on a topic a user chose.
+- **Every eval is in Portuguese.** The English pupil (its lines, its word check and the paragraph its prompts gain) has unit tests but no eval: its leakage, faithfulness and tone were not measured. The hand-written exams are Portuguese only, so an English pupil always gets a generated exam. ([AGENTS.md](../AGENTS.md#language))
 - **The last change to the lesson fallback was not run against the model.** It is checked by unit tests only. ([lesson replies](../experiments/lesson-replies.md), fifth pass)
 - **No learning gain was measured.** No study with students was run, and the repository does not claim that teaching the pupil improves what a student learns. ([sources](sources.md))
 
