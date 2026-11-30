@@ -105,7 +105,7 @@ const en = {
     },
     {
       title: 'Medals for how you teach',
-      text: 'What you do while teaching earns medals, in three finishes: Lápis, Caneta and Nanquim (pencil, pen and India ink). Up to three are also pressed into the pupil’s cover. None depends on whether a fact is true, and none on days in a row.',
+      text: 'What you do while teaching earns medals, in three finishes: Pencil, Pen and Ink. Up to three are also pressed into the pupil’s cover. None depends on whether a fact is true, and none on days in a row.',
     },
   ],
   map: 'A knowledge map, as an example: five numbered facts joined by lines, one guess joined to the two facts it came from, and two open questions with no line.',
@@ -114,7 +114,7 @@ const en = {
   blank: 'A grey notebook with no face, which becomes an orange pupil with open eyes.',
   medals: {
     label: 'Three medals, as an example: one in each finish.',
-    tiers: ['Lápis', 'Caneta', 'Nanquim'],
+    tiers: ['Pencil', 'Pen', 'Ink'],
   },
   who: {
     title: 'For people who study',
