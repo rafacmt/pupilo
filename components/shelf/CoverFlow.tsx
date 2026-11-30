@@ -1,7 +1,8 @@
 'use client'
 
 import { type CSSProperties, type RefObject, useEffect, useRef, useState } from 'react'
-import { useText } from '../../lib/i18n'
+import { useLocale, useText } from '../../lib/i18n'
+import { missionLine, missionOf } from '../../lib/levels'
 import { reducedMotion } from '../../lib/preferences'
 import type { PupilRecord } from '../../lib/pupils'
 import { useStill } from '../pupil/Still'
@@ -51,6 +52,7 @@ function Book({ pupil, place, sliding, select, open }: { pupil: PupilRecord; pla
   const selectOnly = useRef(false)
   const still = useStill(pupil)
   const t = useText(TEXT)
+  const locale = useLocale()
   const selected = place === 0
   return (
     <div
@@ -84,6 +86,7 @@ function Book({ pupil, place, sliding, select, open }: { pupil: PupilRecord; pla
       <div className={`${styles.label} small`} aria-hidden={!selected || undefined}>
         <b>{pupil.name}</b>
         <span className={`muted ${styles.topic}`}>{pupil.topic}</span>
+        <span className={styles.mission}>{missionLine(missionOf(pupil), pupil.name, locale)}</span>
         {pupil.doubts.length > 0 && <span className={styles.doubt}>{t.doubts(pupil.doubts.length)}</span>}
       </div>
     </div>

@@ -9,11 +9,8 @@ import { LEVELS, levelOf, missionLine, missionOf } from '../../lib/levels'
 import type { PupilRecord } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
-import { Icon } from '../icons'
 import { summarise } from '../insights/summary'
 import { FirstRun } from '../onboarding/FirstRun'
-import { PupilAvatar } from '../pupil/Still'
-import { Card } from '../shell/Card'
 import { Page } from '../shell/Page'
 import { SHELF } from '../stationery/figures'
 import { PupilBook, ShelfBoard, ShelfBook } from '../stationery/Stationery'
@@ -34,8 +31,6 @@ const TEXT = {
     reviewWith: (name: string) => `Revisar com ${name}`,
     archived: 'Arquivados',
     archivedHint: 'Para trazer um de volta, abra e use “Desarquivar” no menu “…”.',
-    next: 'Próximo passo',
-    teach: 'Ensinar',
   },
   en: {
     open: (name: string, topic: string) => `Open ${name}, ${topic}`,
@@ -49,8 +44,6 @@ const TEXT = {
     reviewWith: (name: string) => `Review with ${name}`,
     archived: 'Archived',
     archivedHint: 'To bring one back, open it and use “Unarchive” in the “…” menu.',
-    next: 'Next step',
-    teach: 'Teach',
   },
 }
 
@@ -104,6 +97,7 @@ export function Shelf() {
               <LevelMark level={levelOf(p)} label={locale === 'pt' ? LEVELS[levelOf(p) - 1].name : LEVELS[levelOf(p) - 1].en.name} /> {p.name}
             </b>
             <span className={`muted ${styles.topic}`}>{p.topic}</span>
+            {withNew && <span className={styles.mission}>{missionLine(missionOf(p), p.name, locale)}</span>}
             {p.doubts.length > 0 && (
               <span className={styles.doubt} title={t.openDoubts(p.doubts.length)}>
                 {t.doubts(p.doubts.length)}
@@ -155,26 +149,6 @@ export function Shelf() {
           {board(archived, false)}
         </section>
       )}
-
-      <Card title={t.next}>
-        <ul className={styles.steps}>
-          {shelved.map((p) => (
-            <li key={p.id} data-pupil={p.color}>
-              <Link className={styles.who} href={`/pupils/${p.id}`}>
-                <PupilAvatar pupil={p} className={styles.face} />
-                <span>
-                  <b>{p.name}</b>
-                  <span className="muted small">{missionLine(missionOf(p), p.name, locale)}</span>
-                </span>
-                <Icon name="chevron" className={styles.chevron} />
-              </Link>
-              <Link className="quiet" href={`/pupils/${p.id}`}>
-                {t.teach}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Card>
 
       {creating && (
         <CreatePupil
