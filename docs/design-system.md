@@ -156,6 +156,8 @@ The text size slider on the preferences page has five positions: 100, 110, 120, 
 | `--space-7` | 48px | The top of a screen; an empty state. |
 | `--control` | 44px | Height of every button; the minimum touch target. |
 | `--field` | 48px | Height of a text field: 16/24 text with 12 of padding on every side. |
+| `--page-width` | 680px | The column of the first run, the classroom and every page in `PageShell`, top bar included. |
+| `--page-gutter` | 16px, 24px from 560px | The space at the sides of that column. |
 | `--radius-xs` | 4px | The tail corner of the bubble; the lower corners of the shelf. |
 | `--radius-sm` | 8px | The smallest radius of anything nested; a tooltip. |
 | `--radius-md` | 12px | Fields, the preview stage, notices, shelf slots. |
@@ -243,7 +245,7 @@ Checked with a static page outside the repository, at 680px and 390px: no horizo
 
 ## The first run
 
-With no pupil in the browser, the home screen is `FirstRun` (`components/onboarding/`) instead of the shelf: six full-screen steps in one 480px column, one primary button fixed at the bottom. The screen is as tall as the window and only the content between the top bar and the button scrolls, fading into the page under each of them. Once a pupil exists, "Novo Pupilo" opens the short create dialog as before.
+With no pupil in the browser, the home screen is `FirstRun` (`components/onboarding/`) instead of the shelf: six full-screen steps in the same 680px column as every other screen (`--page-width`), one primary button fixed at the bottom. The screen is as tall as the window and only the content between the top bar and the button scrolls, fading into the page under each of them. Once a pupil exists, "Novo Pupilo" opens the short create dialog as before.
 
 | Step | What it shows |
 | --- | --- |
@@ -260,7 +262,7 @@ Checked headless at 375px and 1100px with the route faked, and with the real rou
 
 ## Pages outside the classroom
 
-Four pages share one frame, `PageShell` (`components/onboarding/`): a round button back to the shelf, a title, and one 680px column. None of them calls a model.
+Four pages share one frame, `PageShell` (`components/onboarding/`): a round button back to the shelf, a title, and one 680px column (`--page-width`), the same as the first run and the classroom, so the back button sits in the same place on every screen. None of them calls a model.
 
 | Route | What it is | Built from |
 | --- | --- | --- |

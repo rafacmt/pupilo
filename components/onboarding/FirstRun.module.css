@@ -1,6 +1,6 @@
 /* The screen is as tall as the window. Only `.body` scrolls: the top bar and the footer with the button stay in place. */
 .run {
-  --gutter: max(var(--space-4), calc((100% - 480px) / 2 + var(--space-4)));
+  --gutter: max(var(--page-gutter), calc((100% - var(--page-width)) / 2 + var(--page-gutter)));
   height: 100dvh;
   display: flex;
   flex-direction: column;
