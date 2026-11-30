@@ -61,6 +61,8 @@ const STICKER_SPOTS = [
 ] as const
 /** Seconds between two puffs of a whistle: the mouth puckers once per note in the speech bubble. */
 const WHISTLE_BEAT = 0.8
+/** How far right of the mouth's corner, on the face drawing's 512 px, the whistle's bubble points its tail. */
+const SPEECH_GAP = 200
 /** Seconds of one breath through the mouth while asleep. */
 const SLEEP_BREATH = 3
 
@@ -1004,11 +1006,13 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     drawFace(t, frames)
     renderer.render(scene, camera)
     // The whistle's bubble and the sleeping Z's are HTML over the canvas: they follow the corner of the mouth on screen.
+    // The bubble's tail points at a spot on the cover beside the mouth, so the gap narrows as the cover turns away.
     if (acting === 'whistling' || acting === 'sleepy') {
-      const corner = (MOUTH[0] + shown.mouthX + gaze.x + shown.mouthWidth) / 512
-      mouth.set((corner - 0.5) * FACE, (0.5 - (MOUTH[1] + shown.mouthY + gaze.y) / 512) * FACE, 0)
-      face.localToWorld(mouth).project(camera)
-      host.style.setProperty('--mouth-x', `${((mouth.x + 1) / 2) * 100}%`)
+      const corner = MOUTH[0] + shown.mouthX + gaze.x + shown.mouthWidth
+      const y = (0.5 - (MOUTH[1] + shown.mouthY + gaze.y) / 512) * FACE
+      const onScreen = (x: number) => face.localToWorld(mouth.set((x / 512 - 0.5) * FACE, y, 0)).project(camera)
+      host.style.setProperty('--speech-x', `${((onScreen(corner + SPEECH_GAP).x + 1) / 2) * 100}%`)
+      host.style.setProperty('--mouth-x', `${((onScreen(corner).x + 1) / 2) * 100}%`)
       host.style.setProperty('--mouth-y', `${((1 - mouth.y) / 2) * 100}%`)
     }
   }
