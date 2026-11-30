@@ -1,6 +1,7 @@
 'use client'
 
 import { type CSSProperties, type RefObject, useEffect, useRef, useState } from 'react'
+import { isExample } from '../../lib/examples'
 import { useLocale, useText } from '../../lib/i18n'
 import { missionLine, missionOf } from '../../lib/levels'
 import { reducedMotion } from '../../lib/preferences'
@@ -13,11 +14,13 @@ const TEXT = {
     open: (name: string, topic: string) => `Abrir ${name}, ${topic}`,
     openDoubts: (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`),
     doubts: (n: number) => (n === 1 ? '1 dúvida' : `${n} dúvidas`),
+    example: 'Exemplo',
   },
   en: {
     open: (name: string, topic: string) => `Open ${name}, ${topic}`,
     openDoubts: (n: number) => (n === 1 ? '1 open doubt' : `${n} open doubts`),
     doubts: (n: number) => (n === 1 ? '1 doubt' : `${n} doubts`),
+    example: 'Example',
   },
 }
 
@@ -85,7 +88,7 @@ function Book({ pupil, place, sliding, select, open }: { pupil: PupilRecord; pla
       </button>
       <div className={`${styles.label} small`} aria-hidden={!selected || undefined}>
         <b>{pupil.name}</b>
-        <span className={`muted ${styles.topic}`}>{pupil.topic}</span>
+        <span className={`muted ${styles.topic}`}>{isExample(pupil) ? `${t.example} · ${pupil.topic}` : pupil.topic}</span>
         <span className={styles.mission}>{missionLine(missionOf(pupil), pupil.name, locale)}</span>
         {pupil.doubts.length > 0 && <span className={styles.doubt}>{t.doubts(pupil.doubts.length)}</span>}
       </div>

@@ -2,6 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react'
 import { type AchievementId, badgesOf } from './badges'
+import { EXAMPLES } from './examples'
 import { DEFAULTS, PREFERENCES_KEY, type Preferences, parsePreferences } from './preferences'
 import type { PupilRecord } from './pupils'
 
@@ -10,8 +11,19 @@ const BADGES_KEY = 'pupilo.badges'
 const NO_BADGES: AchievementId[] = []
 const listeners = new Set<() => void>()
 let cached: { raw: string | null; pupils: PupilRecord[] } = { raw: null, pupils: [] }
+let seeded = false
+
+/**
+ * A browser that never stored pupils starts with the example pupils. Deleting them all stores an empty list, so they
+ * stay deleted; it runs once per page load, so "Apagar tudo" leaves the shelf empty until a reload.
+ */
+function seed() {
+  seeded = true
+  if (localStorage.getItem(KEY) === null) localStorage.setItem(KEY, JSON.stringify(EXAMPLES[currentLocale()]))
+}
 
 function read(): PupilRecord[] {
+  if (!seeded) seed()
   const raw = localStorage.getItem(KEY)
   if (raw !== cached.raw) cached = { raw, pupils: raw ? JSON.parse(raw) : [] }
   return cached.pupils

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { type CSSProperties, useState } from 'react'
 import { returningDoubts } from '../../lib/doubts'
+import { isExample } from '../../lib/examples'
 import { useLocale, useText } from '../../lib/i18n'
 import { LEVELS, levelOf, missionLine, missionOf } from '../../lib/levels'
 import type { PupilRecord } from '../../lib/pupils'
@@ -23,6 +24,7 @@ const TEXT = {
     open: (name: string, topic: string) => `Abrir ${name}, ${topic}`,
     openDoubts: (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`),
     doubts: (n: number) => (n === 1 ? '1 dúvida' : `${n} dúvidas`),
+    example: 'Exemplo',
     createOne: 'Criar um pupilo',
     create: 'Novo pupilo',
     shelf: 'Prateleira',
@@ -36,6 +38,7 @@ const TEXT = {
     open: (name: string, topic: string) => `Open ${name}, ${topic}`,
     openDoubts: (n: number) => (n === 1 ? '1 open doubt' : `${n} open doubts`),
     doubts: (n: number) => (n === 1 ? '1 doubt' : `${n} doubts`),
+    example: 'Example',
     createOne: 'Create a pupil',
     create: 'New pupil',
     shelf: 'Shelf',
@@ -96,7 +99,7 @@ export function Shelf() {
             <b>
               <LevelMark level={levelOf(p)} label={locale === 'pt' ? LEVELS[levelOf(p) - 1].name : LEVELS[levelOf(p) - 1].en.name} /> {p.name}
             </b>
-            <span className={`muted ${styles.topic}`}>{p.topic}</span>
+            <span className={`muted ${styles.topic}`}>{isExample(p) ? `${t.example} · ${p.topic}` : p.topic}</span>
             {withNew && <span className={styles.mission}>{missionLine(missionOf(p), p.name, locale)}</span>}
             {p.doubts.length > 0 && (
               <span className={styles.doubt} title={t.openDoubts(p.doubts.length)}>

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
+import { isExample } from '../../lib/examples'
 import { useLocale, useText } from '../../lib/i18n'
 import { LEVELS, levelOf } from '../../lib/levels'
 import { usePupils } from '../../lib/storage'
@@ -14,8 +15,8 @@ import { Pill } from './Pill'
 import styles from './PupilFrame.module.css'
 
 const TEXT = {
-  pt: { missing: 'Este pupilo não está neste navegador.', shelf: 'Ir para a prateleira', teach: 'Ensinar' },
-  en: { missing: 'This pupil is not in this browser.', shelf: 'Go to the shelf', teach: 'Teach' },
+  pt: { missing: 'Este pupilo não está neste navegador.', shelf: 'Ir para a prateleira', teach: 'Ensinar', example: 'Exemplo' },
+  en: { missing: 'This pupil is not in this browser.', shelf: 'Go to the shelf', teach: 'Teach', example: 'Example' },
 }
 
 /**
@@ -61,6 +62,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
             <Pill>
               <LevelMark level={level} label={locale === 'pt' ? LEVELS[level - 1].name : LEVELS[level - 1].en.name} showLabel />
             </Pill>
+            {isExample(pupil) && <Pill>{t.example}</Pill>}
             <span className={`muted ${styles.topic}`}>{pupil.topic}</span>
           </div>
           {lesson ? (

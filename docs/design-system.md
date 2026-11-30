@@ -278,7 +278,7 @@ Checked with a static page outside the repository, at 680px and 390px: no horizo
 
 ## The first run
 
-With no pupil in the browser, the home screen is `FirstRun` (`components/onboarding/`) instead of the shelf: six full-screen steps in one 480px column, one primary button at the bottom. Three screens come before the first fact: the welcome, the name and the topic. Once a pupil exists, "Novo pupilo" opens the short create dialog as before.
+With no pupil in the browser, the home screen is `FirstRun` (`components/onboarding/`) instead of the shelf: six full-screen steps in one 480px column, one primary button at the bottom. Three screens come before the first fact: the welcome, the name and the topic. Once a pupil exists, "Novo pupilo" opens the short create dialog as before. A browser that never stored pupils starts with the three example pupils of `lib/examples.ts`, so a new visitor sees the shelf; the first run shows once they are all deleted.
 
 | Step | What it shows |
 | --- | --- |
