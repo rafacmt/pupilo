@@ -21,6 +21,7 @@ Every visible part carries one piece of state. Nothing is decoration.
 | Four side tabs | Which sections of the notebook have content, and how much | `setSections` |
 | Face | What the pupil is feeling right now | `react`, `setExpression` |
 | Magnifier and flying pages | The pupil is looking something up | `react`, `setActivity` |
+| Thought bubble | What the pupil is wondering about, as an icon: a question mark, a gear or a lock | `react` |
 | Grain, groove on the cover, page lines | Nothing. They make it read as a real notebook. | fixed |
 
 The grain and the pressed groove are one bump map on the cover material, so they take the cover colour by themselves. Any future pressed or embossed detail should be added to that map, not drawn in a fixed colour.
@@ -111,11 +112,17 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | unsure | | until the next event |
 | `exam.passed` | the exam ended at or above the pass mark | proud | yes | 4 s |
 | `exam.failed` | the exam ended below the pass mark | unsure | | 4 s |
+| `hover.start` | the pointer is over "Começar" on the first run's welcome | understood | | until the next event |
+| `hover.about` | the pointer is over "Como Funciona" on the welcome | thinking, thought: question mark | | until the next event |
+| `hover.preferences` | the pointer is over "Preferências" on the welcome | thinking, thought: gear | | until the next event |
+| `hover.privacy` | the pointer is over "Privacidade" on the welcome | thinking, thought: lock | | until the next event |
 | `source.reading` | the pupil and the user are reading a source | activity: reading | | until `rest` |
 | `source.searching` | the pupil is looking something up | activity: searching | | until `rest` |
 | `rest` | nothing is happening | attentive, activity: idle | | |
 
 After the hold time the face returns to `attentive`.
+
+The thought bubble is HTML drawn by `Pupil.tsx` over the canvas, beside the notebook's head, and stays until the next event; any event without a thought removes it. Leaving one of the welcome's links plays `rest`, and so does pressing "Começar", so a tap on a touch screen does not carry the smile into the next step. The live pupil is only on the welcome, so the same links on the shelf have no reaction.
 
 `pupil.arrived` also plays the arrival: over 1.2 s the notebook rises from below the floor, turns a full circle to its resting angle and settles with a small overshoot; when the hold ends it hops once. With `prefers-reduced-motion` the notebook is simply in place.
 

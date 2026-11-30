@@ -36,9 +36,13 @@ export const EXPRESSIONS = {
 } satisfies Record<string, Partial<Face>>
 export type Expression = keyof typeof EXPRESSIONS
 
+/** The icon a thought bubble beside the pupil's head shows. */
+export type Thought = 'question' | 'gear' | 'lock'
+
 /** What the pupil does when the app reports an event. `hold` is how long the expression stays before it rests. */
 /** `entrance` plays the arrival: the notebook rises, turns to the front and settles, then hops when the hold ends. */
-export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boolean; hold?: number; entrance?: boolean }> = {
+/** `thought` shows a bubble until the next event. */
+export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boolean; hold?: number; entrance?: boolean; thought?: Thought }> = {
   'pupil.arrived': { expression: 'curious', entrance: true, hold: 1800 },
   'turn.waiting': { expression: 'thinking' },
   'fact.added': { expression: 'understood', hop: true, hold: 1600 },
@@ -56,6 +60,10 @@ export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boole
   'exam.answer.wrong': { expression: 'unsure' },
   'exam.passed': { expression: 'proud', hop: true, hold: 4000 },
   'exam.failed': { expression: 'unsure', hold: 4000 },
+  'hover.start': { expression: 'understood' },
+  'hover.about': { expression: 'thinking', thought: 'question' },
+  'hover.preferences': { expression: 'thinking', thought: 'gear' },
+  'hover.privacy': { expression: 'thinking', thought: 'lock' },
   rest: { expression: 'attentive' },
 }
 

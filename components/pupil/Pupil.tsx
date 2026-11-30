@@ -1,8 +1,9 @@
 'use client'
 
-import { type Ref, useEffect, useImperativeHandle, useRef } from 'react'
+import { type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import type { PupilEvent } from '../../lib/core/events'
-import { REACTIONS, type Sections } from './reactions'
+import styles from './Pupil.module.css'
+import { REACTIONS, type Sections, type Thought } from './reactions'
 import { createPupilScene, type PupilScene } from './scene'
 import { flatStill } from './stills'
 
@@ -11,12 +12,34 @@ export type PupilHandle = {
   play(events: PupilEvent[]): void
 }
 
-/** The live 3D pupil. The canvas is decorative: the screen states the pupil's state in text beside it. */
+const ICONS: Record<Thought, React.ReactNode> = {
+  question: (
+    <>
+      <path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-.9.4-1.5 1.3-1.5 2.3v.5" />
+      <circle cx="12" cy="18.5" r=".6" />
+    </>
+  ),
+  gear: (
+    <>
+      <path d="M18.3 9.9L20.9 10.5L20.9 13.5L18.3 14.1L17.9 14.9L19.4 17.2L17.2 19.4L14.9 17.9L14.1 18.3L13.5 20.9L10.5 20.9L9.9 18.3L9.1 17.9L6.8 19.4L4.6 17.2L6.1 14.9L5.7 14.1L3.1 13.5L3.1 10.5L5.7 9.9L6.1 9.1L4.6 6.8L6.8 4.6L9.1 6.1L9.9 5.7L10.5 3.1L13.5 3.1L14.1 5.7L14.9 6.1L17.2 4.6L19.4 6.8L17.9 9.1Z" />
+      <circle cx="12" cy="12" r="2.6" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+}
+
+/** The live 3D pupil. The canvas and its thought bubble are decorative: the screen states the pupil's state in text beside it. */
 export function Pupil({ color, sections, ref, className }: { color: string; sections: Sections; ref?: Ref<PupilHandle>; className?: string }) {
   const host = useRef<HTMLDivElement>(null)
   const scene = useRef<PupilScene | null>(null)
   const queue = useRef<ReturnType<typeof setTimeout>[]>([])
   const first = useRef({ color, sections })
+  const [thought, setThought] = useState<Thought | null>(null)
 
   useEffect(() => {
     if (!host.current) return
@@ -48,11 +71,29 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
       queue.current = []
       let at = 0
       for (const event of events) {
-        queue.current.push(setTimeout(() => scene.current?.react(event), at))
+        queue.current.push(
+          setTimeout(() => {
+            scene.current?.react(event)
+            setThought(REACTIONS[event].thought ?? null)
+          }, at),
+        )
         at += REACTIONS[event].hold ?? 0
       }
     },
   }))
 
-  return <div ref={host} className={className} aria-hidden="true" />
+  return (
+    <div ref={host} className={`${styles.host} ${className ?? ''}`} aria-hidden="true">
+      {thought && (
+        <svg className={styles.thought} viewBox="0 0 120 100" aria-hidden="true">
+          <circle cx="12" cy="92" r="5" />
+          <circle cx="26" cy="78" r="8" />
+          <ellipse cx="72" cy="40" rx="44" ry="36" />
+          <g transform="translate(48 16) scale(2)" className={styles.icon}>
+            {ICONS[thought]}
+          </g>
+        </svg>
+      )}
+    </div>
+  )
 }

@@ -19,6 +19,10 @@ export type PupilEvent =
   | 'exam.answer.wrong'
   | 'exam.passed'
   | 'exam.failed'
+  | 'hover.start'
+  | 'hover.about'
+  | 'hover.preferences'
+  | 'hover.privacy'
   | 'rest'
 
 /** The events for one turn, in the order the character should show them: what happened to the notebook first, then the reply. */

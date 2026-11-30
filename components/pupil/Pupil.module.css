@@ -1,0 +1,39 @@
+/* The bubble is sized by the view's height, so it keeps its place beside the notebook's head at every size. */
+.host {
+  position: relative;
+  container-type: size;
+}
+
+.thought {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 10cqh);
+  width: 32cqh;
+  pointer-events: none;
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 1.5;
+  transform-origin: 0 100%;
+  animation: think var(--duration-base) var(--ease-out);
+}
+
+.icon {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes think {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thought {
+    animation: none;
+  }
+}
