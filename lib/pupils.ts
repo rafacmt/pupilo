@@ -3,6 +3,7 @@ import type { Wearing } from './badges'
 import type { Locale } from './core/locale'
 import type { Temperament } from './core/moves'
 import type { Fact, Guess } from './core/notebook'
+import type { DrawingPart } from './drawing'
 import type { Source } from './sources'
 
 export const COLORS = [
@@ -89,9 +90,30 @@ export type Known = (typeof KNOWN)[number]['value']
  * may carry a drawing as a data URL: the user's own, or the part of it the pupil asks about.
  */
 export type Message =
-  | { from: 'me' | 'pupil' | 'noted' | 'system'; text: string; steps?: string[]; seconds?: number; drawing?: string }
+  | {
+      from: 'me' | 'pupil' | 'noted' | 'system'
+      text: string
+      steps?: string[]
+      seconds?: number
+      drawing?: string
+      drawingPart?: DrawingPart
+      replyToDrawing?: number
+    }
   | { from: 'question'; question: ExamQuestion }
   | { from: 'result'; results: boolean[]; known: string[]; rejected?: string[]; unknown: string[]; predicted?: number; said?: string }
+
+/** The bubbles of the preceding pupil turn, bounded by the previous speaker or an exam event. */
+export function lastPupilTurn(chat: Message[]): string {
+  const spoken: string[] = []
+  for (let i = chat.length - 1; i >= 0; i--) {
+    const message = chat[i]
+    if (message.from === 'system' && !spoken.length && /^(Badge|Insígnia) · /.test(message.text)) continue
+    if (message.from === 'pupil' && message.drawingPart) continue
+    if (message.from !== 'pupil') break
+    spoken.unshift(message.text)
+  }
+  return spoken.join(' ').slice(-2000)
+}
 
 /** How many questions an exam asks, and how many right answers pass it. */
 export const QUESTIONS = 6
@@ -180,6 +202,10 @@ export type PupilRecord = {
   context?: { text: string; facts: number[] }
   /** What the user wrote in the first run when it could not be noted. The lesson puts it back in the field until a message is sent. */
   unsent?: { text: string; pasted: number; spoken: boolean }
+  /** A pasted message waiting for the teacher's own words. An explicit null removes its drawing. */
+  rewrite?: { source: number; drawing?: string | null }
+  /** The crop message currently selected in the composer, if the teacher is replying to a part. */
+  drawingQuestion?: number
   /** Put away on the archive shelf, out of the main shelf, until the user takes it back. */
   archived?: true
   /** The items the user put on this pupil. `wornBy` in `lib/badges.ts` limits them to what the user's badges released. */

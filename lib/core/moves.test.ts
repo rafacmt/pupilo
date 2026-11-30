@@ -8,6 +8,13 @@ describe('chooseMove', () => {
   it('answers chat with chat', () => expect(chooseMove(1, { ...lesson, added: [], kind: 'chat' }, 'curious')).toBe('chat'))
   it('says it did not get a lesson that added nothing', () => expect(chooseMove(1, { ...lesson, added: [] }, 'curious')).toBe('unclear'))
   it('insists once when the answer to its question added nothing', () => expect(chooseMove(1, { ...lesson, added: [] }, 'curious', true)).toBe('insist'))
+  it('acknowledges a known restatement even directly after a question', () => {
+    expect(chooseMove(1, { ...lesson, added: [], kind: 'known' }, 'curious', true)).toBe('repeat')
+  })
+  it('gives a response to the previous question precedence over a scheduled guess', () => {
+    expect(chooseMove(4, lesson, 'curious', true)).not.toBe('conclude')
+    expect(chooseMove(4, lesson, 'curious')).toBe('conclude')
+  })
   it('asks follow-up questions most of the time', () => {
     const moves = Array.from({ length: 12 }, (_, i) => chooseMove(i + 1, lesson, 'curious'))
     expect(moves.filter((m) => m === 'why' || m === 'how').length).toBeGreaterThanOrEqual(6)

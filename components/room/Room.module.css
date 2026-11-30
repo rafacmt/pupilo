@@ -293,11 +293,33 @@
   outline: none;
 }
 
+.drawingFrame {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-bottom: var(--space-2);
+}
+
+.region {
+  position: absolute;
+  border: 2px solid var(--pupil);
+  border-radius: var(--radius-xs);
+  pointer-events: none;
+}
+
+.drawingLink {
+  display: block;
+  width: fit-content;
+  color: var(--ink);
+  font-size: var(--text-xs);
+  text-decoration: underline;
+}
+
 .drawing {
   display: block;
   width: 100%;
   max-width: 320px;
-  margin-bottom: var(--space-2);
   border-radius: var(--radius-sm);
   box-shadow: 0 0 0 1px var(--border);
 }

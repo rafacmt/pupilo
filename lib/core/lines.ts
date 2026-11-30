@@ -76,7 +76,7 @@ export const CHAT = {
   nice: ['Tô gostando. Continua?', 'Legal mesmo. E depois?'],
   laugh: ['Hehe.', 'Haha, e eu anotando tudo.'],
   praise: ['Valeu! Foi você que me ensinou.', 'Obrigado! Só sei o que você me explicou.', 'Fico feliz. Me ensina mais?'],
-  other: ['Oba! Me ensina mais?'],
+  other: ['Tudo bem.', 'Tô ouvindo.'],
 }
 
 /** What the pupil says when asked what it knows and its notebook is empty. `{tema}` is the topic the user wrote. */
@@ -94,7 +94,7 @@ export const OPENERS = {
 }
 
 /** Asking once more when the answer to a why added nothing to the notebook. Never twice in a row. */
-export const INSIST = ['Entendi que é assim, mas por quê?', 'Tá, mas por que é assim?', 'Anotei, mas ainda não entendi o porquê.']
+export const INSIST = ['Entendi que é assim, mas por quê?', 'Tá, mas por que é assim?', 'Ainda não entendi o porquê.']
 
 export const because = (from: number[]) =>
   `por causa ${from
@@ -185,7 +185,7 @@ const EN: Lines = {
     nice: ["I'm liking this. Keep going?", 'Really cool. And then?'],
     laugh: ['Hehe.', "Haha, and I'm writing it all down."],
     praise: ['Thanks! You taught me.', 'Thank you! I only know what you explained to me.', "I'm glad. Teach me more?"],
-    other: ['Yay! Teach me more?'],
+    other: ['Okay.', "I'm listening."],
   },
   EMPTY: [
     'Everything! My notebook is blank. All I know is that the topic is called {tema}. Where do we start?',
@@ -197,7 +197,7 @@ const EN: Lines = {
     whatIf: ['I was wondering:', "I'm curious about something:", 'A question:'],
     connect: ["I didn't connect the dots:", "There are two things in my notebook I couldn't put together:"],
   },
-  INSIST: ["I get that it's like that, but why?", 'Okay, but why is it like that?', "I wrote it down, but I still don't get why."],
+  INSIST: ["I get that it's like that, but why?", 'Okay, but why is it like that?', "I still don't get why."],
   because: (from) => `because of ${list(from)}`,
 }
 

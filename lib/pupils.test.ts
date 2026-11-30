@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { PREPARED } from './core/prepared'
-import { AREAS, areaOf, headOnlyOf, localDay, type Message, newPupil, sectionsOf, suggestedTopics, TOPICS, taughtAt, teachAgain, withDay } from './pupils'
+import {
+  AREAS,
+  areaOf,
+  headOnlyOf,
+  lastPupilTurn,
+  localDay,
+  type Message,
+  newPupil,
+  sectionsOf,
+  suggestedTopics,
+  TOPICS,
+  taughtAt,
+  teachAgain,
+  withDay,
+} from './pupils'
 
 it('offers exactly the topics that have a hand-written exam', () => expect([...TOPICS].sort()).toEqual(PREPARED.map((p) => p.topic).sort()))
 
@@ -107,4 +121,20 @@ it('finds the message that last taught a fact in an English conversation', () =>
   ]
   expect(taughtAt(chat, 4)).toBe(0)
   expect(taughtAt(chat, 5)).toBe(-1)
+})
+
+it('keeps the whole last pupil reply across a badge and stops at other turns', () => {
+  const chat: Message[] = [
+    { from: 'pupil', text: 'An older question?' },
+    { from: 'me', text: 'A fact.' },
+    { from: 'noted', text: 'Fact 3' },
+    { from: 'pupil', text: 'Noted.' },
+    { from: 'pupil', text: 'What changes?' },
+    { from: 'system', text: 'Badge · A badge' },
+  ]
+  expect(lastPupilTurn(chat)).toBe('Noted. What changes?')
+  expect(lastPupilTurn([...chat, { from: 'system', text: 'The exam has started.' }])).toBe('')
+  expect(lastPupilTurn([...chat, { from: 'me', text: 'A new turn.' }])).toBe('')
+  const text = `${'a'.repeat(2003)}?`
+  expect(lastPupilTurn([{ from: 'pupil', text }])).toBe(text.slice(-2000))
 })

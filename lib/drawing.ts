@@ -1,4 +1,12 @@
+import { z } from 'zod'
 import type { Locale } from './core/locale'
+
+const fraction = z.number().min(0).max(1)
+export const drawingPart = z.object({
+  source: z.number().int().nonnegative(),
+  box: z.object({ x: fraction, y: fraction, w: fraction.positive(), h: fraction.positive() }).refine((b) => b.x + b.w <= 1.000001 && b.y + b.h <= 1.000001),
+})
+export type DrawingPart = z.infer<typeof drawingPart>
 
 /** A point, as a share of the canvas width and height, so a drawing redraws at any size. */
 export type Point = [number, number]
