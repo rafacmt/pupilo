@@ -94,9 +94,6 @@ export function Shelf() {
         {withNew && (
           <button type="button" className={styles.new} onClick={() => setCreating(true)} aria-label={t.createOne}>
             <ShelfBook ghost />
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
           </button>
         )}
       </div>
@@ -134,14 +131,7 @@ export function Shelf() {
     )
 
   return (
-    <Page
-      title={t.shelf}
-      action={
-        <button type="button" className="quiet" onClick={() => setCreating(true)}>
-          {t.create}
-        </button>
-      }
-    >
+    <Page title={t.shelf}>
       {review && reviewed && (
         <section className={styles.review} data-pupil={review.color} aria-label={t.review}>
           <div>
