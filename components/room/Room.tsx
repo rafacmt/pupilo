@@ -12,7 +12,7 @@ import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { dayBreaks } from '../../lib/day'
-import { crop, WHAT_IS_THIS } from '../../lib/drawing'
+import { crop, type Stroke, WHAT_IS_THIS } from '../../lib/drawing'
 import { tap } from '../../lib/haptic'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
@@ -107,6 +107,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [spokenDraft, setSpokenDraft] = useState(false)
   const [drawing, setDrawing] = useState<string | null>(null)
   const [drawingOpen, setDrawingOpen] = useState(false)
+  const [sketch, setSketch] = useState<Stroke[]>([])
   const [{ drawing: canDraw }] = usePreferences()
   const [ownWords, setOwnWords] = useState<string | null>(null)
   const before = useRef('')
@@ -281,6 +282,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setPasted(0)
     setSpokenDraft(false)
     setDrawing(null)
+    setSketch([])
     if (asksOwnWords(message, pastedPart, ownWords)) {
       setOwnWords(message)
       leave({ ...asked, chat: [...asked.chat, { from: 'pupil', text: OWN_WORDS }] })
@@ -353,6 +355,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       save(pupil)
       setDraft(message)
       setDrawing(drawing)
+      setSketch(sketch)
       setPasted(pastedPart)
       setSpokenDraft(how === 'spoken')
       setFailed(true)
@@ -845,7 +848,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         />
       )}
       {shortcuts && <Shortcuts close={() => setShortcuts(false)} />}
-      {drawingOpen && <Drawing attach={setDrawing} close={() => setDrawingOpen(false)} />}
+      {drawingOpen && <Drawing attach={setDrawing} close={() => setDrawingOpen(false)} kept={sketch} keep={setSketch} />}
       {searching && <SourceSearch pupil={pupil} query={query} save={(sources) => save({ ...pupil, sources })} close={() => setSearching(false)} />}
     </main>
   )

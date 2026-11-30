@@ -1,5 +1,8 @@
-/** A point of a stroke, as a share of the canvas width and height, so a drawing redraws at any size. */
-export type Stroke = [number, number][]
+/** A point, as a share of the canvas width and height, so a drawing redraws at any size. */
+export type Point = [number, number]
+
+/** A pen line through its points, or a rectangle or an ellipse inside the box of its first and last point. */
+export type Stroke = { tool: 'pen' | 'rect' | 'circle'; color: string; points: Point[] }
 
 /** The largest drawing kept with a message, in characters of its data URL. The browser storage holds about 5 MB for every pupil together. */
 export const DRAWING_MAX = 200_000
@@ -8,15 +11,25 @@ export const DRAWING_WIDTH = 480
 /** Only an inline WebP or PNG may be shown as a drawing, so an imported file cannot point an image at an address. */
 export const isDrawing = (value: string) => value.length <= DRAWING_MAX && /^data:image\/(webp|png);base64,[A-Za-z0-9+/]+=*$/.test(value)
 
-/** Draws the strokes as round lines of `width` pixels on a canvas of `w` by `h`. */
+/** Draws the strokes as round lines of `width` pixels on a canvas of `w` by `h`. A pen line curves through the midpoints of its points, which smooths the jitter of a hand. */
 export function paint(context: CanvasRenderingContext2D, strokes: Stroke[], w: number, h: number, width: number) {
   context.lineCap = 'round'
   context.lineJoin = 'round'
   context.lineWidth = width
-  for (const stroke of strokes) {
+  for (const { tool, color, points } of strokes) {
+    const [[x0, y0], [x1, y1]] = [points[0], points[points.length - 1]].map(([x, y]) => [x * w, y * h])
+    context.strokeStyle = color
     context.beginPath()
-    context.moveTo(stroke[0][0] * w, stroke[0][1] * h)
-    for (const [x, y] of stroke.length > 1 ? stroke.slice(1) : [[stroke[0][0] + 0.0001, stroke[0][1]]]) context.lineTo(x * w, y * h)
+    if (tool === 'rect') context.rect(x0, y0, x1 - x0, y1 - y0)
+    else if (tool === 'circle') context.ellipse((x0 + x1) / 2, (y0 + y1) / 2, Math.abs(x1 - x0) / 2, Math.abs(y1 - y0) / 2, 0, 0, 2 * Math.PI)
+    else {
+      context.moveTo(x0, y0)
+      for (let i = 1; i < points.length - 1; i++) {
+        const [[ax, ay], [bx, by]] = [points[i], points[i + 1]]
+        context.quadraticCurveTo(ax * w, ay * h, ((ax + bx) / 2) * w, ((ay + by) / 2) * h)
+      }
+      context.lineTo(points.length > 1 ? x1 : x0 + 0.1, y1)
+    }
     context.stroke()
   }
 }
