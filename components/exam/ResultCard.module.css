@@ -29,12 +29,13 @@
 .marks i {
   width: 28px;
   height: 6px;
+  border: 1.5px dashed var(--disabled);
   border-radius: var(--radius-full);
-  background: var(--danger);
 }
 
 .marks i[data-right] {
-  background: var(--success);
+  border: 0;
+  background: var(--pupil, var(--ink));
 }
 
 .list {

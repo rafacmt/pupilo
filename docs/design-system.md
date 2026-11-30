@@ -12,7 +12,7 @@ The application's screens are in `components/`, built from the flow prototype wi
 
 ## Principles
 
-1. **The interface is neutral. The only colour on a screen is the pupil's.** Each pupil is a notebook with one cover colour. Outside the pupil, colour appears in four places only: right and wrong in the exam, the four small section markers of the notebook, a dot beside each examiner's name, and an error notice.
+1. **The interface is neutral. The only colour on a screen is the pupil's.** Each pupil is a notebook with one cover colour. Outside the pupil, colour appears in four places only: the verdict of an exam question and the six marks of its result, the four small section markers of the notebook, a dot beside each examiner's name, and an error notice.
 2. **One layer of tokens, named by role.** A token says what it is for (`--muted`, `--surface`, `--shelf`), not what it looks like. No token has two meanings.
 3. **Components hold no raw values of a kind a token covers.** Colour, type size, weight, spacing, radius, shadow and duration always come from a token. A size that belongs to one component, such as a 128px shelf slot or a 36px swatch, stays in that component.
 4. **Space separates, lines do not.** There are no dividers. The system has one outline, at 8% ink, and it is used only where a white control sits on a near-white page.
@@ -37,8 +37,8 @@ The application's screens are in `components/`, built from the flow prototype wi
 | `--scrim-blur` | `8px` | Blur of the screen behind a centered modal, such as the notebook. |
 | `--primary` | `var(--ink)` | Fill of the main button. Inside a `data-pupil` scope it is the pupil colour. |
 | `--on-primary` | `#fff` | Text on `--primary`. |
-| `--success` | `#1f6e43` | A right answer: its progress step and its verdict. |
-| `--danger`, `--danger-soft` | `#a83818`, `#fde6dc` | A wrong answer; the text and background of an error notice. |
+| `--success` | `#1f6e43` | The verdict of a right answer. |
+| `--danger`, `--danger-soft` | `#a83818`, `#fde6dc` | The verdict of a wrong answer; the text and background of an error notice. |
 | `--shelf`, `--shelf-edge` | `#e4e5e9`, `#d3d5db` | The board of the shelf; its lower edge and the dashed empty slot. |
 | `--shadow` | `0 8px 24px rgb(29 31 39 / 0.06)` | Under the composer. |
 | `--shadow-overlay` | `0 24px 64px rgb(29 31 39 / 0.16)` | Under a dialog or the drawer. |
@@ -61,7 +61,7 @@ Rules:
 
 - The pupil colour fills the main button and the send button of its scope.
 - The tint is used in two places: the classroom background, as a gradient from the tint at the top to the page at 62% of the height, and the chip that says a fact was noted.
-- The pupil colour is never a text colour and never signals a status.
+- The pupil colour is never a text colour. It signals one status only: an accepted answer among the six marks of an exam result.
 - `--on-pupil` is a literal ink value, not `var(--ink)`, so it does not turn white when a pupil scope contains a `.stage` scope.
 
 ### Notebook sections
@@ -216,7 +216,7 @@ One rule comes from the product and the components do not enforce it, so the cal
 | Component | What it is | Props | States |
 | --- | --- | --- | --- |
 | `QuestionCard` | An exam question as a message. Nothing in it is pressable. | `step`, `total`, `examiner`, `tone`, `question`, `alternatives` (`{ fact, text }[]`, up to four), `scanning?`, `marked?`, `answer?`, `verdict?` (`'right'`, `'wrong'`, `'learned'`) | Reading (nothing set), scanning (`scanning` is the row being looked at), marked (`marked` holds one or two rows), answered (`answer`), graded (`verdict`). With no alternatives it says the notebook has nothing on the question. |
-| `ResultCard` | The end of the exam: the score, one mark per question, and three lists of questions: what the pupil knows, what it answered without being accepted, and what it had nothing to answer with. | `pupilName`, `results` (`boolean[]`), `known`, `rejected?`, `unknown`, `onFindSource(question)` | A list is left out when it is empty. The last two offer "Procurar uma fonte" on each question. |
+| `ResultCard` | The end of the exam: the score, one mark per question (filled in the pupil's colour when accepted, a 1.5px dashed `--disabled` outline when not), and three lists of questions: what the pupil knows, what it answered without being accepted, and what it had nothing to answer with. | `pupilName`, `results` (`boolean[]`), `known`, `rejected?`, `unknown`, `onFindSource(question)` | A list is left out when it is empty. The last two offer "Procurar uma fonte" on each question. |
 | `DoubtCard` | A failed question held above the composer until the user deals with it, at most 40% of the screen tall, scrolling inside, so the conversation above it stays visible. Its first action is the primary one. Under the question, what the pupil answered when it used a fact, then which facts it used, by number and text ("Eu usei o fato 3 para responder: “…”"), or "Não achei nenhum fato do caderno para essa." (`usedFacts` in `lib/doubts.ts`). The same words for every wrong answer, whatever the fact says. When the doubts came from an exam on an earlier day, the first card opens with the pupil's line "Voltei com {n} dúvidas da prova de {dia}." (`returningLine`). | `step`, `total`, `examiner`, `tone`, `question`, `answer?`, `actions` (`{ label, onSelect }[]`), `noted?`, `onRetry?`, `collapsed?`, `onToggle`, `onClose` | Open with numbered actions, noted (`noted` is the number of the fact just taught), collapsed. |
 | `StepTrail` | What the pupil is doing while it thinks, one step per line. | `steps` (`{ label, state }[]`), `collapsed?`, `summary?`, `onToggle?` | Step: done, active, pending. Collapsed: one line, such as "4 passos · 6 s", that opens again. |
 | `ExaminerLine` | A short line an examiner says outside an exam. | `examiner`, `tone`, `children` | One. |
