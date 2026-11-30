@@ -241,6 +241,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [doubt, setDoubt] = useState<number | null>(null)
   const [folded, setFolded] = useState(false)
   const [explained, setExplained] = useState<number | undefined>(undefined)
+  const [explaining, setExplaining] = useState(false)
   const [query, setQuery] = useState<string | undefined>(undefined)
   const [pasted, setPasted] = useState(0)
   const [spokenDraft, setSpokenDraft] = useState(false)
@@ -390,7 +391,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   useEffect(() => {
     const byNumber = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || folded) return
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || folded || explaining) return
       doubtActions[Number(e.key) - 1]?.onSelect()
     }
     addEventListener('keydown', byNumber)
@@ -460,6 +461,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     save(asked)
     setFailed(null)
     setBusy(true)
+    setExplaining(Boolean(open))
     character.current?.play(['turn.waiting'])
     setTrail([])
     let steps: string[] = []
@@ -517,7 +519,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       save(replied)
       voice.speak(asking ? `${spoken(reply.lines)} ${WHAT_IS_THIS[locale]}` : spoken(reply.lines))
       setFresh(reply.added)
-      if (open && reply.added.length) setExplained(reply.added[0])
+      // An explained doubt steps aside: with a sealed exam it offers to be asked again, without one the next doubt comes.
+      if (open && reply.added.length) {
+        if (pupil.sealed) setExplained(reply.added[0])
+        else next()
+      }
       lessonTurns.current++
       const events = reply.events.filter((e) => !(shownNote && e === 'fact.added'))
       character.current?.play(lessonTurns.current % TIRED_EVERY ? events : [...events, 'pupil.tired'])
@@ -534,6 +540,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       character.current?.play(['request.failed', 'rest'])
     } finally {
       setBusy(false)
+      setExplaining(false)
     }
   }
 
@@ -892,7 +899,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       </div>
       {running?.kind === 'exam' && examCard(running, true, true)}
 
-      {open && doubt !== null && (
+      {open && doubt !== null && !explaining && (
         <DoubtCard
           step={doubt + 1}
           total={misses.length}
