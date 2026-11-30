@@ -7,8 +7,17 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   interpolate-size: allow-keywords;
+}
+
+/* The theme chosen on the preferences page. Without a choice the system decides. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {

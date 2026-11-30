@@ -24,24 +24,27 @@ The application's screens are in `components/`, built from the flow prototype wi
 
 Outlines, quiet fills, support text and hover are black or the ink at a low opacity over whatever is behind them, never a solid grey, so they work on any background (R07). The neutrals have no colour cast (R48).
 
+There is a light and a dark theme. Each colour token is `light-dark(light, dark)`, so it follows the root's `color-scheme`: the system's by default, or the theme chosen on the preferences page, which sets `data-theme` on the root (R30). The table gives the light value, then the dark one.
+
 | Token | Value | Use |
 | --- | --- | --- |
-| `--ink` | `#1c1c1c` | Main text, headings, the focus ring. |
+| `--ink` | `#1c1c1c`, `#ececec` | Main text, headings, the focus ring. |
 | `--muted` | the ink at 64% | Support text, labels, placeholders. |
 | `--disabled` | the ink at 44% | A step of the trail that has not started. A disabled control does not use it: see [Components](#components). |
-| `--page` | `#fafafa` | Screen background. |
-| `--surface` | `#fff` | Dialogs, cards, fields, the user's bubble, round and pill buttons. |
-| `--subtle` | black at 4% | A surface inside another surface: the preview stage, the footer of a card, a total. |
-| `--fill` | black at 6% | The quiet button, the mark of an empty state, a skeleton, the fill of a disabled control. |
-| `--border` | black at 10% | The one outline. |
-| `--page-dim` | `#efefef` | Room background while an exam runs inside the conversation. |
-| `--scrim` | black at 40% | Behind a dialog. It darkens and never blurs (R11). |
+| `--on-ink` | `#fff`, `#1c1c1c` | Text on the ink, where a scope sets `--primary` back to the ink. |
+| `--page` | `#fafafa`, `#141414` | Screen background. |
+| `--surface` | `#fff`, `#1f1f1f` | Dialogs, cards, fields, the user's bubble, round and pill buttons. |
+| `--subtle` | black at 4%, white at 4% | A surface inside another surface: the preview stage, the footer of a card, a total. |
+| `--fill` | black at 6%, white at 8% | The quiet button, the mark of an empty state, a skeleton, the fill of a disabled control. |
+| `--border` | black at 10%, white at 12% | The one outline. |
+| `--page-dim` | `#efefef`, `#0c0c0c` | Room background while an exam runs inside the conversation. |
+| `--scrim` | black at 40%, at 60% | Behind a dialog. It darkens and never blurs (R11). |
 | `--primary` | `var(--ink)` | Fill of the main button. Inside a `data-pupil` scope it is the pupil colour. |
-| `--on-primary` | `#fff` | Text on `--primary`. |
-| `--success` | `#1f6e43` | A right answer: its progress step and its verdict. |
-| `--danger`, `--danger-soft` | `#a83818`, `#fde6dc` | A wrong answer; the text and background of an error notice; the text of a destructive action. |
-| `--shelf`, `--shelf-edge` | `#e5e5e5`, `#d4d4d4` | The board of the shelf; its lower edge and the dashed empty slot. |
-| `--shadow-overlay` | `0 12px 32px` black at 8%, `0 1px 4px` black at 4% | Under a layer that floats: a dialog, a menu, a notice that floats, a tooltip. Nothing else has a shadow (R09). |
+| `--on-primary` | `var(--on-ink)` | Text on `--primary`. |
+| `--success` | `#1f6e43`, `#5fcf8f` | A right answer: its progress step and its verdict. |
+| `--danger`, `--danger-soft` | `#a83818`, `#fde6dc`; `#ff7a55`, `#3a1d14` | A wrong answer; the text and background of an error notice; the text of a destructive action. |
+| `--shelf`, `--shelf-edge` | `#e5e5e5`, `#d4d4d4`; `#262626`, `#333` | The board of the shelf; its lower edge and the dashed empty slot. |
+| `--shadow-overlay` | `0 12px 32px` black at 8%, `0 1px 4px` black at 4%; at 40% and 20% in the dark theme | Under a layer that floats: a dialog, a menu, a notice that floats, a tooltip. Nothing else has a shadow (R09). |
 
 `--subtle`, `--fill` and `--border` are translucent. Where an opaque colour is needed, such as a sticky footer that content scrolls behind, the surface or the page is used.
 
@@ -264,7 +267,7 @@ Four pages share one frame, `PageShell` (`components/onboarding/`): a round butt
 | `/me` | "Seu Conhecimento": what the records in the browser say about what the user taught and what is still open. | `Insights` and the pure function `summarise` (`components/insights/`) |
 | `/about` | "Como Funciona": the product in three steps shown one at a time, with a back and a forward button and three dots. A live pupil stays on the left of the stage and reacts, and the scene beside it changes: a sample message under the label "Você", in a bubble that points right, and the note under "Pupilo", in a bubble that points left at the pupil, the three examiners by name with what each asks, and a doubt card. The pieces of a scene enter once, one after another, and nothing loops or advances by itself. The sample topic is one with no prepared exam. | `HowItWorks` (`components/onboarding/`) |
 | `/privacy` | "Privacidade": four sections of plain text. | `PageShell` and its `prose` class |
-| `/preferences` | "Preferências": the pupil's voice as a switch, motion as a segmented control and text size as a slider with five marked positions, each under a title and one line that says what it changes. Every change applies at once. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
+| `/preferences` | "Preferências": one card per category. "Aparência" holds the theme as a segmented control (Seguir o Sistema, Claro, Escuro) and text size as a slider with five marked positions, "Movimento" the animations as a segmented control, and "Som" the pupil's voice as a switch. Each setting sits under a title and one line that says what it changes. Every change applies at once. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
 
 `/me` has five parts, in this order:
 
@@ -400,7 +403,6 @@ The prototype defines the structure of the screens. It was written before these 
 
 ## Left out on purpose
 
-- A dark theme for the whole application.
 - A trash that keeps a deleted pupil for days. Nothing is stored outside the page; the undo lasts while its notice is on screen.
 - A second layer of primitive tokens under the semantic ones. With five screens, it would add names without adding choices.
 - Utility classes, CSS-in-JS and a component library.

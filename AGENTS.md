@@ -59,7 +59,6 @@ The interface follows the owner's design rules, each with a code (R01, R12 and s
 
 - **R109:** the keyboard focus ring is ink, not the accent colour. The accent is the pupil's cover colour, and a yellow ring on the page measures 1.5:1.
 - **R18:** on a map with more than eight entries the nodes are smaller than 44px on a touch screen. Larger touch areas would overlap. The notebook list shows the same entries at full size.
-- **R30:** there is one light theme and no dark theme.
 - **R105:** a deleted pupil can be restored for a few seconds from the notice that confirms the deletion. There is no trash that keeps it for 30 days, because nothing is stored outside the page.
 - **R120:** the pupil's reply appears whole, after its steps. It is checked against the notebook before it is shown, so it cannot arrive word by word.
 
