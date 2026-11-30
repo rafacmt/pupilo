@@ -11,8 +11,8 @@ import styles from './Landing.module.css'
 const SECTIONS = { facts: 0, guesses: 0, doubts: 0, exam: null }
 
 /**
- * The hero's pupil. A still image is in the page from the start; the 3D pupil loads after it and takes its place,
- * unless motion is reduced or the browser has no WebGL, where the still stays. Once in place it reacts as it does
+ * The hero's pupil. A still image is in the page from the start; the drawn pupil loads after it and takes its place,
+ * unless motion is reduced, where the still stays. Once in place it reacts as it does
  * in a lesson when a fact is noted and it asks a question, and again when the pointer comes over it.
  */
 export function LivePupil() {
@@ -21,7 +21,7 @@ export function LivePupil() {
   const character = useRef<PupilHandle>(null)
 
   useEffect(() => {
-    if (reducedMotion() || !document.createElement('canvas').getContext('webgl')) return
+    if (reducedMotion()) return
     let mounted = true
     import('../pupil/Pupil').then((m) => mounted && setLive({ Pupil: m.Pupil, color: coverColor('orange') }))
     return () => {
