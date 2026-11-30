@@ -334,36 +334,34 @@ export function icon(name, width = 72, height = width, token) {
 }
 
 /** The pupil seen from the front, for places too small for the isometric notebook: cover, pages, tabs and face. */
-export function pupilFront() {
-  const c = 'var(--pupil, var(--stationery-hi))'
+export function pupilFront(c = 'var(--pupil, var(--stationery-hi))', ghost = false) {
   const edge = 'stroke:none'
   const shade = (n) => `color-mix(in oklch, ${c} ${100 - n}%, var(--stationery-deep))`
   const tabs = ['--section-facts', '--section-guesses', '--section-doubts', '--section-exam']
-    .map((t, i) => `<rect x="25" y="${8 + i * 6.5}" width="4.5" height="4.6" rx="0.8" style="fill:var(${t});${edge}"/>`)
+    .map((t, i) => `<rect x="25" y="${8 + i * 6.5}" width="4.5" height="4.6" rx="0.8" style="fill:${ghost ? shade(8) : `var(${t})`};${edge}"/>`)
     .join('')
+  const face = ghost
+    ? [pressedPlus(13.7, 20.6, 4, 1.4, c)]
+    : [
+        '<ellipse cx="10.4" cy="17.2" rx="2.6" ry="3.5"/><ellipse cx="18.2" cy="17.2" rx="2.6" ry="3.5"/>',
+        '<circle class="glint" cx="11.2" cy="15.9" r="0.9"/><circle class="glint" cx="19" cy="15.9" r="0.9"/>',
+        `<path d="M12 24q2.3 2.1 4.6 0" style="fill:none;stroke:var(--stationery-deep);stroke-width:1.2;stroke-linecap:round"/>`,
+      ]
   return [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40">',
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40"${ghost ? ` style="opacity:${GHOST_OPACITY}"` : ''}>`,
     tabs,
     `<rect x="4.6" y="2.2" width="23" height="36" rx="2" style="fill:var(--stationery-card);${edge}"/>`,
     `<rect x="2" y="3" width="23.4" height="35.4" rx="2.4" style="fill:${c};${edge}"/>`,
     `<rect x="2.6" y="3.6" width="3.2" height="34.2" rx="1.2" style="fill:${shade(14)};stroke:none"/>`,
     `<path d="M20.4 3.4v34.6" style="fill:none;stroke:${shade(26)};stroke-width:1.4"/>`,
-    '<ellipse cx="10.4" cy="17.2" rx="2.6" ry="3.5"/><ellipse cx="18.2" cy="17.2" rx="2.6" ry="3.5"/>',
-    '<circle class="glint" cx="11.2" cy="15.9" r="0.9"/><circle class="glint" cx="19" cy="15.9" r="0.9"/>',
-    `<path d="M12 24q2.3 2.1 4.6 0" style="fill:none;stroke:var(--stationery-deep);stroke-width:1.2;stroke-linecap:round"/>`,
+    ...face,
     '</svg>',
   ].join('')
 }
 
-/** The empty place for a new pupil, from the front: the outline of the notebook in dashes, with a plus on its cover. */
+/** The empty place for a new pupil, from the front: `pupilFront` in the blank notebook's grey, faint, with a "+" pressed where the face is. */
 export function pupilFrontGhost() {
-  const dash = 'fill:none;stroke:var(--stationery-lo);stroke-width:1.2;stroke-dasharray:2.6 2;stroke-linejoin:round;vector-effect:non-scaling-stroke'
-  return [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40">',
-    `<rect x="2" y="3" width="23.4" height="35.4" rx="2.4" style="${dash}"/>`,
-    `<path d="M13.7 15.6v10M8.7 20.6h10" style="fill:none;stroke:var(--stationery-mid);stroke-width:1.4;stroke-linecap:round;vector-effect:non-scaling-stroke"/>`,
-    '</svg>',
-  ].join('')
+  return pupilFront('var(--pupil-blank)', true)
 }
 
 /**
@@ -400,54 +398,28 @@ export function shelfBook() {
   return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), shadow + back + tabs.join('') + front + face)
 }
 
+/** How faint the empty place for a new pupil is, on the shelf and in the menu. */
+const GHOST_OPACITY = 0.55
+/** A "+" pressed into a cover: a dark stroke with a lighter edge under it, in shades of `c`. */
+const pressedPlus = (cx, cy, arm, width, c) => {
+  const d = (dy) => `M${cx - arm} ${cy + dy}h${2 * arm}M${cx} ${cy - arm + dy}v${2 * arm}`
+  const line = (dy, color) => `<path d="${d(dy)}" style="fill:none;stroke:${color};stroke-width:${width};stroke-linecap:round"/>`
+  return line(width * 0.45, `color-mix(in oklch, ${c} 70%, var(--card))`) + line(0, `color-mix(in oklch, ${c} 55%, var(--deep))`)
+}
+
 /**
- * The empty place on the shelf: a faint solid book in the same view and box as `shelfBook`, its faces the shelf's wood
- * mixed far into the page in light and onto a raised surface in dark, with a "+" pressed into the cover.
+ * The empty place on the shelf: the same notebook as `shelfBook`, its covers, spine band and tabs all in the blank
+ * notebook's grey and faint, with a "+" pressed into the cover where a pupil has its face.
  */
 export function shelfGhost() {
-  const { at } = OBLIQUE
-  const xy = (p) =>
-    at(p)
-      .map((n) => n.toFixed(2))
-      .join(' ')
-  // In light the wood fades into the page; in dark it sits on a surface raised toward ink, so the place reads lighter than the page.
-  const raised = (lift) => `color-mix(in oklch, var(--surface) ${100 - lift}%, var(--ink))`
-  const shade = ([light, lift]) => `light-dark(color-mix(in oklch, var(--wood) ${light}%, var(--page)), color-mix(in oklch, var(--wood) 25%, ${raised(lift)}))`
-  const poly = (points, tone) => `<polygon points="${points.map(xy).join(' ')}" style="fill:${shade(tone)}"/>`
-  const [x0, x1, y0, y1, H] = [-21, 21, FRONT, -FRONT, 58]
-  const faces = [
-    poly(
-      [
-        [x1, y0, 0],
-        [x1, y1, 0],
-        [x1, y1, H],
-        [x1, y0, H],
-      ],
-      [34, 14],
-    ),
-    poly(
-      [
-        [x0, y0, H],
-        [x1, y0, H],
-        [x1, y1, H],
-        [x0, y1, H],
-      ],
-      [14, 40],
-    ),
-    poly(
-      [
-        [x0, y0, 0],
-        [x1, y0, 0],
-        [x1, y0, H],
-        [x0, y0, H],
-      ],
-      [24, 26],
-    ),
-  ].join('')
-  const plus = (dz) => `M${xy([-5, y0, 29 + dz])}L${xy([5, y0, 29 + dz])}M${xy([0, y0, 24 + dz])}L${xy([0, y0, 34 + dz])}`
-  const stroke = (color) => `fill:none;stroke:${color};stroke-width:1.8;stroke-linecap:round;vector-effect:non-scaling-stroke`
-  const pressed = `<path d="${plus(-0.7)}" style="${stroke(shade([10, 40]))}"/><path d="${plus(0)}" style="${stroke('light-dark(color-mix(in oklch, var(--wood) 70%, var(--page)), color-mix(in oklch, var(--wood) 45%, var(--page)))')}"/>`
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY)}">${faces}${pressed}</svg>`
+  const P = OBLIQUE.P
+  const { back, front, plane } = pupilParts(P, '--pupil-blank')
+  const tabs = pupilParts(P, '--pupil-blank').tabs.map((tab) => tab.replace(/--section-(facts|guesses|doubts|exam)/g, '--pupil-blank'))
+  const plus = `<g transform="${plane}">${pressedPlus(18, 29, 5, 1.6, 'var(--pupil-blank)')}</g>`
+  return oblique(
+    box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY),
+    `<g style="opacity:${GHOST_OPACITY}">${back}${tabs.join('')}${front}${plus}</g>`,
+  )
 }
 
 /**
