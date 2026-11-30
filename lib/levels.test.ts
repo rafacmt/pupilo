@@ -12,12 +12,25 @@ it('levels a pupil by its exams: created, tested, 4 of 6, 6 of 6', () => {
   expect(levelOf(pupil({ scores: [6, 2] }))).toBe(4)
 })
 
-it('gives the user a title by achievements earned, with the next one', () => {
-  expect(titleFor(0)).toMatchObject({ title: { name: 'Monitor' }, next: { name: 'Professor', from: 3 } })
-  expect(titleFor(2).title.name).toBe('Monitor')
-  expect(titleFor(3).title.name).toBe('Professor')
-  expect(titleFor(8).title.name).toBe('Mestre')
-  expect(titleFor(14)).toMatchObject({ title: { name: 'Catedrático' }, next: null })
+it('gives the user a title from the levels of different topics, each topic at its best pupil', () => {
+  const at = (topic: string, score: number) => pupil({ topic, attempts: [{ round: 1, score }] })
+  expect(titleFor([])).toMatchObject({ title: { name: 'Monitor' }, next: { name: 'Professor' } })
+  expect(titleFor([at('Lua', 3)]).title.name).toBe('Monitor')
+  expect(titleFor([at('Lua', 4)]).title.name).toBe('Professor')
+  expect(titleFor([at('Lua', 4), at('lua', 5)]).title.name).toBe('Professor')
+  expect(titleFor([at('Lua', 4), at('Juros', 5)]).title.name).toBe('Mestre')
+  expect(titleFor([at('Lua', 6)]).title.name).toBe('Mestre')
+  expect(titleFor([at('Lua', 6), at('Juros', 6), at('Vargas', 6)])).toMatchObject({ title: { name: 'Catedrático' }, next: null })
+  expect(
+    titleFor([
+      pupil({
+        attempts: [
+          { round: 1, score: 2 },
+          { round: 1, score: 6, review: true },
+        ],
+      }),
+    ]).title.name,
+  ).toBe('Monitor')
 })
 
 it('suggests the next step in a fixed order', () => {
@@ -35,4 +48,11 @@ it('suggests the next step in a fixed order', () => {
   expect(missionOf(pupil({ notebook: facts(5), scores: [3], doubts: ['Q'] }))).toBe('solve-doubt')
   expect(missionOf(pupil({ notebook: facts(5), scores: [5], invited: true }))).toBe('new-round')
   expect(missionOf(pupil({ notebook: facts(5), scores: [5] }))).toBe('none')
+})
+
+it('reads only the first attempt of a round: a review of the same questions earns no level', () => {
+  const review = { round: 1, score: 6, review: true as const }
+  expect(levelOf(pupil({ attempts: [{ round: 1, score: 2 }, review] }))).toBe(2)
+  expect(levelOf(pupil({ attempts: [{ round: 1, score: 2 }, review, { round: 2, score: 6 }] }))).toBe(4)
+  expect(levelOf(pupil({ attempts: [{ round: 1, score: 4 }] }))).toBe(3)
 })

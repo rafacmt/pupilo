@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { chooseMove } from './moves'
 
-const lesson = { conflict: null, added: [1], removed: false, kind: 'lesson' as const }
+const lesson = { added: [1], removed: false, kind: 'lesson' as const }
 
 describe('chooseMove', () => {
-  it('points out a contradiction first', () => expect(chooseMove(2, { ...lesson, conflict: [1, 2] }, 'curious')).toBe('contradiction'))
   it('says it crossed a fact out', () => expect(chooseMove(1, { ...lesson, added: [], removed: true }, 'curious')).toBe('crossOut'))
   it('answers chat with chat', () => expect(chooseMove(1, { ...lesson, added: [], kind: 'chat' }, 'curious')).toBe('chat'))
   it('says it did not get a lesson that added nothing', () => expect(chooseMove(1, { ...lesson, added: [] }, 'curious')).toBe('unclear'))

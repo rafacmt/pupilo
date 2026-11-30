@@ -33,6 +33,16 @@ export function usePupils(): [PupilRecord[] | null, (change: (pupils: PupilRecor
   return [pupils, update]
 }
 
+/**
+ * Erases everything Pupilo keeps in this browser: every key it writes starts with "pupilo.", so the pupils, the
+ * preferences and the voice's mute choice all go. The screens then read an empty store and the default preferences.
+ */
+export function eraseAll() {
+  for (const key of Object.keys(localStorage)) if (key.startsWith('pupilo.')) localStorage.removeItem(key)
+  apply(DEFAULTS)
+  for (const listener of [...listeners, ...preferenceListeners]) listener()
+}
+
 function apply(p: Preferences) {
   const root = document.documentElement
   if (p.motion === 'reduce') root.dataset.motion = 'reduce'

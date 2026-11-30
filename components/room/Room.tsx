@@ -10,10 +10,11 @@ import { DONT_KNOW, type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
 import type { Move } from '../../lib/core/moves'
 import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
+import { returningDoubts, returningLine, usedFacts } from '../../lib/doubts'
 import { LEVELS, levelOf, MISSIONS, type Mission, missionOf } from '../../lib/levels'
-import { asksOwnWords, marked, originOf } from '../../lib/origin'
+import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
-import { type ExamQuestion, localDay, type Message, type PupilRecord, sectionsOf, withDay } from '../../lib/pupils'
+import { type ExamQuestion, headOnlyOf, localDay, type Message, type PupilRecord, sectionsOf, withDay } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
@@ -31,7 +32,7 @@ import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { Notebook } from './Notebook'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
-import { askOne, examAnswer, QUESTIONS, useExam } from './useExam'
+import { askOne, examAnswer, isReview, QUESTIONS, useExam } from './useExam'
 import { useVoice } from './useVoice'
 
 type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[] }
@@ -78,7 +79,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [preferences] = usePreferences()
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<'turn' | 'retry' | null>(null)
   const [reading, setReading] = useState(false)
   const [searching, setSearching] = useState(false)
   const [fresh, setFresh] = useState<number[]>([])
@@ -93,6 +94,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [pasted, setPasted] = useState(0)
   const [spokenDraft, setSpokenDraft] = useState(false)
   const [ownWords, setOwnWords] = useState<string | null>(null)
+  const [choosing, setChoosing] = useState(false)
+  const [writing, setWriting] = useState(false)
+  const [starting, setStarting] = useState<PupilRecord | null>(null)
   const before = useRef('')
   const voice = useVoice((text) => {
     setDraft(before.current ? `${before.current} ${text}` : text)
@@ -171,13 +175,18 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }, [hasPupil])
 
   const misses = pupil?.failed ?? []
+  const back = pupil ? returningDoubts(pupil) : null
   const open = doubt !== null && !exam.running ? misses[doubt] : undefined
   const findSource = (question: string) => {
     setQuery(question)
     setSearching(true)
   }
   const doubtActions = open
-    ? [...(search ? [{ label: 'Procurar uma fonte', onSelect: () => findSource(open.question) }] : []), { label: 'Pular', onSelect: () => next() }]
+    ? [
+        { label: 'Explicar com minhas palavras', onSelect: () => input.current?.focus() },
+        ...(search ? [{ label: 'Procurar uma fonte', onSelect: () => findSource(open.question) }] : []),
+        { label: 'Pular', onSelect: () => next() },
+      ]
     : []
   const next = () => {
     setExplained(undefined)
@@ -214,7 +223,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setDraft('')
     setPasted(0)
     setSpokenDraft(false)
-    if (asksOwnWords(message, pastedPart, ownWords)) {
+    if (asksOwnWords(message, pastedPart, ownWords) || copiesSource(message, pupil.sources ?? [], ownWords)) {
       setOwnWords(message)
       save({ ...asked, chat: [...asked.chat, { from: 'pupil', text: OWN_WORDS }] })
       voice.speak(OWN_WORDS)
@@ -224,7 +233,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     const reexplained = ownWords !== null && message !== ownWords && how !== 'pasted'
     setOwnWords(null)
     save(asked)
-    setFailed(false)
+    setFailed(null)
     setBusy(true)
     character.current?.play(['turn.waiting'])
     setTrail([])
@@ -246,11 +255,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         temperament: pupil.temperament,
         pending: pupil.pending,
         doubts: pupil.doubts,
+        doubt: Boolean(open),
       }
       const reply = await stream<TurnReply>('turn', body, (step) => {
         steps = withStep(steps, step)
         setTrail(steps)
-        if (step.kind === 'noted' && step.added.length && !step.conflict) {
+        if (step.kind === 'noted' && step.added.length) {
           shownNote = true
           save({ ...asked, notebook: marked(pupil.notebook, step.notebook, step.added, how) })
           setFresh(step.added)
@@ -283,7 +293,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       setDraft(message)
       setPasted(pastedPart)
       setSpokenDraft(how === 'spoken')
-      setFailed(true)
+      setFailed('turn')
       character.current?.play(['rest'])
     } finally {
       setBusy(false)
@@ -319,10 +329,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     } catch {}
   }
 
-  async function testPupil(next = pupil) {
-    if (!next) return
+  async function testPupil(next: PupilRecord, predicted?: number) {
     setDoubt(null)
-    if (await exam.run(next)) {
+    if (await exam.run(next, predicted)) {
       setFolded(false)
       setDoubt(0)
     }
@@ -352,7 +361,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       if (learned) next()
       else setExplained(undefined)
     } catch {
-      setFailed(true)
+      setFailed('retry')
     } finally {
       setBusy(false)
     }
@@ -365,7 +374,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     'first-fact': { label: 'Ensinar', onSelect: () => input.current?.focus() },
     'five-facts': { label: 'Ensinar', onSelect: () => input.current?.focus() },
     'answer-why': { label: 'Responder', onSelect: () => input.current?.focus() },
-    'first-exam': { label: 'Testar', onSelect: () => testPupil() },
+    'first-exam': { label: 'Testar', onSelect: () => setStarting(pupil) },
     'solve-doubt': {
       label: 'Ver dúvida',
       onSelect: () => {
@@ -376,6 +385,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
   const action = missionAction[mission]
   const speaking = preferences.teach === 'speaking' && voice.canListen
+  const headOnly = headOnlyOf(pupil)
+  const closedBook = headOnly && Boolean(draft.trim())
 
   return (
     <main
@@ -385,6 +396,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       data-offer={offering || undefined}
       data-exam={exam.running || undefined}
       data-doubt={open ? true : undefined}
+      data-compact={writing || pupil.chat.length > 3 || undefined}
     >
       <header className={styles.top}>
         <Link className="round" href="/" aria-label="Voltar para a prateleira">
@@ -394,17 +406,28 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </Link>
         <div className={styles.actions}>
           {search && (
-            <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar fontes">
+            <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar fontes" disabled={closedBook}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="6" />
                 <path d="M20 20l-4.5-4.5" />
               </svg>
             </button>
           )}
-          <button type="button" className={styles.pill} onClick={() => setReading(true)}>
+          <button
+            type="button"
+            className={styles.pill}
+            onClick={() => setReading(true)}
+            disabled={closedBook}
+            title={closedBook ? 'Aula de cabeça: o caderno abre de novo depois que você enviar.' : undefined}
+          >
             Caderno <b>{counts.facts + counts.guesses}</b>
           </button>
-          <button type="button" className="primary" onClick={() => testPupil()} disabled={busy || exam.running}>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => (isReview(pupil) ? setChoosing(true) : setStarting(pupil))}
+            disabled={busy || exam.running || Boolean(starting)}
+          >
             Testar
           </button>
         </div>
@@ -554,9 +577,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
         )}
         {failed && (
-          <p className={styles.failed} role="alert">
-            {pupil.name} se distraiu e não ouviu. Manda de novo?
-          </p>
+          <div className={styles.failed} role="alert">
+            <p>
+              {pupil.name} se distraiu e não ouviu. {failed === 'turn' ? 'Sua mensagem voltou para o campo.' : 'Manda de novo?'}
+            </p>
+            {failed === 'turn' && (
+              <button type="submit" form="composer" className="primary" disabled={busy || !draft.trim()}>
+                Mandar de novo
+              </button>
+            )}
+          </div>
         )}
       </div>
 
@@ -567,7 +597,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           examiner={open.examiner}
           tone={toneOf(open.examiner)}
           question={open.question}
+          intro={back && doubt === firstDoubt ? returningLine(back) : undefined}
           answer={open.marked.length ? open.answer : undefined}
+          used={usedFacts(open.marked, pupil.notebook)}
           actions={doubtActions}
           noted={explained}
           onRetry={busy ? undefined : retry}
@@ -602,21 +634,45 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       {action && !open && !offering && !pupil.invited && settled && introduced && !welcome && (
         <MissionCard label="Próximo passo" line={MISSIONS[mission](pupil.name)} action={action} />
       )}
-      {!open && pupil.invited && !exam.running && (
-        <section className={styles.invite} aria-label="Rodada nova">
+      {!open && (pupil.invited || choosing) && !exam.running && !starting && (
+        <section className={styles.invite} aria-label="Próxima prova">
           <div>
             <p>Os especialistas têm perguntas novas para {pupil.name}.</p>
             <p className="muted small">São 6 perguntas diferentes sobre o mesmo assunto.</p>
+            {pupil.sealed && <p className="muted small">Repetir: as mesmas 6 perguntas. Não conta para o nível nem para o diploma.</p>}
+            {pupil.doubts.length > 0 && (
+              <p className="muted small">As dúvidas da rodada {pupil.round ?? 1} continuam abertas. Você pode explicar antes ou depois.</p>
+            )}
           </div>
           <div className={styles.actions}>
-            <button type="button" className="quiet" onClick={() => save({ ...pupil, invited: false })}>
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                setChoosing(false)
+                save({ ...pupil, invited: false })
+              }}
+            >
               Agora não
             </button>
+            {pupil.sealed && (
+              <button
+                type="button"
+                className="quiet"
+                onClick={() => {
+                  setChoosing(false)
+                  setStarting({ ...pupil, invited: false })
+                }}
+              >
+                Repetir a rodada {pupil.round ?? 1}
+              </button>
+            )}
             <button
               type="button"
               className="primary"
-              onClick={() =>
-                testPupil({
+              onClick={() => {
+                setChoosing(false)
+                setStarting({
                   ...pupil,
                   invited: false,
                   sealed: null,
@@ -624,9 +680,43 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                   visited: [],
                   round: (pupil.round ?? 1) + 1,
                 })
-              }
+              }}
             >
-              Fazer a rodada nova
+              Começar a rodada {(pupil.round ?? 1) + 1}
+            </button>
+          </div>
+        </section>
+      )}
+      {starting && !exam.running && (
+        <section className={styles.predict} aria-labelledby="predict-title">
+          <div>
+            <p className="muted small">Antes de começar</p>
+            <p id="predict-title">Quantas das 6 perguntas você acha que {pupil.name} vai acertar?</p>
+          </div>
+          <div className={styles.actions}>
+            {[0, 1, 2, 3, 4, 5, 6].map((n) => (
+              <button
+                key={n}
+                type="button"
+                className="quiet"
+                aria-label={`${n} de 6`}
+                onClick={() => {
+                  setStarting(null)
+                  testPupil(starting, n)
+                }}
+              >
+                {n}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                setStarting(null)
+                testPupil(starting)
+              }}
+            >
+              Pular
             </button>
           </div>
         </section>
@@ -641,6 +731,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </div>
       )}
       <form
+        id="composer"
         className={styles.composer}
         onSubmit={send}
         data-hidden={!introduced || undefined}
@@ -649,6 +740,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       >
         <input
           ref={input}
+          onFocus={() => setWriting(true)}
+          onBlur={() => setWriting(false)}
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value)
@@ -666,7 +759,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               : voice.listening
                 ? 'Ouvindo…'
                 : open
-                  ? `Explique para ${pupil.name}…`
+                  ? 'Explique com as suas palavras'
                   : `Ensine algo para ${pupil.name}…`
           }
           disabled={exam.running}
@@ -710,7 +803,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         )}
       </form>
       <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined}>
-        Ele só aprende o que você explicar com as suas palavras.
+        Ele só aprende o que você explicar com as suas palavras.{' '}
+        <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
+          Aula de cabeça
+        </button>
+        {headOnly && ' O caderno e as fontes ficam fechados enquanto você escreve. Abrem de novo depois de enviar.'}
       </p>
 
       {reading && (

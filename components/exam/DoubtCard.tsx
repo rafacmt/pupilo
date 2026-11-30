@@ -15,7 +15,9 @@ export function DoubtCard({
   examiner,
   tone,
   question,
+  intro,
   answer,
+  used,
   actions,
   noted,
   onRetry,
@@ -28,8 +30,12 @@ export function DoubtCard({
   examiner: string
   tone: ExaminerTone
   question: string
+  /** A line from the pupil above the question, such as that its doubts came back from an earlier exam. */
+  intro?: string
   /** What the pupil answered in the exam. Leave out when it abstained. */
   answer?: string
+  /** Which notebook facts the pupil used for its answer, or that it found none, in its own words. */
+  used?: string
   actions: DoubtAction[]
   noted?: number
   onRetry?: () => void
@@ -61,8 +67,10 @@ export function DoubtCard({
       {!collapsed && (
         <>
           <div className={styles.body}>
+            {intro && <p className={styles.intro}>{intro}</p>}
             <h3>{question}</h3>
-            <p>{answer ? `Eu disse: “${answer}”` : 'Eu não soube responder.'}</p>
+            <p>{answer ? `Eu disse: “${answer}”` : (used ?? 'Eu não soube responder.')}</p>
+            {answer && used && <p className={styles.used}>{used}</p>}
           </div>
 
           <footer className={styles.foot} aria-live="polite">
@@ -71,7 +79,7 @@ export function DoubtCard({
                 <span>Anotado · fato {noted}</span>
                 {onRetry && (
                   <button type="button" className="primary" onClick={onRetry}>
-                    Tentar de novo
+                    Perguntar de novo
                   </button>
                 )}
               </div>

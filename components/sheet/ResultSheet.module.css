@@ -1,0 +1,133 @@
+.page {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.intro {
+  margin: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.field {
+  flex: 1 1 16rem;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.field input {
+  min-height: var(--control);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.field input:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.sheet {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.sheet h2 {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.sheet h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.note {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--subtle);
+}
+
+.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+
+.sheet th {
+  color: var(--muted);
+  font-weight: var(--weight-medium);
+  text-align: left;
+}
+
+.sheet th,
+.sheet td {
+  padding: var(--space-2) var(--space-3) var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.sheet td[data-right] {
+  color: var(--success);
+}
+
+.sheet td:nth-child(2):not([data-right]) {
+  font-weight: var(--weight-medium);
+}
+
+.sheet ol {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+@media (max-width: 899px) {
+  .sheet {
+    padding: var(--space-4);
+  }
+}
+
+@media print {
+  .intro,
+  .controls {
+    display: none;
+  }
+
+  .sheet {
+    gap: var(--space-3);
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .sheet h3 {
+    margin-bottom: var(--space-1);
+  }
+
+  .sheet ol {
+    gap: 0;
+  }
+
+  .sheet th,
+  .sheet td {
+    padding-block: var(--space-1);
+  }
+
+  .sheet li,
+  .sheet tr {
+    break-inside: avoid;
+  }
+}

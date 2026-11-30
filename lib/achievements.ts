@@ -122,7 +122,7 @@ export const ACHIEVEMENTS: Definition[] = [
     name: 'Segunda rodada',
     description: 'Um pupilo seu fez uma segunda rodada de perguntas.',
     tiers: [1],
-    value: (pupils) => any(pupils.some((p) => (p.examRounds ?? []).some((r) => r >= 2))),
+    value: (_, s) => any(s.pupils.some((p) => p.history.some((a) => !a.review && (a.round ?? 1) >= 2))),
   },
   {
     id: 'score-up',

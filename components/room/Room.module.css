@@ -99,6 +99,12 @@
   line-height: var(--leading-tight);
 }
 
+.pill:disabled,
+.pill:disabled b {
+  color: var(--disabled);
+  cursor: default;
+}
+
 .log {
   flex: 1;
   min-height: 0;
@@ -172,6 +178,9 @@
 }
 
 .failed {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--danger-soft);
@@ -274,6 +283,21 @@
 }
 
 .composer[data-hidden],
+.toggle {
+  min-height: var(--control);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.toggle[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: var(--weight-medium);
+}
+
 .hint[data-hidden] {
   opacity: 0;
   translate: 0 16px;
@@ -301,7 +325,8 @@
   gap: var(--space-2);
 }
 
-.invite {
+.invite,
+.predict {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -357,6 +382,19 @@
   .room:not([data-welcome]) .view {
     width: 120px;
     height: 120px;
+  }
+
+  .room[data-compact]:not([data-welcome]) .hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+
+  .room[data-compact]:not([data-welcome]) .view {
+    grid-row: span 2;
+    width: 96px;
+    height: 96px;
   }
 
   .room[data-doubt] .hero > span {

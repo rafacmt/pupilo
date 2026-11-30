@@ -5,8 +5,8 @@
 export type Fact = { n: number; text: string; from?: number[]; prior?: true; how?: 'spoken' | 'typed' | 'pasted' }
 export type Guess = { text: string; from: number[] }
 
-export type Edit = { kind: 'add' | 'replace' | 'remove'; n: number | null; text: string | null; contradicts: number | null }
-export type Change = { notebook: Fact[]; added: number[]; conflict: [number, number] | null; removed: boolean }
+export type Edit = { kind: 'add' | 'replace' | 'remove'; n: number | null; text: string | null }
+export type Change = { notebook: Fact[]; added: number[]; removed: boolean }
 
 export const clean = (s: string) => s.replace(/\s+/g, ' ').trim()
 export const taught = (notebook: Fact[]) => notebook.filter((f) => !f.from)
@@ -18,11 +18,14 @@ export const numbered = (facts: Fact[]) => facts.map((f) => `${f.n}. ${clean(f.t
 export const prune = (before: Fact[], after: Fact[]) =>
   after.filter((g) => !g.from || g.from.every((n) => after.some((f) => f.n === n && !f.from && f.text === before.find((b) => b.n === n)?.text)))
 
-/** Applies the note step's edits. Edits that point at a missing fact are ignored, and so is a fact already written. */
+/**
+ * Applies the note step's edits. Edits that point at a missing fact are ignored, and so is a fact already written.
+ * A new fact that seems to disagree with an older one is stored like any other, and both stay as taught: the note
+ * model flagged such clashes from what it knows of the topic, so a flag would tell a wrong fact from a right one.
+ */
 export function applyEdits(notebook: Fact[], edits: Edit[]): Change {
   let next = [...notebook]
   let added: number[] = []
-  let conflict: Change['conflict'] = null
   for (const edit of edits) {
     const { n, text } = edit
     const target = next.some((f) => f.n === n && !f.from)
@@ -35,12 +38,10 @@ export function applyEdits(notebook: Fact[], edits: Edit[]): Change {
       const fresh = nextNumber(next)
       next.push({ n: fresh, text })
       added.push(fresh)
-      if (edit.contradicts != null && next.some((f) => f.n === edit.contradicts)) conflict = [edit.contradicts, fresh]
     }
   }
   next = prune(notebook, next)
   const kept = (n: number) => next.some((f) => f.n === n)
   added = added.filter(kept)
-  if (conflict && !conflict.every(kept)) conflict = null
-  return { notebook: next, added, conflict, removed: notebook.some((f) => !kept(f.n)) }
+  return { notebook: next, added, removed: notebook.some((f) => !kept(f.n)) }
 }

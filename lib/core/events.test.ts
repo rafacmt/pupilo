@@ -2,12 +2,11 @@ import { expect, it } from 'vitest'
 import { turnEvents } from './events'
 import type { Turn } from './turn'
 
-const turn = (over: Partial<Turn>): Turn => ({ notebook: [], added: [], removed: false, conflict: null, move: 'repeat', verdict: null, lines: [], ...over })
+const turn = (over: Partial<Turn>): Turn => ({ notebook: [], added: [], removed: false, move: 'repeat', verdict: null, lines: [], ...over })
 
 it('reports the notebook change first, then the question', () => {
   expect(turnEvents(turn({ added: [1], move: 'why', lines: [{ text: 'Por quê?', fact: null }] }))).toEqual(['fact.added', 'question.asked'])
 })
-it('reports a conflict over a new fact', () => expect(turnEvents(turn({ added: [2], conflict: [1, 2], move: 'contradiction' }))).toEqual(['fact.conflict']))
 it('reports an answer from the notebook', () => expect(turnEvents(turn({ move: null, lines: [{ text: 'A.', fact: 1 }] }))).toEqual(['question.answered']))
 it('reports an unknown question', () => expect(turnEvents(turn({ move: null, lines: [{ text: 'Não sei.', fact: null }] }))).toEqual(['question.unknown']))
 it('reports a proposed guess', () => {

@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { progressOf } from '../../lib/achievements'
 import { LEVELS, levelOf, TITLES, titleFor } from '../../lib/levels'
 import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
@@ -28,25 +27,18 @@ export function Levels() {
       />
     )
 
-  const achievements = progressOf(pupils)
-  const earned = achievements.filter((a) => a.tier > 0).length
-  const { title, next } = titleFor(earned)
+  const { title, next } = titleFor(pupils)
 
   return (
     <>
-      <p className="muted small">O nível é de cada pupilo e vem das provas. O título é seu e vem das conquistas.</p>
+      <p className="muted small">O nível é de cada pupilo e vem das provas. O título é seu e vem dos níveis dos seus pupilos, um por assunto.</p>
       <Card title="Seu título">
-        <TeacherTitle
-          title={`Você é ${title.name}`}
-          caption={`${title.line} ${earned} de ${achievements.length} conquistas.`}
-          progress={next ? { value: earned, next: next.from, label: `${earned} de ${next.from} conquistas para ${next.name}` } : undefined}
-        />
+        <TeacherTitle title={`Você é ${title.name}`} caption={`${title.line}${next ? ` Próximo título: ${next.name}. ${next.line}` : ''}`} />
         <ol className={styles.rows}>
           {TITLES.map((t) => (
             <li key={t.name} aria-current={t === title ? 'step' : undefined}>
               <b>{t.name}</b>
               <span>{t.line}</span>
-              <span className="small">a partir de {t.from === 1 ? '1 conquista' : `${t.from} conquistas`}</span>
             </li>
           ))}
         </ol>

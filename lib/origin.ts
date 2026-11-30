@@ -1,4 +1,6 @@
 import type { Fact } from './core/notebook'
+import { words } from './core/vocabulary'
+import type { Source } from './sources'
 
 /** How the user taught a fact: said aloud, typed, or pasted. */
 export type Origin = NonNullable<Fact['how']>
@@ -18,6 +20,22 @@ export const originOf = (pasted: number, spoken: boolean): Origin => (pasted > 0
  */
 export const asksOwnWords = (message: string, pasted: number, asked: string | null) =>
   message !== asked && pasted >= PASTE_MIN && pasted >= PASTE_SHARE * message.length
+
+export const COPY_MIN_WORDS = 6
+
+/**
+ * True when most of the message's words, more than `PASTE_SHARE`, appear in one source the user saved: typed
+ * out from the source rather than explained. It compares words only, never whether the text is right, and asks
+ * once, like a paste.
+ */
+export function copiesSource(message: string, sources: Pick<Source, 'title' | 'snippet'>[], asked: string | null) {
+  const said = words(message)
+  if (message === asked || said.length < COPY_MIN_WORDS) return false
+  return sources.some((s) => {
+    const source = new Set(words(`${s.title} ${s.snippet}`))
+    return said.filter((w) => source.has(w)).length > PASTE_SHARE * said.length
+  })
+}
 
 /** Marks the facts a turn added with how the message was taught, and keeps the marks of the others. Guesses get none. */
 export const marked = (before: Fact[], after: Fact[], added: number[], how: Origin): Fact[] =>

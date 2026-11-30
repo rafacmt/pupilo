@@ -19,7 +19,6 @@ const turn = {
   notebook: [fact],
   added: [1],
   removed: false,
-  conflict: null,
   move: 'repeat' as const,
   verdict: null,
   lines: [{ text: 'Ah, entendi!', fact: null }],
@@ -27,12 +26,12 @@ const turn = {
 
 it('streams each finished step, then the turn with the character events', async () => {
   taught.mockImplementation(async () => {
-    report({ kind: 'noted', added: [1], removed: false, conflict: false, notebook: [fact] })
+    report({ kind: 'noted', added: [1], removed: false, notebook: [fact] })
     report({ kind: 'wrote', asking: false })
     return turn
   })
   expect(await lines(await POST(post(body)))).toEqual([
-    { step: { kind: 'noted', added: [1], removed: false, conflict: false, notebook: [fact] } },
+    { step: { kind: 'noted', added: [1], removed: false, notebook: [fact] } },
     { step: { kind: 'wrote', asking: false } },
     { done: { notebook: [fact], added: [1], move: 'repeat', lines: turn.lines, events: ['fact.added'] } },
   ])
@@ -54,3 +53,11 @@ it('ends the stream with the fixed message when the turn fails', async () => {
 })
 
 it('still rejects invalid input before streaming', async () => expect((await POST(post({ topic: 'x' }))).status).toBe(400))
+
+it('passes whether an exam doubt is open to the turn, off unless the room says so', async () => {
+  taught.mockResolvedValue(turn)
+  await lines(await POST(post(body)))
+  expect(taught.mock.calls[0].at(-1)).toBe(false)
+  await lines(await POST(post({ ...body, doubt: true })))
+  expect(taught.mock.calls[1].at(-1)).toBe(true)
+})

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { KEPT_GUESS } from './lines'
+import { KEPT_GUESS, RETRY, wrongGuess } from './lines'
 import { note } from './note'
 import { answer, explain, respond } from './reply'
 import { teach, verdict } from './turn'
@@ -16,7 +16,7 @@ const facts = [
   { n: 1, text: 'Uma pessoa aplicou 1000 reais.' },
   { n: 2, text: 'A taxa é de 10% ao mês.' },
 ]
-const unchanged = (kind: 'lesson' | 'question' | 'request' | 'chat') => ({ notebook: facts, added: [], removed: false, conflict: null, kind })
+const unchanged = (kind: 'lesson' | 'question' | 'request' | 'chat') => ({ notebook: facts, added: [], removed: false, kind })
 
 describe('verdict', () => {
   it.each([
@@ -51,7 +51,7 @@ describe('teach', () => {
   })
 
   it('stores a confirmed guess with the facts it came from', async () => {
-    noted.mockImplementation(async (_t, notebook) => ({ notebook, added: [], removed: false, conflict: null, kind: 'lesson' }))
+    noted.mockImplementation(async (_t, notebook) => ({ notebook, added: [], removed: false, kind: 'lesson' }))
     const pending = { text: 'ela tem 1.100 reais', from: [1, 2] }
     const turn = await teach('Juros', facts, 'Sim!', '', 1, 'curious', pending)
     expect(turn.notebook.at(-1)).toEqual({ n: 3, ...pending })
@@ -88,5 +88,27 @@ describe('teach', () => {
     const turn = await teach('Juros', facts, 'Sim!', '', 1, 'curious', { text: 'x', from: [9] })
     expect(turn.verdict).toBeNull()
     expect(turn.move).toBe('chat')
+  })
+
+  it('asks which of the joined facts it misread when the user says a guess is wrong', async () => {
+    noted.mockResolvedValue(unchanged('lesson'))
+    const turn = await teach('Juros', facts, 'Não.', '', 1, 'curious', { text: 'ela tem 1.100 reais', from: [1, 2] })
+    expect(turn.lines).toEqual([{ text: 'Ih, então não é isso. Eu juntei o 1 e o 2. Qual dos dois eu entendi errado?', fact: null }])
+    expect(wrongGuess([1, 2, 5])).toBe('Ih, então não é isso. Eu juntei o 1, o 2 e o 5. Qual deles eu entendi errado?')
+  })
+
+  it('while an exam doubt is open, notes a new fact and offers to try again, with no move and no reply call', async () => {
+    noted.mockResolvedValue({ ...unchanged('lesson'), notebook: [...facts, { n: 3, text: 'Juros são o preço do dinheiro.' }], added: [3] })
+    const turn = await teach('Juros', facts, 'Juros são o preço do dinheiro.', '', 1, 'curious', null, ['O que são juros?'], true)
+    expect(turn.lines).toEqual([{ text: RETRY, fact: null }])
+    expect(turn.added).toEqual([3])
+    expect(responded).not.toHaveBeenCalled()
+  })
+
+  it('without an open doubt, the same fact gets the usual move', async () => {
+    noted.mockResolvedValue({ ...unchanged('lesson'), notebook: [...facts, { n: 3, text: 'Juros são o preço do dinheiro.' }], added: [3] })
+    responded.mockResolvedValue([{ text: 'Por quê?', fact: null }])
+    await teach('Juros', facts, 'Juros são o preço do dinheiro.', '', 1, 'curious', null, ['O que são juros?'])
+    expect(responded).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.any(String), 'Juros são o preço do dinheiro.', '', 1)
   })
 })

@@ -3,8 +3,10 @@
 import { type RefObject, useRef, useState } from 'react'
 import { post, stream } from '../../lib/api'
 import { DONT_KNOW } from '../../lib/core/lines'
-import type { ExamQuestion, PupilRecord } from '../../lib/pupils'
+import { PASSED } from '../../lib/levels'
+import { type Attempt, authorOf, type ExamQuestion, localDay, type PupilRecord } from '../../lib/pupils'
 import { withStep } from '../../lib/trail'
+import { summarise } from '../insights/summary'
 import type { PupilHandle } from '../pupil/Pupil'
 
 type Graded = Omit<ExamQuestion, 'index' | 'learned'>
@@ -12,7 +14,6 @@ type Graded = Omit<ExamQuestion, 'index' | 'learned'>
 export type LiveQuestion = { step: number; examiner: string; question: string; trail: string[]; graded?: Graded; scanning?: number }
 
 export const QUESTIONS = 6
-export const PASS = 5
 const SCAN_MS = 320
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
@@ -40,6 +41,12 @@ const doubtCount = (n: number) => (n === 1 ? '1 dúvida nova' : `${n} dúvidas n
 /** The answer just graded, waiting at the bottom of the room for the user to move on. */
 export type Verdict = { right: boolean; last: boolean }
 
+/** The exams `pupil` has taken, in the record's own form, with older records' history carried over. */
+const attemptsOf = (pupil: PupilRecord): Attempt[] => pupil.attempts ?? summarise([pupil]).pupils[0].history.map((a) => ({ ...a, round: a.round ?? 1 }))
+
+/** Whether the next exam of `pupil` asks the same questions again: its sealed exam's round was already taken. */
+export const isReview = (pupil: PupilRecord) => Boolean(pupil.sealed) && attemptsOf(pupil).some((a) => a.round === (pupil.round ?? 1))
+
 /**
  * Runs an exam inside the conversation, one question at a time. Each examiner's question appears, the pupil's
  * steps run, the highlight goes over the notebook facts offered as options and stops on the ones it marked, and
@@ -52,12 +59,22 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
   const onward = useRef<() => void>(() => {})
   const advance = () => onward.current()
 
-  async function run(pupil: PupilRecord) {
+  async function run(pupil: PupilRecord, predicted?: number) {
     setRunning(true)
     character.current?.play(['exam.started'])
+    const round = pupil.round ?? 1
+    const review = isReview(pupil)
     let record: PupilRecord = {
       ...pupil,
-      chat: [...pupil.chat, { from: 'system', text: `A prova começou. Os especialistas perguntam e ${pupil.name} responde só com o que está no caderno.` }],
+      chat: [
+        ...pupil.chat,
+        {
+          from: 'system',
+          text: review
+            ? `Repetição da rodada ${round} · as mesmas 6 perguntas`
+            : `A prova começou. Os especialistas perguntam e ${pupil.name} responde só com o que está no caderno.`,
+        },
+      ],
     }
     save(record)
     try {
@@ -94,12 +111,19 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
       }
       const failed = asked.filter((q) => !q.right)
       const score = QUESTIONS - failed.length
+      const attempt: Attempt = {
+        round,
+        ...(review ? { review: true as const } : {}),
+        score,
+        day: localDay(),
+        author: round === 1 && pupil.author ? pupil.author : authorOf(pupil.topic, round),
+        ...(predicted === undefined ? {} : { predicted }),
+      }
       record = {
         ...record,
         score,
-        scores: [...(record.scores ?? []), score],
-        examRounds: [...(record.examRounds ?? []), record.round ?? 1],
-        invited: score >= PASS,
+        attempts: [...attemptsOf(pupil), attempt],
+        invited: true,
         failed,
         doubts: failed.map((q) => q.question),
         chat: [
@@ -112,14 +136,21 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
             unknown: failed.filter((q) => !q.marked.length).map((q) => q.question),
           },
           { from: 'system', text: `${score} de ${QUESTIONS} · ${factCount(new Set(asked.flatMap((q) => q.marked)).size)} · ${doubtCount(failed.length)}` },
+          {
+            from: 'system',
+            text: `${predicted === undefined ? '' : `Você disse ${predicted}. `}${pupil.name} acertou ${score} de ${QUESTIONS}.`,
+          },
           { from: 'pupil', text: endLine(failed.length) },
         ],
       }
       save(record)
-      character.current?.play([score >= PASS ? 'exam.passed' : 'exam.failed'])
+      character.current?.play([score >= PASSED ? 'exam.passed' : 'exam.failed'])
       return failed.length > 0
     } catch {
-      save({ ...record, chat: [...record.chat, { from: 'system', text: 'Os especialistas se atrasaram. Tente de novo daqui a pouco.' }] })
+      save({
+        ...record,
+        chat: [...record.chat, { from: 'system', text: 'Os especialistas se atrasaram. As respostas que já saíram continuam salvas.' }],
+      })
       character.current?.play(['rest'])
       return false
     } finally {

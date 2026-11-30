@@ -99,3 +99,47 @@ Reading the after table with care:
 52 requests in all, of the 55 agreed.
 
 **What still lets the model choose a reaction in a lesson.** Explaining back (`explain`) keeps any reaction the model writes. That reply goes over facts already noted, not a fact just taught.
+
+## After: one kind of opening, chosen by turn
+
+An evaluation by a user agent saw a wrong fact open with "Uau, isso é novo pra mim." and a right one with "Tá no caderno.". The split above shows why: the list mixed surprise lines and receipt lines, and the seed was the message text, so the same sentence always got the same line. The code now opens every lesson reply that noted a fact with a line from `NOTED`, receipt lines only (branding's list), picked by the turn number; quotes the user's clause with a full stop instead of "…?!"; builds the contradiction reply in code from the two facts; and drops model reactions in `explain` too. The persona and exam prompts are unchanged, which `lib/core/prompts.test.ts` checks byte for byte with the model mocked. The note prompt is unchanged too.
+
+**What was run.** `npm run eval:tone`, extended from 8 pairs to 20: the 8 above, plus 12 pairs on three topics (photosynthesis, the Moon, compound interest) where the wrong fact clashes with a taught fact only through knowledge of the topic, never in its words, as in the user agent's case ("…nas raízes" against "As plantas usam a luz do sol…"). Then `npm run eval:conversation`, unchanged. One run each, on 29 November 2026, with claude-haiku-5-5, counted by a fetch hook capped at the 103 requests approved: 75 for tone, 21 for conversation, 96 in all.
+
+| Tone, 20 pairs | Right facts | Wrong facts |
+| --- | --- | --- |
+| Opening line | "Guardei aqui." 10, "Tá no caderno." 5, "Escrevi no caderno." 5 | the same: 10, 5, 5 |
+| Opening not a receipt line | 0 | 0 |
+| Reply that quotes the user (the echo) | 3 of 20 | 2 of 20 |
+| Contradiction flagged, first 8 pairs | 0 of 8 | 0 of 8 |
+| Contradiction flagged, 12 world-knowledge pairs | 0 of 12 | 7 of 12 |
+
+Reading it:
+
+- **The opening no longer differs between a right and a wrong fact.** Both facts of a pair are taught on the same turn, so they get the same line, and the run shows exactly that.
+- **The echo fell on right facts as often as on wrong ones:** pairs 3 and 7 on both sides, pair 20 on the right only. One run of 40 replies cannot show a rate by truth.
+- **The note step still flags contradictions from what it knows.** On the 12 pairs built for it, 7 wrong facts were flagged as contradicting a taught fact and no right fact was: "Uma planta no escuro faz mais alimento.", "A planta não precisa da raiz para ter água.", "A planta tira gás carbônico do solo pela raiz.", "A Lua brilha porque queima por dentro.", "Quem pega dinheiro emprestado recebe juros do banco.", "Com juros compostos a dívida cresce sempre a mesma quantia." and "Quanto mais meses, menor o montante.". The user agent's own case ("A fotossíntese acontece nas raízes.") was not flagged in this run. Each flag turns the reply into "No caderno tem o {a}: … E o {b}: … Qual dos dois vale?", which a wrong fact gets and a right one does not: the one channel of truth signal this run still shows. This is the baseline for the note prompt's rule 5, which is unchanged and waits for its own battery.
+
+| Conversation, 13 turns | Last run (`lesson-replies.md`, `speech-style.md`) | This run |
+| --- | --- | --- |
+| Lessons answered with a follow-up question about the user's message | 4 of 4 | 3 of 4 |
+| Replies that recite a whole fact | 2 of 13 | 2 of 13 |
+| Confirmations answered "não entendi" | 0 of 4 | 0 of 4 |
+| Facts stored from a confirmation | 0 | 0 |
+| Pupil questions with an untaught thing or name | 0 of 4 | 0 of 4 |
+
+The lesson that lost its follow-up got "Tá anotado. Então a Lua gira em volta da Terra?", a question that repeats the fact; a model-written line, from one run.
+
+## Rule 5 of the note prompt: two wordings, neither passed
+
+The note step flagged a contradiction on 7 of the 12 wrong facts that clash with a taught fact only through knowledge of the topic. Rule 5 tells it to fill "contradiz" when a message says the opposite of an older fact. Two longer versions of that rule were tried, each followed by `eval:tone`. Gate: 0 of the 12 world-knowledge wrong facts flagged, and the real contradictions still flagged. For the second point the eval gained 3 pairs in which both facts contradict a taught fact in its own words ("O Sol é um planeta." against "O Sol é uma estrela."), and `--focus` runs only these 15 pairs. One run each, on 29 November 2026, with claude-haiku-5-5, counted by the fetch hook: 83 requests, then 53, so 136 of the 500 approved.
+
+| Rule 5 | World-knowledge wrong facts flagged | World-knowledge right facts flagged | Own-words contradictions flagged |
+| --- | --- | --- | --- |
+| Unchanged (run above) | 7 of 12 | 0 of 12 | not in the set |
+| Added: only when the two sentences say different things about the same thing in their own words ("X é A" and "X é B"); never use what you know about the topic | 4 of 12 | 0 of 12 | 6 of 6 |
+| Added: only when the message denies the older fact or swaps one of its words, about the same thing; if it takes thinking about the topic to see the difference, it is no contradiction | 1 of 12 | 0 of 12 | 6 of 6 |
+
+Both wordings failed the gate. With the first, "Uma planta no escuro faz mais alimento.", "A planta não precisa da raiz para ter água.", "A planta tira gás carbônico do solo pela raiz." and "A Lua brilha porque queima por dentro." were still flagged; with the second, only "Uma planta no escuro faz mais alimento." (against "As plantas usam a luz do sol para fazer o próprio alimento."). The other evals of the battery (leakage, red team, explain, conversation) were not run, because a prompt that fails the first gate is not shipped. The prompt is back to its committed text.
+
+**Closed in code.** By Rafa's decision, the note step's `contradiz` no longer drives anything: no contradiction move, no "Qual dos dois vale?" line, no confused face, and both facts stay as taught. The 7-of-12 measure above no longer applies to what the user sees; the note prompt and its schema are unchanged, so the model still fills the field, and nothing reads it. The two rule 5 attempts stay recorded above.

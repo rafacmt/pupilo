@@ -45,6 +45,6 @@ export async function note(topic: string, notebook: Fact[], message: string): Pr
     NOTE,
     `Tema: ${clean(topic)}\n\nCaderno:\n${numbered(taught(notebook))}\n\nFala do professor: ${clean(message)}`,
   )
-  const edits = operacoes.map((o) => ({ kind: EDITS[o.tipo], n: o.n, text: o.texto, contradicts: o.contradiz }))
+  const edits = operacoes.map((o) => ({ kind: EDITS[o.tipo], n: o.n, text: o.texto }))
   return { ...applyEdits(notebook, edits), kind: KINDS[fala] }
 }

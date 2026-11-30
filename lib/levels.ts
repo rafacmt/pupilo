@@ -11,7 +11,8 @@ export const LEVELS = [
   { name: 'Especialista', line: 'Respondeu as 6 perguntas de uma rodada.' },
 ]
 
-const PASSED = 4
+/** The one pass mark: at least 4 of 6 on the first attempt of a round makes a pupil Veterano. */
+export const PASSED = 4
 
 export function levelOf(pupil: PupilRecord): 1 | 2 | 3 | 4 {
   const scores = summarise([pupil]).pupils[0].scores
@@ -20,17 +21,28 @@ export function levelOf(pupil: PupilRecord): 1 | 2 | 3 | 4 {
   return scores.length ? 2 : 1
 }
 
-/** The user's title, by the number of achievements earned. `from` is the count where each title starts. */
+/**
+ * The user's title, from what their pupils showed in exams: the levels of different topics, each topic counted
+ * once at its best pupil. `line` says what each title takes; achievements no longer decide it.
+ */
 export const TITLES = [
-  { name: 'Monitor', line: 'Começou a ensinar.', from: 0 },
-  { name: 'Professor', line: 'Tem as primeiras conquistas.', from: 3 },
-  { name: 'Mestre', line: 'Tem boa parte das conquistas.', from: 8 },
-  { name: 'Catedrático', line: 'Tem quase todas as conquistas.', from: 14 },
+  { name: 'Monitor', line: 'Começou a ensinar.' },
+  { name: 'Professor', line: 'Um pupilo chegou a Veterano.' },
+  { name: 'Mestre', line: 'Dois assuntos em Veterano, ou um em Especialista.' },
+  { name: 'Catedrático', line: 'Três assuntos em Especialista.' },
 ]
 
-/** The title for `earned` achievements, and the next one with the count it starts at, if any. */
-export function titleFor(earned: number) {
-  const at = TITLES.findLastIndex((t) => earned >= t.from)
+/** The title the user's pupils earn, and the next one, if any. */
+export function titleFor(pupils: PupilRecord[]) {
+  const best = new Map<string, number>()
+  for (const p of pupils) {
+    const topic = p.topic.trim().toLowerCase()
+    best.set(topic, Math.max(best.get(topic) ?? 0, levelOf(p)))
+  }
+  const levels = [...best.values()]
+  const veteran = levels.filter((l) => l >= 3).length
+  const expert = levels.filter((l) => l === 4).length
+  const at = expert >= 3 ? 3 : veteran >= 2 || expert >= 1 ? 2 : veteran >= 1 ? 1 : 0
   return { title: TITLES[at], next: TITLES[at + 1] ?? null }
 }
 
