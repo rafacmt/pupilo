@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import { tap } from '../../lib/haptic'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
@@ -32,7 +33,71 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
   )
 }
 
-/** The home screen: every pupil in this browser, standing on a shelf. */
+/**
+ * The archived pupils, lying on their side with the spine and its name toward the user. A click on a spine turns that
+ * pupil to show its cover and the "Desarquivar" button; one pupil is shown at a time.
+ */
+function Archive({ pupils, unarchive }: { pupils: PupilRecord[]; unarchive: (id: string) => void }) {
+  const [shown, setShown] = useState<string | null>(null)
+  return (
+    <section className={styles.shelf} aria-label="Arquivados">
+      <h2 className={`small muted ${styles.heading}`}>Arquivados</h2>
+      <div className={styles.books}>
+        {pupils.map((p) => {
+          const open = p.id === shown
+          return (
+            <button
+              key={p.id}
+              type="button"
+              className={styles.spine}
+              data-pupil={p.color}
+              data-open={open || undefined}
+              aria-expanded={open}
+              aria-label={`${p.name}, ${p.topic}`}
+              onClick={() => {
+                tap()
+                setShown(open ? null : p.id)
+              }}
+            >
+              {open ? (
+                // biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise
+                <img src={stillOf(coverColor(p.color), sectionsOf(p))} alt="" />
+              ) : (
+                <span>{p.name}</span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      <div className={styles.labels}>
+        {pupils.map((p) =>
+          p.id === shown ? (
+            <div key={p.id} className={`${styles.label} small`}>
+              <b>{p.name}</b>
+              <span className={`muted ${styles.topic}`}>{p.topic}</span>
+              <button
+                type="button"
+                className={`tint ${styles.unarchive}`}
+                onClick={() => {
+                  tap()
+                  setShown(null)
+                  unarchive(p.id)
+                }}
+              >
+                <Icon name="unarchive" />
+                Desarquivar
+              </button>
+            </div>
+          ) : (
+            <div key={p.id} className={styles.spineLabel} />
+          ),
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** The home screen: every pupil in this browser, standing on a shelf, and the archived ones on a shelf below. */
 export function Shelf() {
   const [pupils, update] = usePupils()
   const [{ coverFlow }] = usePreferences()
@@ -66,6 +131,9 @@ export function Shelf() {
       </main>
     )
 
+  const shelved = pupils.filter((p) => !p.archived)
+  const archived = pupils.filter((p) => p.archived)
+
   return (
     <main className={styles.page}>
       <header className={styles.top}>
@@ -81,11 +149,11 @@ export function Shelf() {
       </header>
 
       {coverFlow ? (
-        <CoverFlow pupils={pupils} open={(id) => router.push(`/pupils/${id}`)} />
+        <CoverFlow pupils={shelved} open={(id) => router.push(`/pupils/${id}`)} />
       ) : (
         <div className={styles.shelf}>
           <div className={styles.books}>
-            {pupils.map((p) => (
+            {shelved.map((p) => (
               <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
             ))}
             <Link href="/pupils/new" className={`tint ${styles.new}`} aria-label="Criar um pupilo">
@@ -93,7 +161,7 @@ export function Shelf() {
             </Link>
           </div>
           <div className={styles.labels}>
-            {pupils.map((p) => (
+            {shelved.map((p) => (
               <div key={p.id} className={`${styles.label} small`}>
                 <b>{p.name}</b>
                 <span className={`muted ${styles.topic}`}>{p.topic}</span>
@@ -103,6 +171,21 @@ export function Shelf() {
             <div className={`${styles.label} small muted`}>Novo Pupilo</div>
           </div>
         </div>
+      )}
+
+      {archived.length > 0 && (
+        <Archive
+          pupils={archived}
+          unarchive={(id) =>
+            update((all) =>
+              all.map((p) => {
+                if (p.id !== id) return p
+                const { archived: _, ...rest } = p
+                return rest
+              }),
+            )
+          }
+        />
       )}
 
       <footer className={`${styles.foot} small`}>

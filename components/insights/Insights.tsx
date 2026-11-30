@@ -61,7 +61,19 @@ function ImportPupil({ className, done }: { className: string; done: (pupil: Pup
   )
 }
 
-function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; insight: PupilInsight; rename: (name: string) => void; remove: () => void }) {
+function PupilBlock({
+  pupil,
+  insight,
+  rename,
+  archive,
+  remove,
+}: {
+  pupil: PupilRecord
+  insight: PupilInsight
+  rename: (name: string) => void
+  archive: () => void
+  remove: () => void
+}) {
   const [renaming, setRenaming] = useState(false)
   const [menu, setMenu] = useState(false)
   const [reading, setReading] = useState(false)
@@ -171,6 +183,20 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
                     <Icon name="download" />
                     Exportar
                   </button>
+                  {!pupil.archived && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className={`tint ${styles.item}`}
+                      onClick={() => {
+                        setMenu(false)
+                        archive()
+                      }}
+                    >
+                      <Icon name="archive" />
+                      Arquivar
+                    </button>
+                  )}
                   <button
                     type="button"
                     role="menuitem"
@@ -358,6 +384,12 @@ export function Insights() {
                 pupil={pupil}
                 insight={insight}
                 rename={(name) => update((all) => all.map((p) => (p.id === pupil.id ? { ...p, name } : p)))}
+                archive={() => {
+                  tap()
+                  setRemoved(undefined)
+                  update((all) => all.map((p) => (p.id === pupil.id ? { ...p, archived: true } : p)))
+                  setNotice('Pupilo arquivado. Ele está na prateleira Arquivados, na tela inicial.')
+                }}
                 remove={() => {
                   tap()
                   setNotice(undefined)
