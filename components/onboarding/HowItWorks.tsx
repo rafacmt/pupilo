@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, ViewTransition } fro
 import { EXAMINERS } from '../../lib/core/examiners'
 import { tap } from '../../lib/haptic'
 import { ExaminerName, type ExaminerTone } from '../exam/ExaminerName'
+import { Icon } from '../icon/Icon'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import styles from './HowItWorks.module.css'
@@ -109,20 +110,32 @@ export function HowItWorks() {
       </div>
 
       <div className={styles.nav}>
-        <button type="button" className="round" aria-label="Passo Anterior" data-tip="Anterior" disabled={at === 0} onClick={() => go(at - 1)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 6l-6 6 6 6" />
-          </svg>
+        <button
+          type="button"
+          className="round"
+          aria-label="Passo Anterior"
+          data-tip="Anterior"
+          data-tip-place="start"
+          disabled={at === 0}
+          onClick={() => go(at - 1)}
+        >
+          <Icon name="chevron_left" />
         </button>
         <div className={styles.dots}>
           {STEPS.map((s, i) => (
             <button key={s.title} type="button" aria-label={`Passo ${i + 1}: ${s.title}`} aria-current={i === at ? 'step' : undefined} onClick={() => go(i)} />
           ))}
         </div>
-        <button type="button" className="round" aria-label="Próximo Passo" data-tip="Próximo" disabled={at === STEPS.length - 1} onClick={() => go(at + 1)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 6l6 6-6 6" />
-          </svg>
+        <button
+          type="button"
+          className="round"
+          aria-label="Próximo Passo"
+          data-tip="Próximo"
+          data-tip-place="end"
+          disabled={at === STEPS.length - 1}
+          onClick={() => go(at + 1)}
+        >
+          <Icon name="chevron_right" />
         </button>
       </div>
     </section>

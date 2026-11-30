@@ -7,6 +7,7 @@ import { knowledgeMap } from '../../lib/map'
 import { reducedMotion } from '../../lib/preferences'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { useDialog } from '../dialog/useDialog'
+import { Icon } from '../icon/Icon'
 import { FactMap } from '../map/FactMap'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
@@ -251,9 +252,7 @@ export function Notebook({
           </svg>
         </button>
         <button type="button" className={`close ${styles.close}`} aria-label="Fechar" onClick={dismiss}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
+          <Icon name="close" />
         </button>
         <div ref={tabs} className={styles.tabs} role="tablist" aria-label="Seções do caderno" onKeyDown={keys}>
           {sections.map((s, i) => (

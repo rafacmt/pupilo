@@ -234,11 +234,6 @@ button {
 :is(.close, .round) svg {
   width: 20px;
   height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* A label 4px above its field. */
@@ -280,6 +275,11 @@ legend.label {
   box-shadow: inset 0 0 0 2px var(--ink);
 }
 
+/* The browser's clear button takes room at the end of a search field and cuts the text short. */
+.input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 /* A free-text field starts at one line and grows with what is written. */
 textarea.input {
   display: block;
@@ -300,6 +300,15 @@ textarea.input {
   background: var(--danger-soft);
   color: var(--danger);
   text-align: left;
+}
+
+/* With a button, the 44px button sets the height, so the notice pads only the text's side and leaves both 16px from their edge. */
+.notice:has(> button) {
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+}
+
+.notice > button {
+  padding-inline: var(--space-3);
 }
 
 /* An empty screen or an error page: a mark in a 64px circle, a title, one line and the action. */
@@ -329,11 +338,6 @@ textarea.input {
 .empty-mark svg {
   width: 32px;
   height: 32px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* Holds the place of content that is still loading. */
@@ -373,7 +377,7 @@ textarea.input {
   z-index: 1;
   bottom: calc(100% + var(--space-2));
   left: 50%;
-  translate: -50% var(--space-1);
+  translate: var(--tip-x, -50%) var(--space-1);
   width: max-content;
   max-width: min(280px, 80vw);
   padding: var(--space-2) var(--space-3);
@@ -399,8 +403,25 @@ textarea.input {
 
 [data-tip]:is(:hover, :focus-visible)::after {
   opacity: 1;
-  translate: -50% 0;
+  translate: var(--tip-x, -50%) 0;
   transition-delay: 400ms;
+}
+
+/* Where the tooltip would leave the screen or a container that clips, it opens below or lines up with an edge of its button. */
+[data-tip-place~="below"]::after {
+  top: calc(100% + var(--space-2));
+  bottom: auto;
+}
+
+[data-tip-place~="start"]::after {
+  --tip-x: 0;
+  left: 0;
+}
+
+[data-tip-place~="end"]::after {
+  --tip-x: 0;
+  left: auto;
+  right: 0;
 }
 
 dialog {

@@ -1,6 +1,9 @@
+import type { ReactNode } from 'react'
+import { Icon } from '../icon/Icon'
 import styles from './StepTrail.module.css'
 
-export type Step = { label: string; state: 'done' | 'active' | 'pending' }
+/** `aside` follows the label on the same line, for a part that changes while the step runs. */
+export type Step = { label: string; aside?: ReactNode; state: 'done' | 'active' | 'pending' }
 
 /**
  * What the pupil is doing while it thinks, one step per line.
@@ -24,9 +27,7 @@ export function StepTrail({
     return (
       <button type="button" className={`tint ${styles.summary}`} onClick={onToggle} aria-expanded={expanded ?? false}>
         {summary}
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 9l6 6 6-6" />
-        </svg>
+        <Icon name="keyboard_arrow_down" />
       </button>
     )
 
@@ -35,13 +36,15 @@ export function StepTrail({
       {steps.map((step) => (
         <li key={step.label} data-state={step.state} aria-current={step.state === 'active' ? 'step' : undefined}>
           <span className={styles.mark} aria-hidden="true">
-            {step.state === 'done' && (
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg>
-            )}
+            {step.state === 'done' && <Icon name="check" />}
           </span>
-          {step.label}
+          {step.aside ? (
+            <span>
+              {step.label} {step.aside}
+            </span>
+          ) : (
+            step.label
+          )}
         </li>
       ))}
     </ol>

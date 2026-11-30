@@ -17,11 +17,6 @@
   text-decoration: none;
 }
 
-.top [data-tip]::after {
-  bottom: auto;
-  top: calc(100% + var(--space-2));
-}
-
 .top {
   display: flex;
   align-items: center;
@@ -47,6 +42,12 @@
   font-size: var(--text-xs);
   line-height: var(--lh-xs);
   font-weight: var(--weight-semibold);
+}
+
+.pill svg {
+  display: none;
+  width: 20px;
+  height: 20px;
 }
 
 .pill b {
@@ -110,14 +111,46 @@
   letter-spacing: var(--tracking-title);
 }
 
-.voice path:first-child {
-  fill: currentColor;
-  fill-opacity: 0;
-  transition: fill-opacity var(--duration-base) var(--ease);
+/* Trimmed to its capitals, the name's box centres on its letters, so the voice button lines up with them. */
+.name b {
+  text-box: trim-both cap alphabetic;
 }
 
-.voice[aria-pressed="true"] path:first-child {
-  fill-opacity: 1;
+/* The bare button's corner offset is for a dialog's close button; beside the name it sits in line. */
+.name > button {
+  margin: 0;
+}
+
+.topic {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.info {
+  --ring: transparent;
+  width: 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--muted);
+}
+
+@media (pointer: coarse) {
+  .info::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+}
+
+.info svg {
+  width: 16px;
+  height: 16px;
 }
 
 .log {
@@ -163,6 +196,15 @@
   text-align: left;
 }
 
+/* What the pupil says sits in a bubble on its side; the steps above it and the trail while it thinks stay bare. */
+.pupil > p,
+p.pupil {
+  width: fit-content;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
+  background: var(--fill);
+}
+
 .me {
   align-self: flex-end;
   padding: var(--space-3);
@@ -172,7 +214,7 @@
 }
 
 .noted {
-  align-self: flex-end;
+  align-self: flex-start;
   margin-top: calc(-1 * var(--space-2));
   display: inline-flex;
   align-items: center;
@@ -187,14 +229,16 @@
 
 .noted::before {
   content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
   background: var(--muted);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M561.5-386.63q8.5-8.62 8.5-21.37v-102h102q12.75 0 21.38-8.68 8.62-8.67 8.62-21.5 0-12.82-8.62-21.32-8.63-8.5-21.38-8.5H570v-102q0-12.75-8.68-21.38-8.67-8.62-21.5-8.62-12.82 0-21.32 8.62-8.5 8.63-8.5 21.38v102H408q-12.75 0-21.37 8.68-8.63 8.67-8.63 21.5 0 12.82 8.63 21.32 8.62 8.5 21.37 8.5h102v102q0 12.75 8.68 21.37 8.67 8.63 21.5 8.63 12.82 0 21.32-8.63ZM260-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h560q24 0 42 18t18 42v560q0 24-18 42t-42 18H260Zm0-60h560v-560H260v560ZM140-80q-24 0-42-18t-18-42v-590q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v590h590q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q742.75-80 730-80H140Zm120-740v560-560Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
 }
 
-.composer,
-.hint {
+.composer {
   transition:
     opacity var(--duration-base) var(--ease),
     translate var(--duration-base) var(--ease-bounce);
@@ -314,6 +358,15 @@
   line-height: var(--lh-speech);
 }
 
+/* Set only while the first message is saved, so these names never meet the page transition. */
+.room[data-leaving] :is(.hello, .greeting) {
+  view-transition-name: greeting;
+}
+
+.room[data-leaving] .view {
+  view-transition-name: room-pupil;
+}
+
 .hello p {
   text-wrap: balance;
   opacity: 0;
@@ -338,8 +391,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hello p,
-  .composer,
-  .hint {
+  .composer {
     translate: 0;
     transition: opacity var(--duration-base) var(--ease);
   }
@@ -481,11 +533,42 @@
   height: 120px;
 }
 
+/* Folded to its smallest, the pupil rises into the top bar, its top in line with the buttons. Narrow screens have no room beside them. */
+@media (min-width: 481px) {
+  .room[data-doubt] .hero {
+    align-self: center;
+    margin-top: calc(-1 * (var(--control) + var(--space-4)));
+  }
+}
+
 .room[data-welcome][data-offer] .view {
   height: clamp(160px, 30vh, 300px);
 }
 
 @media (max-width: 480px) {
+  /* On a phone the notebook button is its book and a quiet count; the word stays for screen readers. */
+  .pill {
+    padding: 0 var(--space-3);
+    gap: var(--space-1);
+  }
+
+  .pill svg {
+    display: block;
+  }
+
+  .pill span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pill b {
+    font-size: var(--text-xs);
+  }
+
   .room:not([data-welcome]) .view {
     width: 120px;
     height: 120px;

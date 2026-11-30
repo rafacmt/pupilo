@@ -3,7 +3,7 @@
 import { type RefObject, useRef, useState } from 'react'
 import { post, stream } from '../../lib/api'
 import { stepEvent } from '../../lib/core/events'
-import { DONT_KNOW } from '../../lib/core/lines'
+import { DONT_KNOW, finishedLine } from '../../lib/core/lines'
 import type { ExamQuestion, PupilRecord } from '../../lib/pupils'
 import { withStep } from '../../lib/trail'
 import type { PupilHandle } from '../pupil/Pupil'
@@ -24,16 +24,6 @@ export const examAnswer = (answer: string) => (answer === DONT_KNOW ? 'Isso eu a
 /** Grades one question of the sealed exam through the streamed route, reporting each step. */
 export const askOne = (sealed: string, pupil: PupilRecord, index: number, onTrail: (step: Parameters<typeof withStep>[1]) => void) =>
   stream<Graded>('exam', { sealed, notebook: pupil.notebook, index }, onTrail)
-
-/** The pupil's last line, by how the exam went. It talks about its answers, never about what was taught being right. */
-const endLine = (failed: number) =>
-  failed === 0
-    ? 'Terminei. Respondi tudo o que perguntaram.'
-    : failed === 1
-      ? 'Terminei. Só uma ficou faltando. Me explica?'
-      : failed <= 3
-        ? `Terminei. Voltei com ${failed} dúvidas. Me explica?`
-        : `Ufa, terminei. Voltei com ${failed} dúvidas, mas agora sei o que perguntar. Me ajuda?`
 
 const factCount = (n: number) => (n === 1 ? '1 fato usado' : `${n} fatos usados`)
 const doubtCount = (n: number) => (n === 1 ? '1 dúvida nova' : `${n} dúvidas novas`)
@@ -115,7 +105,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
             unknown: failed.filter((q) => !q.marked.length).map((q) => q.question),
           },
           { from: 'system', text: `${score} de ${QUESTIONS} · ${factCount(new Set(asked.flatMap((q) => q.marked)).size)} · ${doubtCount(failed.length)}` },
-          { from: 'pupil', text: endLine(failed.length) },
+          { from: 'pupil', text: finishedLine(failed.length) },
         ],
       }
       save(record)

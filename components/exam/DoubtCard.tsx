@@ -1,3 +1,4 @@
+import { Icon } from '../icon/Icon'
 import styles from './DoubtCard.module.css'
 import { ExaminerName, type ExaminerTone } from './ExaminerName'
 
@@ -44,7 +45,7 @@ export function DoubtCard({
           {step} de {total}
         </span>
         {collapsed ? (
-          <button type="button" className={styles.brief} data-tip={question} onClick={onToggle}>
+          <button type="button" className={styles.brief} data-tip={question} data-tip-place="below start" onClick={onToggle}>
             <span>{question}</span>
           </button>
         ) : (
@@ -55,18 +56,15 @@ export function DoubtCard({
             type="button"
             className={`tint ${styles.tool}`}
             data-tip={collapsed ? 'Abrir' : 'Recolher'}
+            data-tip-place="below end"
             onClick={onToggle}
             aria-expanded={!collapsed}
             aria-label={collapsed ? 'Abrir a dúvida' : 'Recolher a dúvida'}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={collapsed ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
-            </svg>
+            <Icon name={collapsed ? 'keyboard_arrow_up' : 'keyboard_arrow_down'} />
           </button>
-          <button type="button" className={`tint ${styles.tool}`} data-tip="Fechar" onClick={onClose} aria-label="Fechar as dúvidas">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+          <button type="button" className={`tint ${styles.tool}`} data-tip="Fechar" data-tip-place="below end" onClick={onClose} aria-label="Fechar as dúvidas">
+            <Icon name="close" />
           </button>
         </span>
       </header>

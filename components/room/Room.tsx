@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { stream } from '../../lib/api'
 import { type PupilEvent, stepEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
@@ -22,6 +23,7 @@ import { ExaminerLine } from '../exam/ExaminerLine'
 import { QuestionCard, type Verdict } from '../exam/QuestionCard'
 import { ResultCard } from '../exam/ResultCard'
 import { StepTrail } from '../exam/StepTrail'
+import { Icon } from '../icon/Icon'
 import { BackArrow } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
@@ -62,6 +64,8 @@ const verdictOf = (q: ExamQuestion): Verdict => (q.ungraded ? 'none' : q.right ?
 const INTRO = [1300, 1900, 2500, 3100]
 /** Every this many lesson turns in one visit, the pupil shows it is tired. */
 const TIRED_EVERY = 30
+
+const TAUGHT_ONLY = 'Seu pupilo só aprende o que você explicar com as suas palavras.'
 
 const greeting = (p: PupilRecord) => [
   `Oi! Eu sou ${p.name}.`,
@@ -105,6 +109,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const lessonTurns = useRef(0)
   const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)
   const log = useRef<HTMLDivElement>(null)
+  const room = useRef<HTMLElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const [shown, setShown] = useState(0)
   /** Whether the conversation has already left its empty state, so a failed first message does not play the greeting again. */
@@ -123,6 +128,13 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }, [hasPupil])
   const introduced = shown === INTRO.length
   const save = (next: PupilRecord) => update((all) => all.map((p) => (p.id === next.id ? next : p)))
+  /** Saves the first message of a conversation, moving the greeting up from the empty state to the top of the log. */
+  const leave = (next: PupilRecord) => {
+    const main = room.current
+    if (!welcome || !main || !document.startViewTransition || reducedMotion()) return save(next)
+    main.dataset.leaving = ''
+    document.startViewTransition(() => flushSync(() => save(next))).finished.finally(() => delete main.dataset.leaving)
+  }
   const messages = pupil?.chat.length
   const offering = Boolean(search && pupil?.known === 'starting' && !pupil.offered && !pupil.sources?.length)
 
@@ -215,9 +227,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     return (
       <main className="empty">
         <span className="empty-mark">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM5 17a3 3 0 013-3h11" />
-          </svg>
+          <Icon name="book_2" />
         </span>
         <h1>Pupilo Não Encontrado</h1>
         <p className="muted">Esse pupilo não está salvo neste navegador.</p>
@@ -246,11 +256,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setDrawing(null)
     if (asksOwnWords(message, pastedPart, ownWords)) {
       setOwnWords(message)
-      save({ ...asked, chat: [...asked.chat, { from: 'pupil', text: OWN_WORDS }] })
+      leave({ ...asked, chat: [...asked.chat, { from: 'pupil', text: OWN_WORDS }] })
       voice.speak(OWN_WORDS)
       return
     }
-    save(asked)
+    leave(asked)
     setFailed(false)
     setBusy(true)
     character.current?.play(['turn.waiting'])
@@ -397,6 +407,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   return (
     <main
+      ref={room}
       className={styles.room}
       data-pupil={pupil.color}
       data-welcome={welcome || undefined}
@@ -405,20 +416,25 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       data-doubt={open ? true : undefined}
     >
       <header className={styles.top}>
-        <Link className="round" href="/" aria-label="Voltar para a prateleira" data-tip="Voltar">
+        <Link className="round" href="/" aria-label="Voltar para a prateleira" data-tip="Voltar" data-tip-place="below start">
           <BackArrow />
         </Link>
         <div className={styles.actions}>
           {search && (
-            <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar Fontes" data-tip="Buscar Fontes">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="6" />
-                <path d="M20 20l-4.5-4.5" />
-              </svg>
+            <button
+              type="button"
+              className="round"
+              onClick={() => findSource(pupil.topic)}
+              aria-label="Buscar Fontes"
+              data-tip="Buscar Fontes"
+              data-tip-place="below"
+            >
+              <Icon name="search" />
             </button>
           )}
           <button type="button" className={`tint ${styles.pill}`} onClick={() => setReading(true)}>
-            Caderno <b>{counts.facts + counts.guesses}</b>
+            <Icon name="menu_book" />
+            <span>Caderno</span> <b>{counts.facts + counts.guesses}</b>
           </button>
           <button
             type="button"
@@ -451,20 +467,22 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               {voice.canSpeak && (
                 <button
                   type="button"
-                  className={`round ${styles.voice}`}
+                  className="close"
                   onClick={voice.toggleMute}
                   aria-pressed={!voice.muted}
                   aria-label={voice.muted ? 'Ligar Voz' : 'Desligar Voz'}
                   data-tip={voice.muted ? 'Ligar Voz' : 'Desligar Voz'}
                 >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 10v4h4l5 4V6L8 10z" />
-                    {voice.muted ? <path d="M4 4l16 16" /> : <path d="M17 9a4 4 0 010 6" />}
-                  </svg>
+                  <Icon name={voice.muted ? 'volume_off' : 'volume_up'} />
                 </button>
               )}
             </div>
-            <span className="muted small">Aprendendo {pupil.topic}</span>
+            <span className={`muted small ${styles.topic}`}>
+              Aprendendo {pupil.topic}
+              <button type="button" className={`tint ${styles.info}`} aria-label={TAUGHT_ONLY} data-tip={TAUGHT_ONLY} data-tip-place="end">
+                <Icon name="info" />
+              </button>
+            </span>
           </>
         )}
       </div>
@@ -477,7 +495,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         data-scrolled={scrolled || undefined}
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
       >
-        {!welcome && <p className={styles.pupil}>{greeting(pupil).join(' ')}</p>}
+        {!welcome && <p className={`${styles.pupil} ${styles.greeting}`}>{greeting(pupil).join(' ')}</p>}
         {pupil.chat.map((m, i) =>
           m.from === 'question' ? (
             <QuestionCard
@@ -727,25 +745,14 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
             data-tip={voice.listening ? 'Parar' : 'Falar'}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {voice.listening ? (
-                <rect x="7" y="7" width="10" height="10" rx="2" />
-              ) : (
-                <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
-              )}
-            </svg>
+            <Icon name={voice.listening ? 'stop' : 'mic'} />
           </button>
         ) : (
           <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label="Enviar" data-tip="Enviar">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 19V5M6 11l6-6 6 6" />
-            </svg>
+            <Icon name="arrow_upward" />
           </button>
         )}
       </form>
-      <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined}>
-        Ele só aprende o que você explicar com as suas palavras.
-      </p>
 
       {reading && (
         <Notebook
@@ -778,9 +785,7 @@ function Shortcuts({ close }: { close: () => void }) {
         <header>
           <h2 id="shortcuts-title">Atalhos</h2>
           <button type="button" className="close" aria-label="Fechar" onClick={dismiss}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <Icon name="close" />
           </button>
         </header>
         <dl>

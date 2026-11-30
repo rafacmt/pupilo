@@ -1,3 +1,4 @@
+import { Icon } from '../icon/Icon'
 import { ExaminerName, type ExaminerTone } from './ExaminerName'
 import styles from './QuestionCard.module.css'
 
@@ -59,9 +60,7 @@ export function QuestionCard({
               data-unknown={row.number === null || undefined}
             >
               <span className={styles.box} aria-hidden="true">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12.5l4.5 4.5L19 7.5" />
-                </svg>
+                <Icon name="check" />
               </span>
               <span className={styles.text}>
                 {row.text}

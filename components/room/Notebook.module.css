@@ -154,17 +154,6 @@
   max-width: max(160px, 100cqh - 2 * var(--space-7) - var(--space-6));
 }
 
-.panel[data-map]::after {
-  content: "";
-  position: sticky;
-  bottom: calc(-1 * var(--space-5));
-  display: block;
-  height: var(--space-6);
-  margin: calc(-1 * var(--space-6)) calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
-  background: linear-gradient(transparent, var(--surface));
-  pointer-events: none;
-}
-
 .panel[data-current] {
   opacity: 1;
   cursor: auto;

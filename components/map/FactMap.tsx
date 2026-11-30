@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useState } from 'react'
 import type { KnowledgeMap } from '../../lib/map'
+import { Icon } from '../icon/Icon'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './FactMap.module.css'
 import { layoutOf } from './layout'
@@ -87,9 +88,7 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
             aria-label={`Pergunta em aberto: ${q.text}`}
             onClick={() => pick(q.text)}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M9.5 9a2.5 2.5 0 115 0c0 1.5-2.5 2-2.5 3.5M12 17h.01" />
-            </svg>
+            <Icon name="question_mark" />
           </button>
         ))}
       </div>
