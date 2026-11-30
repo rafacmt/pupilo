@@ -51,7 +51,6 @@
   --text-speech: calc(18px * var(--text-scale));
   --text-lg: calc(20px * var(--text-scale));
   --text-xl: calc(24px * var(--text-scale));
-  --text-display: clamp(40px, 9vw, 64px);
   --leading-tight: 1.15;
   --tracking: -0.01em;
   --tracking-tight: -0.03em;

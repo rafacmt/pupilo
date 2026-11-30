@@ -1,8 +1,10 @@
+import { Section } from '../shell/Section'
 import styles from './AchievementsPanel.module.css'
 import { Badge, type BadgeProps } from './Badge'
 
 /**
- * Every achievement as a grid of medals under a heading, the earned ones first in their own group. `count` is a line such as "5 de 18 conquistas". While
+ * Every achievement as a grid of medals under a `Section` heading, the earned ones first in their own group. `count` is
+ * the section's line, such as "5 de 18 conquistas". While
  * nothing is earned, `empty` says how the first one arrives; the grid stays, so the page does not change shape.
  */
 export function AchievementsPanel({
@@ -18,11 +20,7 @@ export function AchievementsPanel({
 }) {
   const none = badges.every((b) => b.tier === 0)
   return (
-    <section className={styles.panel} aria-label={heading}>
-      <div className={styles.head}>
-        <h2>{heading}</h2>
-        {count && !none && <span className={styles.count}>{count}</span>}
-      </div>
+    <Section title={heading} line={count && !none ? count : undefined}>
       {none && (
         <div className={styles.empty}>
           <b>{empty.title}</b>
@@ -47,6 +45,6 @@ export function AchievementsPanel({
             </section>
           ),
       )}
-    </section>
+    </Section>
   )
 }
