@@ -90,7 +90,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `pondering` | weighing the exam about to start | the right brow arched and the left level, both eyes wide open, the right a little larger |
 | `proud` | did well | the whole face lifted, eyes shut as arcs bowing up, cheeks, a small open mouth |
 | `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
-| `angry` | several quick pokes | lids lowered and tilted inward, frown, the top of the cover flushed: the cover colour turned toward `--pupil-red` and ink, fading out by the middle |
+| `angry` | several quick pokes | lids lowered and tilted inward, frown, the top of the cover flushed: one flat band above the eyes, with a straight lower edge, in the cover colour turned toward `--pupil-red` and a little ink, so it shows on a red cover too |
 | `reasoning` | joining facts into a conclusion | lids lowered and level, looking aside, flat mouth off-centre |
 | `calculating` | doing a sum | eyes whole, moved up to the side thinking does not use, small mouth, a calculator held up in front |
 | `upset` | something failed | lids half lowered, mouth slightly down |

@@ -176,17 +176,12 @@ function tear(face: Face, gaze: { x: number; y: number }) {
   return `<g transform="${at}"><path d="M0 ${f(-r * 2.2)}Q${f(r * 1.1)} ${f(-r * 0.6)} ${f(r)} 0A${f(r)} ${f(r)} 0 0 1 ${f(-r)} 0Q${f(-r * 1.1)} ${f(-r * 0.6)} 0 ${f(-r * 2.2)}Z" style="fill:var(--section-facts)"/><circle cx="${f(-r * 0.35)}" cy="${f(-r * 0.1)}" r="${f(r * 0.22)}" style="fill:${LIGHT}"/></g>`
 }
 
-/** The top of the cover flushed when angry: bands of the cover colour turned toward red and ink, fading out by the middle. */
+/** The top of the cover flushed when angry: one flat band of the cover colour turned toward red, with a straight lower edge above the eyes. */
 function flush(amount: number) {
   if (amount < 0.01) return ''
-  const color = `color-mix(in oklch, color-mix(in oklch, var(--pupil) 45%, var(--pupil-red)) 78%, ${INK})`
-  const bands = 28
-  const step = COVER.height / 2 / bands
-  return Array.from(
-    { length: bands },
-    (_, i) =>
-      `<rect x="0.8" y="${f(i * step)}" width="${COVER.width - 1.6}" height="${f(step + 0.05)}" ${i ? '' : 'rx="0.8" '}style="fill:${color};opacity:${f(amount * 0.9 * (1 - i / bands) ** 1.4)}"/>`,
-  ).join('')
+  const [left, right, bottom, r] = [0.8, COVER.width - 0.8, 16, 0.8]
+  const band = `M${left} ${bottom}V${r}Q${left} 0 ${left + r} 0H${right - r}Q${right} 0 ${right} ${r}V${bottom}Z`
+  return `<path d="${band}" style="fill:color-mix(in oklch, color-mix(in oklch, var(--pupil) 45%, var(--pupil-red)) 88%, ${INK});opacity:${f(Math.min(1, amount))}"/>`
 }
 
 /** The face in the front cover's units. `lid` closes both eyes, 0 open to 1 shut, on top of the expression's own lids. */
