@@ -154,9 +154,9 @@
   scale: 0.98;
 }
 
-/* Every row's icon takes the same 24px box, so the icons and the labels keep one left edge. */
+/* Every row's icon takes the same 32px box as a ListRow's leading slot, so icons and labels keep one left edge. */
 .figure {
-  margin: -6px -4px;
+  margin: -6px 0;
 }
 
 .new svg {
@@ -196,6 +196,14 @@
   flex: none;
   width: 24px;
   margin: 0 -2px;
+}
+
+/* In a place row the pupil takes the 32px box of the other icons. */
+.row > .cover,
+.row > .stack {
+  width: 32px;
+  margin: 0;
+  padding-inline: 4px;
 }
 
 .cover.new {

@@ -6,6 +6,7 @@ import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
 import { Icon } from '../icons'
 import { Card, Empty } from '../shell/Card'
+import { List, ListRow } from '../shell/ListRow'
 import { Section } from '../shell/Section'
 import styles from './Levels.module.css'
 
@@ -32,17 +33,20 @@ export function Levels() {
   return (
     <Section title="Níveis e título" line="O nível é de cada pupilo e vem das provas. O título é seu e vem dos níveis dos seus pupilos, um por assunto.">
       <Card title="Títulos">
-        <ol className={styles.rows}>
+        <List divided>
           {TITLES.map((t) => (
-            <li key={t.name} aria-current={t === title ? 'step' : undefined}>
-              <b>
-                {t.name}
-                {t === title && <span className={styles.here}> · seu título</span>}
-              </b>
-              <span>{t.line}</span>
-            </li>
+            <ListRow
+              key={t.name}
+              title={
+                <>
+                  {t.name}
+                  {t === title && <span className={styles.here}> · seu título</span>}
+                </>
+              }
+              line={t.line}
+            />
           ))}
-        </ol>
+        </List>
       </Card>
       <Card title="Níveis dos pupilos">
         <ol className={styles.rows}>

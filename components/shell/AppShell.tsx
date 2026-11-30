@@ -9,6 +9,7 @@ import { Icon } from '../icons'
 import { CreatePupil } from '../shelf/CreatePupil'
 import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
 import styles from './AppShell.module.css'
+import { List, ListRow } from './ListRow'
 
 type Section = { href: string; label: string; figure: StationeryName }
 
@@ -27,32 +28,32 @@ function current(path: string, href: string) {
 }
 
 /** One pupil in the menu, like a conversation in a chat app: its cover, its name and its open doubts. */
-function PupilRow({ pupil, path, go }: { pupil: PupilRecord; path: string; go?: () => void }) {
+function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
   const href = `/pupils/${pupil.id}`
   return (
-    <li>
-      <Link
-        href={href}
-        className={styles.row}
-        title={`${pupil.name}, ${pupil.topic}`}
-        aria-current={path === href ? 'page' : path.startsWith(`${href}/`) ? 'true' : undefined}
-        onClick={go}
-      >
+    <ListRow
+      href={href}
+      current={path === href}
+      leading={
         <span className={styles.cover} data-pupil={pupil.color} aria-hidden="true">
           <PupilFront />
         </span>
-        <span className={styles.name}>
+      }
+      title={
+        <>
           {pupil.name}
           <span className={styles.hidden}>, {pupil.topic}</span>
-        </span>
-        {pupil.doubts.length > 0 && (
+        </>
+      }
+      trailing={
+        pupil.doubts.length > 0 && (
           <span className={styles.count}>
             <span aria-hidden="true">{pupil.doubts.length}</span>
             <span className={styles.hidden}>, {doubtLabel(pupil.doubts.length)}</span>
           </span>
-        )}
-      </Link>
-    </li>
+        )
+      }
+    />
   )
 }
 
@@ -84,6 +85,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (ready && location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView())
   }, [ready, path])
+
+  // A row in the phone's sheet of pupils leads to a new page; the sheet closes when it does.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `path` is the page the row led to
+  useEffect(() => sheet.current?.close(), [path])
 
   if (!pupils) return null
   if (path === '/' && !pupils.length) return children
@@ -133,11 +138,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         </ul>
         <div className={styles.pupils}>
           <span className={styles.group}>Pupilos</span>
-          <ul>
+          <List>
             {pupils.map((p) => (
               <PupilRow key={p.id} pupil={p} path={path} />
             ))}
-          </ul>
+          </List>
         </div>
         <ul className={styles.last}>
           {place(SETTINGS)}
@@ -157,11 +162,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             </svg>
           </button>
         </div>
-        <ul>
+        <List>
           {pupils.map((p) => (
-            <PupilRow key={p.id} pupil={p} path={path} go={close} />
+            <PupilRow key={p.id} pupil={p} path={path} />
           ))}
-        </ul>
+        </List>
         <div className={styles.sheetFoot}>
           <button
             type="button"

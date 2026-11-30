@@ -9,6 +9,7 @@ import { LevelMark } from '../achievements/LevelMark'
 import { PupilFront } from '../stationery/Stationery'
 import { Page } from './Page'
 import page from './Page.module.css'
+import { Pill } from './Pill'
 import styles from './PupilFrame.module.css'
 
 /**
@@ -49,7 +50,9 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
           )}
           <div className={styles.who}>
             <h1 tabIndex={-1}>{pupil.name}</h1>
-            <LevelMark level={level} label={LEVELS[level - 1].name} showLabel />
+            <Pill>
+              <LevelMark level={level} label={LEVELS[level - 1].name} showLabel />
+            </Pill>
             <span className={`muted ${styles.topic}`}>{pupil.topic}</span>
           </div>
           {lesson ? (

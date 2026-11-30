@@ -1,0 +1,87 @@
+.menu {
+  position: fixed;
+  inset: auto;
+  min-width: 220px;
+  max-width: 320px;
+  margin: 0;
+  padding: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow-overlay);
+  transform-origin: top right;
+}
+
+.menu[data-above="true"] {
+  transform-origin: bottom right;
+}
+
+.menu:popover-open {
+  display: grid;
+}
+
+.menu :is(a, button) {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  outline: none;
+}
+
+.menu :is(a, button):focus-visible {
+  background: var(--hover);
+}
+
+.menu svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--muted);
+}
+
+.menu [data-danger],
+.menu [data-danger] svg {
+  color: var(--danger);
+}
+
+.menu hr {
+  height: 1px;
+  margin: var(--space-1) 0;
+  border: 0;
+  background: var(--border);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu :is(a, button):hover {
+    background: var(--hover);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu:popover-open {
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}

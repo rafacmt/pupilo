@@ -11,15 +11,14 @@
   }
 }
 
+/* A count is one step above the card's title, with tabular figures, never display-sized. */
 .big {
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
   line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;
 }
 
-/* A count is the card title's size with tabular figures, never display-sized. */
 .big b {
-  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
 }
 

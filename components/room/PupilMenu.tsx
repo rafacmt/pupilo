@@ -1,17 +1,17 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { PupilRecord } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName } from '../../lib/transfer'
+import { Menu, type MenuItem } from '../shell/Menu'
 import styles from './PupilMenu.module.css'
 
 /**
  * The "…" menu in a pupil's header, for what is done once in a while: the pupil's voice, the source search, rename,
  * export, print the study sheet, the teacher's sheet, delete. Renaming and deleting open a dialog; deleting says it cannot be undone and returns to the
- * shelf. The menu closes on Escape, on a click outside and after a choice.
+ * shelf. The menu is the design system's `Menu`.
  */
 export function PupilMenu({
   pupil,
@@ -28,29 +28,10 @@ export function PupilMenu({
 }) {
   const [, update] = usePupils()
   const router = useRouter()
-  const [open, setOpen] = useState(false)
   const [name, setName] = useState(pupil.name)
-  const box = useRef<HTMLDivElement>(null)
   const renaming = useRef<HTMLDialogElement>(null)
   const removing = useRef<HTMLDialogElement>(null)
   const next = name.trim()
-
-  useEffect(() => {
-    if (!open) return
-    const outside = (event: PointerEvent) => box.current?.contains(event.target as Node) || setOpen(false)
-    const esc = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      event.preventDefault()
-      setOpen(false)
-      box.current?.querySelector('button')?.focus()
-    }
-    addEventListener('pointerdown', outside)
-    addEventListener('keydown', esc)
-    return () => {
-      removeEventListener('pointerdown', outside)
-      removeEventListener('keydown', esc)
-    }
-  }, [open])
 
   function download() {
     const link = document.createElement('a')
@@ -60,56 +41,32 @@ export function PupilMenu({
     URL.revokeObjectURL(link.href)
   }
 
-  const choose = (act: () => void) => () => {
-    setOpen(false)
-    act()
-  }
+  const tools: MenuItem[] = [
+    ...(voice ? [{ label: voice.muted ? `Ouvir a voz de ${pupil.name}` : `Silenciar ${pupil.name}`, onSelect: voice.toggle }] : []),
+    ...(findSource ? [{ label: 'Buscar fontes', onSelect: findSource }] : []),
+  ]
 
   return (
-    <div className={styles.box} ref={box}>
-      <button type="button" className="round" aria-label="Mais ações" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 12h.01M12 12h.01M18 12h.01" />
-        </svg>
-      </button>
-      {open && (
-        <div className={styles.menu} role="menu" aria-label={`Ações de ${pupil.name}`}>
-          {voice && (
-            <button type="button" role="menuitemcheckbox" aria-checked={!voice.muted} onClick={choose(voice.toggle)}>
-              {voice.muted ? `Ouvir a voz de ${pupil.name}` : `Silenciar ${pupil.name}`}
-            </button>
-          )}
-          {findSource && (
-            <button type="button" role="menuitem" onClick={choose(findSource)}>
-              Buscar fontes
-            </button>
-          )}
-          {(voice || findSource) && <hr />}
-          <button
-            type="button"
-            role="menuitem"
-            onClick={choose(() => {
+    <>
+      <Menu
+        label={`Mais opções de ${pupil.name}`}
+        items={[
+          ...tools,
+          ...(tools.length ? [null] : []),
+          {
+            label: 'Renomear',
+            onSelect: () => {
               setName(pupil.name)
               renaming.current?.showModal()
-            })}
-          >
-            Renomear
-          </button>
-          <button type="button" role="menuitem" onClick={choose(download)}>
-            Exportar
-          </button>
-          <button type="button" role="menuitem" onClick={choose(printSheet)}>
-            Imprimir folha de estudo
-          </button>
-          <Link role="menuitem" href={`/pupils/${pupil.id}/sheet`} onClick={() => setOpen(false)}>
-            Folha para o professor
-          </Link>
-          <hr />
-          <button type="button" role="menuitem" data-danger onClick={choose(() => removing.current?.showModal())}>
-            Apagar
-          </button>
-        </div>
-      )}
+            },
+          },
+          { label: 'Exportar', onSelect: download },
+          { label: 'Imprimir folha de estudo', onSelect: printSheet },
+          { label: 'Folha para o professor', href: `/pupils/${pupil.id}/sheet` },
+          null,
+          { label: 'Apagar', danger: true, onSelect: () => removing.current?.showModal() },
+        ]}
+      />
       <dialog ref={renaming} className={styles.dialog} aria-labelledby="rename-title">
         <form
           onSubmit={(e) => {
@@ -154,6 +111,6 @@ export function PupilMenu({
           </button>
         </div>
       </dialog>
-    </div>
+    </>
   )
 }

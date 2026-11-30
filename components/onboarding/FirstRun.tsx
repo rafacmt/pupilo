@@ -16,6 +16,7 @@ import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { WAKE_SECONDS } from '../pupil/reactions'
 import { useVoice } from '../room/useVoice'
 import create from '../shelf/CreatePupil.module.css'
+import { Pill } from '../shell/Pill'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './FirstRun.module.css'
 
@@ -200,7 +201,11 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
           )}
           {bubble && (
             <div className={styles.say}>
-              {step === 'noted' && <p className={styles.noted}>{notedTag(facts)}</p>}
+              {step === 'noted' && (
+                <Pill tone="pupil" dot="var(--pupil)">
+                  {notedTag(facts)}
+                </Pill>
+              )}
               <p id="run-bubble" className={styles.bubble} aria-live="polite">
                 {bubble}
               </p>

@@ -1,10 +1,10 @@
-/* The room scrolls on its own and hides sideways overflow, so it reaches past the column by the composer's shadow (24px) to keep that shadow whole. */
+/* The room scrolls on its own and hides sideways overflow, so it reaches past the column by the composer's shadow (12px) to keep that shadow whole. */
 .room {
   position: relative;
   height: 100%;
-  width: calc(100% + 2 * var(--space-5));
-  margin-inline: calc(-1 * var(--space-5));
-  padding: 0 var(--space-5);
+  width: calc(100% + 2 * var(--space-3));
+  margin-inline: calc(-1 * var(--space-3));
+  padding: 0 var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -162,23 +162,9 @@
 
 .noted {
   align-self: flex-end;
+  max-width: 100%;
   margin-top: calc(-1 * var(--space-2));
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
-  background: var(--pupil-tint);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
-}
-
-.noted::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background: var(--pupil);
 }
 
 .failed {
@@ -280,6 +266,11 @@
   stroke-linecap: round;
 }
 
+/* At rest the microphone is a quiet icon on the composer's surface, as in a chat app; it fills with the pupil's colour only while it listens. */
+.mic {
+  color: var(--ink);
+}
+
 .send {
   background: var(--primary);
   color: var(--on-primary);
@@ -295,7 +286,7 @@
   border-radius: calc((var(--control) + var(--space-3)) / 2 + var(--space-2));
 }
 
-.composer[data-speaking] .send[data-mic] {
+.composer[data-speaking] [data-mic] {
   width: calc(var(--control) + var(--space-3));
   height: calc(var(--control) + var(--space-3));
 }
@@ -507,4 +498,10 @@
     width: 96px;
     height: 96px;
   }
+}
+
+/* With "Falando" the microphone's icon is 24px in its 56px button. */
+.composer[data-speaking] [data-mic] svg {
+  width: 24px;
+  height: 24px;
 }

@@ -32,6 +32,7 @@ import { Icon } from '../icons'
 import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import { Pill } from '../shell/Pill'
 import { Drawing } from './Drawing'
 import { examLog, type LogItem } from './examLog'
 import { Notebook } from './Notebook'
@@ -464,7 +465,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             }
           : { examiner: live.examiner, tone: toneOf(live.examiner), question: live.question, alternatives: [], working: live.trail },
       )
-    const score = item.result?.results.filter(Boolean).length ?? 0
     return (
       <ExamCard
         key={item.at}
@@ -475,7 +475,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         result={
           item.result && {
             results: item.result.results,
-            line: item.result.predicted === undefined ? undefined : `Você disse ${item.result.predicted}. ${pupil.name} acertou ${score}.`,
+            line: item.result.predicted === undefined ? undefined : `Você disse ${item.result.predicted}.`,
             said: item.result.said,
           }
         }
@@ -633,7 +633,13 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               )}
               {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
               {m.drawing && <img className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? 'Seu desenho' : 'Parte do seu desenho'} />}
-              <p>{m.text}</p>
+              {m.from === 'noted' ? (
+                <Pill tone="pupil" dot="var(--pupil)">
+                  {m.text}
+                </Pill>
+              ) : (
+                <p>{m.text}</p>
+              )}
             </div>
           )
         })}
@@ -878,7 +884,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           {voice.canListen && (speaking || voice.listening || !draft.trim()) ? (
             <button
               type="button"
-              className={`round ${styles.send}`}
+              className={voice.listening ? `round ${styles.send}` : `icon ${styles.mic}`}
               data-listening={voice.listening || undefined}
               data-mic
               disabled={busy || exam.running}

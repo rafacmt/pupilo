@@ -3,6 +3,8 @@
 import { type ChangeEvent, useRef, useState } from 'react'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName, importPupil, MAX_BYTES } from '../../lib/transfer'
+import { List, ListRow } from '../shell/ListRow'
+import { PupilFront } from '../stationery/Stationery'
 import styles from './ManagePage.module.css'
 
 /** Exports one pupil as a file, and imports such a file as a new pupil. Neither reaches the server. */
@@ -37,14 +39,25 @@ export function Transfer() {
 
   return (
     <div className={styles.transfer}>
-      {pupils?.map((p) => (
-        <div key={p.id} className={styles.row}>
-          <span>{p.name}</span>
-          <button type="button" className="quiet" onClick={() => download(p.id)}>
-            Exportar
-          </button>
-        </div>
-      ))}
+      <List label="Exportar um pupilo" divided>
+        {pupils?.map((p) => (
+          <ListRow
+            key={p.id}
+            leading={
+              <span className={styles.cover} data-pupil={p.color} aria-hidden="true">
+                <PupilFront />
+              </span>
+            }
+            title={p.name}
+            line={p.topic}
+            trailing={
+              <button type="button" className="quiet" onClick={() => download(p.id)} aria-label={`Exportar ${p.name}`}>
+                Exportar
+              </button>
+            }
+          />
+        ))}
+      </List>
       <div>
         <button type="button" className="quiet" onClick={() => picker.current?.click()}>
           Importar um pupilo
