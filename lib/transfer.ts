@@ -101,6 +101,7 @@ const pupil = z.object({
   from: z.string().optional(),
   author: z.literal('teacher').optional(),
   context: z.object({ text: z.string().max(1000), facts: numbers }).optional(),
+  unsent: z.object({ text: z.string().max(1000), pasted: z.number().int(), spoken: z.boolean() }).optional(),
 } satisfies Record<keyof PupilRecord, z.ZodType>)
 
 const file = z.object({ app: z.literal('pupilo'), version: z.literal(1), pupil })

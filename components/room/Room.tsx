@@ -231,6 +231,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     return () => removeEventListener('keydown', byNumber)
   })
 
+  const unsent = pupil?.unsent
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the text goes back in the field once, when the pupil loads
+  useEffect(() => {
+    if (!unsent) return
+    setDraft(unsent.text)
+    setPasted(unsent.pasted)
+    setSpokenDraft(unsent.spoken)
+  }, [Boolean(unsent)])
+
   if (!pupil) return null
 
   async function send(event: FormEvent) {
@@ -241,6 +250,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     const how = originOf(pastedPart, spokenDraft)
     const asked: PupilRecord = {
       ...pupil,
+      unsent: undefined,
       chat: [...pupil.chat, { from: 'me', text: message, ...(drawing && { drawing }) }],
       ...(pupil.known === 'starting' && { offered: true }),
     }

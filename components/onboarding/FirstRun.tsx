@@ -132,6 +132,13 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     }
   }
 
+  /** The pupil, with a blank notebook, and the lesson open with what the user wrote back in the field. */
+  function later() {
+    const text = draft.trim().replace(/\s+/g, ' ')
+    const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
+    start({ ...fresh, unsent: { text, pasted: Math.min(pasted, text.length), spoken } })
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault()
     if (step === 'name' && !pupilName) return
@@ -346,9 +353,12 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
               </button>
             )}
             {failed && (
-              <p className={styles.failed} role="alert">
-                Não deu para anotar agora. O seu texto continua aqui.
-              </p>
+              <div className={styles.failed} role="alert">
+                <p>Não deu para anotar agora. O seu texto continua aqui.</p>
+                <button type="button" className="quiet" onClick={later}>
+                  Enviar depois
+                </button>
+              </div>
             )}
           </div>
         )}

@@ -150,6 +150,8 @@ export type PupilRecord = {
   author?: 'teacher'
   /** The user's first message to the pupil and the facts noted from it, kept so the user can rewrite it. */
   context?: { text: string; facts: number[] }
+  /** What the user wrote in the first run when it could not be noted. The lesson puts it back in the field until a message is sent. */
+  unsent?: { text: string; pasted: number; spoken: boolean }
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({
