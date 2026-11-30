@@ -89,8 +89,8 @@ export function useExam(write: (id: string, change: (pupil: PupilRecord) => Pupi
     const save = (change: (p: PupilRecord) => PupilRecord) => write(pupil.id, change)
     const { invited, previous, visited } = pupil
     let { sealed } = pupil
-    save((p) => ({ ...p, round, invited, previous, visited, sealed, chat: [...p.chat, opening] }))
     try {
+      save((p) => ({ ...p, round, invited, previous, visited, sealed, chat: [...p.chat, opening] }))
       const key = sealed ?? (await post<{ sealed: string }>('answer-key', { topic: pupil.topic, round, previous: previous ?? [] })).sealed
       sealed = key
       save((p) => ({ ...p, sealed: key }))

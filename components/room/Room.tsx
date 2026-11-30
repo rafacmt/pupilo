@@ -445,21 +445,28 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       chat: [...pupil.chat, { from: 'me', text: message, ...(drawing && { drawing }) }],
       ...(pupil.known === 'starting' && { offered: true }),
     }
+    const ownWordsAsked = asksOwnWords(message, pastedPart, ownWords) || copiesSource(message, pupil.sources ?? [], ownWords)
+    // Saved before the field is cleared: when the browser's storage is full the message and the drawing stay.
+    try {
+      save(ownWordsAsked ? { ...asked, chat: [...asked.chat, { from: 'pupil', text: lines.OWN_WORDS }] } : asked)
+    } catch {
+      setFailed('turn')
+      character.current?.play(['request.failed', 'rest'])
+      return
+    }
     setDraft('')
     setDrawing(null)
     setSketch([])
     setPasted(0)
     setSpokenDraft(false)
-    if (asksOwnWords(message, pastedPart, ownWords) || copiesSource(message, pupil.sources ?? [], ownWords)) {
+    if (ownWordsAsked) {
       setOwnWords(message)
-      save({ ...asked, chat: [...asked.chat, { from: 'pupil', text: lines.OWN_WORDS }] })
       voice.speak(lines.OWN_WORDS)
       return
     }
     setMoment([])
     const reexplained = ownWords !== null && message !== ownWords && how !== 'pasted'
     setOwnWords(null)
-    save(asked)
     setFailed(null)
     setBusy(true)
     setExplaining(Boolean(open))
