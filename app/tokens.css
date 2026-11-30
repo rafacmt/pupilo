@@ -73,7 +73,10 @@
   --radius-lg: 24px;
   --radius-full: 999px;
 
-  --shadow: 0 8px 24px light-dark(rgb(29 31 39 / 0.06), rgb(0 0 0 / 0.4));
+  /* A small blur, so a scroll container needs only --space-3 of padding to hold it uncut. */
+  --shadow:
+    0 1px 2px light-dark(rgb(29 31 39 / 0.06), rgb(0 0 0 / 0.3)),
+    0 4px 12px light-dark(rgb(29 31 39 / 0.06), rgb(0 0 0 / 0.35));
   --shadow-overlay: 0 24px 64px light-dark(rgb(29 31 39 / 0.16), rgb(0 0 0 / 0.6));
 
   --duration-fast: 150ms;

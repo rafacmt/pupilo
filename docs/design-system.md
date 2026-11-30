@@ -59,7 +59,7 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 | `--success` | `#1f6e43` | The verdict of a right answer. |
 | `--danger`, `--danger-soft` | `#a83818`, `#fde6dc` | The verdict of a wrong answer; the text and background of an error notice. |
 | `--shelf`, `--shelf-edge` | `#e4e5e9`, `#d3d5db` | The board of the shelf; its lower edge and the dashed empty slot. |
-| `--shadow` | `0 8px 24px rgb(29 31 39 / 0.06)` | Under the composer. |
+| `--shadow` | `0 1px 2px rgb(29 31 39 / 0.06), 0 4px 12px rgb(29 31 39 / 0.06)` | Under the composer, the floating menu bar and a doubt card. Its blur reaches 12px to each side (16px below), so a scroll container that holds it needs `--space-3` of padding inside; nothing cuts a shadow. |
 | `--shadow-overlay` | `0 24px 64px rgb(29 31 39 / 0.16)` | Under a dialog or the drawer. |
 
 ### Pupil colours
