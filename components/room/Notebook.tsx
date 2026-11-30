@@ -247,9 +247,7 @@ export function Notebook({
           Caderno de {pupil.name}
         </h2>
         <button type="button" className={`close ${styles.close}`} aria-label="Imprimir folha" data-tip="Imprimir" onClick={() => print()}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z" />
-          </svg>
+          <Icon name="print" />
         </button>
         <button type="button" className={`close ${styles.close}`} aria-label="Fechar" onClick={dismiss}>
           <Icon name="close" />
