@@ -68,8 +68,8 @@ export function Appearance() {
           title="Estilo do pupilo"
           line="Muda o desenho de todos os pupilos."
           choices={[
-            { value: '3d', label: '3D' },
             { value: 'drawn', label: 'Desenhado' },
+            { value: '3d', label: '3D' },
           ]}
           value={preferences.pupilStyle}
           choose={choose('pupilStyle')}

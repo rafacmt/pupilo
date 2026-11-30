@@ -126,7 +126,7 @@ The items the user's badges release are drawn as flat illustration over the face
 
 ## Events
 
-The pupil has two styles, chosen in "Ajustes › Aparência": Vini's 3D notebook (`components/pupil/3d/`, three.js, the default) and the drawn notebook (`components/pupil/Drawn.tsx`). `components/pupil/Pupil.tsx` picks one; both take the same events, with the same names for their expressions. A face only one style draws falls back to the nearest the other has.
+The pupil has two styles, chosen in "Ajustes › Aparência": the drawn notebook (`components/pupil/Drawn.tsx`, the default) and Vini's 3D notebook (`components/pupil/3d/`, three.js). `components/pupil/Pupil.tsx` picks one; both take the same events, with the same names for their expressions. A face only one style draws falls back to the nearest the other has.
 
 The app does not choose expressions. It reports what happened, and the table inside `pupil-notebook.js` decides the reaction. Changing how the pupil feels about an event is a one-line change in that table.
 

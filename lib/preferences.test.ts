@@ -46,10 +46,11 @@ it('opens the shelf as the cover flow unless the user turned it off', () => {
   expect(parsePreferences('{"coverFlow":false}').coverFlow).toBe(false)
 })
 
-it('shows the 3D pupil unless the user chose the drawn one', () => {
-  expect(parsePreferences(null).pupilStyle).toBe('3d')
-  expect(parsePreferences('{"pupilStyle":"drawn"}').pupilStyle).toBe('drawn')
-  expect(parsePreferences('{"pupilStyle":"flat"}').pupilStyle).toBe('3d')
+it('shows the drawn pupil unless the user chose the 3D one, also for preferences stored before the choice existed', () => {
+  expect(parsePreferences(null).pupilStyle).toBe('drawn')
+  expect(parsePreferences('{"theme":"dark","coverFlow":false}').pupilStyle).toBe('drawn')
+  expect(parsePreferences('{"pupilStyle":"3d"}').pupilStyle).toBe('3d')
+  expect(parsePreferences('{"pupilStyle":"flat"}').pupilStyle).toBe('drawn')
 })
 
 it('opens the sidebar unless the user collapsed it to the rail', () => {

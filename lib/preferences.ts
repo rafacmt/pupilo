@@ -23,7 +23,7 @@ export type Preferences = {
   drawing: boolean
   /** "Prateleira giratória", on unless the user turned it off in Em teste: the shelf as a row that turns toward the chosen pupil. */
   coverFlow: boolean
-  /** "Estilo do pupilo": Vini's 3D notebook or the drawn one. Every pupil on screen follows it. */
+  /** "Estilo do pupilo": the drawn notebook, the default, or Vini's 3D one. Every pupil on screen follows it. */
   pupilStyle: '3d' | 'drawn'
   /** The menu from 900px up: the full sidebar, or its rail of icons only. */
   sidebar: 'open' | 'rail'
@@ -38,7 +38,7 @@ export const DEFAULTS: Preferences = {
   settingsOffered: false,
   drawing: false,
   coverFlow: true,
-  pupilStyle: '3d',
+  pupilStyle: 'drawn',
   sidebar: 'open',
 }
 
