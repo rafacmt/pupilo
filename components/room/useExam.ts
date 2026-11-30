@@ -3,7 +3,9 @@
 import { type RefObject, useState } from 'react'
 import { post, stream } from '../../lib/api'
 import { stepEvent } from '../../lib/core/events'
-import { DONT_KNOW } from '../../lib/core/lines'
+import { linesFor } from '../../lib/core/lines'
+import type { Locale } from '../../lib/core/locale'
+import { useLocale } from '../../lib/i18n'
 import { PASSED } from '../../lib/levels'
 import { type Attempt, authorOf, type ExamQuestion, localDay, type PupilRecord } from '../../lib/pupils'
 import { withStep } from '../../lib/trail'
@@ -22,21 +24,30 @@ const VERDICT_MS = 1600
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 /** In the exam the user cannot answer, so "não sei" drops its request for an explanation. */
-export const examAnswer = (answer: string) => (answer === DONT_KNOW ? 'Isso eu ainda não sei.' : answer)
+export const examAnswer = (answer: string, locale: Locale = 'pt') =>
+  answer === linesFor(locale).DONT_KNOW ? (locale === 'pt' ? 'Isso eu ainda não sei.' : "I don't know that yet.") : answer
 
 /** Grades one question of the sealed exam through the streamed route, reporting each step. */
 export const askOne = (sealed: string, pupil: PupilRecord, index: number, onTrail: (step: Parameters<typeof withStep>[1]) => void) =>
   stream<Graded>('exam', { sealed, notebook: pupil.notebook, index }, onTrail)
 
 /** The pupil's last line, by how the exam went. It talks about its answers, never about what was taught being right. */
-const endLine = (failed: number) =>
-  failed === 0
-    ? 'Terminei. Respondi tudo o que perguntaram.'
-    : failed === 1
-      ? 'Terminei. Só uma ficou faltando. Me explica?'
-      : failed <= 3
-        ? `Terminei. Voltei com ${failed} dúvidas. Me explica?`
-        : `Ufa, terminei. Voltei com ${failed} dúvidas, mas agora sei o que perguntar. Me ajuda?`
+const endLine = (failed: number, locale: Locale) =>
+  locale === 'en'
+    ? failed === 0
+      ? 'Done. I answered everything they asked.'
+      : failed === 1
+        ? 'Done. Just one was missing. Can you explain it to me?'
+        : failed <= 3
+          ? `Done. I came back with ${failed} doubts. Can you explain them to me?`
+          : `Phew, done. I came back with ${failed} doubts, but now I know what to ask. Will you help me?`
+    : failed === 0
+      ? 'Terminei. Respondi tudo o que perguntaram.'
+      : failed === 1
+        ? 'Terminei. Só uma ficou faltando. Me explica?'
+        : failed <= 3
+          ? `Terminei. Voltei com ${failed} dúvidas. Me explica?`
+          : `Ufa, terminei. Voltei com ${failed} dúvidas, mas agora sei o que perguntar. Me ajuda?`
 
 /** The exams `pupil` has taken, in the record's own form, with older records' history carried over. */
 const attemptsOf = (pupil: PupilRecord): Attempt[] => pupil.attempts ?? summarise([pupil]).pupils[0].history.map((a) => ({ ...a, round: a.round ?? 1 }))
@@ -53,6 +64,7 @@ export const isReview = (pupil: PupilRecord) => Boolean(pupil.sealed) && attempt
 export function useExam(save: (next: PupilRecord) => void, character: RefObject<PupilHandle | null>) {
   const [running, setRunning] = useState(false)
   const [live, setLive] = useState<LiveQuestion | null>(null)
+  const locale = useLocale()
 
   async function run(pupil: PupilRecord, predicted?: number) {
     setRunning(true)
@@ -65,9 +77,14 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
         ...pupil.chat,
         {
           from: 'system',
-          text: review
-            ? `Repetição da rodada ${round} · as mesmas 6 perguntas`
-            : `A prova começou. Os especialistas perguntam e ${pupil.name} responde só com o que está no caderno.`,
+          text:
+            locale === 'en'
+              ? review
+                ? `Review of round ${round} · the same 6 questions`
+                : `The exam has started. The experts ask and ${pupil.name} answers only with what is in the notebook.`
+              : review
+                ? `Repetição da rodada ${round} · as mesmas 6 perguntas`
+                : `A prova começou. Os especialistas perguntam e ${pupil.name} responde só com o que está no caderno.`,
         },
       ],
     }
@@ -82,7 +99,9 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
         setLive(current)
         const graded = await askOne(sealed, record, index, (step) => {
           current =
-            step.kind === 'asked' ? { ...current, examiner: step.examiner, question: step.question } : { ...current, trail: withStep(current.trail, step) }
+            step.kind === 'asked'
+              ? { ...current, examiner: step.examiner, question: step.question }
+              : { ...current, trail: withStep(current.trail, step, locale) }
           setLive(current)
           const event = stepEvent(step)
           if (event) character.current?.play([event])
@@ -94,7 +113,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
           setLive({ ...current, graded, scanning })
           await wait(SCAN_MS)
         }
-        const question: ExamQuestion = { ...graded, index, answer: examAnswer(graded.answer) }
+        const question: ExamQuestion = { ...graded, index, answer: examAnswer(graded.answer, locale) }
         asked.push(question)
         character.current?.play([graded.right ? 'exam.answer.right' : 'exam.answer.wrong'])
         record = { ...record, score: asked.filter((q) => q.right).length, chat: [...record.chat, { from: 'question', question }] }
@@ -128,7 +147,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
             rejected: failed.filter((q) => q.marked.length).map((q) => q.question),
             unknown: failed.filter((q) => !q.marked.length).map((q) => q.question),
             ...(predicted === undefined ? {} : { predicted }),
-            said: endLine(failed.length),
+            said: endLine(failed.length, locale),
           },
         ],
       }
@@ -138,7 +157,16 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
     } catch {
       save({
         ...record,
-        chat: [...record.chat, { from: 'system', text: 'A prova parou no meio. As respostas que já saíram continuam salvas.' }],
+        chat: [
+          ...record.chat,
+          {
+            from: 'system',
+            text:
+              locale === 'en'
+                ? 'The exam stopped halfway. The answers already given are still saved.'
+                : 'A prova parou no meio. As respostas que já saíram continuam salvas.',
+          },
+        ],
       })
       character.current?.play(['request.failed', 'rest'])
       return false

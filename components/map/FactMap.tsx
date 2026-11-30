@@ -1,6 +1,7 @@
 'use client'
 
 import { type CSSProperties, useState } from 'react'
+import { useText } from '../../lib/i18n'
 import type { KnowledgeMap } from '../../lib/map'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './FactMap.module.css'
@@ -8,6 +9,38 @@ import { layoutOf } from './layout'
 
 const at = (x: number, y: number) => ({ left: `${(x + 1) * 50}%`, top: `${(y + 1) * 50}%` }) as CSSProperties
 const list = (numbers: number[]) => numbers.join(', ').replace(/, (\d+)$/, ' e $1')
+const listEn = (numbers: number[]) => numbers.join(', ').replace(/, (\d+)$/, ' and $1')
+
+const TEXT = {
+  pt: {
+    empty: 'O mapa aparece quando você ensinar o primeiro fato.',
+    kind: (guess: boolean): string => (guess ? 'Palpite' : 'Fato'),
+    open: 'Pergunta em aberto',
+    guess: (text: string) => `Acho que ${text}.`,
+    came: (from: number[]) => `Veio ${from.length === 1 ? 'do fato' : 'dos fatos'} ${list(from)}.`,
+    shares: (term: string, numbers: number[]) => `Divide “${term}” com ${numbers.length === 1 ? 'o fato' : 'os fatos'} ${list(numbers)}.`,
+    summary: (facts: number, links: number) =>
+      `${facts} ${facts === 1 ? 'fato' : 'fatos'} · ${links} ${links === 1 ? 'ligação' : 'ligações'}. Toque em um número para ler.`,
+    taught: 'Ensinado',
+    guessLegend: 'Palpite',
+    spoken: 'Falado',
+    pasted: 'Colado',
+  },
+  en: {
+    empty: 'The map shows up when you teach the first fact.',
+    kind: (guess: boolean) => (guess ? 'Guess' : 'Fact'),
+    open: 'Open question',
+    guess: (text: string) => `I think ${text}.`,
+    came: (from: number[]) => `Came from ${from.length === 1 ? 'fact' : 'facts'} ${listEn(from)}.`,
+    shares: (term: string, numbers: number[]) => `Shares “${term}” with ${numbers.length === 1 ? 'fact' : 'facts'} ${listEn(numbers)}.`,
+    summary: (facts: number, links: number) =>
+      `${facts} ${facts === 1 ? 'fact' : 'facts'} · ${links} ${links === 1 ? 'link' : 'links'}. Tap a number to read it.`,
+    taught: 'Taught',
+    guessLegend: 'Guess',
+    spoken: 'Spoken',
+    pasted: 'Pasted',
+  },
+}
 
 /**
  * The notebook drawn as a map. Each number is a fact; a line joins two facts that share a taught term, or a guess
@@ -15,6 +48,7 @@ const list = (numbers: number[]) => numbers.join(', ').replace(/, (\d+)$/, ' e $
  * Selecting a number shows its text under the map. `fresh` are the numbers just added, which enter gently.
  */
 export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number[] }) {
+  const t = useText(TEXT)
   const [selected, setSelected] = useState<number | string | null>(null)
   const { capacity, nodes, open } = layoutOf(map)
   const place = new Map(nodes.map((p) => [p.n, p]))
@@ -31,7 +65,7 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
   const dense = map.edges.length > 2 * map.facts.length
   const pick = (key: number | string) => setSelected(selected === key ? null : key)
 
-  if (!map.facts.length && !map.open.length) return <p className="muted">O mapa aparece quando você ensinar o primeiro fato.</p>
+  if (!map.facts.length && !map.open.length) return <p className="muted">{t.empty}</p>
 
   return (
     <figure className={styles.map}>
@@ -69,7 +103,7 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
               data-how={entry?.how}
               data-fresh={fresh.includes(p.n) || undefined}
               aria-pressed={selected === p.n}
-              aria-label={`${p.kind === 'guess' ? 'Palpite' : 'Fato'} ${p.n}: ${entry?.text}`}
+              aria-label={`${t.kind(p.kind === 'guess')} ${p.n}: ${entry?.text}`}
               onClick={() => pick(p.n)}
             >
               {p.n}
@@ -84,7 +118,7 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
             style={at(q.x, q.y)}
             data-kind="open"
             aria-pressed={selected === q.text}
-            aria-label={`Pergunta em aberto: ${q.text}`}
+            aria-label={`${t.open}: ${q.text}`}
             onClick={() => pick(q.text)}
           >
             ?
@@ -96,42 +130,36 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
         {fact ? (
           <>
             <span className={styles.kind}>
-              {fact.from ? 'Palpite' : 'Fato'} {fact.n}
+              {t.kind(Boolean(fact.from))} {fact.n}
               {fact.how && <OriginMark how={fact.how} label />}
             </span>
-            <p>{fact.from ? `Acho que ${fact.text}.` : fact.text}</p>
-            {fact.from && (
-              <p className="muted small">
-                Veio {fact.from.length === 1 ? 'do fato' : 'dos fatos'} {list(fact.from)}.
-              </p>
-            )}
+            <p>{fact.from ? t.guess(fact.text) : fact.text}</p>
+            {fact.from && <p className="muted small">{t.came(fact.from)}</p>}
             {[...byTerm].map(([term, numbers]) => (
               <p key={term} className="muted small">
-                Divide “{term}” com {numbers.length === 1 ? 'o fato' : 'os fatos'} {list(numbers)}.
+                {t.shares(term, numbers)}
               </p>
             ))}
           </>
         ) : question ? (
           <>
-            <span className={styles.kind}>Pergunta em aberto</span>
+            <span className={styles.kind}>{t.open}</span>
             <p>{question}</p>
           </>
         ) : (
-          <p className="muted">
-            {taught} {taught === 1 ? 'fato' : 'fatos'} · {map.edges.length} {map.edges.length === 1 ? 'ligação' : 'ligações'}. Toque em um número para ler.
-          </p>
+          <p className="muted">{t.summary(taught, map.edges.length)}</p>
         )}
       </figcaption>
 
       <ul className={`${styles.legend} small muted`}>
-        <li data-kind="taught">Ensinado</li>
-        <li data-kind="guess">Palpite</li>
-        <li data-kind="open">Pergunta em aberto</li>
+        <li data-kind="taught">{t.taught}</li>
+        <li data-kind="guess">{t.guessLegend}</li>
+        <li data-kind="open">{t.open}</li>
         <li data-kind="taught" data-how="spoken">
-          Falado
+          {t.spoken}
         </li>
         <li data-kind="taught" data-how="pasted">
-          Colado
+          {t.pasted}
         </li>
       </ul>
     </figure>

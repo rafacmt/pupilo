@@ -3,11 +3,65 @@
 import { useRouter } from 'next/navigation'
 import { type ReactNode, useRef, useState } from 'react'
 import { type AchievementId, EXTRAS, GLASSES, MAX_STICKERS, stickersFor, TAB_SHAPES, type Wearing, wornBy } from '../../lib/badges'
+import { useLocale, useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName } from '../../lib/transfer'
 import { Menu, type MenuItem } from '../shell/Menu'
 import styles from './PupilMenu.module.css'
+
+const TEXT = {
+  pt: {
+    findSources: 'Buscar fontes',
+    more: (name: string) => `Mais opções de ${name}`,
+    rename: 'Renomear',
+    accessories: 'Acessórios',
+    export: 'Exportar',
+    print: 'Imprimir folha de estudo',
+    sheet: 'Folha para o professor',
+    archive: (archived: boolean): string => (archived ? 'Desarquivar' : 'Arquivar'),
+    erase: 'Apagar',
+    renameLine: 'Até 16 caracteres. O caderno, as provas e as conquistas continuam os mesmos.',
+    newName: 'Novo nome',
+    cancel: 'Cancelar',
+    save: 'Salvar',
+    accessoriesLine: 'O que as suas insígnias liberaram. Novas insígnias liberam mais.',
+    tabs: 'Marcadores',
+    glasses: 'Óculos',
+    noGlasses: 'Sem óculos',
+    extras: 'Extras',
+    stickers: (max: number) => `Adesivos na contracapa, até ${max}`,
+    eraseTitle: (name: string) => `Apagar ${name}?`,
+    eraseLine: (name: string) =>
+      `O caderno, a conversa, as provas e o diploma de ${name} somem deste navegador. As conquistas que vieram só de ${name} também saem, e o seu título pode mudar. Não tem volta.`,
+    eraseButton: (name: string) => `Apagar ${name}`,
+  },
+  en: {
+    findSources: 'Find sources',
+    more: (name: string) => `More options for ${name}`,
+    rename: 'Rename',
+    accessories: 'Accessories',
+    export: 'Export',
+    print: 'Print study sheet',
+    sheet: "Teacher's sheet",
+    archive: (archived: boolean) => (archived ? 'Unarchive' : 'Archive'),
+    erase: 'Delete',
+    renameLine: 'Up to 16 characters. The notebook, the exams and the achievements stay the same.',
+    newName: 'New name',
+    cancel: 'Cancel',
+    save: 'Save',
+    accessoriesLine: 'What your badges unlocked. New badges unlock more.',
+    tabs: 'Tabs',
+    glasses: 'Glasses',
+    noGlasses: 'No glasses',
+    extras: 'Extras',
+    stickers: (max: number) => `Stickers on the back cover, up to ${max}`,
+    eraseTitle: (name: string) => `Delete ${name}?`,
+    eraseLine: (name: string) =>
+      `${name}'s notebook, conversation, exams and diploma disappear from this browser. Achievements that came only from ${name} go too, and your title may change. There is no undo.`,
+    eraseButton: (name: string) => `Delete ${name}`,
+  },
+}
 
 /**
  * The "…" menu in a pupil's header, for what is done once in a while: the source search, rename,
@@ -27,6 +81,8 @@ export function PupilMenu({
   /** Opens the source search, where it is on. */
   findSource?: () => void
 }) {
+  const t = useText(TEXT)
+  const english = useLocale() === 'en'
   const [, update] = usePupils()
   const router = useRouter()
   const [name, setName] = useState(pupil.name)
@@ -60,17 +116,17 @@ export function PupilMenu({
     URL.revokeObjectURL(link.href)
   }
 
-  const tools: MenuItem[] = [...(findSource ? [{ label: 'Buscar fontes', onSelect: findSource }] : [])]
+  const tools: MenuItem[] = [...(findSource ? [{ label: t.findSources, onSelect: findSource }] : [])]
 
   return (
     <>
       <Menu
-        label={`Mais opções de ${pupil.name}`}
+        label={t.more(pupil.name)}
         items={[
           ...tools,
           ...(tools.length ? [null] : []),
           {
-            label: 'Renomear',
+            label: t.rename,
             onSelect: () => {
               setName(pupil.name)
               renaming.current?.showModal()
@@ -79,7 +135,7 @@ export function PupilMenu({
           ...(shapes || glasses.length || extras.length || stickers.length
             ? [
                 {
-                  label: 'Acessórios',
+                  label: t.accessories,
                   onSelect: () => {
                     setWearing(pupil.wearing ?? {})
                     dressing.current?.showModal()
@@ -87,15 +143,15 @@ export function PupilMenu({
                 },
               ]
             : []),
-          { label: 'Exportar', onSelect: download },
-          { label: 'Imprimir folha de estudo', onSelect: printSheet },
-          { label: 'Folha para o professor', href: `/pupils/${pupil.id}/sheet` },
+          { label: t.export, onSelect: download },
+          { label: t.print, onSelect: printSheet },
+          { label: t.sheet, href: `/pupils/${pupil.id}/sheet` },
           null,
           {
-            label: pupil.archived ? 'Desarquivar' : 'Arquivar',
+            label: t.archive(Boolean(pupil.archived)),
             onSelect: () => update((all) => all.map((p) => (p.id === pupil.id ? { ...p, archived: pupil.archived ? undefined : true } : p))),
           },
-          { label: 'Apagar', danger: true, onSelect: () => removing.current?.showModal() },
+          { label: t.erase, danger: true, onSelect: () => removing.current?.showModal() },
         ]}
       />
       <dialog ref={renaming} className={styles.dialog} aria-labelledby="rename-title">
@@ -107,15 +163,15 @@ export function PupilMenu({
             renaming.current?.close()
           }}
         >
-          <h2 id="rename-title">Renomear</h2>
-          <p className="muted small">Até 16 caracteres. O caderno, as provas e as conquistas continuam os mesmos.</p>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} aria-label="Novo nome" />
+          <h2 id="rename-title">{t.rename}</h2>
+          <p className="muted small">{t.renameLine}</p>
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} aria-label={t.newName} />
           <div className={styles.actions}>
             <button type="button" className="quiet" onClick={() => renaming.current?.close()}>
-              Cancelar
+              {t.cancel}
             </button>
             <button type="submit" className="primary" disabled={!next || next === pupil.name}>
-              Salvar
+              {t.save}
             </button>
           </div>
         </form>
@@ -128,26 +184,26 @@ export function PupilMenu({
             dressing.current?.close()
           }}
         >
-          <h2 id="dress-title">Acessórios</h2>
-          <p className="muted small">O que as suas insígnias liberaram. Novas insígnias liberam mais.</p>
+          <h2 id="dress-title">{t.accessories}</h2>
+          <p className="muted small">{t.accessoriesLine}</p>
           {shapes &&
             items(
-              'Marcadores',
-              TAB_SHAPES.map((t) => chip(t.label, worn.tabs === t.value, { tabs: t.value })),
+              t.tabs,
+              TAB_SHAPES.map((shape) => chip(english ? shape.en : shape.label, worn.tabs === shape.value, { tabs: shape.value })),
             )}
           {glasses.length > 0 &&
-            items('Óculos', [
-              chip('Sem óculos', !worn.glasses, { glasses: undefined }),
-              ...glasses.map((g) => chip(g.label, worn.glasses === g.value, { glasses: g.value })),
+            items(t.glasses, [
+              chip(t.noGlasses, !worn.glasses, { glasses: undefined }),
+              ...glasses.map((g) => chip(english ? g.en : g.label, worn.glasses === g.value, { glasses: g.value })),
             ])}
           {extras.length > 0 &&
             items(
-              'Extras',
-              extras.map((e) => chip(e.label, worn[e.key], { [e.key]: !worn[e.key] })),
+              t.extras,
+              extras.map((e) => chip(english ? e.en : e.label, worn[e.key], { [e.key]: !worn[e.key] })),
             )}
           {stickers.length > 0 &&
             items(
-              `Adesivos na contracapa, até ${MAX_STICKERS}`,
+              t.stickers(MAX_STICKERS),
               stickers.map((emoji) => {
                 const on = worn.stickers.includes(emoji)
                 return chip(emoji, on, { stickers: on ? worn.stickers.filter((s) => s !== emoji) : [...worn.stickers, emoji].slice(-MAX_STICKERS) })
@@ -155,23 +211,20 @@ export function PupilMenu({
             )}
           <div className={styles.actions}>
             <button type="button" className="quiet" onClick={() => dressing.current?.close()}>
-              Cancelar
+              {t.cancel}
             </button>
             <button type="submit" className="primary">
-              Salvar
+              {t.save}
             </button>
           </div>
         </form>
       </dialog>
       <dialog ref={removing} className={styles.dialog} aria-labelledby="remove-title">
-        <h2 id="remove-title">Apagar {pupil.name}?</h2>
-        <p className="muted">
-          O caderno, a conversa, as provas e o diploma de {pupil.name} somem deste navegador. As conquistas que vieram só de {pupil.name} também saem, e o seu
-          título pode mudar. Não tem volta.
-        </p>
+        <h2 id="remove-title">{t.eraseTitle(pupil.name)}</h2>
+        <p className="muted">{t.eraseLine(pupil.name)}</p>
         <div className={styles.actions}>
           <button type="button" className="quiet" onClick={() => removing.current?.close()}>
-            Cancelar
+            {t.cancel}
           </button>
           <button
             type="button"
@@ -181,7 +234,7 @@ export function PupilMenu({
               update((all) => all.filter((p) => p.id !== pupil.id))
             }}
           >
-            Apagar {pupil.name}
+            {t.eraseButton(pupil.name)}
           </button>
         </div>
       </dialog>

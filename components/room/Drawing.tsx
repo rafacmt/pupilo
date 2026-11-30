@@ -2,6 +2,7 @@
 
 import { type PointerEvent, useEffect, useRef, useState } from 'react'
 import { DRAWING_MAX, DRAWING_WIDTH, type Point, paint, type Stroke } from '../../lib/drawing'
+import { useText } from '../../lib/i18n'
 import { COLORS } from '../../lib/pupils'
 import { useDialog } from '../dialog/useDialog'
 import { type ICONS, Icon } from '../icons'
@@ -14,14 +15,51 @@ const LINE = 0.008
 // How far each new point moves toward the pointer: lower is smoother and lags more.
 const SMOOTHING = 0.5
 
-const TOOLS: { tool: Stroke['tool']; icon: keyof typeof ICONS; label: string }[] = [
-  { tool: 'pen', icon: 'pencil', label: 'Caneta' },
-  { tool: 'rect', icon: 'square', label: 'Retângulo' },
-  { tool: 'circle', icon: 'ring', label: 'Círculo' },
+const TOOLS: { tool: Stroke['tool']; icon: keyof typeof ICONS }[] = [
+  { tool: 'pen', icon: 'pencil' },
+  { tool: 'rect', icon: 'square' },
+  { tool: 'circle', icon: 'ring' },
 ]
 
 // The pupils' cover colours, read from their tokens when the sheet opens, then ink and paper.
-const INKS = [{ color: INK, label: 'Preto' }, ...COLORS.map(({ name, label }) => ({ color: `--pupil-${name}`, label })), { color: PAPER, label: 'Branco' }]
+const INKS: { color: string; name: string }[] = [
+  { color: INK, name: 'black' },
+  ...COLORS.map(({ name }) => ({ color: `--pupil-${name}`, name })),
+  { color: PAPER, name: 'white' },
+]
+
+const TEXT = {
+  pt: {
+    tools: { pen: 'Caneta', rect: 'Retângulo', circle: 'Círculo' } as Record<Stroke['tool'], string>,
+    inks: { black: 'Preto', white: 'Branco', ...Object.fromEntries(COLORS.map(({ name, label }) => [name, label])) } as Record<string, string>,
+    title: 'Desenhar',
+    close: 'Fechar',
+    tool: 'Ferramenta',
+    color: 'Cor',
+    yours: 'Seu desenho',
+    blank: 'Folha em branco para desenhar',
+    tooBig: 'Este desenho ficou grande demais para guardar. Simplifique e tente de novo.',
+    clear: 'Limpar',
+    undo: 'Desfazer',
+    redo: 'Refazer',
+    attach: 'Anexar',
+  },
+  en: {
+    tools: { pen: 'Pen', rect: 'Rectangle', circle: 'Circle' },
+    inks: { black: 'Black', white: 'White', ...Object.fromEntries(COLORS.map(({ name, en }) => [name, en])) },
+    title: 'Draw',
+    close: 'Close',
+    tool: 'Tool',
+    color: 'Color',
+    yours: 'Your drawing',
+    blank: 'Blank sheet to draw on',
+    tooBig: 'This drawing got too big to keep. Simplify it and try again.',
+    clear: 'Clear',
+    undo: 'Undo',
+    redo: 'Redo',
+    attach: 'Attach',
+  },
+}
 const swatch = (color: string) => (color.startsWith('--') ? `var(${color})` : color)
 const resolve = (color: string) => (color.startsWith('--') ? getComputedStyle(document.documentElement).getPropertyValue(color).trim() : color)
 
@@ -40,6 +78,7 @@ export function Drawing({
   kept: Stroke[]
   keep: (strokes: Stroke[]) => void
 }) {
+  const t = useText(TEXT)
   const [strokes, setStrokes] = useState(kept)
   const {
     dismiss,
@@ -197,26 +236,26 @@ export function Drawing({
     >
       <div className={styles.sheet}>
         <header ref={head} className={styles.head}>
-          <h2 id="drawing-title">Desenhar</h2>
-          <button type="button" className="close" aria-label="Fechar" onClick={dismiss}>
+          <h2 id="drawing-title">{t.title}</h2>
+          <button type="button" className="close" aria-label={t.close} onClick={dismiss}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
           </button>
         </header>
         <div className={styles.tools}>
-          <fieldset className={styles.group} aria-label="Ferramenta">
-            {TOOLS.map((t) => (
+          <fieldset className={styles.group} aria-label={t.tool}>
+            {TOOLS.map((item) => (
               <button
-                key={t.tool}
+                key={item.tool}
                 type="button"
-                aria-pressed={tool === t.tool}
-                aria-label={t.label}
-                title={t.label}
+                aria-pressed={tool === item.tool}
+                aria-label={t.tools[item.tool]}
+                title={t.tools[item.tool]}
                 className={styles.tool}
-                onClick={() => setTool(t.tool)}
+                onClick={() => setTool(item.tool)}
               >
-                <Icon name={t.icon} />
+                <Icon name={item.icon} />
               </button>
             ))}
           </fieldset>
@@ -224,7 +263,7 @@ export function Drawing({
             <button
               type="button"
               className={styles.tool}
-              aria-label={`Cor: ${current.label}`}
+              aria-label={`${t.color}: ${t.inks[current.name]}`}
               aria-expanded={picking}
               aria-controls="drawing-colors"
               onClick={() => setPicking(!picking)}
@@ -232,14 +271,14 @@ export function Drawing({
               <span className={styles.swatch} style={{ background: swatch(color) }} />
             </button>
             {picking && (
-              <fieldset id="drawing-colors" className={styles.palette} aria-label="Cor">
+              <fieldset id="drawing-colors" className={styles.palette} aria-label={t.color}>
                 {INKS.map((ink) => (
                   <button
                     key={ink.color}
                     type="button"
                     aria-pressed={color === ink.color}
-                    aria-label={ink.label}
-                    title={ink.label}
+                    aria-label={t.inks[ink.name]}
+                    title={t.inks[ink.name]}
                     className={styles.swatch}
                     style={{ background: swatch(ink.color) }}
                     onClick={() => {
@@ -261,25 +300,25 @@ export function Drawing({
           onPointerUp={up}
           onPointerCancel={up}
           role="img"
-          aria-label={strokes.length ? 'Seu desenho' : 'Folha em branco para desenhar'}
+          aria-label={strokes.length ? t.yours : t.blank}
         />
         {tooBig && (
           <p className="muted small" role="status">
-            Este desenho ficou grande demais para guardar. Simplifique e tente de novo.
+            {t.tooBig}
           </p>
         )}
         <div className={styles.actions}>
           <button type="button" className="quiet" disabled={!strokes.length} onClick={clear}>
-            Limpar
+            {t.clear}
           </button>
-          <button type="button" className="round" aria-label="Desfazer" title="Desfazer" disabled={!strokes.length} onClick={undo}>
+          <button type="button" className="round" aria-label={t.undo} title={t.undo} disabled={!strokes.length} onClick={undo}>
             <Icon name="undo" />
           </button>
-          <button type="button" className="round" aria-label="Refazer" title="Refazer" disabled={!undone.length} onClick={redo}>
+          <button type="button" className="round" aria-label={t.redo} title={t.redo} disabled={!undone.length} onClick={redo}>
             <Icon name="redo" />
           </button>
           <button type="button" className="primary" disabled={!strokes.length} onClick={done}>
-            Anexar
+            {t.attach}
           </button>
         </div>
       </div>

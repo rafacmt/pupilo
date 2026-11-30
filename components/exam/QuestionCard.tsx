@@ -1,3 +1,6 @@
+'use client'
+
+import { useText } from '../../lib/i18n'
 import { ExaminerName, type ExaminerTone } from './ExaminerName'
 import styles from './QuestionCard.module.css'
 
@@ -5,7 +8,24 @@ import styles from './QuestionCard.module.css'
 export type Alternative = { fact: number; text: string }
 export type Verdict = 'right' | 'wrong' | 'learned' | 'none'
 
-const VERDICTS: Record<Verdict, string> = { right: 'Certo', wrong: 'Errado', learned: 'Aprendeu depois', none: 'Sem nota' }
+const TEXT = {
+  pt: {
+    verdicts: { right: 'Certo', wrong: 'Errado', learned: 'Aprendeu depois', none: 'Sem nota' } as Record<Verdict, string>,
+    unknown: 'Não sei',
+    marked: ' (marcada)',
+    nothing: 'Não achei nada no meu caderno sobre isso.',
+    question: (step: number, total: number) => `Pergunta ${step} de ${total}`,
+    asks: 'pergunta',
+  },
+  en: {
+    verdicts: { right: 'Right', wrong: 'Wrong', learned: 'Learned later', none: 'Not graded' },
+    unknown: "I don't know",
+    marked: ' (checked)',
+    nothing: "I didn't find anything in my notebook about this.",
+    question: (step: number, total: number) => `Question ${step} of ${total}`,
+    asks: 'asks',
+  },
+}
 
 /**
  * What an exam question shows under its header: the question, the facts offered with the ones the pupil checked,
@@ -28,7 +48,8 @@ export function QuestionBody({
   answer?: string
   verdict?: Verdict
 }) {
-  const rows = [...alternatives.map((a) => ({ key: a.fact, text: a.text, number: a.fact as number | null })), { key: 0, text: 'Não sei', number: null }]
+  const t = useText(TEXT)
+  const rows = [...alternatives.map((a) => ({ key: a.fact, text: a.text, number: a.fact as number | null })), { key: 0, text: t.unknown, number: null }]
   return (
     <>
       <h3 className={styles.question}>{question}</h3>
@@ -49,14 +70,14 @@ export function QuestionBody({
               </span>
               <span className={styles.text}>
                 {row.text}
-                {marked.includes(i) && <span className={styles.hidden}> (marcada)</span>}
+                {marked.includes(i) && <span className={styles.hidden}>{t.marked}</span>}
               </span>
               {row.number !== null && <span className={styles.number}>{row.number}</span>}
             </li>
           ))}
         </ol>
       ) : (
-        <p className={styles.nothing}>Não achei nada no meu caderno sobre isso.</p>
+        <p className={styles.nothing}>{t.nothing}</p>
       )}
 
       {(answer || verdict) && (
@@ -71,9 +92,10 @@ export function QuestionBody({
 
 /** The exam's verdict on one answer, always in words: "Certo" in the pupil's colour, "Errado" in a dashed outline. */
 export function VerdictPill({ verdict }: { verdict: Verdict }) {
+  const t = useText(TEXT)
   return (
     <span className={styles.verdict} data-verdict={verdict}>
-      {VERDICTS[verdict]}
+      {t.verdicts[verdict]}
     </span>
   )
 }
@@ -97,13 +119,14 @@ export function QuestionCard({
   answer?: string
   verdict?: Verdict
 }) {
+  const t = useText(TEXT)
   return (
-    <article className={styles.card} aria-label={`Pergunta ${step} de ${total}`}>
+    <article className={styles.card} aria-label={t.question(step, total)}>
       <header className={styles.head}>
         <span className={styles.count}>
           {step}/{total}
         </span>
-        <ExaminerName name={examiner} tone={tone} suffix="pergunta" />
+        <ExaminerName name={examiner} tone={tone} suffix={t.asks} />
       </header>
       <QuestionBody {...body} />
     </article>

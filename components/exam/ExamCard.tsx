@@ -1,6 +1,7 @@
 'use client'
 
 import { type KeyboardEvent, useEffect, useState } from 'react'
+import { useText } from '../../lib/i18n'
 import { Stationery } from '../stationery/Stationery'
 import styles from './ExamCard.module.css'
 import { ExaminerName, type ExaminerTone } from './ExaminerName'
@@ -18,6 +19,39 @@ export type ExamPage = {
   verdict?: Verdict
   scanning?: number
   working?: string[]
+}
+
+const TEXT = {
+  pt: {
+    exam: (name: string) => `Prova de ${name}`,
+    questions: 'Perguntas da prova',
+    mark: (i: number, verdict?: Verdict) => `Pergunta ${i}${verdict === 'right' ? ', certo' : verdict ? ', errado' : ''}`,
+    asks: 'pergunta',
+    result: 'Resultado',
+    showing: (i: number, total: number) => `Pergunta ${i} de ${total}`,
+    resultOf: (score: number, total: number) => `Resultado: ${score} de ${total}`,
+    searching: 'Procurando no caderno',
+    reading: 'Lendo a pergunta',
+    score: (score: number, total: number) => `${score} de ${total}`,
+    all: 'Ver perguntas',
+    doubts: 'Dúvidas desta prova',
+    explain: 'Explicar',
+  },
+  en: {
+    exam: (name: string) => `${name}'s exam`,
+    questions: 'Exam questions',
+    mark: (i: number, verdict?: Verdict) => `Question ${i}${verdict === 'right' ? ', right' : verdict ? ', wrong' : ''}`,
+    asks: 'asks',
+    result: 'Result',
+    showing: (i: number, total: number) => `Question ${i} of ${total}`,
+    resultOf: (score: number, total: number) => `Result: ${score} of ${total}`,
+    searching: 'Looking in the notebook',
+    reading: 'Reading the question',
+    score: (score: number, total: number) => `${score} of ${total}`,
+    all: 'See questions',
+    doubts: 'Doubts from this exam',
+    explain: 'Explain',
+  },
 }
 
 /** The end of the exam: one entry per question, the muted line under the score and the pupil's closing words. */
@@ -47,6 +81,7 @@ export function ExamCard({
   docked?: boolean
   onExplain: (question: string) => void
 }) {
+  const t = useText(TEXT)
   const last = result ? pages.length : pages.length - 1
   const [at, setAt] = useState<number | null>(null)
   const [all, setAll] = useState(false)
@@ -65,10 +100,10 @@ export function ExamCard({
   }
 
   return (
-    <section className={styles.card} data-docked={docked || undefined} aria-label={`Prova de ${pupilName}`} onKeyDown={keys}>
+    <section className={styles.card} data-docked={docked || undefined} aria-label={t.exam(pupilName)} onKeyDown={keys}>
       {page && (
         <header className={styles.head}>
-          <ol className={styles.steps} aria-label="Perguntas da prova">
+          <ol className={styles.steps} aria-label={t.questions}>
             {Array.from({ length: total }, (_, i) => {
               const p = pages[i]
               const state = p?.verdict ?? (p ? 'current' : 'waiting')
@@ -81,7 +116,7 @@ export function ExamCard({
                     onClick={() => go(i)}
                     data-state={state}
                     aria-current={showing === i ? 'step' : undefined}
-                    aria-label={`Pergunta ${i + 1}${p?.verdict === 'right' ? ', certo' : p?.verdict ? ', errado' : ''}`}
+                    aria-label={t.mark(i + 1, p?.verdict)}
                   >
                     <i />
                   </button>
@@ -89,16 +124,16 @@ export function ExamCard({
               )
             })}
           </ol>
-          {page.examiner ? <ExaminerName name={page.examiner} tone={page.tone} suffix="pergunta" /> : <i className={styles.bone} aria-hidden="true" />}
+          {page.examiner ? <ExaminerName name={page.examiner} tone={page.tone} suffix={t.asks} /> : <i className={styles.bone} aria-hidden="true" />}
           {result && (
             <button type="button" className={`quiet ${styles.back}`} onClick={() => go(pages.length)}>
-              Resultado
+              {t.result}
             </button>
           )}
         </header>
       )}
       <p className={styles.hidden} aria-live="polite">
-        {page ? `Pergunta ${showing + 1} de ${total}` : `Resultado: ${result?.results.filter(Boolean).length} de ${total}`}
+        {page ? t.showing(showing + 1, total) : t.resultOf(result?.results.filter(Boolean).length ?? 0, total)}
       </p>
 
       {page &&
@@ -113,10 +148,7 @@ export function ExamCard({
               </div>
             )}
             <StepTrail
-              steps={[
-                ...page.working.map((label) => ({ label, state: 'done' as const })),
-                { label: page.question ? 'Procurando no caderno' : 'Lendo a pergunta', state: 'active' },
-              ]}
+              steps={[...page.working.map((label) => ({ label, state: 'done' as const })), { label: page.question ? t.searching : t.reading, state: 'active' }]}
             />
           </div>
         ) : (
@@ -135,19 +167,12 @@ export function ExamCard({
           <div className={styles.summary}>
             <Stationery name="star" size={40} className={styles.stamp} />
             <div className={styles.sum}>
-              <b>
-                {result.results.filter(Boolean).length} de {result.results.length}
-              </b>
+              <b>{t.score(result.results.filter(Boolean).length, result.results.length)}</b>
               {result.line && <p className="muted small">{result.line}</p>}
-              <ol className={styles.marks} aria-label="Perguntas da prova">
+              <ol className={styles.marks} aria-label={t.questions}>
                 {pages.map((p, i) => (
                   <li key={p.question}>
-                    <button
-                      type="button"
-                      data-state={p.verdict}
-                      onClick={() => go(i)}
-                      aria-label={`Pergunta ${i + 1}${p.verdict === 'right' ? ', certo' : ', errado'}`}
-                    >
+                    <button type="button" data-state={p.verdict} onClick={() => go(i)} aria-label={t.mark(i + 1, p.verdict ?? 'wrong')}>
                       <i />
                     </button>
                   </li>
@@ -155,7 +180,7 @@ export function ExamCard({
               </ol>
             </div>
             <button type="button" className={`quiet ${styles.all}`} aria-expanded={all} onClick={() => setAll(!all)}>
-              Ver perguntas
+              {t.all}
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d={all ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
               </svg>
@@ -163,12 +188,12 @@ export function ExamCard({
           </div>
           {result.said && <p className={styles.said}>{result.said}</p>}
           {doubts.length > 0 && (
-            <ul className={styles.doubts} aria-label="Dúvidas desta prova">
+            <ul className={styles.doubts} aria-label={t.doubts}>
               {doubts.map((question) => (
                 <li key={question}>
                   <span>{question}</span>
                   <button type="button" className="quiet" onClick={() => onExplain(question)}>
-                    Explicar
+                    {t.explain}
                   </button>
                 </li>
               ))}

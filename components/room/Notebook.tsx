@@ -3,6 +3,7 @@
 import { type CSSProperties, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { clean } from '../../lib/core/notebook'
 import { contextOf } from '../../lib/firstRun'
+import { useLocale, useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
 import { notebookSections } from '../notebook/NotebookSections'
 import { Stationery } from '../stationery/Stationery'
@@ -10,8 +11,40 @@ import styles from './Notebook.module.css'
 
 const PRINTED = ['facts']
 
+const TEXT = {
+  pt: {
+    first: 'Primeira mensagem',
+    rewrite: 'Reescrever',
+    told: 'O que você contou primeiro',
+    rewriteLine: 'Ao salvar, os fatos que vieram deste texto saem do caderno e os do texto novo entram com números novos.',
+    failed: 'Não deu para anotar agora. O seu texto continua aqui.',
+    cancel: 'Cancelar',
+    noting: 'Anotando…',
+    save: 'Salvar',
+    title: 'Caderno',
+    counts: (facts: number, guesses: number) => `${facts} ${facts === 1 ? 'fato' : 'fatos'} · ${guesses} ${guesses === 1 ? 'palpite' : 'palpites'}`,
+    close: 'Fechar o caderno',
+    tabs: 'Seções do caderno',
+  },
+  en: {
+    first: 'First message',
+    rewrite: 'Rewrite',
+    told: 'What you said first',
+    rewriteLine: 'When you save, the facts that came from this text leave the notebook and the ones from the new text come in with new numbers.',
+    failed: "Couldn't note it right now. Your text is still here.",
+    cancel: 'Cancel',
+    noting: 'Noting…',
+    save: 'Save',
+    title: 'Notebook',
+    counts: (facts: number, guesses: number) => `${facts} ${facts === 1 ? 'fact' : 'facts'} · ${guesses} ${guesses === 1 ? 'guess' : 'guesses'}`,
+    close: 'Close the notebook',
+    tabs: 'Notebook sections',
+  },
+}
+
 /** The user's first message to the pupil. Rewriting it notes its facts again, in place of the ones it gave before. */
 function Context({ text, rewrite }: { text: string; rewrite: (text: string) => Promise<boolean> }) {
+  const t = useText(TEXT)
   const [draft, setDraft] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -31,30 +64,30 @@ function Context({ text, rewrite }: { text: string; rewrite: (text: string) => P
   if (draft === null)
     return (
       <div className={styles.context}>
-        <h4>Primeira mensagem</h4>
+        <h4>{t.first}</h4>
         <p>{text}</p>
         <button type="button" className="quiet" onClick={() => setDraft(text)}>
-          Reescrever
+          {t.rewrite}
         </button>
       </div>
     )
   return (
     <form className={styles.context} onSubmit={submit}>
-      <label htmlFor="context">O que você contou primeiro</label>
-      <p className="muted small">Ao salvar, os fatos que vieram deste texto saem do caderno e os do texto novo entram com números novos.</p>
+      <label htmlFor="context">{t.told}</label>
+      <p className="muted small">{t.rewriteLine}</p>
       {/* biome-ignore lint/a11y/noAutofocus: the field opens because the user asked to rewrite it */}
       <textarea id="context" value={draft} maxLength={1000} rows={5} autoFocus onChange={(e) => setDraft(e.target.value)} />
       {failed && (
         <p className="small" role="alert">
-          Não deu para anotar agora. O seu texto continua aqui.
+          {t.failed}
         </p>
       )}
       <div className={styles.actions}>
         <button type="button" className="quiet" onClick={() => setDraft(null)} disabled={busy}>
-          Cancelar
+          {t.cancel}
         </button>
         <button type="submit" className="primary" disabled={busy}>
-          {busy ? 'Anotando…' : 'Salvar'}
+          {busy ? t.noting : t.save}
         </button>
       </div>
     </form>
@@ -91,7 +124,9 @@ export function Notebook({
   focus?: boolean
 }) {
   const title = useRef<HTMLHeadingElement>(null)
-  const sections = notebookSections(pupil, { fresh, opened, openDoubt, seeLesson })
+  const locale = useLocale()
+  const t = TEXT[locale]
+  const sections = notebookSections(pupil, { fresh, opened, openDoubt, seeLesson }, locale)
   const context = contextOf(pupil).text
   const [at, setAt] = useState(section)
   const current = sections.find((s) => s.key === at) ?? sections[0]
@@ -132,20 +167,18 @@ export function Notebook({
         <Stationery name="cards" size={40} />
         <div>
           <h2 id="notebook-title" ref={title} tabIndex={-1}>
-            Caderno
+            {t.title}
           </h2>
-          <p className="muted small">
-            {facts} {facts === 1 ? 'fato' : 'fatos'} · {guesses} {guesses === 1 ? 'palpite' : 'palpites'}
-          </p>
+          <p className="muted small">{t.counts(facts, guesses)}</p>
         </div>
-        <button type="button" className="close" aria-label="Fechar o caderno" onClick={close}>
+        <button type="button" className="close" aria-label={t.close} onClick={close}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
       </header>
 
-      <div className={styles.tabs} role="tablist" aria-label="Seções do caderno" onKeyDown={keys}>
+      <div className={styles.tabs} role="tablist" aria-label={t.tabs} onKeyDown={keys}>
         {sections.map((s) => (
           <button
             key={s.key}

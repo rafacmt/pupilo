@@ -1,3 +1,5 @@
+import type { Locale } from './core/locale'
+
 /** A point, as a share of the canvas width and height, so a drawing redraws at any size. */
 export type Point = [number, number]
 
@@ -35,7 +37,7 @@ export function paint(context: CanvasRenderingContext2D, strokes: Stroke[], w: n
 }
 
 /** The pupil's fixed question beside a part of the drawing the text did not explain. It names nothing. */
-export const WHAT_IS_THIS = 'O que é isto aqui?'
+export const WHAT_IS_THIS: Record<Locale, string> = { pt: 'O que é isto aqui?', en: 'What is this here?' }
 
 /** Cuts a part of a drawing, given as shares of its width and height, into a WebP of the same scale. */
 export async function crop(drawing: string, box: { x: number; y: number; w: number; h: number }): Promise<string> {

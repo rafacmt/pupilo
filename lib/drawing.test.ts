@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { paint, type Stroke } from './drawing'
+import { paint, type Stroke, WHAT_IS_THIS } from './drawing'
 
 function recorder() {
   const calls: string[] = []
@@ -64,4 +64,9 @@ describe('paint', () => {
     expect(calls).toContain('rect(10,10,40,20)')
     expect(calls).toContain('ellipse(40,40,20,20,0,0,6)')
   })
+})
+
+it('asks the same fixed question in either language, naming nothing', () => {
+  expect(WHAT_IS_THIS.pt).toBe('O que é isto aqui?')
+  expect(WHAT_IS_THIS.en).toBe('What is this here?')
 })

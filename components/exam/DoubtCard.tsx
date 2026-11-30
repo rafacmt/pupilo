@@ -1,7 +1,35 @@
+'use client'
+
+import { useText } from '../../lib/i18n'
 import styles from './DoubtCard.module.css'
 import { ExaminerName, type ExaminerTone } from './ExaminerName'
 
 export type DoubtAction = { label: string; onSelect: () => void }
+
+const TEXT = {
+  pt: {
+    label: (step: number, total: number) => `Dúvida ${step} de ${total}`,
+    asked: 'perguntou',
+    open: 'Abrir a dúvida',
+    fold: 'Recolher a dúvida',
+    close: 'Fechar as dúvidas',
+    said: (answer: string) => `Eu disse: “${answer}”`,
+    unanswered: 'Eu não soube responder.',
+    noted: (n: number) => `Anotado · fato ${n}`,
+    again: 'Perguntar de novo',
+  },
+  en: {
+    label: (step: number, total: number) => `Doubt ${step} of ${total}`,
+    asked: 'asked',
+    open: 'Open the doubt',
+    fold: 'Fold the doubt',
+    close: 'Close the doubts',
+    said: (answer: string) => `I said: “${answer}”`,
+    unanswered: "I couldn't answer.",
+    noted: (n: number) => `Noted · fact ${n}`,
+    again: 'Ask again',
+  },
+}
 
 /**
  * A question the pupil failed, held above the composer until the user deals with it.
@@ -43,20 +71,21 @@ export function DoubtCard({
   onToggle: () => void
   onClose: () => void
 }) {
+  const t = useText(TEXT)
   return (
-    <section className={styles.card} aria-label={`Dúvida ${step} de ${total}`}>
+    <section className={styles.card} aria-label={t.label(step, total)}>
       <header className={styles.head}>
         <span className={styles.count}>
           {step}/{total}
         </span>
-        {collapsed ? <span className={styles.brief}>{question}</span> : <ExaminerName name={examiner} tone={tone} suffix="perguntou" />}
+        {collapsed ? <span className={styles.brief}>{question}</span> : <ExaminerName name={examiner} tone={tone} suffix={t.asked} />}
         <span className={styles.tools}>
-          <button type="button" onClick={onToggle} aria-expanded={!collapsed} aria-label={collapsed ? 'Abrir a dúvida' : 'Recolher a dúvida'}>
+          <button type="button" onClick={onToggle} aria-expanded={!collapsed} aria-label={collapsed ? t.open : t.fold}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d={collapsed ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
             </svg>
           </button>
-          <button type="button" onClick={onClose} aria-label="Fechar as dúvidas">
+          <button type="button" onClick={onClose} aria-label={t.close}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
@@ -69,17 +98,17 @@ export function DoubtCard({
           <div className={styles.body}>
             {intro && <p className={styles.intro}>{intro}</p>}
             <h3>{question}</h3>
-            <p>{answer ? `Eu disse: “${answer}”` : (used ?? 'Eu não soube responder.')}</p>
+            <p>{answer ? t.said(answer) : (used ?? t.unanswered)}</p>
             {answer && used && <p className={styles.used}>{used}</p>}
           </div>
 
           <footer className={styles.foot} aria-live="polite">
             {noted !== undefined ? (
               <div className={styles.noted}>
-                <span>Anotado · fato {noted}</span>
+                <span>{t.noted(noted)}</span>
                 {onRetry && (
                   <button type="button" className="primary" onClick={onRetry}>
-                    Perguntar de novo
+                    {t.again}
                   </button>
                 )}
               </div>
