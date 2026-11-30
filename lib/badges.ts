@@ -1,3 +1,4 @@
+import { summarise } from '../components/insights/summary'
 import { taught } from './core/notebook'
 import { PASS, type PupilRecord, QUESTIONS } from './pupils'
 
@@ -46,19 +47,29 @@ type Progress = {
 /**
  * What one pupil's record counts towards points and achievements. It counts facts, never whether a fact is true:
  * a wrong fact earns the same as a right one. Pasted facts earn nothing, so filling the notebook from a paste does not pay.
+ * The points for exams count only the first attempt of each round, as levels do: a review earns no point, and neither
+ * does a question answered right on a review.
  */
 export function progressOf(pupil: PupilRecord): Progress {
   const own = taught(pupil.notebook).filter((f) => f.how !== 'pasted')
   const scores = pupil.scores ?? pupil.chat.flatMap((m) => (m.from === 'result' ? [m.results.filter(Boolean).length] : []))
   const passed = scores.filter((s) => s >= PASS).length
   const perfect = scores.filter((s) => s === QUESTIONS).length
+  const rounds = summarise([pupil]).pupils[0].scores
   const missed = new Set<string>()
   const learned = new Set((pupil.failed ?? []).filter((q) => q.learned).map((q) => q.question))
+  const learnedInRounds = new Set(learned)
+  let review = false
   for (const message of pupil.chat) {
+    if (message.from === 'system' && message.text.startsWith('Repetição da rodada')) review = true
+    if (message.from === 'result') review = false
     if (message.from !== 'question' || message.question.ungraded) continue
     const { question, right } = message.question
     if (!right) missed.add(question)
-    else if (missed.has(question)) learned.add(question)
+    else if (missed.has(question)) {
+      learned.add(question)
+      if (!review) learnedInRounds.add(question)
+    }
   }
   return {
     facts: own.length,
@@ -69,7 +80,12 @@ export function progressOf(pupil: PupilRecord): Progress {
     passed,
     perfect,
     learned: learned.size,
-    points: Math.min(own.length, FACT_POINTS) + scores.length * 10 + passed * 10 + perfect * 10 + learned.size * 5,
+    points:
+      Math.min(own.length, FACT_POINTS) +
+      rounds.length * 10 +
+      rounds.filter((s) => s >= PASS).length * 10 +
+      rounds.filter((s) => s === QUESTIONS).length * 10 +
+      learnedInRounds.size * 5,
   }
 }
 

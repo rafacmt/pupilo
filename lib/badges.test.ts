@@ -145,3 +145,16 @@ it('ignores an item no badge released', () => {
   expect(wornBy(dressedUp, ['facts-2'])).toEqual(BARE)
   expect(wornBy(dressedUp, ['doubts-3', 'exams-1', 'passed-2'])).toEqual({ ...BARE, glasses: 'sun', tabs: 'point', hat: true })
 })
+
+it('gives no point for repeating a round, as levels count only its first attempt', () => {
+  const result = (right: number) => ({ from: 'result' as const, results: Array.from({ length: 6 }, (_, i) => i < right), known: [], unknown: [] })
+  const review = { from: 'system' as const, text: 'Repetição da rodada 1 · as mesmas 6 perguntas' }
+  const first = pupil({ scores: [4], examRounds: [1], chat: [asked('a', false), result(4)] })
+  const repeated = pupil({
+    scores: [4, 6, 6, 6],
+    examRounds: [1, 1, 1, 1],
+    chat: [asked('a', false), result(4), ...[1, 2, 3].flatMap(() => [review, asked('a', true), result(6)])],
+  })
+  expect(progressOf(first).points).toBe(10)
+  expect(progressOf(repeated).points).toBe(progressOf(first).points)
+})

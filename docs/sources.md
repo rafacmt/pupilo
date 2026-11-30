@@ -182,7 +182,7 @@ Viewed as screenshots only.
 - Duolingo, [adding the math course](https://mobbin.com/flows/590c9eaf-9037-40c1-acf7-7c0cfcbcefe9). Taken: the user does the product's main action before any explanation.
 - Quizlet, [onboarding](https://mobbin.com/flows/2327db2e-02f8-41d5-9ce3-4d19bf2a8816). Left out: the sign-up wall, the paid plan screen, and the questions about the user (age, goal).
 
-Left out of all three: streaks and praise for a right answer, because the pupil never signals whether a fact is true. Points were left out at first and added later in a form that keeps that rule: they count facts and exam scores, never whether a fact is right ([accessories](pupil-character.md#accessories)).
+Left out of all three: streaks and praise for a right answer, because the pupil never signals whether a fact is true. Points were left out at first and added later in a form that keeps that rule: they count facts and the first attempt of each round, never a review and never whether a fact is right ([accessories](pupil-character.md#accessories)).
 
 ### Achievements: AllTrails, Reddit, stoic., Cal AI and ClassPass, viewed on Mobbin and in the owner's uistash library, November 2026
 
