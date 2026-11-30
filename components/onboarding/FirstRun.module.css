@@ -7,10 +7,32 @@
 }
 
 .top {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-5) var(--gutter) 0;
+}
+
+/* What scrolls under the top bar and the footer fades into the page instead of being cut at their edge. */
+.top::after,
+.foot::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: var(--space-6);
+  pointer-events: none;
+}
+
+.top::after {
+  top: 100%;
+  background: linear-gradient(var(--page), transparent);
+}
+
+.foot::before {
+  bottom: 100%;
+  background: linear-gradient(transparent, var(--page));
 }
 
 .progress {
@@ -39,7 +61,7 @@
   flex-direction: column;
   justify-content: safe center;
   gap: var(--space-5);
-  padding: var(--space-5) var(--gutter);
+  padding: var(--space-6) var(--gutter);
 }
 
 .body > * {
@@ -247,10 +269,12 @@
 }
 
 .foot {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: var(--space-3);
   justify-items: center;
-  padding: var(--space-3) var(--gutter) var(--space-5);
+  padding: 0 var(--gutter) var(--space-5);
   text-align: center;
 }
 

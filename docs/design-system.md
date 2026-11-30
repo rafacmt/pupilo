@@ -240,7 +240,7 @@ Checked with a static page outside the repository, at 680px and 390px: no horizo
 
 ## The first run
 
-With no pupil in the browser, the home screen is `FirstRun` (`components/onboarding/`) instead of the shelf: six full-screen steps in one 480px column, one primary button fixed at the bottom. The screen is as tall as the window and only the content between the top bar and the button scrolls. Once a pupil exists, "Novo Pupilo" opens the short create dialog as before.
+With no pupil in the browser, the home screen is `FirstRun` (`components/onboarding/`) instead of the shelf: six full-screen steps in one 480px column, one primary button fixed at the bottom. The screen is as tall as the window and only the content between the top bar and the button scrolls, fading into the page under each of them. Once a pupil exists, "Novo Pupilo" opens the short create dialog as before.
 
 | Step | What it shows |
 | --- | --- |
