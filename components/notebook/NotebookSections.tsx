@@ -21,7 +21,7 @@ export type NotebookSection = {
   body: ReactNode
 }
 
-function Lines({ items, fresh = [] }: { items: { n: number; text: ReactNode; note?: ReactNode }[]; fresh?: number[] }) {
+function Lines({ items, fresh = [] }: { items: { n: number; text: ReactNode; note?: ReactNode; mark?: ReactNode }[]; fresh?: number[] }) {
   return (
     <ol className={`${styles.lines} ruled`}>
       {items.map((item) => (
@@ -36,6 +36,7 @@ function Lines({ items, fresh = [] }: { items: { n: number; text: ReactNode; not
               </>
             )}
           </p>
+          {item.mark && <i>{item.mark}</i>}
         </li>
       ))}
     </ol>
@@ -43,7 +44,7 @@ function Lines({ items, fresh = [] }: { items: { n: number; text: ReactNode; not
 }
 
 const factLines = (facts: Fact[], fresh?: number[]) => (
-  <Lines items={facts.map((f) => ({ n: f.n, text: f.text, note: f.how && <OriginMark how={f.how} label /> }))} fresh={fresh} />
+  <Lines items={facts.map((f) => ({ n: f.n, text: f.text, mark: f.how && <OriginMark how={f.how} /> }))} fresh={fresh} />
 )
 
 /**

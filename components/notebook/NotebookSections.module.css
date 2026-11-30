@@ -6,9 +6,23 @@
 
 .lines li {
   display: grid;
-  grid-template-columns: var(--space-6) minmax(0, 1fr);
+  grid-template-columns: var(--space-6) minmax(0, 1fr) auto;
   gap: var(--space-3);
   line-height: 32px;
+}
+
+/* The rules sit just under each line's baseline: the 32px rule pitch is the line height, moved up by 6px. */
+.lines:global(.ruled)::before {
+  mask-position: 0 -6px;
+}
+
+/* How the fact was taught, at the end of its last line. */
+.lines i {
+  align-self: end;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  color: var(--muted);
 }
 
 .lines span {
@@ -22,7 +36,6 @@
   line-height: 1;
   color: var(--muted);
   font-size: var(--text-xs);
-  white-space: nowrap;
 }
 
 .list {
