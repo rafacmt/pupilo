@@ -85,7 +85,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `confused` | two things do not fit | one eye half closed, mouth slightly down |
 | `unsure` | "I don't know that yet" | eyes open, looking aside, small flat mouth |
 | `thinking` | working something out | both eyes open, looking up and aside, small mouth off-centre |
-| `focused` | concentrating before a test | both lids slightly lowered and level, looking ahead, small firm mouth |
+| `pondering` | weighing the exam about to start | one eye narrowed, both looking up to the side, small mouth to one side (the drawn form of the 3D pupil's arched brow) |
 | `proud` | did well | half-moon eyes, open smile |
 
 ## Activities
@@ -116,7 +116,7 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `guess.proposed` | the pupil offers a conclusion and asks if it is right | curious | yes | 5 s |
 | `guess.confirmed` | the user said yes; the guess is stored | proud | yes | 2 s |
 | `guess.rejected` | the user said no; the guess is dropped | unsure | | 1.8 s |
-| `exam.started` | the exam begins | focused | | until the next event |
+| `exam.started` | the exam begins | pondering | | 5 s |
 | `exam.answer.right` | an answer was graded right | proud | yes | until the next event |
 | `exam.answer.wrong` | an answer was graded wrong, or the pupil abstained | unsure | | until the next event |
 | `exam.passed` | the exam ended at or above the pass mark | proud | yes | 4 s |

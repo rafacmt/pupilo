@@ -19,7 +19,7 @@ export const NEUTRAL = {
 }
 export type Face = typeof NEUTRAL
 
-// Both eyes share the same lid, except in `confused` and `curious`: one narrowed eye reads as a facial droop.
+// Both eyes share the same lid, except in `confused`, `curious` and `pondering`: one narrowed eye reads as a facial droop.
 // Lids never tilt inward (that reads as angry) and `unsure` never droops (not knowing is a pupil's normal state).
 export const EXPRESSIONS = {
   attentive: {},
@@ -28,7 +28,8 @@ export const EXPRESSIONS = {
   confused: { rightLid: 0.5, lidTilt: -0.18, smile: -0.35, mouthWidth: 22, mouthX: 8 },
   unsure: { width: 44, height: 56, lid: 0.1, lidTilt: -0.12, glintX: -12, glintY: 4, smile: -0.18, mouthWidth: 13, mouthX: -8 },
   thinking: { glintX: 14, glintY: -8, smile: 0.25, mouthWidth: 12, mouthX: 14 },
-  focused: { height: 56, lid: 0.16, glintY: 4, smile: 0.1, mouthWidth: 15 },
+  // Main's 3D pupil arched one brow at the exam; the drawn face has no brows, so one eye narrows while both look up to the side.
+  pondering: { rightLid: 0.32, glintX: 12, glintY: -10, smile: 0.05, mouthWidth: 12, mouthX: 10 },
   proud: { cheek: 0.5, glint: 0, smile: 1, mouthOpen: 1, mouthWidth: 34 },
 } satisfies Record<string, Partial<Face>>
 export type Expression = keyof typeof EXPRESSIONS
@@ -49,7 +50,7 @@ export const REACTIONS: Record<PupilEvent, { expression: Expression; hop?: boole
   'guess.proposed': { expression: 'curious', hop: true, hold: 5000 },
   'guess.confirmed': { expression: 'proud', hop: true, hold: 2000 },
   'guess.rejected': { expression: 'unsure', hold: 1800 },
-  'exam.started': { expression: 'focused' },
+  'exam.started': { expression: 'pondering', hold: 5000 },
   'exam.answer.right': { expression: 'proud', hop: true },
   'exam.answer.wrong': { expression: 'unsure' },
   'exam.passed': { expression: 'proud', hop: true, hold: 4000 },
