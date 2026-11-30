@@ -5,6 +5,9 @@ import { localDay, type PupilRecord } from './pupils'
 /** What the pupil says once its first facts are noted. The same whatever the facts say. */
 export const notedLine = (n: number) => `Anotei. Agora eu sei ${n} ${n === 1 ? 'coisa' : 'coisas'}.`
 
+/** The line that names the facts just noted, as the conversation shows it. */
+export const notedTag = (facts: { n: number }[]) => `Anotado no caderno · ${facts.map((f) => `fato ${f.n}`).join(', ')}`
+
 /**
  * The pupil the first run creates: the first message kept as a lesson turn that noted `facts`, each marked with
  * how it was taught. The note step marks its facts as already known; these were taught, so the mark is dropped.
@@ -26,7 +29,7 @@ export function firstLesson(pupil: PupilRecord, message: string, facts: Fact[], 
     context: { text: message, facts: notebook.map((f) => f.n) },
     chat: [
       { from: 'me', text: message },
-      { from: 'noted', text: `Anotado no caderno · ${notebook.map((f) => `fato ${f.n}`).join(', ')}` },
+      { from: 'noted', text: notedTag(notebook) },
       { from: 'pupil', text: notedLine(notebook.length) },
     ],
   }

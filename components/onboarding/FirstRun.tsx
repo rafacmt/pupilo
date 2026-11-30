@@ -5,7 +5,7 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { post } from '../../lib/api'
 import { DIDNT_GET, OWN_WORDS } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
-import { firstLesson, notedLine } from '../../lib/firstRun'
+import { firstLesson, notedLine, notedTag } from '../../lib/firstRun'
 import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { AREAS, type Area, COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, suggestedTopics, TOPICS } from '../../lib/pupils'
@@ -199,9 +199,12 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             />
           )}
           {bubble && (
-            <p id="run-bubble" className={styles.bubble} aria-live="polite">
-              {bubble}
-            </p>
+            <div className={styles.say}>
+              {step === 'noted' && <p className={styles.noted}>{notedTag(facts)}</p>}
+              <p id="run-bubble" className={styles.bubble} aria-live="polite">
+                {bubble}
+              </p>
+            </div>
           )}
         </div>
 

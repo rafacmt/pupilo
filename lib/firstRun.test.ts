@@ -1,11 +1,13 @@
 import { expect, it } from 'vitest'
-import { contextOf, firstLesson, notedLine, withContext } from './firstRun'
+import { contextOf, firstLesson, notedLine, notedTag, withContext } from './firstRun'
 import { newPupil } from './pupils'
 
 it('counts the noted facts in the singular and the plural', () => {
   expect(notedLine(1)).toBe('Anotei. Agora eu sei 1 coisa.')
   expect(notedLine(3)).toBe('Anotei. Agora eu sei 3 coisas.')
 })
+
+it('names the noted facts the way the conversation does', () => expect(notedTag([{ n: 1 }, { n: 2 }])).toBe('Anotado no caderno · fato 1, fato 2'))
 
 it('keeps the first message as a lesson turn with taught facts marked by origin', () => {
   const pupil = newPupil('p', 'Bia', 'Fases da Lua', 'blue')
