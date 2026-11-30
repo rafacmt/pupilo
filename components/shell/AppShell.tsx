@@ -14,7 +14,8 @@ type Section = { href: string; label: string; figure: StationeryName }
 
 const SHELF: Section = { href: '/', label: 'Prateleira', figure: 'cards' }
 const PROGRESS: Section = { href: '/progress', label: 'Progresso', figure: 'report' }
-const CLASS: Section = { href: '/teacher', label: 'Turma', figure: 'stamp' }
+const CLASS: Section = { href: '/teacher', label: 'Turma', figure: 'slate' }
+const HELP: Section = { href: '/about', label: 'Como funciona', figure: 'guide' }
 const SETTINGS: Section = { href: '/settings', label: 'Ajustes', figure: 'eraser' }
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
@@ -57,7 +58,7 @@ function PupilRow({ pupil, path, go }: { pupil: PupilRecord; path: string; go?: 
 
 /**
  * The frame of every page but the first run and /site, laid out like a chat app's sidebar from 900px up: "Novo
- * pupilo" at the top, the pupils as the list, and the app's places at the bottom with "Como funciona" as help. Below
+ * pupilo" and the few places at the top, the pupils as the long list, and Ajustes and the help at the bottom. Below
  * 900px it is a floating bar of Prateleira, Pupilos (a sheet with the list), Progresso and Ajustes. It draws nothing
  * until the records are read, and on / it leaves the screen to the first run while there is no pupil. Hidden when
  * printing.
@@ -90,7 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const place = (s: Section, phone = true) => (
     <li className={phone ? undefined : styles.wide}>
       <Link href={s.href} className={styles.row} aria-current={current(path, s.href)}>
-        <Stationery name={s.figure} size={40} className={styles.figure} seated />
+        <Stationery name={s.figure} size={32} className={styles.figure} seated />
         {s.label}
       </Link>
     </li>
@@ -106,19 +107,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link href="/" className={styles.brand}>
           Pupilo
         </Link>
-        <button type="button" className={`quiet ${styles.create}`} onClick={() => setCreating(true)}>
-          <Icon name="plus" />
+        <button type="button" className={`${styles.row} ${styles.create}`} onClick={() => setCreating(true)}>
+          <span className={styles.cover} aria-hidden="true">
+            <PupilFront ghost />
+          </span>
           Novo pupilo
         </button>
-        <div className={styles.pupils}>
-          <span className={styles.group}>Pupilos</span>
-          <ul>
-            {pupils.map((p) => (
-              <PupilRow key={p.id} pupil={p} path={path} />
-            ))}
-          </ul>
-        </div>
-        <ul className={styles.last}>
+        <ul className={styles.places}>
           {place(SHELF)}
           <li className={styles.phone}>
             <button
@@ -135,10 +130,21 @@ export function AppShell({ children }: { children: ReactNode }) {
           </li>
           {place(PROGRESS)}
           {place(CLASS, false)}
-          {place(SETTINGS)}
         </ul>
-        <Link href="/about" className={`small ${styles.help}`} aria-current={path === '/about' ? 'page' : undefined}>
-          Como funciona
+        <div className={styles.pupils}>
+          <span className={styles.group}>Pupilos</span>
+          <ul>
+            {pupils.map((p) => (
+              <PupilRow key={p.id} pupil={p} path={path} />
+            ))}
+          </ul>
+        </div>
+        <ul className={styles.last}>
+          {place(SETTINGS)}
+          {place(HELP, false)}
+        </ul>
+        <Link href="/privacy" className={`small ${styles.help}`} aria-current={path === '/privacy' ? 'page' : undefined}>
+          Privacidade
         </Link>
       </nav>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: a click on the backdrop closes the sheet; Escape does the same from the keyboard */}
@@ -173,6 +179,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <Link href="/about" className="quiet" onClick={close}>
             Como funciona
+          </Link>
+          <Link href="/privacy" className="quiet" onClick={close}>
+            Privacidade
           </Link>
         </div>
       </dialog>

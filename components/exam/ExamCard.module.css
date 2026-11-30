@@ -151,7 +151,7 @@
 .score {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .stamp {
@@ -160,7 +160,7 @@
 
 .score b {
   display: block;
-  font-size: var(--text-display);
+  font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
   font-variant-numeric: tabular-nums;

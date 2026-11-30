@@ -9,11 +9,23 @@ import { exportPupil, fileName } from '../../lib/transfer'
 import styles from './PupilMenu.module.css'
 
 /**
- * The "…" menu in a pupil's header, for what is done once in a while: rename, export, print the study sheet, the
- * teacher's sheet, delete. Renaming and deleting open a dialog; deleting says it cannot be undone and returns to the
+ * The "…" menu in a pupil's header, for what is done once in a while: the pupil's voice, the source search, rename,
+ * export, print the study sheet, the teacher's sheet, delete. Renaming and deleting open a dialog; deleting says it cannot be undone and returns to the
  * shelf. The menu closes on Escape, on a click outside and after a choice.
  */
-export function PupilMenu({ pupil, printSheet }: { pupil: PupilRecord; printSheet: () => void }) {
+export function PupilMenu({
+  pupil,
+  printSheet,
+  voice,
+  findSource,
+}: {
+  pupil: PupilRecord
+  printSheet: () => void
+  /** The pupil's voice, where the browser speaks: muted or not, and the switch. */
+  voice?: { muted: boolean; toggle: () => void }
+  /** Opens the source search, where it is on. */
+  findSource?: () => void
+}) {
   const [, update] = usePupils()
   const router = useRouter()
   const [open, setOpen] = useState(false)
@@ -62,6 +74,17 @@ export function PupilMenu({ pupil, printSheet }: { pupil: PupilRecord; printShee
       </button>
       {open && (
         <div className={styles.menu} role="menu" aria-label={`Ações de ${pupil.name}`}>
+          {voice && (
+            <button type="button" role="menuitemcheckbox" aria-checked={!voice.muted} onClick={choose(voice.toggle)}>
+              {voice.muted ? `Ouvir a voz de ${pupil.name}` : `Silenciar ${pupil.name}`}
+            </button>
+          )}
+          {findSource && (
+            <button type="button" role="menuitem" onClick={choose(findSource)}>
+              Buscar fontes
+            </button>
+          )}
+          {(voice || findSource) && <hr />}
           <button
             type="button"
             role="menuitem"

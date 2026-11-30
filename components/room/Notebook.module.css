@@ -1,28 +1,38 @@
-/* The notebook beside the lesson: a panel at the right from 900px up, a bottom sheet below. */
+/*
+ * The notebook beside the lesson, flush like a chat app's side panel: full height against the right edge, a 1px
+ * divider, no card around it. From 1280px it sits beside the conversation, which keeps a readable width centred in
+ * what is left; from 900px to 1280px it opens over the lesson; below 900px it is a bottom sheet.
+ */
 .panel {
   --width: 400px;
   position: fixed;
   z-index: 1;
-  top: var(--space-3);
-  right: var(--space-3);
-  bottom: var(--space-3);
-  width: min(var(--width), 100% - 2 * var(--space-3));
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(var(--width), 100%);
   display: flex;
   flex-direction: column;
-  border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow:
-    0 0 0 1px var(--border),
-    var(--shadow-overlay);
+  box-shadow: -1px 0 0 var(--border);
   text-align: left;
   overflow: hidden;
 }
 
-/* The lesson moves left so the conversation stays beside the panel. */
-@media (min-width: 900px) {
+@media (min-width: 900px) and (max-width: 1279px) {
+  .panel {
+    box-shadow:
+      -1px 0 0 var(--border),
+      var(--shadow-overlay);
+  }
+}
+
+@media (min-width: 1280px) {
+  /* 400px is the panel's --width, which is set on the panel and so cannot be read here. */
   :global(#content):has(.panel) {
-    margin-right: calc(var(--width, 400px) + var(--space-5));
-    width: min(680px, 100% - 400px - var(--space-5));
+    width: min(680px, 100% - 400px);
+    margin-right: auto;
+    margin-left: calc((100% - 400px - min(680px, 100% - 400px)) / 2);
   }
 }
 
@@ -59,24 +69,18 @@
 /* With more tabs than one row holds, the row wraps, so every section stays in reach without a hidden scroll. */
 .tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin-inline: var(--space-4);
-  padding: var(--space-1);
-  border-radius: calc(var(--control) / 2 + var(--space-1));
-  background: var(--subtle);
+  gap: var(--space-4);
+  padding-inline: var(--space-5);
+  box-shadow: inset 0 -1px 0 var(--border);
 }
 
 .tabs button {
-  flex: 1 0 auto;
   min-height: var(--control);
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: var(--space-2);
-  padding: 0 var(--space-3);
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-full);
   background: none;
   color: var(--muted);
   font-weight: var(--weight-medium);
@@ -85,16 +89,15 @@
 }
 
 .tabs button[aria-selected="true"] {
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  box-shadow: inset 0 -2px 0 var(--ink);
   color: var(--ink);
 }
 
 .tabs i {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   flex: none;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-full);
   background: var(--mark);
 }
 
@@ -176,25 +179,6 @@
   gap: var(--space-2);
 }
 
-.foot {
-  display: flex;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4) var(--space-4);
-}
-
-.foot > * {
-  flex: 1 1 0;
-  padding-inline: var(--space-4);
-  white-space: nowrap;
-}
-
-.foot :global(a.quiet) {
-  display: inline-grid;
-  place-items: center;
-  color: inherit;
-  text-decoration: none;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .tabs button:hover:not([aria-selected="true"]) {
     color: var(--ink);
@@ -211,6 +195,9 @@
     max-height: 85dvh;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow:
+      0 0 0 1px var(--border),
+      var(--shadow-overlay);
   }
 
   .handle {
@@ -230,8 +217,8 @@
     padding: var(--space-4);
   }
 
-  .tabs button {
-    padding: 0 var(--space-2);
+  .tabs {
+    padding-inline: var(--space-4);
   }
 
   :global(body):has(.panel) :global(nav[aria-label="Principal"]) {
@@ -300,8 +287,8 @@
   .head :global(.close),
   .head :global(span),
   .tabs,
-  .foot,
-  .section:not([data-printed]) {
+  .section:not([data-printed]),
+  .section [data-noprint] {
     display: none;
   }
 
@@ -335,11 +322,14 @@
 
   /* "Imprimir" on the diploma: only the diploma's sheet, with no header and no other section. */
   :global(html[data-print="diploma"]) .head,
-  :global(html[data-print="diploma"]) .section:not([data-key="diploma"]) {
+  :global(html[data-print="diploma"]) .section:not([data-key="exams"]),
+  :global(html[data-print="diploma"]) .section[data-key="exams"] > :not([data-part="diploma"]),
+  :global(html[data-print="diploma"]) [data-part="diploma"] > h4 {
     display: none;
   }
 
-  :global(html[data-print="diploma"]) .section[data-key="diploma"] {
+  :global(html[data-print="diploma"]) .section[data-key="exams"],
+  :global(html[data-print="diploma"]) [data-part="diploma"] {
     display: grid;
     margin-top: 0;
   }

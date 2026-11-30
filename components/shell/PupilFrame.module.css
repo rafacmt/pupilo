@@ -1,0 +1,74 @@
+/* One line at every width: the pupil, its name, level and topic, then the actions at the right. */
+.bar {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.avatar {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.who h1 {
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.who h1:focus {
+  outline: none;
+}
+
+.topic {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--text-xs);
+}
+
+.actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* On a phone the bottom bar leads back, so the bar keeps the pupil, its name and the actions. */
+@media (max-width: 899px) {
+  .bar {
+    gap: var(--space-2);
+  }
+
+  .who > :not(h1) {
+    display: none;
+  }
+
+  .who h1 {
+    max-width: none;
+  }
+}
+
+@media print {
+  .bar {
+    display: none;
+  }
+}

@@ -21,7 +21,8 @@ export type ExamPage = {
 }
 
 /** The end of the exam: one entry per question, the line under the score and the pupil's closing words. */
-export type ExamResult = { results: boolean[]; line: string; said?: string }
+/** The score, the user's guess beside it when there was one, and the pupil's line. */
+export type ExamResult = { results: boolean[]; line?: string; said?: string }
 
 /**
  * A whole exam as one card in the conversation: a row of step marks, one question at a time, and the result as the
@@ -132,12 +133,12 @@ export function ExamCard({
       {!page && result && (
         <div className={styles.result}>
           <div className={styles.score}>
-            <Stationery name="star" size={64} className={styles.stamp} />
+            <Stationery name="star" size={28} className={styles.stamp} />
             <div>
               <b>
                 {result.results.filter(Boolean).length} de {result.results.length}
               </b>
-              <p className="muted">{result.line}</p>
+              {result.line && <p className="muted small">{result.line}</p>}
             </div>
           </div>
           {result.said && <p className={styles.said}>{result.said}</p>}

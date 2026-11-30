@@ -50,34 +50,18 @@
 }
 
 .create {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding-inline: var(--space-3) var(--space-4);
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
   color: var(--ink);
 }
 
-.create svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.menu > .create {
-  justify-content: flex-start;
+.places {
+  margin-top: var(--space-1);
 }
 
 /* The pupils are the menu's main content, as conversations are in a chat app; the list scrolls inside. */
 .pupils {
   flex: 1;
   min-height: 0;
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
   overflow-y: auto;
 }
 
@@ -124,7 +108,7 @@
 }
 
 .stack {
-  width: 22px;
+  width: 24px;
   margin-block: -2px -1px;
 }
 
@@ -134,7 +118,7 @@
 
 .row {
   width: 100%;
-  min-height: var(--control);
+  min-height: 40px;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -170,8 +154,9 @@
   scale: 0.98;
 }
 
+/* Every row's icon takes the same 24px box, so the icons and the labels keep one left edge. */
 .figure {
-  margin: -8px -10px;
+  margin: -6px -4px;
 }
 
 .new svg {

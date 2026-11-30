@@ -68,7 +68,7 @@ const markedRows = (q: Pick<ExamQuestion, 'alternatives' | 'marked'>) =>
 const verdictOf = (q: ExamQuestion): Verdict => (q.ungraded ? 'none' : q.right ? 'right' : q.learned ? 'learned' : 'wrong')
 
 /** The notebook sections an address can open, by the word in `?caderno=`. */
-const SECTIONS: Record<string, string> = { fatos: 'facts', palpites: 'guesses', provas: 'exams', diploma: 'diploma', mapa: 'map', fontes: 'sources' }
+const SECTIONS: Record<string, string> = { fatos: 'facts', palpites: 'facts', fontes: 'facts', provas: 'exams', diploma: 'exams', mapa: 'map' }
 
 /** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
 const INTRO = [1300, 1900, 2500, 3100]
@@ -236,10 +236,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     return () => removeEventListener('keydown', byNumber)
   })
 
-  // The panel opens beside the lesson from 1100px, and at the section an old page's address names (`?caderno=`).
+  // The panel opens beside the lesson from 1280px, and at the section an old page's address names (`?caderno=`).
   useEffect(() => {
     const asked = SECTIONS[new URLSearchParams(location.search).get('caderno') ?? '']
-    if (asked || matchMedia('(min-width: 1100px)').matches) setReading({ section: asked ?? 'facts', focus: Boolean(asked) })
+    if (asked || matchMedia('(min-width: 1280px)').matches) setReading({ section: asked ?? 'facts', focus: Boolean(asked) })
   }, [])
 
   const unsent = pupil?.unsent
@@ -475,10 +475,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         result={
           item.result && {
             results: item.result.results,
-            line:
-              item.result.predicted === undefined
-                ? `${pupil.name} acertou ${score} de ${item.result.results.length}.`
-                : `Você disse ${item.result.predicted}. ${pupil.name} acertou ${score}.`,
+            line: item.result.predicted === undefined ? undefined : `Você disse ${item.result.predicted}. ${pupil.name} acertou ${score}.`,
             said: item.result.said,
           }
         }
@@ -520,38 +517,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       {slots.actions &&
         createPortal(
           <>
-            {voice.canSpeak && (
-              <button
-                type="button"
-                className="round"
-                onClick={voice.toggleMute}
-                aria-pressed={voice.muted}
-                aria-label={voice.muted ? `Ouvir a voz de ${pupil.name}` : `Silenciar ${pupil.name}`}
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 10v4h4l5 4V6L8 10z" />
-                  {voice.muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M17 9a4 4 0 010 6" />}
-                </svg>
-              </button>
-            )}
-            {search && (
-              <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar fontes" disabled={closedBook}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="11" cy="11" r="6" />
-                  <path d="M20 20l-4.5-4.5" />
-                </svg>
-              </button>
-            )}
-            <button
-              type="button"
-              className={styles.pill}
-              onClick={() => setReading(reading ? false : { section: 'facts', focus: true })}
-              aria-expanded={Boolean(reading) && !closedBook}
-              disabled={closedBook}
-              title={closedBook ? 'Aula de cabeça: o caderno abre de novo depois que você enviar.' : undefined}
-            >
-              Caderno <b>{counts.facts + counts.guesses}</b>
-            </button>
             <button
               type="button"
               className={pupil.invited || choosing || starting ? 'quiet' : 'primary'}
@@ -560,8 +525,22 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             >
               Testar
             </button>
+            <button
+              type="button"
+              className={styles.pill}
+              onClick={() => setReading(reading ? false : { section: 'facts', focus: true })}
+              aria-expanded={Boolean(reading) && !closedBook}
+              aria-label={`Caderno, ${counts.facts + counts.guesses} ${counts.facts + counts.guesses === 1 ? 'anotação' : 'anotações'}`}
+              disabled={closedBook}
+              title={closedBook ? 'Aula de cabeça: o caderno abre de novo depois que você enviar.' : 'Caderno'}
+            >
+              <Icon name="notebook" />
+              <b>{counts.facts + counts.guesses}</b>
+            </button>
             <PupilMenu
               pupil={pupil}
+              voice={voice.canSpeak ? { muted: voice.muted, toggle: voice.toggleMute } : undefined}
+              findSource={search && !closedBook ? () => findSource(pupil.topic) : undefined}
               printSheet={() => {
                 setReading({ section: reading ? reading.section : 'facts', focus: false })
                 setTimeout(() => {
@@ -950,7 +929,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             setReading(false)
           }}
           opened={() => save({ ...pupil, sourceRead: pupil.sourceRead ?? 'opened' })}
-          printed={() => save({ ...pupil, printed: (pupil.printed ?? 0) + 1 })}
           rewrite={async (text) => {
             try {
               const { notebook } = await post<{ notebook: Fact[] }>('notes', { topic: pupil.topic, text })

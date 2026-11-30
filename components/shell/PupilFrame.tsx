@@ -3,19 +3,19 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
-import { taught } from '../../lib/core/notebook'
 import { LEVELS, levelOf } from '../../lib/levels'
 import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
-import { PupilBook } from '../stationery/Stationery'
+import { PupilFront } from '../stationery/Stationery'
 import { Page } from './Page'
-import styles from './Page.module.css'
+import page from './Page.module.css'
+import styles from './PupilFrame.module.css'
 
 /**
- * A pupil's screen, in its colour: the header with its name, level, topic and facts over the lesson, which fills the
- * column and fills two places the header leaves, the live pupil and the lesson's actions. The notebook, the exams and
- * the diploma open in the lesson's panel, so there are no tabs. The teacher's sheet keeps the header with "Ensinar".
- * A notice when this browser has no such pupil.
+ * A pupil's screen, in its colour: one slim bar, like a chat app's title bar, with the pupil at 32px, its name, level
+ * and topic (the name alone below 900px, where the bottom bar leads back), over the lesson, which fills the column and fills the two places the bar leaves, the live pupil and the
+ * lesson's actions. The notebook, the exams and the diploma open in the lesson's panel, so there are no tabs. The
+ * teacher's sheet keeps the bar with "Ensinar". A notice when this browser has no such pupil.
  */
 export function PupilFrame({ id, children }: { id: string; children: ReactNode }) {
   const [pupils] = usePupils()
@@ -36,32 +36,32 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
   const base = `/pupils/${id}`
   const lesson = path === base
   const level = levelOf(pupil)
-  const facts = taught(pupil.notebook).length
   return (
     <div data-pupil={pupil.color}>
-      <Page
-        back
-        wide
-        fill={lesson}
-        still={lesson ? <div id="lesson-pupil" className={styles.still} /> : <PupilBook className={styles.still} />}
-        title={
-          <>
-            {pupil.name} <LevelMark level={level} label={LEVELS[level - 1].name} showLabel />
-          </>
-        }
-        line={`${pupil.topic} · ${facts} ${facts === 1 ? 'fato' : 'fatos'}`}
-        action={
-          lesson ? (
-            <div id="lesson-actions" className={styles.lessonActions} />
+      <main id="content" tabIndex={-1} className={page.page} data-wide data-fill={lesson || undefined}>
+        <header className={styles.bar}>
+          {lesson ? (
+            <div id="lesson-pupil" className={styles.avatar} />
+          ) : (
+            <span className={styles.avatar}>
+              <PupilFront />
+            </span>
+          )}
+          <div className={styles.who}>
+            <h1 tabIndex={-1}>{pupil.name}</h1>
+            <LevelMark level={level} label={LEVELS[level - 1].name} showLabel />
+            <span className={`muted ${styles.topic}`}>{pupil.topic}</span>
+          </div>
+          {lesson ? (
+            <div id="lesson-actions" className={styles.actions} />
           ) : (
             <Link className="primary" href={base}>
               Ensinar
             </Link>
-          )
-        }
-      >
-        {children}
-      </Page>
+          )}
+        </header>
+        <div className={page.body}>{children}</div>
+      </main>
     </div>
   )
 }

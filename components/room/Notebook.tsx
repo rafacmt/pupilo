@@ -1,16 +1,14 @@
 'use client'
 
-import Link from 'next/link'
 import { type CSSProperties, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { clean } from '../../lib/core/notebook'
 import { contextOf } from '../../lib/firstRun'
 import type { PupilRecord } from '../../lib/pupils'
 import { notebookSections } from '../notebook/NotebookSections'
-import { Empty } from '../shell/Card'
 import { Stationery } from '../stationery/Stationery'
 import styles from './Notebook.module.css'
 
-const PRINTED = ['facts', 'sources']
+const PRINTED = ['facts']
 
 /** The user's first message to the pupil. Rewriting it notes its facts again, in place of the ones it gave before. */
 function Context({ text, rewrite }: { text: string; rewrite: (text: string) => Promise<boolean> }) {
@@ -75,7 +73,6 @@ export function Notebook({
   close,
   openDoubt,
   opened,
-  printed,
   rewrite,
   seeLesson,
   section = 'facts',
@@ -86,7 +83,6 @@ export function Notebook({
   close: () => void
   openDoubt: (question: string) => void
   opened: () => void
-  printed: () => void
   /** Notes a new context in place of the old one; false when it could not be noted. */
   rewrite: (text: string) => Promise<boolean>
   seeLesson: (n: number) => (() => void) | undefined
@@ -182,31 +178,10 @@ export function Notebook({
           >
             <h3>{s.label}</h3>
             {s.key === 'facts' && context && <Context text={context} rewrite={rewrite} />}
-            {s.line && <p className="muted small">{s.line}</p>}
-            {s.empty ? (
-              <Empty icon={<Stationery name={s.key === 'guesses' ? 'pencil' : 'cards'} size={40} />} title="Nada aqui ainda" text={s.empty} />
-            ) : (
-              s.body
-            )}
+            {s.body}
           </div>
         ))}
       </div>
-
-      <footer className={styles.foot}>
-        <button
-          type="button"
-          className="quiet"
-          onClick={() => {
-            printed()
-            print()
-          }}
-        >
-          Imprimir folha
-        </button>
-        <Link className="quiet" href={`/pupils/${pupil.id}/sheet`}>
-          Folha para o professor
-        </Link>
-      </footer>
     </section>
   )
 }
