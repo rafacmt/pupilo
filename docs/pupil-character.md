@@ -2,7 +2,7 @@
 
 Pupilo's character is a small 3D notebook that stands upright, with a face on its cover. This document is its contract: what each visible part means, which events it reacts to, and how the app drives it.
 
-The first implementation is a prototype in [`prototypes/pupil-notebook`](../prototypes/pupil-notebook). The app uses a TypeScript port in [`components/pupil`](../components/pupil): `scene.ts` draws it with three.js from npm, `reactions.ts` holds the tables below, `Pupil.tsx` is the React component, and `stills.ts` draws the shelf. The port keeps `setColor`, `setSections`, `react` and `dispose`, adds `capture` for still images, and leaves out `setExpression`, `setActivity` and the `reading` and `searching` activities, which no screen uses yet. Neither version calls a model or a server.
+The first implementation is a prototype in [`prototypes/pupil-notebook`](../prototypes/pupil-notebook). The app uses a TypeScript port in [`components/pupil`](../components/pupil): `scene.ts` draws it with three.js from npm, `reactions.ts` holds the tables below, `Pupil.tsx` is the React component, and `stills.ts` draws the shelf. The port keeps `setColor`, `setSections`, `react` and `dispose`, adds `capture` for still images and `paint` for the shelf, and leaves out `setExpression`, `setActivity` and the `reading` and `searching` activities, which no screen uses yet. Neither version calls a model or a server.
 
 ## Why a notebook
 
@@ -158,6 +158,10 @@ A hop lasts 0.7 s. The notebook crouches, leaves the floor, rises and falls alon
 
 The pass mark is 5 of 6, the same threshold the knowledge-leakage eval uses.
 
+## On the shelf
+
+The pupils on the shelf and in the cover flow are not live scenes. Each is a still image with a canvas over it, and `useLiveStills` has the shared scene paint that canvas when the pupil's face changes: it blinks at its own times, every 2.4 to 5 s, and its eyes and mouth follow the mouse while its body stays as it stands. At most four pupils are painted in a frame; the others wait for the next. With twelve pupils and the mouse sweeping the row, a headless Chromium on an Apple M3 Max held 118 frames a second on a 120 Hz frame clock; no slower machine was measured. On a touch screen there is no mouse, so they only blink. With reduced motion, or without WebGL, the stills stay. They show no other expression yet.
+
 ## How the app connects to it
 
 The character is a view of state the app already has. Two calls per update, in this order:
@@ -212,7 +216,7 @@ When one turn produces two events (a fact was added and the pupil asks a questio
 ## Limitations
 
 - The face is a texture on the cover, so it disappears when the notebook is seen edge-on.
-- Each live pupil opens its own WebGL context, and browsers allow only a few. The app shows at most one live pupil at a time; the shelf shows still images drawn by one shared scene.
+- Each live pupil opens its own WebGL context, and browsers allow only a few. The app shows at most one live pupil at a time. The shelf's pupils are drawn by one shared scene: a still image each, and over it a canvas that scene paints again when the face changes.
 - The face is redrawn every frame, including when nothing changes.
 - The canvas has no accessible name of its own. The app must describe the pupil's state in text next to it.
 - `searching` is staged. No search runs.

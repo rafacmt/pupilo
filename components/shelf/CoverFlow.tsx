@@ -7,6 +7,7 @@ import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { coverColor } from '../pupil/color'
 import { ThoughtBubble } from '../pupil/Pupil'
 import { stillOf } from '../pupil/stills'
+import { useLiveStills } from '../pupil/useLiveStills'
 import styles from './CoverFlow.module.css'
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
@@ -29,15 +30,19 @@ const NAME = 96
  */
 const stepAt = (place: number) => Math.max(-MOST, Math.min(MOST, place * STEPS))
 
-/** The still of a notebook turned `step` steps. `REST` undoes the three-quarter pose every still has by default. */
-const still = (pupil: PupilRecord, step: number) => stillOf(coverColor(pupil.color), sectionsOf(pupil), REST - (step / MOST) * SIDE)
+/** How far a notebook turned `step` steps is drawn from its usual pose, in radians. `REST` undoes the three-quarter pose every still has by default. */
+const turnOf = (step: number) => REST - (step / MOST) * SIDE
+
+const still = (pupil: PupilRecord, step: number) => stillOf(coverColor(pupil.color), sectionsOf(pupil), turnOf(step))
 
 /**
  * Turns each notebook toward the selected one. The 3D notebook is drawn again at each step on the way, one step a
- * frame, so its spine and depth turn with it; with reduced motion it goes straight to its new angle.
+ * frame, so its spine and depth turn with it; with reduced motion it goes straight to its new angle. Returns how far
+ * each one is turned now, in radians.
  */
 function useTurn(row: RefObject<HTMLDivElement | null>, pupils: PupilRecord[], selected: number) {
   const steps = useRef<number[]>([])
+  const turns = useRef<number[]>([])
   useEffect(() => {
     const el = row.current
     if (!el) return
@@ -51,15 +56,19 @@ function useTurn(row: RefObject<HTMLDivElement | null>, pupils: PupilRecord[], s
           now[i] += Math.sign(target[i] - now[i])
           moving = true
         }
+        // A still hidden under its live canvas is not drawn again: the canvas turns by itself.
+        if (img.style.visibility === 'hidden') return
         const src = still(pupils[i], now[i])
         if (img.src !== src) img.src = src
       })
       steps.current = now
+      turns.current = now.map(turnOf)
       if (moving) frame = requestAnimationFrame(tick)
     }
     tick()
     return () => cancelAnimationFrame(frame)
   }, [row, pupils, selected])
+  return turns
 }
 
 /** The row's inner width and a slot's width, measured, for the step between two notebooks. */
@@ -164,6 +173,7 @@ function Book({
       >
         {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
         <img src={first} alt="" />
+        <canvas />
         <ThoughtBubble open={wondering} icon="doubt" />
       </button>
       <div className={`${styles.label} small`} aria-hidden={!named || undefined}>
@@ -219,7 +229,7 @@ export function CoverFlow({ pupils, open }: { pupils: PupilRecord[]; open: (id: 
   const sliding = useNarrow()
   const { width, slot } = useSize(row)
   const wondering = useWondering(pupils)
-  useTurn(row, pupils, at)
+  useLiveStills(row, pupils, useTurn(row, pupils, at))
   const clear = sliding ? slot * CLEAR : 0
   const fit = pupils.length > 1 ? Math.min(slot, Math.max(slot * TIGHT, (width - slot) / (pupils.length - 1))) : slot
   const pitch = sliding ? slot * SLIDE : fit

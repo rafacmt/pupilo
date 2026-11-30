@@ -154,6 +154,15 @@ export function arrival(progress: number) {
   return { rise: (1 - settle) * -1.8, turn: (1 - p) ** 3 * -2 * Math.PI }
 }
 
+/**
+ * Where a point of the page is around a pupil drawn in `box`, in -1..1 and flattened toward the edges; `null` for a box with no size.
+ * `reach` sharpens the vertical: a screen that points the gaze at things beside the pupil needs the top and the bottom one to read apart.
+ */
+export function towards(box: { left: number; top: number; width: number; height: number }, x: number, y: number, reach = 1) {
+  if (!box.width || !box.height) return null
+  return { x: Math.tanh(((x - box.left) / box.width - 0.5) * 2), y: Math.tanh(((y - box.top) / box.height - 0.4) * 2 * reach) }
+}
+
 export const BLINK_SECONDS = 0.2
 
 /** How open the eyelid is during a blink, from 1 to 0 and back: it shuts in the first third, gathering speed, and opens over the rest, slowing down. */

@@ -1,5 +1,5 @@
 import type { Sections } from './reactions'
-import { createPupilScene, type PupilScene } from './scene'
+import { createPupilScene, type Pose, type PupilScene } from './scene'
 
 const SIZE = { width: 256, height: 344 }
 const cache = new Map<string, string>()
@@ -39,4 +39,16 @@ export function stillOf(color: string, sections: Sections, turn = 0): string {
   const image = shared.capture(turn)
   cache.set(key, image)
   return image
+}
+
+/**
+ * Draws a pupil into `target` with its face in `pose`, by the same shared scene, so a row of pupils can blink and look around
+ * with one WebGL context. False when there is no scene to draw with: the still stays.
+ */
+export function paintStill(target: HTMLCanvasElement, color: string, sections: Sections, turn: number, pose: Pose): boolean {
+  if (!shared) return false
+  shared.setColor(color)
+  shared.setSections(sections)
+  shared.paint(target, turn, pose)
+  return true
 }

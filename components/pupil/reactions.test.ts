@@ -1,5 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { afterFailures, arrival, blink, bounce, EXPRESSIONS, eased, easeFace, hop, NEUTRAL, pageThickness, pokedFace, REACTIONS, tabLength } from './reactions'
+import {
+  afterFailures,
+  arrival,
+  blink,
+  bounce,
+  EXPRESSIONS,
+  eased,
+  easeFace,
+  hop,
+  NEUTRAL,
+  pageThickness,
+  pokedFace,
+  REACTIONS,
+  tabLength,
+  towards,
+} from './reactions'
 
 const empty = { facts: 0, guesses: 0, doubts: 0, exam: null }
 
@@ -81,6 +96,17 @@ it('blinks shut in the first third and takes the rest to open', () => {
   expect(blink(1 / 6)).toBeGreaterThan(0.5)
   expect(blink(0.5)).toBeGreaterThan(0.4)
   expect(blink(0.5)).toBeLessThan(1)
+})
+
+it('looks toward a point around the pupil, flattened at the edges', () => {
+  const box = { left: 100, top: 100, width: 200, height: 200 }
+  expect(towards(box, 200, 180)).toEqual({ x: 0, y: 0 })
+  const far = towards(box, 5000, -5000)
+  expect(far?.x).toBeGreaterThan(0.99)
+  expect(far?.x).toBeLessThanOrEqual(1)
+  expect(far?.y).toBeLessThan(-0.99)
+  expect(towards(box, 200, 220, 2.5)?.y).toBeGreaterThan(towards(box, 200, 220)?.y ?? 1)
+  expect(towards({ ...box, width: 0 }, 200, 180)).toBeNull()
 })
 
 it('shows frustration at a second failure in a row, until something else ends a request', () => {

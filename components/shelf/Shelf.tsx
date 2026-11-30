@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { useRef } from 'react'
 import { tap } from '../../lib/haptic'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
@@ -9,8 +10,11 @@ import { Icon } from '../icon/Icon'
 import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
+import { useLiveStills } from '../pupil/useLiveStills'
 import { CoverFlow } from './CoverFlow'
 import styles from './Shelf.module.css'
+
+const NONE: PupilRecord[] = []
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
 const doubtBadge = (n: number) => (n === 1 ? '1 dúvida' : `${n} dúvidas`)
@@ -28,6 +32,7 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
     >
       {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
       <img src={stillOf(coverColor(pupil.color), sectionsOf(pupil))} alt="" />
+      <canvas />
     </button>
   )
 }
@@ -37,6 +42,8 @@ export function Shelf() {
   const [pupils, update] = usePupils()
   const [{ coverFlow }] = usePreferences()
   const router = useRouter()
+  const books = useRef<HTMLDivElement>(null)
+  useLiveStills(books, coverFlow ? NONE : (pupils ?? NONE))
   if (!pupils) {
     return (
       <main className={styles.page} aria-busy="true">
@@ -84,7 +91,7 @@ export function Shelf() {
         <CoverFlow pupils={pupils} open={(id) => router.push(`/pupils/${id}`)} />
       ) : (
         <div className={styles.shelf}>
-          <div className={styles.books}>
+          <div className={styles.books} ref={books}>
             {pupils.map((p) => (
               <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
             ))}

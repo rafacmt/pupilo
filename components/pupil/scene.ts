@@ -24,6 +24,7 @@ import {
   SECTIONS,
   type Sections,
   tabLength,
+  towards,
 } from './reactions'
 
 const INK = '#1b1c24'
@@ -42,12 +43,17 @@ const WHISTLE_BEAT = 0.8
 /** Seconds of one breath through the mouth while asleep. */
 const SLEEP_BREATH = 3
 
+/** A face set from outside: how open the eyes are, from 0 to 1, and where they look, in -1..1. */
+export type Pose = { lid: number; x: number; y: number }
+
 export type PupilScene = {
   setColor(color: string): void
   setSections(next: Partial<Sections>): void
   react(event: PupilEvent): void
   /** Renders one frame and returns it as an image, turned `turn` radians from its usual pose. Only for scenes created with `animate: false`. */
   capture(turn?: number): string
+  /** Draws one frame into `target`, turned `turn` radians, with its face in `pose` and its body still. Only for scenes created with `animate: false`. */
+  paint(target: HTMLCanvasElement, turn: number, pose: Pose): void
   /** Looks at a point on the page, in client coordinates, over the mouse; `null` goes back to following the mouse. */
   look(point: { x: number; y: number } | null): void
   dispose(): void
@@ -476,13 +482,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     }
   }
   // The whole page is watched, so the pupil follows the mouse anywhere on screen, not only over its canvas.
-  // A point on the page in -1..1 around the pupil's head, flattened toward the edges. `reach` sharpens the vertical:
-  // a screen that points the gaze at things beside the pupil needs the top and the bottom one to read apart.
-  const toward = (x: number, y: number, reach = 1) => {
-    const box = element.getBoundingClientRect()
-    if (!box.width || !box.height) return null
-    return { x: Math.tanh(((x - box.left) / box.width - 0.5) * 2), y: Math.tanh(((y - box.top) / box.height - 0.4) * 2 * reach) }
-  }
+  const toward = (x: number, y: number, reach = 1) => towards(element.getBoundingClientRect(), x, y, reach)
   const onLook = (e: PointerEvent) => {
     if (drag || e.pointerType === 'touch') return
     const at = toward(e.clientX, e.clientY)
@@ -542,6 +542,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let nextBlink = 2.2
   let frame = 0
   let drawnAt = -1
+  let posed: Pose | null = null
   let restTimer: ReturnType<typeof setTimeout> | undefined
   function draw(t: number) {
     // Frames of 1/60 s since the last draw, so every ease below lasts the same at any refresh rate. A tab left in the background resumes as one slow frame.
@@ -555,6 +556,11 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     gaze.y += ((target?.y ?? 0) * 36 - gaze.y) * glance
     lean.x += ((target?.x ?? 0) - lean.x) * follow
     lean.y += ((target?.y ?? 0) - lean.y) * follow
+    if (posed) {
+      gaze.x = posed.x * 50
+      gaze.y = posed.y * 36
+      eyelid = posed.lid
+    }
     const { lift, stretch } = hop((t - hopAt) / HOP_SECONDS)
     const breath = still ? 0 : Math.sin(t * 1.6) * 0.004
     // Taller means narrower, so the notebook keeps its volume, and its foot stays on the floor.
@@ -641,9 +647,25 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     capture(turn = 0) {
       spin = turn
       lastSpin = turn
+      posed = null
+      gaze.x = gaze.y = 0
+      eyelid = 1
       resize()
       draw(0)
       return element.toDataURL('image/png')
+    },
+    paint(target, turn, pose) {
+      spin = turn
+      lastSpin = turn
+      posed = pose
+      draw(0)
+      if (target.width !== element.width || target.height !== element.height) {
+        target.width = element.width
+        target.height = element.height
+      }
+      const context = target.getContext('2d')
+      context?.clearRect(0, 0, target.width, target.height)
+      context?.drawImage(element, 0, 0)
     },
     look(point) {
       aim = point && toward(point.x, point.y, 2.5)
