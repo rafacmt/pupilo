@@ -341,7 +341,7 @@ export function pupilFront(c = 'var(--pupil, var(--stationery-hi))', ghost = fal
     .map((t, i) => `<rect x="25" y="${8 + i * 6.5}" width="4.5" height="4.6" rx="0.8" style="fill:${ghost ? shade(8) : `var(${t})`};${edge}"/>`)
     .join('')
   const face = ghost
-    ? [pressedPlus(13.7, 20.6, 4, 1.4, c)]
+    ? [pressedPlus((5.8 + 20.4) / 2, (3 + 38.4) / 2, 4, 1.4, c)]
     : [
         '<ellipse cx="10.4" cy="17.2" rx="2.6" ry="3.5"/><ellipse cx="18.2" cy="17.2" rx="2.6" ry="3.5"/>',
         '<circle class="glint" cx="11.2" cy="15.9" r="0.9"/><circle class="glint" cx="19" cy="15.9" r="0.9"/>',
@@ -401,11 +401,14 @@ export function shelfBook() {
 /** The empty place for a new pupil: the blank notebook's grey mixed toward the page, a little paler for the pages, so it is faint and still opaque. */
 const GHOST = 'color-mix(in oklch, var(--pupil-blank) 55%, var(--page))'
 const GHOST_PAGES = 'color-mix(in oklch, var(--pupil-blank) 42%, var(--page))'
-/** A "+" pressed into a cover: a dark stroke with a lighter edge under it, in shades of `c`. */
+/**
+ * A "+" pressed into a cover, centred on (`cx`, `cy`) with equal arms: a dark stroke over a wider, lighter one on the
+ * same centre line, so the pressed edge shows evenly on every side and does not read as a shift.
+ */
 const pressedPlus = (cx, cy, arm, width, c) => {
-  const d = (dy) => `M${cx - arm} ${cy + dy}h${2 * arm}M${cx} ${cy - arm + dy}v${2 * arm}`
-  const line = (dy, color) => `<path d="${d(dy)}" style="fill:none;stroke:${color};stroke-width:${width};stroke-linecap:round"/>`
-  return line(width * 0.45, `color-mix(in oklch, ${c} 70%, var(--card))`) + line(0, `color-mix(in oklch, ${c} 55%, var(--deep))`)
+  const d = `M${cx - arm} ${cy}h${2 * arm}M${cx} ${cy - arm}v${2 * arm}`
+  const line = (w, color) => `<path d="${d}" style="fill:none;stroke:${color};stroke-width:${w};stroke-linecap:round"/>`
+  return line(width * 1.9, `color-mix(in oklch, ${c} 70%, var(--card))`) + line(width, `color-mix(in oklch, ${c} 55%, var(--deep))`)
 }
 
 /**
@@ -416,7 +419,8 @@ export function shelfGhost() {
   const P = OBLIQUE.P
   const { back, front, plane, tabs } = pupilParts(P, GHOST, GHOST_PAGES)
   const grey = tabs.map((tab) => tab.replace(/var\(--section-(facts|guesses|doubts|exam)\)/g, GHOST))
-  const plus = `<g transform="${plane}">${pressedPlus(18, 29, 5, 1.6, GHOST)}</g>`
+  // The cover face runs from the spine band (6.7) to the elastic (34.5) and over the cover's 58 units of height.
+  const plus = `<g transform="${plane}">${pressedPlus((6.7 + 34.5) / 2, 58 / 2, 5, 1.6, GHOST)}</g>`
   return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), back + grey.join('') + front + plus)
 }
 
