@@ -4,6 +4,7 @@ import { type Ref, useEffect, useImperativeHandle, useRef } from 'react'
 import type { PupilEvent } from '../../lib/core/events'
 import { REACTIONS, type Sections } from './reactions'
 import { createPupilScene, type PupilScene } from './scene'
+import { flatStill } from './stills'
 
 export type PupilHandle = {
   /** Shows events one after another, each after the previous one's hold. */
@@ -19,7 +20,13 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
 
   useEffect(() => {
     if (!host.current) return
-    const created = createPupilScene(host.current, first.current)
+    let created: PupilScene
+    try {
+      created = createPupilScene(host.current, first.current)
+    } catch {
+      host.current.style.background = `url("${flatStill(first.current.color)}") center / contain no-repeat`
+      return
+    }
     scene.current = created
     const pending = queue.current
     return () => {
@@ -29,7 +36,10 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
     }
   }, [])
 
-  useEffect(() => scene.current?.setColor(color), [color])
+  useEffect(() => {
+    if (scene.current) scene.current.setColor(color)
+    else if (host.current?.style.background) host.current.style.background = `url("${flatStill(color)}") center / contain no-repeat`
+  }, [color])
   useEffect(() => scene.current?.setSections(sections), [sections])
 
   useImperativeHandle(ref, () => ({
