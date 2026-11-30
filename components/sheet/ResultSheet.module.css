@@ -1,5 +1,6 @@
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
 }
 
@@ -16,11 +17,14 @@
 
 .field {
   flex: 1 1 16rem;
+  min-width: 0;
   display: grid;
   gap: var(--space-2);
 }
 
 .field input {
+  width: 100%;
+  min-width: 0;
   min-height: var(--control);
   padding: 0 var(--space-4);
   border: 0;
@@ -36,6 +40,8 @@
 
 .sheet {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: var(--space-5);
   padding: var(--space-6);
   border-radius: var(--radius-lg);
