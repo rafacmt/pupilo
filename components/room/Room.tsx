@@ -11,6 +11,7 @@ import type { Fact } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { tap } from '../../lib/haptic'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
+import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, type Message, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
@@ -60,7 +61,11 @@ const INTRO = [1300, 1900, 2500, 3100]
 const greeting = (p: PupilRecord) => [
   `Oi! Eu sou ${p.name}.`,
   `Quero virar especialista em ${p.topic}.`,
-  p.notebook.some((f) => f.prior) ? 'Já sei um pouco, mas falta muito. Me ensina?' : 'Ainda não sei nada. Me ensina?',
+  p.notebook.some((f) => f.prior)
+    ? 'Já sei um pouco, mas falta muito. Me ensina?'
+    : p.notebook.length
+      ? 'Tudo o que eu sei veio de você. Me ensina mais?'
+      : 'Ainda não sei nada. Me ensina?',
 ]
 
 /** The classroom: a conversation with one pupil, its notebook in a drawer, and the exam. */
@@ -99,15 +104,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const introduced = shown === INTRO.length
   const save = (next: PupilRecord) => update((all) => all.map((p) => (p.id === next.id ? next : p)))
   const messages = pupil?.chat.length
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls to the newest message whenever one is added or the pupil starts thinking
-  useEffect(() => {
-    log.current?.scrollTo(0, log.current.scrollHeight)
-  }, [messages, busy])
+  const offering = Boolean(search && pupil?.known === 'starting' && !pupil.offered && !pupil.sources?.length)
 
   useEffect(() => {
     if (!hasPupil) return
-    if (!welcome || matchMedia('(prefers-reduced-motion: reduce)').matches) return setShown(INTRO.length)
+    if (!welcome || reducedMotion()) return setShown(INTRO.length)
     character.current?.play(['pupil.arrived'])
     const timers = INTRO.map((at, i) => setTimeout(() => setShown(i + 1), at))
     const skip = () => {
@@ -126,6 +127,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   useEffect(() => {
     if (introduced && welcome) input.current?.focus()
   }, [introduced, welcome])
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls to the newest message whenever one is added, the pupil starts thinking, or the field or the source offer below the conversation appears
+  useEffect(() => {
+    log.current?.scrollTo(0, log.current.scrollHeight)
+  }, [messages, busy, offering, introduced])
 
   const firstDoubt = pupil?.failed?.findIndex((q) => !q.learned) ?? -1
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when the room opens, so a skipped doubt stays closed
@@ -205,7 +211,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     tap()
     const pastedPart = Math.min(pasted, message.length)
     const how = originOf(pastedPart, spokenDraft)
-    const asked: PupilRecord = { ...pupil, chat: [...pupil.chat, { from: 'me', text: message }] }
+    const asked: PupilRecord = { ...pupil, chat: [...pupil.chat, { from: 'me', text: message }], ...(pupil.known === 'starting' && { offered: true }) }
     setDraft('')
     setPasted(0)
     setSpokenDraft(false)
@@ -358,6 +364,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       className={styles.room}
       data-pupil={pupil.color}
       data-welcome={welcome || undefined}
+      data-offer={offering || undefined}
       data-exam={exam.running || undefined}
       data-doubt={open ? true : undefined}
     >
@@ -545,6 +552,29 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             onClose={() => setDoubt(null)}
           />
         </div>
+      )}
+      {offering && !open && !exam.running && (
+        <section className={styles.invite} aria-label="Fontes">
+          <div>
+            <p>Quer ler uma fonte sobre {pupil.topic} antes de continuar?</p>
+            <p className="muted small">Você lê e depois explica com as suas palavras.</p>
+          </div>
+          <div className={styles.actions}>
+            <button type="button" className="quiet" onClick={() => save({ ...pupil, offered: true })}>
+              Agora não
+            </button>
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                save({ ...pupil, offered: true })
+                findSource(pupil.topic)
+              }}
+            >
+              Procurar
+            </button>
+          </div>
+        </section>
       )}
       {!open && pupil.invited && !exam.running && (
         <section className={`appear ${styles.invite}`} aria-label="Nova Rodada">

@@ -217,7 +217,9 @@
 
 .foot {
   margin-top: auto;
-  text-align: center;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-5);
 }
 
 @media (max-width: 720px) {

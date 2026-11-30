@@ -16,6 +16,14 @@ export type PupilColor = (typeof COLORS)[number]['name']
 /** The topics with a hand-written exam. They must match data/exams; the test checks it. */
 export const TOPICS = ['Juros compostos', 'Fases da Lua', 'Fotossíntese']
 
+/** How much the user said they already know of the topic, asked once in the first run. It changes no prompt. */
+export const KNOWN = [
+  { value: 'starting', label: 'Estou começando' },
+  { value: 'some', label: 'Já sei um pouco' },
+  { value: 'well', label: 'Sei bem' },
+] as const
+export type Known = (typeof KNOWN)[number]['value']
+
 /** A line of the conversation. A pupil reply keeps the steps the pipeline finished for it and how long it took. */
 export type Message =
   | { from: 'me' | 'pupil' | 'noted' | 'system'; text: string; steps?: string[]; seconds?: number }
@@ -67,6 +75,9 @@ export type PupilRecord = {
   /** Lesson turns that noted a new fact, and the questions of this round examiners already asked in a visit. */
   taughtTurns?: number
   visited?: number[]
+  /** The answer to "Quanto você já sabe?", and whether the room already offered a source search for it. */
+  known?: Known
+  offered?: true
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({

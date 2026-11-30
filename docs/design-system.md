@@ -136,6 +136,8 @@ Rules:
 - Titles and paragraphs use `text-wrap: pretty`. Centered text uses `text-wrap: balance` and is at most two lines; longer text aligns to the start.
 - Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change use tabular figures, and a count is written one way everywhere: "3 de 6".
 
+With "Maior" on the preferences page, `:root[data-text="larger"]` in `tokens.css` raises every size above except `--text-display` by about 15%, each with its line height: 16/24, 18/28, 21/28, 25/32 and 30/36.
+
 ## Space, size and radius
 
 | Token | Value | Typical use |
@@ -176,7 +178,7 @@ The pieces every screen shares are global classes in `app/globals.css`. A compon
 | Chip | A suggestion that fills a field. 28px tall, with a 44px touch area on a touch screen. | Hover, pressed, focus. |
 | Colour swatch | Picks the cover colour. A 32px button with `aria-pressed`, named by its colour, with a 44px touch area. | Default, selected (an ink ring), focus. |
 | Option card | A radio button and its text as one pressable card. | Default, checked (a 2px ink outline inside the card), hover, focus. |
-| Shelf | A row of slots on a board, with a label under each. | Slot with a notebook (brightens on hover), empty slot (dashed), loading (a skeleton). |
+| Shelf | A row of slots on a board, with a label under each. | Slot with a notebook (brightens on hover), empty slot (dashed), loading (a skeleton). With no pupil the shelf is not shown: the first run takes its place. |
 | Dialog | A surface above the screen, always the native `dialog` element opened by `useDialog`: the create dialog, the notebook, the source search and the list of shortcuts. | Closed, open, closing. It closes with its X, Esc and a click outside, and plays its exit first. |
 | Menu | The secondary actions of an item behind a "⋯" button: frosted glass, 44px items. | Closed, open. It closes on a click outside, Esc, a choice, and when its button scrolls away. |
 | Conversation | The pupil's speech as plain text, the user's bubble, and the chip that says a fact was noted. | Speech, bubble, note chip. |
@@ -193,7 +195,7 @@ A disabled control keeps its shape, loses its colour (`--fill` and ink) and drop
 Notes that are easy to get wrong:
 
 - The accent fills at most two things on a screen. In the classroom they are "Testar" and the send button; any other main button there ("Nova Rodada", "Continuar", "Tentar de Novo") is ink.
-- The pupil has no bubble. Only the user does. The pupil's speech is larger than body text (`--text-speech`).
+- In the conversation the pupil has no bubble. Only the user does. The pupil's speech is larger than body text (`--text-speech`). The create dialog and the first run are the exception: there the pupil asks in a bubble beside it.
 - A verdict always carries its word ("Certo", "Errado"), not only its colour. The current exam step is shown by brightness, not by hue.
 - Notebook entries are 12px apart and have no dividers. On a touch screen they are 20px apart, so the touch areas of two pressable entries do not overlap.
 - An empty section says what is missing in one short sentence ("Nenhuma fonte guardada."). Interface text never describes the screen or teaches a gesture (R87).
@@ -233,15 +235,33 @@ Motion: the scanning highlight and the check change over `--duration-base`, the 
 
 Checked with a static page outside the repository, at 680px and 390px: no horizontal overflow, and every state above captured. The type check and the linter pass. The classroom uses them for the exam in the conversation and for the doubt cards; that flow was checked headless with the routes faked.
 
+## The first run
+
+With no pupil in the browser, the home screen is `FirstRun` (`components/onboarding/`) instead of the shelf: six full-screen steps in one 480px column, one primary button at the bottom. Once a pupil exists, "Novo Pupilo" opens the short create dialog as before.
+
+| Step | What it shows |
+| --- | --- |
+| 1 | A large pupil in the default colour with a blank notebook, the title "Este é um pupilo.", one line, "Começar" in ink, the line "O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador.", and the links to "Como funciona", "Preferências" and "Privacidade". |
+| 2 | The pupil's bubble, the name field and the colour swatches of the create dialog. |
+| 3 | The three prepared topics as full-width options, and the free field with its hint. Once a topic is set, the optional question "Quanto você já sabe sobre {topic}?" with three options, none chosen; pressing the chosen one again clears it. |
+| 4 | "Me conta a primeira coisa sobre {topic}.", a text field with the microphone button, and "Ensinar". No placeholder or example says anything about the topic. |
+| 5 | The pupil with its facts tab, "Anotei. Agora eu sei N coisas.", and the notebook page with the facts as noted. |
+| 6 | The three examiner dots and what the exam will do, then "Continuar a aula", which creates the pupil and opens its room. |
+
+From step 2 the screen takes the pupil's colour: a four-segment progress bar and a back button sit above steps 2 to 5. Step 4 sends one request to the `notes` route. While it waits, the pupil thinks, the bubble says "Anotando…" and the notebook page shows an empty numbered line that grows and shrinks, and stays still under reduced motion. The reaction on step 5 is the same whatever the fact says. When nothing was noted, the pupil says it did not understand and the step stays; when the route fails, the error offers "Começar do zero", which goes on with a blank notebook. The facts are stored as taught, with how they were taught, and the exchange opens the room's conversation. The answer to "Quanto você já sabe?" is kept on the pupil record and has one effect: with "Estou começando", and only when the source search is on, the room shows a card above the composer, "Quer ler uma fonte sobre {topic} antes de continuar?", with "Agora não" and "Procurar", hidden while an exam runs. It goes away after either button or the first message, and it is never sent to a route or a prompt. The room's greeting says "Tudo o que eu sei veio de você. Me ensina mais?" when the notebook has facts the user taught, and "Ainda não sei nada. Me ensina?" only when it is empty.
+
+Checked headless at 375px and 1100px with the route faked, and with the real route on two topics: no horizontal overflow, no console error, focus on each step's field or button.
+
 ## Pages outside the classroom
 
-Three pages share one frame, `PageShell` (`components/onboarding/`): a round button back to the shelf, a title, and one 680px column. None of them calls a model.
+Four pages share one frame, `PageShell` (`components/onboarding/`): a round button back to the shelf, a title, and one 680px column. None of them calls a model.
 
 | Route | What it is | Built from |
 | --- | --- | --- |
 | `/me` | "Seu Conhecimento": what the records in the browser say about what the user taught and what is still open. | `Insights` and the pure function `summarise` (`components/insights/`) |
-| `/about` | "Como Funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`), which the empty shelf can also use |
+| `/about` | "Como Funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
 | `/privacy` | "Privacidade": four sections of plain text. | `PageShell` and its `prose` class |
+| `/preferences` | "Preferências": the pupil's voice, motion and text size, each a set of round radio choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
 
 `/me` has five parts, in this order:
 
@@ -307,7 +327,7 @@ Rules:
 - Only `transform` properties, `opacity`, colours and the height of an `.appear` element are animated.
 - A loop runs only for something happening now: the step the pupil is on, a skeleton, a spinner, the microphone while it listens (R98).
 - Hover styles apply only where a mouse exists (`hover: hover` and `pointer: fine`), so a tap does not leave a control looking hovered.
-- With `prefers-reduced-motion`, movement and scaling are removed. Colour changes stay.
+- With `prefers-reduced-motion`, movement and scaling are removed. Colour changes stay. "Reduzir" on the preferences page sets `data-motion="reduce"` on the root, which stops every CSS animation and transition, and the 3D pupil, the room's greeting and the notebook's scroll check it beside the system setting (`reducedMotion` in `lib/preferences.ts`).
 
 ## Accessibility
 

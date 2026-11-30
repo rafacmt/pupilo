@@ -3,7 +3,7 @@ import styles from '../../components/onboarding/PageShell.module.css'
 
 export const metadata = { title: 'Privacidade · Pupilo' }
 
-/** Every statement here was checked against the code: storage in lib/storage.ts, speech in components/room/useVoice.ts (recognition where the browser runs it, per MDN's SpeechRecognition notes; local voices only), what each route receives in app/api, and the logs in app/api/input.ts. */
+/** Every statement here was checked against the code: storage in lib/storage.ts, preferences in lib/preferences.ts and the room's turn request in components/room/Room.tsx, speech in components/room/useVoice.ts (recognition where the browser runs it, per MDN's SpeechRecognition notes; local voices only), what each route receives in app/api, and the logs in app/api/input.ts. */
 export default function Privacy() {
   return (
     <PageShell title="Privacidade">
@@ -16,6 +16,10 @@ export default function Privacy() {
           <p>
             Os seus pupilos, os cadernos, as conversas e as provas ficam guardados só neste navegador, neste aparelho, no armazenamento local do site. Eles não
             aparecem em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
+          </p>
+          <p>
+            As suas preferências (a voz do pupilo, o movimento e o tamanho do texto) e a resposta a “Quanto você já sabe?” também ficam só aqui. Nenhuma delas
+            vai para o servidor.
           </p>
         </section>
         <section>

@@ -11,7 +11,7 @@ const STEPS = [
   { title: 'As Dúvidas Voltam', text: 'O que ele não soube responder volta para você como pergunta. Assim você vê o que ainda falta ensinar.' },
 ]
 
-/** The three steps of the product, beside a still image of a pupil. Used on its own page and on the empty shelf. */
+/** The three steps of the product, beside a still image of a pupil. Used on its own page. */
 export function HowItWorks() {
   const [still, setStill] = useState<string>()
   useEffect(() => setStill(stillOf(coverColor('orange'), { facts: 6, guesses: 2, doubts: 0, exam: null })), [])

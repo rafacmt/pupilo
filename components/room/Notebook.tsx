@@ -5,6 +5,7 @@ import { because } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
 import { tap } from '../../lib/haptic'
 import { knowledgeMap } from '../../lib/map'
+import { reducedMotion } from '../../lib/preferences'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { useDialog } from '../dialog/useDialog'
 import { FactMap } from '../map/FactMap'
@@ -174,7 +175,7 @@ export function Notebook({
     const next = Math.max(0, Math.min(sections.length - 1, i))
     setAt(next)
     const panel = track.current?.children[next] as HTMLElement | undefined
-    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
+    const smooth = !reducedMotion()
     track.current?.scrollTo({
       left: (panel?.offsetLeft ?? 0) - ((track.current?.clientWidth ?? 0) - (panel?.clientWidth ?? 0)) / 2,
       behavior: smooth ? 'smooth' : 'auto',

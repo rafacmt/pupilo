@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { tap } from '../../lib/haptic'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
-import { HowItWorks } from '../onboarding/HowItWorks'
+import { FirstRun } from '../onboarding/FirstRun'
 import { coverColor } from '../pupil/color'
 import { stillOf } from '../pupil/stills'
 import { CreatePupil } from './CreatePupil'
@@ -55,6 +55,17 @@ export function Shelf() {
       </main>
     )
   }
+  if (!pupils.length)
+    return (
+      <main>
+        <FirstRun
+          start={(pupil) => {
+            update((all) => [...all, pupil])
+            router.push(`/pupils/${pupil.id}`)
+          }}
+        />
+      </main>
+    )
 
   return (
     <main className={styles.page}>
@@ -67,11 +78,9 @@ export function Shelf() {
           <Link href="/about" className="tint">
             Como Funciona
           </Link>
-          {pupils.length > 0 && (
-            <button type="button" className="primary" onClick={() => setCreating(true)}>
-              Novo Pupilo
-            </button>
-          )}
+          <button type="button" className="primary" onClick={() => setCreating(true)}>
+            Novo Pupilo
+          </button>
         </nav>
       </header>
 
@@ -98,24 +107,10 @@ export function Shelf() {
         </div>
       </div>
 
-      {pupils.length === 0 && (
-        <div className="empty">
-          <span className="empty-mark">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11" />
-            </svg>
-          </span>
-          <h1>Sua Prateleira Está Vazia</h1>
-          <p className="muted">Um pupilo começa sem saber nada. Você ensina e os especialistas o testam.</p>
-          <button type="button" className="primary" onClick={() => setCreating(true)}>
-            Criar Pupilo
-          </button>
-        </div>
-      )}
-
-      {pupils.length === 0 && <HowItWorks />}
-
       <footer className={`${styles.foot} small`}>
+        <Link href="/preferences" className="tint">
+          Preferências
+        </Link>
         <Link href="/privacy" className="tint">
           Privacidade
         </Link>

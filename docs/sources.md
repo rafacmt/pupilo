@@ -2,7 +2,7 @@
 
 The studies and techniques Pupilo's design rests on, what each one found, and which decision it supports. Each entry says how much of the source was read, so nobody quotes a paper further than we checked it.
 
-Reading depth: **excerpts** means the relevant sections were read; **abstract** means only the abstract and search excerpts; **not re-read** means the idea was used in the design from prior knowledge and the source has not been checked again.
+Reading depth: **excerpts** means the relevant sections were read; **abstract** means only the abstract and search excerpts; **not re-read** means the idea was used in the design from prior knowledge and the source has not been checked again. For the entries on learner preferences and law: **read in full** means the whole official text was read; **page read** means the page was fetched and read; **search excerpt** means only the excerpt a search returned was seen, which is not enough to quote it in public text. Their excerpts were read through a fetch tool that returns a model-written extraction of the page, so numbers come from that extraction, not from our own reading of the PDF.
 
 ## Learning by teaching and teachable agents
 
@@ -78,9 +78,104 @@ Used for: questions that reuse the speaker's own words and add as little as poss
 
 Used for: the "and without X?" probe.
 
+## Learner preferences
+
+What is worth asking a learner and adapting to. Used in [preferences.md](preferences.md). No paper here was read in full.
+
+### Pashler, McDaniel, Rohrer, Bjork. Review of learning styles. Psychological Science in the Public Interest 9(3), 2008.
+
+<https://doi.org/10.1111/j.1539-6053.2009.01038.x> · read: abstract
+
+- People state preferences about how to receive information, but the review found "virtually no evidence" for the pattern the matching idea needs, in which the best method for one style is not the best for another. It concludes there is no adequate basis for assessing styles in school practice, and notes that many versions were never tested.
+- Supports: not asking for a learning style.
+
+### Aslaksen, Lorås. Mini-review of modality-specific learning styles. Frontiers in Psychology 9:1538, 2018.
+
+<https://doi.org/10.3389/fpsyg.2018.01538> · read: abstract
+
+- Restricted to studies with an adequate design: effects were very low and not significant.
+- Supports: not asking for a learning style.
+
+### Clinton-Lisell, Litzinger. Meta-analysis of matching instruction to learning styles. Frontiers in Psychology 15:1428732, 2024.
+
+<https://www.frontiersin.org/articles/10.3389/fpsyg.2024.1428732/full> · read: excerpts (the first 100,000 characters of the page)
+
+- 21 studies, 1,712 participants: an average benefit of matching of g = 0.31 (the results section gives 0.32, a small internal discrepancy). Only 26% of the outcome measures showed the crossover pattern, only five studies met quality standards, and the authors advise against adoption.
+- Supports: not asking for a learning style.
+
+### Newton, Salvi. Systematic review of surveys on belief in learning styles. Frontiers in Education 5:602451, 2020.
+
+<https://www.frontiersin.org/articles/10.3389/feduc.2020.602451/full> · read: excerpts (the first 100,000 characters of the page)
+
+- 89.1% of educators across 37 samples in 18 countries believed matching instruction to styles is effective, 86% to 95% in the Latin American samples. The paper gives the totals inconsistently in different sections. No Brazilian sample appears.
+- Supports: saying in the documentation why the product does not ask.
+
+### Tetzlaff, Simonsmeier, Peters, Brod. Meta-analysis of the expertise reversal effect. Learning and Instruction 98:102142, 2025.
+
+<https://doi.org/10.1016/j.learninstruc.2025.102142> · read: abstract
+
+- 60 studies: learners with little prior knowledge learn more with high assistance (d = 0.505), those with more learn more with low assistance (d = −0.428). The evidence is less clear for younger students and for the humanities and language learning.
+- Supports: the optional prior-knowledge question, and offering a source first to someone who is starting.
+
+### Lachner, Hoogerheide, van Gog, Renkl. Review of teaching without interaction. Educational Psychology Review 34, 2022.
+
+<https://link.springer.com/article/10.1007/s10648-021-09643-4> · read: excerpts
+
+- Learners with too little conceptual prior knowledge gain little from explaining without interaction.
+- Supports: the prior-knowledge question changing the help given to the user, not the pupil.
+
+### Preprint on personalization and sycophancy in 13 models. arXiv 2608.28833, 2026.
+
+<https://arxiv.org/html/2608.28833v1> · read: excerpts
+
+- Conditioning a model on a profile of the user degraded benchmark reasoning accuracy and raised agreement with wrong positions.
+- Supports: no profile of the user reaches a prompt.
+
+### Khan Academy blog, on student interests in Khanmigo. Date unverified.
+
+<https://blog.khanacademy.org/student-interests-ai-tutoring/> · read: search excerpt only. The page returned 404 when fetched on 2026-11-29, and the date is unverified.
+
+- Khanmigo conversations were randomised with and without the student's interest list in the instructions; adding it "did not improve engagement, math solving, or conversation length".
+- Cited only with that label. Supports: not asking for a list of interests.
+
+## Brazilian law
+
+Read for the preferences and the notice in the first run. This is not legal advice, and Pupilo does not claim to comply; a lawyer has not reviewed these readings.
+
+### Lei 13.709/2018 (LGPD).
+
+<https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm> · read in full
+
+- Art. 6, III limits processing to the minimum necessary. Art. 5, II defines sensitive personal data, health data included. Art. 9 requires clear information on purpose, controller and sharing.
+- Supports: not asking for the user's name, age, school, city, email or health.
+
+### Lei 15.211/2025 (ECA Digital).
+
+<https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15211.htm> · read in full
+
+- Art. 10 requires experiences suited to age. The ban on self-declared age in art. 9, §1 applies to content that is improper or prohibited for minors.
+- Supports: recording, as an open question, that the product asks no age.
+
+### Decreto 12.880/2026.
+
+<https://www.planalto.gov.br/ccivil_03/_Ato2023-2026/2026/Decreto/D12880.htm> · read in full
+
+- Art. 11, I requires conversational agents to be transparent about their synthetic and automated character. Art. 9 lists, among the incentives to compulsive use, hidden natural stopping points, rewards for time of use and excessive notifications.
+- Supports: the line "O pupilo é uma inteligência artificial." on the welcome screen, and asking no daily goal.
+
 ## Interaction references
 
 Products looked at for interaction patterns. These are design references, not evidence of learning.
+
+### First run: Brilliant, Duolingo and Quizlet (iOS), flows viewed on Mobbin, November 2026
+
+Viewed as screenshots only.
+
+- Brilliant, [onboarding](https://mobbin.com/flows/30231b26-5284-4891-b613-193a16c55b2e). Taken: one question per screen asked by the character in a bubble, a segmented progress bar, one button at the bottom.
+- Duolingo, [adding the math course](https://mobbin.com/flows/590c9eaf-9037-40c1-acf7-7c0cfcbcefe9). Taken: the user does the product's main action before any explanation.
+- Quizlet, [onboarding](https://mobbin.com/flows/2327db2e-02f8-41d5-9ce3-4d19bf2a8816). Left out: the sign-up wall, the paid plan screen, and the questions about the user (age, goal).
+
+Left out of all three: streaks, points and praise for a right answer, because the pupil never signals whether a fact is true.
 
 ### Duolingo (iOS), screens and flows viewed on Mobbin, November 2026
 

@@ -441,6 +441,10 @@
   height: 120px;
 }
 
+.room[data-welcome][data-offer] .view {
+  height: clamp(160px, 30vh, 300px);
+}
+
 @media (max-width: 480px) {
   .room:not([data-welcome]) .view {
     width: 120px;
