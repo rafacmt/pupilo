@@ -286,6 +286,14 @@
   animation: rise 320ms var(--ease-bounce);
 }
 
+.plain {
+  padding-inline: var(--space-4);
+}
+
+.import {
+  align-self: start;
+}
+
 .undo {
   min-height: 36px;
   margin-block: calc(-1 * var(--space-2));

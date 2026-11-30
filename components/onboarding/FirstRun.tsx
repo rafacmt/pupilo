@@ -354,6 +354,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             </Link>
             <p className="muted small">O pupilo é uma inteligência artificial. Você não precisa criar conta, e tudo fica guardado neste navegador.</p>
             <nav className={`small ${styles.links}`}>
+              <Link href="/me">Importar Pupilo</Link>
               <Link href="/preferences" {...hover('hover.preferences')}>
                 Preferências
               </Link>
