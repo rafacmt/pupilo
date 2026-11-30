@@ -80,6 +80,7 @@ const pupil: z.ZodType<PupilRecord> = z.object({
   known: z.enum(KNOWN.map((k) => k.value)).optional(),
   offered: z.literal(true).optional(),
   unsent: z.object({ text: z.string(), pasted: z.number(), spoken: z.boolean() }).optional(),
+  archived: z.literal(true).optional(),
 } satisfies Record<keyof PupilRecord, z.ZodType>)
 
 const file = z.object({ app: z.literal('pupilo'), version: z.literal(1), pupil })

@@ -89,6 +89,8 @@ export type PupilRecord = {
   context?: { text: string; facts: number[] }
   /** What the user wrote in the first run when it could not be noted. The room puts it back in the field until a message is sent. */
   unsent?: { text: string; pasted: number; spoken: boolean }
+  /** Put away on the archive shelf, out of the main shelf, until the user takes it back. */
+  archived?: true
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({

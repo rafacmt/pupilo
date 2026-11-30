@@ -36,6 +36,7 @@ const nina: PupilRecord = {
   visited: [1],
   offered: true,
   unsent: { text: 'A Lua', pasted: 0, spoken: false },
+  archived: true,
 }
 
 it('brings back the same pupil under a new id', () => {
