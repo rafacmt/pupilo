@@ -119,7 +119,7 @@ A commit is ready only when all of this is true:
 | `npm run dev` | Development server on port 3000. Needs `.env.local` (see `.env.example`). |
 | `npm run typecheck` | TypeScript, no emit. |
 | `npm run lint` | Biome lint and format check. `npm run format` applies the fixes. |
-| `npm test` | Unit tests (Vitest). They never call a model. |
+| `npm test` | Unit tests (Vitest). They never call a model. A test of a hook starts with `// @vitest-environment jsdom` and renders it with `@testing-library/react`. |
 | `npm run build` | Production build. |
 | `npm run chat -- "<topic>" [curious\|wary\|hasty]` | Teach a pupil in the terminal; `/prova` gives it the exam. Calls the model on every message. |
 | `npm run eval:leakage [-- --without-guardrails]` | Knowledge-leakage eval on the three prepared exams (243 requests to the model in the last run; about 230 without guardrails, an estimate). |
