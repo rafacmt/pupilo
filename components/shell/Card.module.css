@@ -9,6 +9,11 @@
   box-shadow: 0 0 0 1px var(--border);
 }
 
+.card[data-tone="pupil"] {
+  background: var(--pupil-tint, var(--subtle));
+  box-shadow: none;
+}
+
 .card > header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

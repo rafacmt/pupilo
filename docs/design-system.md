@@ -194,8 +194,8 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 
 | Component | What it is | Variants and states |
 | --- | --- | --- |
-| Button | One height, pill shape. | Primary, quiet (subtle fill). Hover (quiet only), pressed, focus, disabled. |
-| Round button | A 44px circle with one icon and an accessible name. | Default (white, outlined), bare (no fill), send (primary). Hover, pressed, focus, disabled. |
+| Button | One height, pill shape. | Primary, quiet (subtle fill), ghost (no fill until hovered, for actions in a row, a footer or a menu). Hover (quiet and ghost), pressed, focus, disabled. |
+| Round button | A 44px circle with one icon and an accessible name. | Default (`round`: white, outlined), `icon` (no fill, muted, `--hover` on hover: close, mute), send (primary). Hover, pressed, focus, disabled. |
 | Pill button | An icon, a label and a counter, such as "Caderno 4". | Hover, pressed, focus. |
 | Field | A single-line input with a label above it. | Empty, filled, focus. |
 | Chip | A suggestion that fills a field. | Hover, pressed, focus. |
@@ -325,7 +325,7 @@ A pupil's pages, under `/pupils/[id]/` (`PupilFrame` in `components/shell/`), ca
 
 The shelf (`/`, wide) is "Prateleira" with "Novo pupilo" as a quiet action, then, when some pupil has an open doubt, the review card, for the pupil whose doubts came from an exam on an earlier day first, else the one with the most doubts: "Hora de revisar", the topic, "{name} voltou da prova com N dúvidas" and the primary "Revisar com {name}" to the lesson, in that pupil's tint, with the pupil as a stationery notebook (96px, 72px under 900px). Then the shelf itself, `ShelfBoard` with each pupil a stationery notebook standing on it and "Novo pupilo" as a dashed book, scrolling sideways when the row is wider than the page, and "Próximo passo", a card with one row per pupil: the pupil from the front at 36px, the name and its mission line as one link to the notebook page, and a quiet "Ensinar" to the lesson. Under 900px the link takes the whole row and ends in a chevron, and "Ensinar" goes under it.
 
-A section card, `Card` (`components/shell/`), is `--surface` with the `--border` outline on all four sides, `--radius-lg` and `--space-5` of padding (`--space-4` under 900px): an `h2` at `--text-md`, an optional count and one muted line, then the body. An empty state, `Empty`, sits on dotted paper: a 44px outlined tile with one icon, a title, one line saying what will appear and what makes it appear, and at most one action. The two paper patterns, dotted (`paper`) for empty states and ruled (`ruled`) for the notebook's lists, are global classes in `globals.css`, shared with the landing page; a screen has at most one.
+A section card, `Card` (`components/shell/`), is `--surface` with the `--border` outline on all four sides, `--radius-lg` and `--space-5` of padding (`--space-4` under 900px): an `h2` at `--text-md`, an optional count and one muted line, then the body. With `tone="pupil"` it is filled with the pupil's tint and has no outline, only for the pupil's own call to action. An empty state, `Empty`, sits on dotted paper: a 44px outlined tile with one icon, a title, one line saying what will appear and what makes it appear, and at most one action. The two paper patterns, dotted (`paper`) for empty states and ruled (`ruled`) for the notebook's lists, are global classes in `globals.css`, shared with the landing page; a screen has at most one.
 
 ### The sheet for a teacher
 
