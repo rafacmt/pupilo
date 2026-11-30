@@ -199,7 +199,9 @@
 /*
  * The archive below the cover flow. A closed notebook takes only the room of its spine, `--spine`: the notebook is
  * 1.86 wide in the scene and its spine `--thickness` plus 0.05 of cover, and a face-on notebook fills `--cover` of
- * the slot. Its canvas stays a slot wide, centred on the spine, and lets clicks through to the spine's button.
+ * the slot. Its canvas stays a slot wide, centred on the item, and lets clicks through to the spine's button.
+ * Turned `SPINE`, the middle of the spine is 0.6 × 0.93 × cos(1.37) of the scene left of the middle, 0.062 of a slot:
+ * the name moves there. On a thin spine the name shrinks to fit.
  */
 .heading {
   padding-inline: var(--space-6);
@@ -236,14 +238,14 @@
   left: 50%;
   bottom: calc(var(--image) * 0.177);
   height: calc(var(--image) * 0.6);
-  translate: calc(-50% - var(--spine) * 0.12) 0;
+  translate: calc(-50% - var(--slot) * 0.062) 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   writing-mode: vertical-rl;
   rotate: 180deg;
   color: var(--on-pupil);
-  font-size: var(--text-xs);
+  font-size: min(var(--text-xs), var(--spine) * 0.8);
   line-height: 1;
   font-weight: var(--weight-semibold);
   text-align: center;

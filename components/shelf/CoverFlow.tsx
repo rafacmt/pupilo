@@ -276,13 +276,6 @@ export function CoverFlow({ pupils, open }: { pupils: PupilRecord[]; open: (id: 
 }
 
 const SPINE = REST + Math.PI / 2 - 0.2
-const SPINE_FACTS = 30
-
-/** What an archived notebook is drawn with: never thinner than one of `SPINE_FACTS` facts, so its name fits on the spine. */
-const archivedSections = (pupil: PupilRecord) => {
-  const sections = sectionsOf(pupil)
-  return { ...sections, facts: Math.max(sections.facts, SPINE_FACTS - sections.guesses) }
-}
 
 /** Turns one archived notebook between its spine and its cover over `TURN_MS`, easing out, from wherever it is. */
 function useSpinTo(canvas: RefObject<HTMLCanvasElement | null>, pupil: PupilRecord, open: boolean) {
@@ -293,7 +286,7 @@ function useSpinTo(canvas: RefObject<HTMLCanvasElement | null>, pupil: PupilReco
     if (!el) return
     const draw = (turn: number) => {
       angle.current = turn
-      if (!paintStill(el, coverColor(pupil.color), archivedSections(pupil), turn)) {
+      if (!paintStill(el, coverColor(pupil.color), sectionsOf(pupil), turn)) {
         const flat = new Image()
         flat.onload = () => el.getContext('2d')?.drawImage(flat, 0, 0, el.width, el.height)
         flat.src = flatStill(coverColor(pupil.color))
@@ -323,7 +316,7 @@ function Spine({ pupil, open, toggle, unarchive }: { pupil: PupilRecord; open: b
       className={`${styles.item} ${styles.archived}`}
       data-selected={open || undefined}
       data-pupil={pupil.color}
-      style={{ '--thickness': pageThickness(archivedSections(pupil)) } as CSSProperties}
+      style={{ '--thickness': pageThickness(sectionsOf(pupil)) } as CSSProperties}
     >
       <button
         type="button"
@@ -361,7 +354,7 @@ function Spine({ pupil, open, toggle, unarchive }: { pupil: PupilRecord; open: b
 
 /**
  * The archived pupils on a board like the cover flow's, each the 3D notebook turned to show its spine, as thick as
- * what it was taught and never too thin for its name, written up the spine. A click turns that notebook to face the user, with its label and
+ * what it was taught, with its name up the spine. A click turns that notebook to face the user, with its label and
  * the "Desarquivar" button; one is shown at a time.
  */
 export function ArchiveFlow({ pupils, unarchive }: { pupils: PupilRecord[]; unarchive: (id: string) => void }) {
