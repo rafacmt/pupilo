@@ -7,7 +7,8 @@ const nextConfig: NextConfig = {
       { source: '/me', destination: '/progress', permanent: true },
       { source: '/preferences', destination: '/settings', permanent: true },
       { source: '/privacy', destination: '/settings/privacy', permanent: true },
-      { source: '/about', destination: '/settings/about', permanent: true },
+      { source: '/settings/about', destination: '/about', permanent: true },
+      { source: '/settings/class', destination: '/teacher', permanent: true },
     ]
   },
 }

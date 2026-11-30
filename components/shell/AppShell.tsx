@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import type { PupilRecord } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { Icon } from '../icons'
 import { CreatePupil } from '../shelf/CreatePupil'
@@ -13,27 +14,60 @@ type Section = { href: string; label: string; figure: StationeryName }
 
 const SHELF: Section = { href: '/', label: 'Prateleira', figure: 'cards' }
 const PROGRESS: Section = { href: '/progress', label: 'Progresso', figure: 'report' }
+const CLASS: Section = { href: '/teacher', label: 'Turma', figure: 'stamp' }
 const SETTINGS: Section = { href: '/settings', label: 'Ajustes', figure: 'eraser' }
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
 
-/** `page` on the link to this very URL, `true` on the menu row of the section it belongs to. */
+/** `page` on the link to this very URL, `true` on the row of the section it belongs to. */
 function current(path: string, href: string) {
   if (path === href) return 'page'
-  if (href === '/') return path.startsWith('/pupils/') ? 'true' : undefined
-  return path.startsWith(`${href}/`) ? 'true' : undefined
+  return href !== '/' && path.startsWith(`${href}/`) ? 'true' : undefined
+}
+
+/** One pupil in the menu, like a conversation in a chat app: its cover, its name and its open doubts. */
+function PupilRow({ pupil, path, go }: { pupil: PupilRecord; path: string; go?: () => void }) {
+  const href = `/pupils/${pupil.id}`
+  return (
+    <li>
+      <Link
+        href={href}
+        className={styles.row}
+        title={`${pupil.name}, ${pupil.topic}`}
+        aria-current={path === href ? 'page' : path.startsWith(`${href}/`) ? 'true' : undefined}
+        onClick={go}
+      >
+        <span className={styles.cover} data-pupil={pupil.color} aria-hidden="true">
+          <PupilFront />
+        </span>
+        <span className={styles.name}>
+          {pupil.name}
+          <span className={styles.hidden}>, {pupil.topic}</span>
+        </span>
+        {pupil.doubts.length > 0 && (
+          <span className={styles.count}>
+            <span aria-hidden="true">{pupil.doubts.length}</span>
+            <span className={styles.hidden}>, {doubtLabel(pupil.doubts.length)}</span>
+          </span>
+        )}
+      </Link>
+    </li>
+  )
 }
 
 /**
- * The frame of every page but the lesson, the first run and /site: one menu, drawn as a sidebar from 900px up and
- * as a floating bar of its three sections below that. It draws nothing until the records are read, and on / it
- * leaves the screen to the first run while there is no pupil. Hidden when printing.
+ * The frame of every page but the first run and /site, laid out like a chat app's sidebar from 900px up: "Novo
+ * pupilo" at the top, the pupils as the list, and the app's places at the bottom with "Como funciona" as help. Below
+ * 900px it is a floating bar of Prateleira, Pupilos (a sheet with the list), Progresso and Ajustes. It draws nothing
+ * until the records are read, and on / it leaves the screen to the first run while there is no pupil. Hidden when
+ * printing.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   const path = usePathname()
   const router = useRouter()
   const [pupils, update] = usePupils()
   const [creating, setCreating] = useState(false)
+  const sheet = useRef<HTMLDialogElement>(null)
   const section = path.split('/')[1]
   const entered = useRef(section)
 
@@ -46,19 +80,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (!pupils) return null
   if (path === '/' && !pupils.length) return children
 
-  const row = (s: Section) => (
-    <li>
-      <Link
-        href={s.href}
-        className={styles.row}
-        aria-current={current(path, s.href)}
-        data-through-pupil={(s === SHELF && path.startsWith('/pupils/')) || undefined}
-      >
+  const place = (s: Section, phone = true) => (
+    <li className={phone ? undefined : styles.wide}>
+      <Link href={s.href} className={styles.row} aria-current={current(path, s.href)}>
         <Stationery name={s.figure} size={40} className={styles.figure} seated />
         {s.label}
       </Link>
     </li>
   )
+  const close = () => sheet.current?.close()
 
   return (
     <div className={styles.shell}>
@@ -69,49 +99,76 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Link href="/" className={styles.brand}>
           Pupilo
         </Link>
-        <ul>
-          {row(SHELF)}
-          {row(PROGRESS)}
-        </ul>
+        <button type="button" className={`quiet ${styles.create}`} onClick={() => setCreating(true)}>
+          <Icon name="plus" />
+          Novo pupilo
+        </button>
         <div className={styles.pupils}>
           <span className={styles.group}>Pupilos</span>
           <ul>
             {pupils.map((p) => (
-              <li key={p.id}>
-                <Link
-                  href={`/pupils/${p.id}/notebook`}
-                  className={styles.row}
-                  title={p.name}
-                  aria-current={path.startsWith(`/pupils/${p.id}/`) ? 'true' : undefined}
-                >
-                  <span className={styles.cover} data-pupil={p.color} aria-hidden="true">
-                    <PupilFront />
-                  </span>
-                  <span className={styles.name}>
-                    {p.name}
-                    <span className={styles.hidden}>, {p.topic}</span>
-                  </span>
-                  {p.doubts.length > 0 && (
-                    <span className={styles.count}>
-                      <span aria-hidden="true">{p.doubts.length}</span>
-                      <span className={styles.hidden}>, {doubtLabel(p.doubts.length)}</span>
-                    </span>
-                  )}
-                </Link>
-              </li>
+              <PupilRow key={p.id} pupil={p} path={path} />
             ))}
-            <li>
-              <button type="button" className={styles.row} onClick={() => setCreating(true)}>
-                <span className={`${styles.cover} ${styles.new}`} aria-hidden="true">
-                  <Icon name="plus" />
-                </span>
-                Novo pupilo
-              </button>
-            </li>
           </ul>
         </div>
-        <ul className={styles.last}>{row(SETTINGS)}</ul>
+        <ul className={styles.last}>
+          {place(SHELF)}
+          <li className={styles.phone}>
+            <button
+              type="button"
+              className={styles.row}
+              aria-current={path.startsWith('/pupils/') ? 'true' : undefined}
+              onClick={() => sheet.current?.showModal()}
+            >
+              <span className={styles.stack} data-pupil={pupils[0]?.color} aria-hidden="true">
+                <PupilFront />
+              </span>
+              Pupilos
+            </button>
+          </li>
+          {place(PROGRESS)}
+          {place(CLASS, false)}
+          {place(SETTINGS)}
+        </ul>
+        <Link href="/about" className={`small ${styles.help}`} aria-current={path === '/about' ? 'page' : undefined}>
+          Como funciona
+        </Link>
       </nav>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: a click on the backdrop closes the sheet; Escape does the same from the keyboard */}
+      <dialog ref={sheet} className={styles.sheet} aria-labelledby="pupils-title" onClick={(e) => e.target === sheet.current && close()}>
+        <div className={styles.sheetHead}>
+          <h2 id="pupils-title">Pupilos</h2>
+          <button type="button" className="close" aria-label="Fechar" onClick={close}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </div>
+        <ul>
+          {pupils.map((p) => (
+            <PupilRow key={p.id} pupil={p} path={path} go={close} />
+          ))}
+        </ul>
+        <div className={styles.sheetFoot}>
+          <button
+            type="button"
+            className={`primary ${styles.create}`}
+            onClick={() => {
+              close()
+              setCreating(true)
+            }}
+          >
+            <Icon name="plus" />
+            Novo pupilo
+          </button>
+          <Link href="/teacher" className="quiet" onClick={close}>
+            Turma
+          </Link>
+          <Link href="/about" className="quiet" onClick={close}>
+            Como funciona
+          </Link>
+        </div>
+      </dialog>
       <div className={styles.content}>{children}</div>
       {creating && (
         <CreatePupil

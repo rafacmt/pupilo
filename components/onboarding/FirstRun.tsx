@@ -410,7 +410,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
           <>
             <p className="muted small">O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador.</p>
             <nav className={`small ${styles.links}`}>
-              <Link href="/settings/about">Como funciona</Link>
+              <Link href="/about">Como funciona</Link>
               <Link href="/settings">Preferências</Link>
               <Link href="/settings/privacy">Privacidade</Link>
             </nav>

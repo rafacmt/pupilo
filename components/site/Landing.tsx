@@ -382,7 +382,7 @@ export function Landing() {
         <span className={styles.brand}>Pupilo</span>
         <nav aria-label={t.foot.label}>
           <Link href="/">{t.foot.demo}</Link>
-          <Link href="/settings/about">{t.nav.how}</Link>
+          <Link href="/about">{t.nav.how}</Link>
           <Link href="/settings/privacy">{t.nav.privacy}</Link>
           <a href={REPOSITORY}>
             GitHub
