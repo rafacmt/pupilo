@@ -59,7 +59,7 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 | `--success` | `#1f6e43` | The verdict of a right answer. |
 | `--danger`, `--danger-soft` | `#a83818`, `#fde6dc` | The verdict of a wrong answer; the text and background of an error notice. |
 | `--shelf`, `--shelf-edge` | `#e4e5e9`, `#d3d5db` | The board of the shelf; its lower edge and the dashed empty slot. |
-| `--shadow` | `0 8px 24px rgb(29 31 39 / 0.06)` | Under the composer. |
+| `--shadow` | `0 1px 2px rgb(29 31 39 / 0.06), 0 4px 12px rgb(29 31 39 / 0.06)` | Under the composer, the floating menu bar and a doubt card. Its blur reaches 12px to each side (16px below), so a scroll container that holds it needs `--space-3` of padding inside; nothing cuts a shadow. |
 | `--shadow-overlay` | `0 24px 64px rgb(29 31 39 / 0.16)` | Under a dialog or the drawer. |
 
 ### Pupil colours
@@ -161,6 +161,7 @@ One family, six sizes, three weights, two line heights. Five sizes form a scale;
 | `--text-xs` | 13px | Labels, support text, chips. Nothing is smaller. |
 | `--weight-regular`, `--weight-medium`, `--weight-semibold` | 400, 500, 600 | Text; buttons and labels; headings. |
 | `--leading-tight`, `--leading` | 1.15, 1.5 | Headings; running text. |
+| `--tracking`, `--tracking-tight` | -0.01em, -0.03em | All text, set on `body`; every `h1`. Taken from Agenti-quette, a uistash reference, which tracks its 24px titles at -0.03em and its 16px rows at -0.01em. |
 
 The text size on the preferences page, 100% to 140%, sets `--text-scale` on the root (`data-text` 1 to 4 in `tokens.css`), and every size above but `--text-display` is its base times that scale. Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
 
@@ -194,8 +195,8 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 
 | Component | What it is | Variants and states |
 | --- | --- | --- |
-| Button | One height, pill shape. | Primary, quiet (subtle fill). Hover (quiet only), pressed, focus, disabled. |
-| Round button | A 44px circle with one icon and an accessible name. | Default (white, outlined), bare (no fill), send (primary). Hover, pressed, focus, disabled. |
+| Button | One height, pill shape. | Primary, quiet (subtle fill), ghost (no fill until hovered, for actions in a row, a footer or a menu). Hover (quiet and ghost), pressed, focus, disabled. |
+| Round button | A 44px circle with one icon and an accessible name. | Default (`round`: white, outlined), `icon` (no fill, muted, `--hover` on hover: close, mute), send (primary). Hover, pressed, focus, disabled. |
 | Pill button | An icon, a label and a counter, such as "Caderno 4". | Hover, pressed, focus. |
 | Field | A single-line input with a label above it. | Empty, filled, focus. |
 | Chip | A suggestion that fills a field. | Hover, pressed, focus. |
@@ -321,7 +322,7 @@ The notebook panel opens beside the lesson by default from 1280px, closed below,
 
 The shelf (`/`, wide) is "Prateleira" with "Novo pupilo" as a quiet action, then, when some pupil has an open doubt, the review card, for the pupil whose doubts came from an exam on an earlier day first, else the one with the most doubts: "Hora de revisar", the topic, "{name} voltou da prova com N dúvidas" and the primary "Revisar com {name}" to the lesson, in that pupil's tint, with the pupil as a stationery notebook (96px, 72px under 900px). Then the shelf itself, `ShelfBoard` with each pupil a stationery notebook standing on it and "Novo pupilo" as a dashed book, scrolling sideways when the row is wider than the page, and "Próximo passo", a card with one row per pupil: the pupil from the front at 36px, the name and its mission line as one link to the pupil's screen, and a quiet "Ensinar" to the lesson. Under 900px the link takes the whole row and ends in a chevron, and "Ensinar" goes under it.
 
-A section card, `Card` (`components/shell/`), is `--surface` with the `--border` outline on all four sides, `--radius-lg` and `--space-5` of padding (`--space-4` under 900px): an `h2` at `--text-md`, an optional count and one muted line, then the body. An empty state, `Empty`, sits on dotted paper: a 44px outlined tile with one icon, a title, one line saying what will appear and what makes it appear, and at most one action. The two paper patterns, dotted (`paper`) for empty states and ruled (`ruled`) for the notebook's lists, are global classes in `globals.css`, shared with the landing page; a screen has at most one.
+A section card, `Card` (`components/shell/`), is `--surface` with the `--border` outline on all four sides, `--radius-lg` and `--space-5` of padding (`--space-4` under 900px): an `h2` at `--text-md`, an optional count and one muted line, then the body. With `tone="pupil"` it is filled with the pupil's tint and has no outline, only for the pupil's own call to action. An empty state, `Empty`, sits on dotted paper: a 44px outlined tile with one icon, a title, one line saying what will appear and what makes it appear, and at most one action. The two paper patterns, dotted (`paper`) for empty states and ruled (`ruled`) for the notebook's lists, are global classes in `globals.css`, shared with the landing page; a screen has at most one.
 
 ### The sheet for a teacher
 
