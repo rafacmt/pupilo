@@ -251,6 +251,14 @@
   text-align: center;
 }
 
+/* Under the "How it works" heading: what makes the exam measure the user's teaching. */
+.howLead {
+  max-width: 60ch;
+  margin: calc(var(--space-4) - var(--space-6)) auto 0;
+  text-align: center;
+  text-wrap: pretty;
+}
+
 .steps,
 .moments {
   display: grid;

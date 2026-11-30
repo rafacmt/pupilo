@@ -5,8 +5,8 @@
 const en = {
   nav: { label: 'Main', how: 'How it works', privacy: 'Privacy', try: 'Try the demo' },
   soon: 'Coming soon',
-  title: 'A student that only knows what you taught it.',
-  lead: 'In Pupilo, you are the teacher. You explain a topic in your own words to a virtual student, the pupil. It starts knowing nothing and writes every fact in a notebook. That notebook is everything it knows.',
+  title: 'Explaining a topic to someone is a way to learn it and to check that you know it.',
+  lead: 'Research on learning by teaching finds that the learning comes from explaining and from answering the questions of the one you teach. In Pupilo you teach a virtual student, the pupil, that starts knowing nothing and knows only what you teach it. Then examiners test it.',
   seeHow: 'See how it works',
   note: 'The pupil is an artificial intelligence. No sign-up: your pupils stay in your browser. The demo is in English and in Brazilian Portuguese.',
   lesson: {
@@ -15,6 +15,8 @@ const en = {
     noted: 'Noted in the notebook · fact 1, fact 2',
     pupil: ['Oh, got it!', 'Why does that happen?'],
   },
+  howLead:
+    'Your pupil only knows what you taught it. Every fact goes into a numbered notebook, in your words, and the pupil answers the exam from that notebook alone. So a right answer came from you, not from what the model already knew.',
   steps: [
     {
       title: 'You teach',
@@ -144,8 +146,8 @@ const en = {
 const pt: typeof en = {
   nav: { label: 'Principal', how: 'Como funciona', privacy: 'Privacidade', try: 'Experimentar a demo' },
   soon: 'Em breve',
-  title: 'Um aluno que só sabe o que você ensinou.',
-  lead: 'No Pupilo, quem ensina é você. Você explica um assunto com as suas palavras para um aluno virtual, o pupilo. Ele começa sem saber nada e anota cada fato num caderno. Esse caderno é tudo o que ele sabe.',
+  title: 'Explicar um assunto para alguém é um jeito de aprender e de conferir que você sabe.',
+  lead: 'As pesquisas sobre aprender ensinando mostram que o aprendizado vem de explicar e de responder às perguntas de quem você ensina. No Pupilo você ensina um aluno virtual, o pupilo, que começa sem saber nada e só sabe o que você ensina. Depois, examinadores fazem uma prova com ele.',
   seeHow: 'Ver como funciona',
   note: 'O pupilo é uma inteligência artificial. Sem cadastro: seus pupilos ficam no seu navegador. A demonstração está em português e em inglês.',
   lesson: {
@@ -154,6 +156,8 @@ const pt: typeof en = {
     noted: 'Anotado no caderno · fato 1, fato 2',
     pupil: ['Ah, entendi!', 'Por que isso acontece?'],
   },
+  howLead:
+    'O seu pupilo só sabe o que você ensinou. Cada fato vai para um caderno numerado, com as suas palavras, e o pupilo responde à prova só com esse caderno. Então uma resposta certa veio de você, não do que o modelo já sabia.',
   steps: [
     {
       title: 'Você ensina',

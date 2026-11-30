@@ -274,6 +274,9 @@ export function Landing() {
           <h2 id="how-title" data-reveal>
             {t.nav.how}
           </h2>
+          <p className={`muted ${styles.howLead}`} data-reveal>
+            {t.howLead}
+          </p>
           <ol className={styles.steps}>
             {t.steps.map((step, i) => (
               <li key={STEP_OBJECTS[i]} data-reveal style={nth(i)}>
