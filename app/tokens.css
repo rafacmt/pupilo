@@ -17,6 +17,11 @@
   --primary: var(--ink);
   --on-primary: light-dark(#fff, #1d1f27);
 
+  /* The user's speech bubble: black with white text in both themes, outlined in dark mode to stand off the page. */
+  --bubble-me: #000;
+  --on-bubble-me: #fff;
+  --bubble-me-edge: light-dark(transparent, var(--border));
+
   --success: light-dark(#1f6e43, #9ed48a);
   --danger: light-dark(#a83818, #f29c7e);
   --danger-soft: light-dark(#fde6dc, #3a1d14);
@@ -109,6 +114,9 @@
 [data-pupil] {
   --on-pupil: #1d1f27;
   --pupil-tint: color-mix(in oklch, var(--pupil) 16%, var(--page));
+  /* The pupil's speech bubble: a light tint of its colour with dark ink, in both themes. */
+  --pupil-bubble: color-mix(in oklch, var(--pupil) 22%, #fff);
+  --on-pupil-bubble: #1d1f27;
   --primary: var(--pupil);
   --on-primary: var(--on-pupil);
 }
@@ -131,6 +139,7 @@
   --hover: rgb(255 255 255 / 0.08);
   --primary: #fff;
   --on-primary: #1d1f27;
+  --bubble-me-edge: var(--border);
   --success: #9ed48a;
   --danger: #f29c7e;
 }

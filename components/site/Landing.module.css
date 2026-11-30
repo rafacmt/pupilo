@@ -212,8 +212,9 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   border-bottom-right-radius: var(--radius-xs);
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  background: var(--bubble-me);
+  box-shadow: 0 0 0 1px var(--bubble-me-edge);
+  color: var(--on-bubble-me);
 }
 
 .noted {
@@ -257,16 +258,19 @@
   max-width: 22em;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
-  background: var(--pupil-tint);
+  background: var(--bubble-me);
+  box-shadow: 0 0 0 1px var(--bubble-me-edge);
+  color: var(--on-bubble-me);
 }
 
 .says {
-  --bubble: light-dark(var(--surface), color-mix(in oklch, var(--surface) 88%, var(--ink)));
+  --bubble: var(--pupil-bubble);
   position: relative;
   justify-self: start;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--bubble);
+  color: var(--on-pupil-bubble);
   font-size: var(--text-speech);
 }
 
