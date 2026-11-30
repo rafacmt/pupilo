@@ -58,13 +58,15 @@ export const rootOf = (w: string, locale: Locale = 'pt') => {
 export const isQuestion = (l: Line) => l.text.trim().endsWith('?')
 export const isReaction = (l: Line, locale: Locale = 'pt') => linesFor(locale).REACTIONS.includes(l.text.trim())
 
-/** Words for an echo, where a number with its decimal mark, thousands mark or percent sign ("29,5", "1.000", "10%") is one word. */
+/** Keep signed numbers, their written separators and their unit together in either language. */
 const tokens = (s: string) =>
   s
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .match(/\d+(?:[.,]\d+)*%?|\p{L}+/gu) ?? []
+    .replace(/−/g, '-')
+    .match(/[+-]?\d+(?:[.,]\d+)*(?:\s*%|[\p{L}\p{N}]*)|\p{L}[\p{L}\p{N}]*/gu)
+    ?.map((w) => w.replace(/\s+%$/, '%')) ?? []
 
 const OPENERS = new Set(['nossa', 'uau', 'eita', 'caramba', 'entao', 'serio', 'ue', 'oxe', 'que', 'e', 'mas'])
 const OPENERS_EN = new Set(['wow', 'whoa', 'oh', 'so', 'really', 'huh', 'what', 'and', 'but', 'okay', 'ok'])
@@ -101,26 +103,34 @@ const CURIOUS_WORDS_EN = new Set(
   would happen happens change changed changes connect connects connected link links linked join joins joined relate relates related together see`.split(/\s+/),
 )
 
-/**
- * True when every word of `text` was taught: it is in the facts or in `context`, shares a four-letter root
- * with a taught word of five letters or more, or is a function word. Digits must appear as written. With `curious`,
- * a question may also use the closed list of curiosity words.
- */
+const PT_VERB_ENDINGS = /(ando|aram|aria|avam|ava|asse|ou|am|ar|a|endo|eram|eria|esse|eu|em|er|e|indo|iram|iria|isse|iu|ir)$/
+
+/** Whole stems with known endings. Search and map ranking may still use the looser prefix in rootOf. */
+function wordForms(word: string, locale: Locale): string[] {
+  if (!/^[a-z]+$/.test(word)) return [word]
+  if (locale === 'pt') {
+    const base = word
+      .replace(/(?:oes|aes)$/, 'ao')
+      .replace(/([rz])es$/, '$1')
+      .replace(/([aeou])is$/, '$1l')
+      .replace(/s$/, '')
+    const stem = word.replace(PT_VERB_ENDINGS, '')
+    return stem.length >= 3 && stem !== word ? [word, base, `verb:${stem}`] : [word, base]
+  }
+  const base = singular(word)
+  if (base.endsWith('ation')) return [word, base, `${base.slice(0, -3)}e`]
+  const stem = base.replace(/(ing|ed)$/, '')
+  if (stem !== base && stem.length >= 3) return [word, base, stem, `${stem}e`, stem.replace(/([^aeiou])\1$/, '$1')]
+  return [word, base, word.replace(/(?<!s)s$/, '')]
+}
+
+/** Checks taught words and their inflections. Numbers retain their sign, decimal or grouping marks and percent sign. */
 export function onlyTaughtWords(text: string, facts: Fact[], context: string, curious = false, locale: Locale = 'pt'): boolean {
-  const taughtWords = new Set(words(`${facts.map((f) => f.text).join(' ')} ${context}`))
-  if (locale === 'en') for (const w of [...taughtWords]) taughtWords.add(singular(w))
-  const roots = new Set([...taughtWords].map((w) => rootOf(w, locale)))
+  const taughtWords = new Set(tokens(`${facts.map((f) => f.text).join(' ')} ${context}`).flatMap((w) => wordForms(w, locale)))
   const free = freeWords(locale)
   const curiousWords = locale === 'pt' ? CURIOUS_WORDS : CURIOUS_WORDS_EN
-  return words(text).every((w) => {
-    const root = rootOf(w, locale)
-    return (
-      /^[a-z0-9]+$/.test(w) &&
-      (free.has(w) ||
-        (curious && curiousWords.has(w)) ||
-        taughtWords.has(w) ||
-        (locale === 'en' && taughtWords.has(singular(w))) ||
-        (root !== null && roots.has(root)))
-    )
+  return tokens(text).every((w) => {
+    if (/^[+-]?\d/.test(w)) return taughtWords.has(w)
+    return /^[a-z][a-z0-9]*$/.test(w) && (free.has(w) || (curious && curiousWords.has(w)) || wordForms(w, locale).some((form) => taughtWords.has(form)))
   })
 }

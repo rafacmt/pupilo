@@ -14,6 +14,21 @@ describe('onlyTaughtWords', () => {
   it('rejects a term nobody taught', () => expect(onlyTaughtWords('A planta faz fotossíntese', notebook, '')).toBe(false))
   it('rejects a synonym', () => expect(onlyTaughtWords('A planta pega dióxido de carbono', notebook, '')).toBe(false))
   it('rejects a number that is not written', () => expect(onlyTaughtWords('Tem 3 gás', notebook, '')).toBe(false))
+  it.each([
+    ['pt', 'A planta leva 29,5 dias.', 'E o plantão?', false],
+    ['pt', 'A planta leva 29,5 dias.', 'E as plantas?', true],
+    ['pt', 'A questão tem um animal.', 'Os animais e as questões?', true],
+    ['en', 'The planet has a moon.', 'What if the plane stopped?', false],
+    ['pt', 'Leva 29,5 dias.', '5 dias?', false],
+    ['en', 'It takes 29.5 days.', '5 days?', false],
+    ['pt', 'Tem 1.000,5 reais.', 'Tem 1.000,5 reais?', true],
+    ['en', 'It is 1,000.5.', 'Is it 1,000.5?', true],
+    ['pt', 'Tem −3 graus.', 'Tem -3 graus?', true],
+    ['pt', 'Tem −3 graus.', 'Tem 3 graus?', false],
+    ['en', 'It is 10%.', 'Is it 10?', false],
+  ] as const)('matches the taught token in %s: %s / %s', (locale, fact, question, permitted) => {
+    expect(onlyTaughtWords(question, [{ n: 1, text: fact }], '', true, locale)).toBe(permitted)
+  })
   it('accepts words from the extra context', () => expect(onlyTaughtWords('Tem 3 gás', notebook, '3')).toBe(true))
   it('rejects text in another script', () => expect(onlyTaughtWords('planta 植物', notebook, '')).toBe(false))
 })
