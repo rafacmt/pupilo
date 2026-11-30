@@ -100,6 +100,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [explained, setExplained] = useState<number | undefined>(undefined)
   const [query, setQuery] = useState<string | undefined>(undefined)
   const [scrolled, setScrolled] = useState(false)
+  const [compact, setCompact] = useState(false)
   const [away, setAway] = useState(false)
   const [docked, setDocked] = useState(0)
   const [pasted, setPasted] = useState(0)
@@ -447,6 +448,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       data-offer={offering || undefined}
       data-exam={exam.running || undefined}
       data-doubt={open ? true : undefined}
+      data-compact={compact || undefined}
     >
       <header className={styles.top}>
         <Link className="round" href="/" aria-label="Voltar para a prateleira" data-tip="Voltar" data-tip-place="below start">
@@ -519,6 +521,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           onScroll={(e) => {
             const { scrollTop, scrollHeight, clientHeight } = e.currentTarget
             setScrolled(scrollTop > 0)
+            // Compact once the conversation scrolls, expanded again at its top. A top reached only because the
+            // taller compact log fits everything is not the user's scroll, so it stays compact instead of flickering.
+            if (scrollTop > 0) setCompact(true)
+            else if (scrollHeight > clientHeight) setCompact(false)
             const below = scrollHeight - scrollTop - clientHeight
             pinned.current = below < 2
             setAway(below > clientHeight / 2)
