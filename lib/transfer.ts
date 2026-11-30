@@ -88,7 +88,9 @@ const pupil = z.object({
   doubts: z.array(z.string()),
   failed: z.array(question).optional(),
   // A source is shown as a link with its host name, so only a whole https address may come in.
-  sources: z.array(z.object({ title: z.string(), url: z.url({ protocol: /^https$/ }), snippet: z.string() })).optional(),
+  sources: z
+    .array(z.object({ title: z.string(), url: z.url({ protocol: /^https$/ }), snippet: z.string(), image: z.url({ protocol: /^https$/ }).optional() }))
+    .optional(),
   taughtTurns: z.number().int().optional(),
   visited: numbers.optional(),
   known: z.enum(KNOWN.map((k) => k.value)).optional(),

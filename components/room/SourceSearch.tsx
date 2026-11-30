@@ -2,10 +2,10 @@
 
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { post } from '../../lib/api'
-import { useText } from '../../lib/i18n'
+import { useLocale, useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
-import type { Source } from '../../lib/sources'
-import { StepTrail } from '../exam/StepTrail'
+import { marked, type Source, siteName, siteNames } from '../../lib/sources'
+import { Stationery } from '../stationery/Stationery'
 import styles from './SourceSearch.module.css'
 
 const TEXT = {
@@ -15,11 +15,16 @@ const TEXT = {
     close: 'Fechar',
     query: 'O que buscar',
     search: 'Buscar',
-    searching: 'Buscando fontes',
-    found: (n: number) => (n ? `Achou ${n === 1 ? '1 fonte' : `${n} fontes`}` : 'Nenhuma fonte desses sites fala disso. Tente outras palavras.'),
+    searching: (sites: string) => `Buscando em ${sites}`,
+    found: (n: number) => (n === 1 ? '1 fonte' : `${n} fontes`),
+    inNotebook: (n: number) => (n === 1 ? '1 no caderno' : `${n} no caderno`),
+    none: 'Nenhuma fonte desses sites fala disso.',
+    retry: 'Tente outras palavras, ou o nome do assunto.',
     failed: 'A busca não deu certo agora. Tente de novo.',
     kept: 'No caderno',
-    keep: 'Guardar no caderno',
+    keep: 'Guardar',
+    keepLabel: (title: string) => `Guardar no caderno: ${title}`,
+    and: ' e ',
   },
   en: {
     title: 'Find sources',
@@ -27,11 +32,16 @@ const TEXT = {
     close: 'Close',
     query: 'What to search for',
     search: 'Search',
-    searching: 'Searching for sources',
-    found: (n: number) => (n ? `Found ${n === 1 ? '1 source' : `${n} sources`}` : 'None of these sites seems to be about this. Try other words.'),
+    searching: (sites: string) => `Searching ${sites}`,
+    found: (n: number) => (n === 1 ? '1 source' : `${n} sources`),
+    inNotebook: (n: number) => `${n} in the notebook`,
+    none: 'None of these sites seems to be about this.',
+    retry: 'Try other words, or the name of the topic.',
     failed: "The search didn't work right now. Try again.",
     kept: 'In the notebook',
-    keep: 'Save to the notebook',
+    keep: 'Save',
+    keepLabel: (title: string) => `Save to the notebook: ${title}`,
+    and: ' and ',
   },
 }
 
@@ -53,9 +63,12 @@ export function SourceSearch({
   opened: () => void
 }) {
   const t = useText(TEXT)
+  const locale = useLocale()
+  const sites = siteNames(locale)
   const dialog = useRef<HTMLDialogElement>(null)
   const [query, setQuery] = useState(start ?? pupil.topic)
   const [found, setFound] = useState<Source[] | 'searching' | 'failed' | null>(null)
+  const [asked, setAsked] = useState('')
   const saved = pupil.sources ?? []
   useEffect(() => dialog.current?.showModal(), [])
 
@@ -63,6 +76,7 @@ export function SourceSearch({
     event.preventDefault()
     if (query.trim().length < 2) return
     setFound('searching')
+    setAsked(query.trim())
     try {
       setFound((await post<{ sources: Source[] }>('search', { query: query.trim(), topic: pupil.topic })).sources)
     } catch {
@@ -90,28 +104,103 @@ export function SourceSearch({
             {t.search}
           </button>
         </form>
-        <div className={styles.results} aria-live="polite">
-          {found === 'searching' && <StepTrail steps={[{ label: t.searching, state: 'active' }]} />}
-          {Array.isArray(found) && <StepTrail steps={[{ label: t.found(found.length), state: 'done' }]} />}
+        <div className={styles.results} aria-live="polite" aria-busy={found === 'searching'}>
+          {found === 'searching' && (
+            <>
+              <div className={styles.state}>
+                <Stationery name="cards" size={56} />
+                <p className="muted small">{t.searching(`${sites.slice(0, -1).join(', ')}${t.and}${sites.at(-1)}`)}</p>
+              </div>
+              {[0, 1].map((i) => (
+                <div key={i} className={`${styles.card} ${styles.bone}`} aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              ))}
+            </>
+          )}
           {found === 'failed' && <p className={styles.failed}>{t.failed}</p>}
-          {Array.isArray(found) &&
-            found.map((s) => {
-              const kept = saved.some((k) => k.url === s.url)
-              return (
-                <article key={s.url}>
-                  <a href={s.url} target="_blank" rel="noopener noreferrer" onClick={opened}>
-                    {s.title}
-                  </a>
-                  <p className="muted small">{s.snippet}</p>
-                  <small className="muted">{new URL(s.url).hostname}</small>
-                  <button type="button" className="quiet" disabled={kept} onClick={() => save([...saved, s])}>
-                    {kept ? t.kept : t.keep}
-                  </button>
-                </article>
-              )
-            })}
+          {Array.isArray(found) && !found.length && (
+            <div className={styles.state}>
+              <Stationery name="cards" size={64} />
+              <p className={styles.none}>{t.none}</p>
+              <p className="muted small">{t.retry}</p>
+              <p className={`muted small ${styles.sites}`}>{sites.join(' · ')}</p>
+            </div>
+          )}
+          {Array.isArray(found) && found.length > 0 && (
+            <>
+              <p className={`small ${styles.count}`}>
+                <strong>{t.found(found.length)}</strong>
+                {found.some((s) => saved.some((k) => k.url === s.url)) && (
+                  <span className="muted">{t.inNotebook(found.filter((s) => saved.some((k) => k.url === s.url)).length)}</span>
+                )}
+              </p>
+              {found.map((s) => {
+                const kept = saved.some((k) => k.url === s.url)
+                const site = siteName(s.url)
+                return (
+                  <article key={s.url} className={styles.card}>
+                    <Thumb image={s.image} initial={site[0]} />
+                    <div className={styles.body}>
+                      <div className={styles.top}>
+                        <span className={`muted small ${styles.name}`}>{site}</span>
+                        <button
+                          type="button"
+                          className={styles.save}
+                          aria-pressed={kept}
+                          aria-label={kept ? t.kept : t.keepLabel(s.title)}
+                          onClick={() => save(kept ? saved.filter((k) => k.url !== s.url) : [...saved, s])}
+                        >
+                          <svg viewBox="0 0 16 16" aria-hidden="true">
+                            <path d={kept ? 'M3.5 8.5l3 3 6-7' : 'M8 3.5v9M3.5 8h9'} />
+                          </svg>
+                          {kept ? t.kept : t.keep}
+                        </button>
+                      </div>
+                      <a className={styles.title} href={s.url} target="_blank" rel="noopener noreferrer" onClick={opened}>
+                        {s.title}
+                      </a>
+                      {s.snippet && (
+                        <p className={styles.excerpt}>
+                          {marked(s.snippet, asked, pupil.topic, locale).map((piece, i) =>
+                            // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of one fixed text, in order
+                            piece.match ? <mark key={i}>{piece.text}</mark> : piece.text,
+                          )}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                )
+              })}
+            </>
+          )}
         </div>
       </div>
     </dialog>
+  )
+}
+
+/** The page's own image, loaded lazily without telling the site where it was opened from; the site's initial while it loads or when it fails. */
+function Thumb({ image, initial }: { image?: string; initial: string }) {
+  const [state, setState] = useState<'loading' | 'shown' | 'failed'>('loading')
+  return (
+    <div className={styles.thumb} aria-hidden="true">
+      <span>{initial}</span>
+      {image && state !== 'failed' && (
+        // biome-ignore lint/performance/noImgElement: an image on another site, loaded straight from it with no referrer, not through the image optimiser
+        <img
+          src={image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          data-shown={state === 'shown' || undefined}
+          onLoad={() => setState('shown')}
+          onError={() => setState('failed')}
+        />
+      )}
+    </div>
   )
 }

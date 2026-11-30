@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { isArticle, queryFor, relevance, searchSources, toSources } from './sources'
+import { excerptOf, isArticle, marked, queryFor, relevance, searchSources, siteName, siteNames, toSources } from './sources'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -80,4 +80,71 @@ it('asks Firecrawl for the sites of the language, with the topic in the query an
   expect(body.includeDomains).toContain('en.wikipedia.org')
   expect(body.includeDomains).not.toContain('pt.wikipedia.org')
   expect(body.country).toBe('US')
+})
+
+it('names the site of a source, in either language, and the sites of a language', () => {
+  expect(siteName('https://www.britannica.com/science/photosynthesis')).toBe('Britannica')
+  expect(siteName('https://pt.wikipedia.org/wiki/Lua')).toBe('Wikipédia')
+  expect(siteName('https://www.example.com/a')).toBe('example.com')
+  expect(siteNames('en')).toContain('Simple English Wikipedia')
+})
+
+const PAGE = `[Jump to content](https://en.wikipedia.org/wiki/Photosynthesis#bodyContent)
+
+![](https://thumb.wikimedia.org/a.png)
+
+- [Introduction](https://www.britannica.com/science/photosynthesis)
+
+Photosynthesis[\\[note 1\\]](https://en.wikipedia.org/wiki/Photosynthesis#cite_note-2) is how organisms turn light into chemical energy. It happens in many living things, from tiny cells to tall trees.
+
+Sea water covers most of the planet and holds many kinds of fish, which swim in schools of hundreds.
+
+Most of the **mass** of a [plant](https://en.wikipedia.org/wiki/Plant) comes from carbon dioxide in the air.[12] Water adds hydrogen to the sugars the plant builds. Minerals from the soil add very little.`
+
+it('picks the passage of a page that shares the most words with the question, as plain prose', () => {
+  const excerpt = excerptOf(PAGE, QUESTION, 'Photosynthesis', 'en')
+  expect(excerpt).toBe(
+    'Most of the mass of a plant comes from carbon dioxide in the air. Water adds hydrogen to the sugars the plant builds. Minerals from the soil add very little.',
+  )
+  expect(
+    excerptOf('Sea water covers the planet and holds many kinds of fish, which swim together in schools of hundreds.', QUESTION, 'Photosynthesis', 'en'),
+  ).toBeUndefined()
+})
+
+it('marks the words of the question and the topic, ignoring case, accents and function words', () => {
+  const pieces = marked('Most of a plant’s mass.', QUESTION, 'Photosynthesis', 'en')
+  expect(pieces.filter((p) => p.match).map((p) => p.text)).toEqual(['Most', 'plant', 'mass'])
+  expect(pieces.map((p) => p.text).join('')).toBe('Most of a plant’s mass.')
+  expect(
+    marked('A fotossíntese', 'fotossintese', undefined, 'pt')
+      .filter((p) => p.match)
+      .map((p) => p.text),
+  ).toEqual(['fotossíntese'])
+})
+
+it('uses the passage and the page image, and only an https image', () => {
+  const [source, plain] = toSources(
+    [
+      {
+        title: 'Photosynthesis',
+        url: 'https://en.wikipedia.org/wiki/Photosynthesis',
+        description: 'x',
+        markdown: PAGE,
+        metadata: { ogImage: 'https://upload.wikimedia.org/a.png' },
+      },
+      {
+        title: 'Photosynthesis in plants',
+        url: 'https://www.britannica.com/science/photosynthesis',
+        description: 'Plants.',
+        metadata: { ogImage: 'http://cdn.britannica.com/a.jpg' },
+      },
+    ],
+    QUESTION,
+    'Photosynthesis',
+    'en',
+  )
+  expect(source.snippet.startsWith('Most of the mass')).toBe(true)
+  expect(source.image).toBe('https://upload.wikimedia.org/a.png')
+  expect(plain.snippet).toBe('Plants.')
+  expect(plain).not.toHaveProperty('image')
 })
