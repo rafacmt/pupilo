@@ -183,6 +183,26 @@ export function Preferences() {
           <span className={styles.switch} />
         </button>
       </Card>
+
+      <Card title="Dev Tools">
+        <p className="muted small">Ideias em teste. Podem mudar ou sair sem aviso.</p>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={preferences.coverFlow}
+          className={styles.toggle}
+          onClick={() => {
+            tap()
+            set({ coverFlow: !preferences.coverFlow })
+          }}
+        >
+          <span className={styles.setting}>
+            <span className={styles.title}>Prateleira em Cover Flow</span>
+            <span className="muted small">Mostra os pupilos numa fileira que gira em direção ao pupilo escolhido.</span>
+          </span>
+          <span className={styles.switch} />
+        </button>
+      </Card>
     </div>
   )
 }

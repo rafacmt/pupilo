@@ -41,8 +41,8 @@ export type PupilScene = {
   setColor(color: string): void
   setSections(next: Partial<Sections>): void
   react(event: PupilEvent): void
-  /** Renders one frame and returns it as an image. Only for scenes created with `animate: false`. */
-  capture(): string
+  /** Renders one frame and returns it as an image, turned `turn` radians from its usual pose. Only for scenes created with `animate: false`. */
+  capture(turn?: number): string
   dispose(): void
 }
 
@@ -604,7 +604,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
           if (reaction.entrance && !still) hop = 1
         }, reaction.hold)
     },
-    capture() {
+    capture(turn = 0) {
+      spin = turn
+      lastSpin = turn
       resize()
       draw(0)
       return element.toDataURL('image/png')
