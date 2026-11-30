@@ -245,6 +245,7 @@
   writing-mode: vertical-rl;
   rotate: 180deg;
   color: var(--on-pupil);
+  opacity: 0.4;
   font-size: min(var(--text-xs), var(--spine) * 0.8);
   line-height: 1;
   font-weight: var(--weight-semibold);
