@@ -1156,6 +1156,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           pupil={pupil}
           fresh={fresh}
           section={reading.section}
+          choose={(section) => setReading((shown) => shown && { ...shown, section })}
           focus={reading.focus}
           close={() => setReading(false)}
           openDoubt={(question) => {

@@ -109,6 +109,7 @@ export function Notebook({
   rewrite,
   seeLesson,
   section = 'facts',
+  choose,
   focus = true,
 }: {
   pupil: PupilRecord
@@ -119,7 +120,9 @@ export function Notebook({
   /** Notes a new context in place of the old one; false when it could not be noted. */
   rewrite: (text: string) => Promise<boolean>
   seeLesson: (n: number) => (() => void) | undefined
+  /** The tab shown, kept by the lesson so it can switch it while the panel is open. */
   section?: string
+  choose: (section: string) => void
   /** Whether opening moves focus to the panel, as when the user opens it; not when the lesson opens with it. */
   focus?: boolean
 }) {
@@ -128,8 +131,7 @@ export function Notebook({
   const t = TEXT[locale]
   const sections = notebookSections(pupil, { fresh, opened, openDoubt, seeLesson }, locale)
   const context = contextOf(pupil).text
-  const [at, setAt] = useState(section)
-  const current = sections.find((s) => s.key === at) ?? sections[0]
+  const current = sections.find((s) => s.key === section) ?? sections[0]
   const facts = pupil.notebook.filter((f) => !f.from).length
   const guesses = pupil.notebook.length - facts
 
@@ -158,7 +160,7 @@ export function Notebook({
     if (to === undefined) return
     event.preventDefault()
     const next = sections[(to + sections.length) % sections.length]
-    setAt(next.key)
+    choose(next.key)
     document.getElementById(`notebook-tab-${next.key}`)?.focus({ preventScroll: true })
   }
 
@@ -192,7 +194,7 @@ export function Notebook({
               aria-selected={s === current}
               aria-controls={`notebook-panel-${s.key}`}
               tabIndex={s === current ? 0 : -1}
-              onClick={() => setAt(s.key)}
+              onClick={() => choose(s.key)}
             >
               {s.mark && <i style={{ '--mark': s.mark } as CSSProperties} aria-hidden="true" />}
               {s.label}
