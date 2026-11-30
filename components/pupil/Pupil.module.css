@@ -55,6 +55,34 @@
   opacity: 1;
 }
 
+/* The signs of a sum take turns: each pops in, holds for most of its 0.8 s and gives way to the next, five in a 4 s loop. */
+.sign {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.icon[data-on] .sign {
+  animation: sign 4s var(--ease-out) calc(var(--i) * 0.8s) infinite;
+}
+
+@keyframes sign {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  4%,
+  17% {
+    opacity: 1;
+    scale: 1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
 /* The whistle's bubble sits by the mouth: the scene keeps --mouth-x and --mouth-y on the corner of the mouth,
    and the bottom left corner of the view box sits there, with the bubble up and to the side, its short tail pointing back. */
 .speech {
@@ -224,6 +252,14 @@
   }
 
   .float {
+    animation: none;
+  }
+
+  .sign:first-child {
+    opacity: 1;
+  }
+
+  .icon[data-on] .sign {
     animation: none;
   }
 

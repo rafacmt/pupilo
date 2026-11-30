@@ -21,6 +21,9 @@ const glyph = (text: string, size = 22) => (
   </text>
 )
 
+/** The signs of arithmetic, which take turns in the bubble while the pupil does a sum. */
+const SIGNS = ['+', '−', '×', '÷', '=']
+
 /** Solid icons in the notebook's section colours, so the bubble reads as part of the pupil. */
 const ICONS: Record<Thought, { color: string; icon: React.ReactNode }> = {
   dots: {
@@ -45,7 +48,11 @@ const ICONS: Record<Thought, { color: string; icon: React.ReactNode }> = {
   },
   sum: {
     color: 'var(--section-facts)',
-    icon: <path d="M4 7h7v2.6H4zM6.2 4.7h2.6v7.2H6.2zM13 7h7v2.6h-7zM8 14h8v2.6H8zM8 18.2h8v2.6H8z" />,
+    icon: SIGNS.map((sign, i) => (
+      <g key={sign} className={styles.sign} style={{ '--i': i } as React.CSSProperties}>
+        {glyph(sign, 24)}
+      </g>
+    )),
   },
   question: { color: 'var(--section-doubts)', icon: <g className={styles.float}>{glyph('?')}</g> },
   doubt: {
