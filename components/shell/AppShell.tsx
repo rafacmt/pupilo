@@ -12,7 +12,7 @@ import styles from './AppShell.module.css'
 type Section = { href: string; label: string; figure: StationeryName }
 
 const SHELF: Section = { href: '/', label: 'Prateleira', figure: 'cards' }
-const PROGRESS: Section = { href: '/progress', label: 'Progresso', figure: 'ruler' }
+const PROGRESS: Section = { href: '/progress', label: 'Progresso', figure: 'report' }
 const SETTINGS: Section = { href: '/settings', label: 'Ajustes', figure: 'eraser' }
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-current={current(path, s.href)}
         data-through-pupil={(s === SHELF && path.startsWith('/pupils/')) || undefined}
       >
-        <Stationery name={s.figure} size={40} className={styles.figure} />
+        <Stationery name={s.figure} size={40} className={styles.figure} seated />
         {s.label}
       </Link>
     </li>
