@@ -652,6 +652,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           Este texto ainda não foi anotado.
         </p>
       )}
+      {voice.stopped && (
+        <p className={`muted small ${styles.status}`} role="status">
+          {voice.stopped}
+        </p>
+      )}
       <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined}>
         <textarea
           ref={input}

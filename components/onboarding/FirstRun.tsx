@@ -298,6 +298,11 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             <p id="say-hint" className="muted small">
               Explique do seu jeito. Uma frase basta.
             </p>
+            {voice.stopped && (
+              <p className="muted small" role="status">
+                {voice.stopped}
+              </p>
+            )}
             {failed && (
               <div className={styles.failed} role="alert">
                 <p>Não deu para anotar agora. O seu texto fica guardado para você enviar de novo na aula.</p>
