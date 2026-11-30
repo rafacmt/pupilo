@@ -170,6 +170,12 @@ export function towards(box: { left: number; top: number; width: number; height:
   return { x: Math.tanh(((x - box.left) / box.width - 0.5) * 2), y: Math.tanh(((y - box.top) / box.height - 0.4) * 2 * reach) }
 }
 
+/**
+ * How open the mouth is at `t` seconds of talking, from 0 to 1: quick flaps of uneven height, like syllables.
+ * ponytail: it does not follow the words; the voice's word boundaries could drive it if the flaps read as out of step.
+ */
+export const chatter = (t: number) => (0.5 + 0.5 * Math.sin(t * 17)) * (0.6 + 0.4 * Math.sin(t * 4.7 + 1))
+
 export const BLINK_SECONDS = 0.2
 
 /** How open the eyelid is during a blink, from 1 to 0 and back: it shuts in the first third, gathering speed, and opens over the rest, slowing down. */

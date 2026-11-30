@@ -113,6 +113,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setSpokenDraft(true)
   })
   const character = useRef<PupilHandle>(null)
+  useEffect(() => character.current?.talk(voice.speaking), [voice.speaking])
   const pressed = useRef<{ x: number; y: number } | null>(null)
   const lessonTurns = useRef(0)
   const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)

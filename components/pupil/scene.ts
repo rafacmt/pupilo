@@ -7,6 +7,7 @@ import {
   BLINK_SECONDS,
   blink,
   bounce,
+  chatter,
   DIZZY_WHIRL,
   type Expression,
   EYE_BOUNCE_SECONDS,
@@ -65,6 +66,8 @@ export type PupilScene = {
   paint(target: HTMLCanvasElement, turn: number, pose: Pose): void
   /** Looks at a point on the page, in client coordinates, over the mouse; `null` goes back to following the mouse. */
   look(point: { x: number; y: number } | null): void
+  /** Moves the mouth as if talking, while `on`. */
+  talk(on: boolean): void
   dispose(): void
 }
 
@@ -254,6 +257,10 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let eyeSize = 0
   // Curious, the eyes look from one side to the other, as if searching: `scan` runs from -1 to 1 and rests at 0.
   let searching = 0
+  // While the pupil's voice reads a reply, `speech` rises to 1 and `flap` opens and shuts the mouth.
+  let talking = false
+  let speech = 0
+  let flap = 0
   let scan = 0
 
   // Each eye is an ellipse cut by a top lid, so one set of numbers morphs into another.
@@ -390,7 +397,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       ink.globalAlpha = shown.round
       ink.fillStyle = color
       ink.beginPath()
-      ink.arc(x, y + 5.65, 17 + 3 * pucker, 0, Math.PI * 2)
+      ink.arc(x, y + 5.65, (17 + 3 * pucker) * (1 - 0.35 * (speech - flap)), 0, Math.PI * 2)
       ink.fill()
     }
     ink.globalAlpha = 1 - Math.max(shown.asleep, shown.round)
@@ -402,8 +409,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ink.beginPath()
     ink.moveTo(x - width, y)
     ink.quadraticCurveTo(x, y + curve, x + width, y)
-    if (shown.mouthOpen > 0.05) {
-      ink.quadraticCurveTo(x, y + curve + shown.mouthOpen * (34 + 14 * pucker), x - width, y)
+    const open = shown.mouthOpen + flap * 0.6
+    if (open > 0.05) {
+      ink.quadraticCurveTo(x, y + curve + open * (34 + 14 * pucker), x - width, y)
       ink.closePath()
       ink.fill()
     }
@@ -451,6 +459,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     const acting = posed?.expression ?? expression
     searching += ((acting === 'curious' && clock !== null ? 1 : 0) - searching) * eased(0.1, frames)
     scan = searching * Math.sin((clock ?? 0) * 2.4)
+    speech += ((talking && clock !== null ? 1 : 0) - speech) * eased(0.25, frames)
+    flap = speech * chatter(clock ?? 0)
     const wanted = EYES[expression] ?? null
     if (eyeShape) eyeLeave = Math.min(1, eyeLeave + (wanted === eyeShape ? 1 : -1) * (still ? 1 : 0.16 * frames))
     if (eyeShape && eyeLeave <= 0) eyeShape = null
@@ -749,6 +759,9 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       const context = target.getContext('2d')
       context?.clearRect(0, 0, target.width, target.height)
       context?.drawImage(element, 0, 0)
+    },
+    talk(on) {
+      talking = on
     },
     look(point) {
       aim = point && toward(point.x, point.y, 2.5)

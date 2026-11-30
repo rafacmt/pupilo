@@ -13,6 +13,8 @@ export type PupilHandle = {
   play(events: PupilEvent[]): void
   /** Looks at a point on the page, in client coordinates; `null` goes back to following the mouse. */
   look(point: { x: number; y: number } | null): void
+  /** Moves the mouth as if talking, while `on`. */
+  talk(on: boolean): void
 }
 
 const glyph = (text: string, size = 22) => (
@@ -218,6 +220,9 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
     },
     look(point) {
       scene.current?.look(point)
+    },
+    talk(on) {
+      scene.current?.talk(on)
     },
   }))
 

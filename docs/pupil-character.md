@@ -59,6 +59,7 @@ const pupil = PupilNotebook.create(container, { color, sections })
 | `react(event)` | Tell the pupil something happened. It picks the expression, the hop and how long to hold it. This is the call the app should use. |
 | `setExpression(name)` | Force an expression. For tools and tests. |
 | `setActivity(name)` | `idle`, `reading` or `searching`. |
+| `talk(on)` | Move the mouth as if talking, while `on`. The room turns it on while the pupil's voice reads a reply aloud. |
 | `dispose()` | Stop the loop and remove the canvas. |
 
 `PupilNotebook.EXPRESSIONS`, `PupilNotebook.EVENTS` and `PupilNotebook.SECTIONS` list the valid names. An unknown expression or event throws, so a typo fails loudly during development.
@@ -93,6 +94,10 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `tired` | a long lesson | heavy lids, flat mouth |
 | `sleepy` | nothing has happened for minutes | eyes closed as arcs bowing down, a round open mouth that grows and shrinks with each 3 s breath |
 | `whistling` | distracted while nothing happens | looking up and aside, the mouth an O off-centre that widens once per note |
+
+## Talking
+
+While the pupil's voice reads a reply aloud (the voice is on in the room and the browser is speaking), its mouth moves: it opens and shuts in quick flaps of uneven height, over whatever face it has, and an O mouth shrinks and grows instead. The flaps do not follow the words; they start when the browser starts reading and stop when it ends or is cut short. With reduced motion the mouth holds still.
 
 ## Activities
 

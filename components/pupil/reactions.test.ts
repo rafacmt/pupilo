@@ -4,6 +4,7 @@ import {
   arrival,
   blink,
   bounce,
+  chatter,
   EXPRESSIONS,
   eased,
   easeFace,
@@ -107,6 +108,14 @@ it('looks toward a point around the pupil, flattened at the edges', () => {
   expect(far?.y).toBeLessThan(-0.99)
   expect(towards(box, 200, 220, 2.5)?.y).toBeGreaterThan(towards(box, 200, 220)?.y ?? 1)
   expect(towards({ ...box, width: 0 }, 200, 180)).toBeNull()
+})
+
+it('flaps the talking mouth between shut and open, never past either', () => {
+  const flaps = Array.from({ length: 400 }, (_, i) => chatter(i / 60))
+  expect(Math.min(...flaps)).toBeGreaterThanOrEqual(0)
+  expect(Math.min(...flaps)).toBeLessThan(0.05)
+  expect(Math.max(...flaps)).toBeLessThanOrEqual(1)
+  expect(Math.max(...flaps)).toBeGreaterThan(0.9)
 })
 
 it('shows frustration at a second failure in a row, until something else ends a request', () => {
