@@ -1,6 +1,6 @@
 'use client'
 
-import { type RefObject, useRef, useState } from 'react'
+import { type RefObject, useState } from 'react'
 import { post, stream } from '../../lib/api'
 import { DONT_KNOW } from '../../lib/core/lines'
 import { PASSED } from '../../lib/levels'
@@ -15,6 +15,8 @@ export type LiveQuestion = { step: number; examiner: string; question: string; t
 
 export const QUESTIONS = 6
 const SCAN_MS = 320
+/** How long the verdict of a question stays before the exam moves on by itself. */
+const VERDICT_MS = 1600
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
@@ -35,12 +37,6 @@ const endLine = (failed: number) =>
         ? `Terminei. Voltei com ${failed} dúvidas. Me explica?`
         : `Ufa, terminei. Voltei com ${failed} dúvidas, mas agora sei o que perguntar. Me ajuda?`
 
-const factCount = (n: number) => (n === 1 ? '1 fato usado' : `${n} fatos usados`)
-const doubtCount = (n: number) => (n === 1 ? '1 dúvida nova' : `${n} dúvidas novas`)
-
-/** The answer just graded, waiting at the bottom of the room for the user to move on. */
-export type Verdict = { right: boolean; last: boolean }
-
 /** The exams `pupil` has taken, in the record's own form, with older records' history carried over. */
 const attemptsOf = (pupil: PupilRecord): Attempt[] => pupil.attempts ?? summarise([pupil]).pupils[0].history.map((a) => ({ ...a, round: a.round ?? 1 }))
 
@@ -50,14 +46,12 @@ export const isReview = (pupil: PupilRecord) => Boolean(pupil.sealed) && attempt
 /**
  * Runs an exam inside the conversation, one question at a time. Each examiner's question appears, the pupil's
  * steps run, the highlight goes over the notebook facts offered as options and stops on the ones it marked, and
- * the answer gets its verdict. The record is saved after every question, so the score tab grows as it goes.
+ * the answer gets its verdict, which stays a moment before the next question comes by itself. The record is saved
+ * after every question, so the score tab grows as it goes.
  */
 export function useExam(save: (next: PupilRecord) => void, character: RefObject<PupilHandle | null>) {
   const [running, setRunning] = useState(false)
   const [live, setLive] = useState<LiveQuestion | null>(null)
-  const [verdict, setVerdict] = useState<Verdict | null>(null)
-  const onward = useRef<() => void>(() => {})
-  const advance = () => onward.current()
 
   async function run(pupil: PupilRecord, predicted?: number) {
     setRunning(true)
@@ -103,11 +97,7 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
         record = { ...record, score: asked.filter((q) => q.right).length, chat: [...record.chat, { from: 'question', question }] }
         setLive(null)
         save(record)
-        setVerdict({ right: graded.right, last: index === QUESTIONS - 1 })
-        await new Promise<void>((done) => {
-          onward.current = done
-        })
-        setVerdict(null)
+        await wait(VERDICT_MS)
       }
       const failed = asked.filter((q) => !q.right)
       const score = QUESTIONS - failed.length
@@ -134,13 +124,9 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
             known: asked.filter((q) => q.right).map((q) => q.question),
             rejected: failed.filter((q) => q.marked.length).map((q) => q.question),
             unknown: failed.filter((q) => !q.marked.length).map((q) => q.question),
+            ...(predicted === undefined ? {} : { predicted }),
+            said: endLine(failed.length),
           },
-          { from: 'system', text: `${score} de ${QUESTIONS} · ${factCount(new Set(asked.flatMap((q) => q.marked)).size)} · ${doubtCount(failed.length)}` },
-          {
-            from: 'system',
-            text: `${predicted === undefined ? '' : `Você disse ${predicted}. `}${pupil.name} acertou ${score} de ${QUESTIONS}.`,
-          },
-          { from: 'pupil', text: endLine(failed.length) },
         ],
       }
       save(record)
@@ -155,10 +141,9 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
       return false
     } finally {
       setLive(null)
-      setVerdict(null)
       setRunning(false)
     }
   }
 
-  return { running, live, verdict, advance, run }
+  return { running, live, run }
 }

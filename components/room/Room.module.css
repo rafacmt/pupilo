@@ -1,4 +1,5 @@
 .room {
+  position: relative;
   height: 100%;
   width: min(680px, 100%);
   margin-inline: auto;
@@ -266,6 +267,11 @@
   height: clamp(160px, 30vh, 300px);
 }
 
+.room[data-exam]:not([data-welcome]) .view,
+.room[data-doubt]:not([data-welcome]) .view {
+  height: clamp(110px, 18vh, 170px);
+}
+
 .hello {
   display: grid;
   justify-items: center;
@@ -325,11 +331,6 @@
   transition: background var(--duration-base) var(--ease-out);
 }
 
-.asking {
-  display: grid;
-  gap: var(--space-2);
-}
-
 .invite,
 .predict {
   display: flex;
@@ -344,35 +345,70 @@
   text-align: left;
 }
 
-.verdict {
+.next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-4) var(--space-5);
+}
+
+.next > p {
+  align-self: center;
+}
+
+.dismiss {
+  width: var(--control);
+  height: var(--control);
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--muted);
+}
+
+.dismiss svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.choices {
+  grid-column: 1 / -1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5);
-  border-radius: var(--radius-lg);
-  background: var(--danger-soft);
-  color: var(--danger);
-  text-align: left;
-  animation: rise var(--duration-base) var(--ease-out);
+  gap: var(--space-3) var(--space-5);
 }
 
-.verdict[data-right] {
-  background: color-mix(in oklch, var(--success) 14%, var(--surface));
-  color: var(--success);
+.repeat {
+  display: grid;
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    translate: 0 8px;
-  }
+.repeat button {
+  justify-self: start;
+  min-height: var(--control);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: var(--weight-medium);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .verdict {
-    animation: none;
-  }
+.toast {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 120px;
+  pointer-events: none;
+}
+
+.room[data-exam] .log {
+  display: none;
 }
 
 .system {

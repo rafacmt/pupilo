@@ -59,7 +59,7 @@ When a pupil with open doubts is opened on a day after the exam that left them, 
 
 ## Before each exam
 
-When "Testar" starts an exam, the room asks once, under "Antes de começar": "Quantas das 6 perguntas você acha que {name} vai acertar?", with the numbers 0 to 6 and "Pular". The answer is kept on that exam in this browser and shown beside the score ("Você disse 4. Nina acertou 2 de 6.", or "Nina acertou 2 de 6." when skipped, and "Sua previsão: 4" on the exams page). It asks about the pupil's score, never about a fact. It changes no score, earns nothing, and the gap is not commented on. This is a judgment of learning, a prediction of how well something was learned; comparing it with the result is called calibration. The studies on it are not yet in [sources.md](sources.md).
+When "Testar" starts an exam, the room asks once, under "Antes de começar": "Quantas das 6 perguntas você acha que {name} vai acertar?", with the numbers 0 to 6 and "Pular". The answer is kept on that exam in this browser and shown beside the score ("Você disse 4. Nina acertou 2.", or "Nina acertou 2 de 6." when skipped, on the result, and "Sua previsão: 4" on the exams page). It asks about the pupil's score, never about a fact. It changes no score, earns nothing, and the gap is not commented on. This is a judgment of learning, a prediction of how well something was learned; comparing it with the result is called calibration. The studies on it are not yet in [sources.md](sources.md).
 
 ## What the product infers
 
