@@ -27,6 +27,8 @@ const COLOR: Record<AchievementId, 'yellow' | 'orange' | 'pink' | 'purple' | 'bl
 }
 
 const { cx, cy, disc, rim } = MEDAL
+/** How far the face sits above the medal's side, so the two together are one circle centred on the rosette. */
+const DEPTH = 1.5
 
 /**
  * An achievement's medal: a coloured disc on a paper rosette with two ribbon tails. The tier is the finish: Lápis
@@ -47,16 +49,16 @@ export function Medal({ id, tier, progress, className }: { id: AchievementId; ti
         <path key={d} className={styles.tail} data-side={i} d={d} />
       ))}
       <path className={styles.edge} d={MEDAL.edge} />
-      {tier > 0 && <circle className={styles.side} cx={cx} cy={cy + 3} r={disc} />}
-      <circle className={styles.disc} cx={cx} cy={cy} r={disc} />
+      {tier > 0 && <circle className={styles.side} cx={cx} cy={cy} r={disc} />}
+      <circle className={styles.disc} cx={cx} cy={tier > 0 ? cy - DEPTH : cy} r={tier > 0 ? disc - DEPTH : disc} />
       {tier === 3 && <circle className={styles.rim} cx={cx} cy={cy} r={rim} />}
       {tier === 3 && <path className={styles.milling} d={MEDAL.milling} />}
       {tier === 2 && <circle className={styles.ring} cx={cx} cy={cy} r={rim - 3} />}
       {tier >= 2 && <path className={styles.glint} d={MEDAL.glint} />}
       {tier === 0 && progress != null && (
         <>
-          <circle className={styles.track} cx={cx} cy={cy} r={disc} />
-          <circle className={styles.progress} cx={cx} cy={cy} r={disc} pathLength={1} strokeDasharray={`${Math.min(1, progress)} 1`} />
+          <circle className={styles.track} cx={cx} cy={cy} r={disc - 2} />
+          <circle className={styles.progress} cx={cx} cy={cy} r={disc - 2} pathLength={1} strokeDasharray={`${Math.min(1, progress)} 1`} />
         </>
       )}
       <path className={styles.glyph} d={GLYPHS[id]} transform={MEDAL.glyph} />

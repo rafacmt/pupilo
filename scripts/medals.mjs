@@ -13,7 +13,7 @@ const CX = 60
 const CY = 52
 const DISC = 38
 const RIM = 34.5
-const LOBES = 18
+const LOBES = 20
 
 const rosette = Array.from({ length: LOBES * 8 }, (_, i) => {
   const angle = (i / (LOBES * 8)) * Math.PI * 2
