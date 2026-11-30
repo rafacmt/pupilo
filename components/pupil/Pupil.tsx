@@ -1,6 +1,6 @@
 'use client'
 
-import { type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import type { PupilEvent } from '../../lib/core/events'
 import styles from './Pupil.module.css'
 import { afterFailures, REACTIONS, type Sections, type Thought } from './reactions'
@@ -69,7 +69,8 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
   const [thought, setThought] = useState<Thought | null>(null)
   const failures = useRef(0)
 
-  useEffect(() => {
+  // A layout effect, so the pupil is already drawn when a page transition takes its picture of the new screen.
+  useLayoutEffect(() => {
     if (!host.current) return
     let created: PupilScene
     try {

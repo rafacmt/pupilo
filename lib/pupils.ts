@@ -10,6 +10,8 @@ export const COLORS = [
   { name: 'purple', label: 'Roxo' },
   { name: 'blue', label: 'Azul' },
   { name: 'cyan', label: 'Ciano' },
+  { name: 'green', label: 'Verde' },
+  { name: 'red', label: 'Vermelho' },
 ] as const
 export type PupilColor = (typeof COLORS)[number]['name']
 
@@ -78,6 +80,8 @@ export type PupilRecord = {
   /** The answer to "Quanto você já sabe?", and whether the room already offered a source search for it. */
   known?: Known
   offered?: true
+  /** What the user wrote in the first run when it could not be noted. The room puts it back in the field until a message is sent. */
+  unsent?: { text: string; pasted: number; spoken: boolean }
 }
 
 export const newPupil = (id: string, name: string, topic: string, color: PupilColor): PupilRecord => ({

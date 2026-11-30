@@ -478,9 +478,33 @@ dialog[data-closing]::backdrop {
   }
 }
 
+/*
+ * Between the first screen and "Como Funciona" the pupil travels from its place on one to its place on the other.
+ * Its two boxes have different shapes and the pupil is as tall as its box in both, so each picture keeps its own
+ * proportions and takes the height of the moving box: the two pupils stay the same size while one fades into the other.
+ */
+::view-transition-group(.pupil) {
+  animation-duration: 360ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(.pupil),
+::view-transition-new(.pupil) {
+  left: 50%;
+  width: auto;
+  height: 100%;
+  translate: -50% 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :is(.tint, .primary, .quiet, .danger, .round, .close):active {
     scale: none;
+  }
+
+  ::view-transition-group(.pupil),
+  ::view-transition-old(.pupil),
+  ::view-transition-new(.pupil) {
+    animation: none;
   }
 
   dialog[open],

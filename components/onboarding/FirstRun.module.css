@@ -1,23 +1,38 @@
+/* The screen is as tall as the window. Only `.body` scrolls: the top bar and the footer with the button stay in place. */
 .run {
-  width: min(480px, 100%);
-  min-height: 100dvh;
-  margin-inline: auto;
-  padding: var(--space-5) var(--space-4);
+  --gutter: max(var(--space-4), calc((100% - 480px) / 2 + var(--space-4)));
+  height: 100dvh;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
 }
 
 .top {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  padding: var(--space-5) var(--gutter) 0;
 }
 
-.back {
-  margin-left: calc(-1 * var(--space-2));
-  background: none;
-  box-shadow: none;
+/* What scrolls under the top bar and the footer fades into the page instead of being cut at their edge. */
+.top::after,
+.foot::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: var(--space-6);
+  pointer-events: none;
+}
+
+.top::after {
+  top: 100%;
+  background: linear-gradient(var(--page), transparent);
+}
+
+.foot::before {
+  bottom: 100%;
+  background: linear-gradient(transparent, var(--page));
 }
 
 .progress {
@@ -40,10 +55,17 @@
 
 .body {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   gap: var(--space-5);
+  padding: var(--space-6) var(--gutter);
+}
+
+.body > * {
+  flex: none;
 }
 
 .scene {
@@ -55,6 +77,10 @@
 
 .view {
   height: 200px;
+}
+
+.view > div {
+  height: 100%;
 }
 
 .run[data-step="1"] .scene {
@@ -247,17 +273,16 @@
 }
 
 .foot {
-  position: sticky;
-  bottom: 0;
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: var(--space-3);
   justify-items: center;
-  padding-block: var(--space-3) var(--space-2);
-  background: var(--page);
+  padding: 0 var(--gutter) var(--space-5);
   text-align: center;
 }
 
-.foot > button {
+.foot > :is(button, a) {
   width: 100%;
 }
 

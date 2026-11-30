@@ -28,6 +28,8 @@
   --pupil-purple: #8a4dff;
   --pupil-blue: #2f5bff;
   --pupil-cyan: #1cb4f5;
+  --pupil-green: #2fbf71;
+  --pupil-red: #dc2f33;
 
   --section-facts: #7cc6f0;
   --section-guesses: #a892f5;
@@ -91,19 +93,11 @@
   }
 }
 
-/* "Maior" on the preferences page: every text size about 15% larger. */
-:root[data-text="larger"] {
-  --text-xs: 1rem;
-  --lh-xs: 1.5rem;
-  --text-md: 1.125rem;
-  --lh-md: 1.75rem;
-  --text-speech: 1.3125rem;
-  --lh-speech: 1.75rem;
-  --text-lg: 1.5625rem;
-  --lh-lg: 2rem;
-  --text-xl: 1.875rem;
-  --lh-xl: 2.25rem;
-}
+/* The text size chosen on the preferences page, over the browser's own size. The positions are TEXT_SIZES in lib/preferences.ts. */
+:root[data-text="1"] { font-size: 110%; }
+:root[data-text="2"] { font-size: 120%; }
+:root[data-text="3"] { font-size: 130%; }
+:root[data-text="4"] { font-size: 140%; }
 
 [data-pupil] {
   --on-pupil: #1c1c1c;
@@ -116,5 +110,7 @@
 [data-pupil='orange'] { --pupil: var(--pupil-orange); }
 [data-pupil='pink'] { --pupil: var(--pupil-pink); }
 [data-pupil='cyan'] { --pupil: var(--pupil-cyan); }
+[data-pupil='green'] { --pupil: var(--pupil-green); }
 [data-pupil='purple'] { --pupil: var(--pupil-purple); --on-pupil: #fff; }
 [data-pupil='blue'] { --pupil: var(--pupil-blue); --on-pupil: #fff; }
+[data-pupil='red'] { --pupil: var(--pupil-red); --on-pupil: #fff; }

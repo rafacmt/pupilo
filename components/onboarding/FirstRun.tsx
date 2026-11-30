@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useRef, useState, ViewTransition } from 'react'
 import { post } from '../../lib/api'
 import type { PupilEvent } from '../../lib/core/events'
 import { DIDNT_GET, OWN_WORDS } from '../../lib/core/lines'
@@ -15,6 +15,7 @@ import { useVoice } from '../room/useVoice'
 import create from '../shelf/CreatePupil.module.css'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './FirstRun.module.css'
+import { BackArrow } from './PageShell'
 
 const BARS = 4
 
@@ -116,7 +117,9 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     if (step === 5) return go(6)
     if (step === 6) {
       const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
-      start(taught ? firstLesson(fresh, taught.message, taught.facts, taught.how) : fresh)
+      const text = draft.trim().replace(/\s+/g, ' ')
+      if (taught) return start(firstLesson(fresh, taught.message, taught.facts, taught.how))
+      start(text ? { ...fresh, unsent: { text, pasted: Math.min(pasted, text.length), spoken } } : fresh)
     }
   }
 
@@ -137,10 +140,8 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     >
       {step > 1 && step < 6 && (
         <div className={styles.top}>
-          <button type="button" className={`round ${styles.back}`} aria-label="Voltar" disabled={noting} onClick={() => go(step - 1)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 6l-6 6 6 6" />
-            </svg>
+          <button type="button" className="round" aria-label="Voltar" data-tip="Voltar" disabled={noting} onClick={() => go(step - 1)}>
+            <BackArrow />
           </button>
           <div className={styles.progress} role="progressbar" aria-valuemin={1} aria-valuemax={BARS} aria-valuenow={step - 1} aria-label="Progresso">
             {Array.from({ length: BARS }, (_, i) => (
@@ -153,9 +154,11 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
       <div className={styles.body}>
         <div className={styles.scene}>
-          {cover && (
-            <Pupil ref={pupil} color={cover} sections={{ facts: step === 5 ? facts.length : 0, guesses: 0, doubts: 0, exam: null }} className={styles.view} />
-          )}
+          <ViewTransition name="pupil" share="pupil" default="none">
+            <div className={styles.view}>
+              {cover && <Pupil ref={pupil} color={cover} sections={{ facts: step === 5 ? facts.length : 0, guesses: 0, doubts: 0, exam: null }} />}
+            </div>
+          </ViewTransition>
           {step > 1 && step < 6 && (
             <p id="run-bubble" className={styles.bubble} aria-live="polite">
               {bubble}
@@ -295,9 +298,9 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             </p>
             {failed && (
               <div className={styles.failed} role="alert">
-                <p>Não deu para anotar agora. Tente de novo ou comece do zero.</p>
+                <p>Não deu para anotar agora. O seu texto fica guardado para você enviar de novo na aula.</p>
                 <button type="button" className="quiet" onClick={() => go(6)}>
-                  Começar do Zero
+                  Enviar Depois
                 </button>
               </div>
             )}
@@ -346,11 +349,11 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
         </button>
         {step === 1 && (
           <>
+            <Link href="/about" className="quiet" {...hover('hover.about')}>
+              Como Funciona
+            </Link>
             <p className="muted small">O pupilo é uma inteligência artificial. Você não precisa criar conta, e tudo fica guardado neste navegador.</p>
             <nav className={`small ${styles.links}`}>
-              <Link href="/about" {...hover('hover.about')}>
-                Como Funciona
-              </Link>
               <Link href="/preferences" {...hover('hover.preferences')}>
                 Preferências
               </Link>

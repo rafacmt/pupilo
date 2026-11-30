@@ -47,7 +47,7 @@ Outlines, quiet fills, support text and hover are black or the ink at a low opac
 
 ### Pupil colours
 
-Six cover colours, one token each. A scope picks one with `data-pupil="blue"`, which sets `--pupil` and `--on-pupil` and points `--primary` at them. `--pupil-tint` is derived in CSS as 16% of the pupil colour over the page.
+Eight cover colours, one token each. A scope picks one with `data-pupil="blue"`, which sets `--pupil` and `--on-pupil` and points `--primary` at them. `--pupil-tint` is derived in CSS as 16% of the pupil colour over the page.
 
 | Token | Value | Text on it |
 | --- | --- | --- |
@@ -57,12 +57,14 @@ Six cover colours, one token each. A scope picks one with `data-pupil="blue"`, w
 | `--pupil-purple` | `#8a4dff` | white |
 | `--pupil-blue` | `#2f5bff` | white |
 | `--pupil-cyan` | `#1cb4f5` | ink |
+| `--pupil-green` | `#2fbf71` | ink (7.2:1) |
+| `--pupil-red` | `#dc2f33` | white (4.7:1) |
 
 Rules:
 
 - The pupil colour fills the main button and the send button of its scope, and nothing else on the screen: an accent is used once or twice (R95). The counter of a question card is neutral.
 - The tint is used for the chip that says a fact was noted, a marked row of a question card and the review card.
-- The pupil colour is never a text colour and never signals a status.
+- The pupil colour is never a text colour and never signals a status. The red and green covers share a hue with `--danger` and `--success`, so in their scope the main button is close in colour to a verdict: a verdict always carries its word, and the two were not checked side by side on a screen.
 - `--on-pupil` is a literal ink value, not `var(--ink)`.
 
 ### Notebook sections
@@ -76,7 +78,7 @@ Rules:
 
 These are the colours of the four tabs on the character, and they are the same for every pupil. In the interface they appear only as a detail of each notebook panel (its top edge), as the nodes of the map and as the marker of a group of questions. The name carries the meaning; the marker links it to the tab. The character should read these four values from the token file, so the two cannot drift apart.
 
-On the character, each tab has a thin edge in a darker shade of its own colour. Without it a tab can be lost on a cover of the same colour family: measured contrast between cover and tab is 1.1 for yellow and doubts, 1.3 for cyan and facts, and 1.8 for purple and guesses. Changing the cover colours would not solve it, because four of the six share a hue with some tab. Lighter tab colours were tried and rejected: they fade on the yellow cover (1.0 to 1.3) and as markers on a white surface (1.2 to 1.6). The edge belongs to the character and is not a token; it is derived from the tab's colour, as the cover's pressed details are derived from the cover.
+On the character, each tab has a thin edge in a darker shade of its own colour. Without it a tab can be lost on a cover of the same colour family: measured contrast between cover and tab is 1.1 for yellow and doubts, 1.3 for cyan and facts, 1.3 for green and exam, and 1.8 for purple and guesses. Changing the cover colours would not solve it, because five of the eight share a hue with some tab. Lighter tab colours were tried and rejected: they fade on the yellow cover (1.0 to 1.3) and as markers on a white surface (1.2 to 1.6). The edge belongs to the character and is not a token; it is derived from the tab's colour, as the cover's pressed details are derived from the cover.
 
 ### Examiners
 
@@ -136,7 +138,7 @@ Rules:
 - Titles and paragraphs use `text-wrap: pretty`. Centered text uses `text-wrap: balance` and is at most two lines; longer text aligns to the start.
 - Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change use tabular figures, and a count is written one way everywhere: "3 de 6".
 
-With "Maior" on the preferences page, `:root[data-text="larger"]` in `tokens.css` raises every size above except `--text-display` by about 15%, each with its line height: 16/24, 18/28, 21/28, 25/32 and 30/36.
+The text size slider on the preferences page has five positions: 100, 110, 120, 130 and 140% (`TEXT_SIZES` in `lib/preferences.ts`). Above 100%, `:root[data-text]` in `tokens.css` sets the root font size to that percentage of the browser's own, so every size and line height above grows together and keeps its ratio. Spacing and control heights are in px and do not grow.
 
 ## Space, size and radius
 
@@ -172,7 +174,7 @@ The pieces every screen shares are global classes in `app/globals.css`. A compon
 | Component | What it is | Variants and states |
 | --- | --- | --- |
 | Button (`.primary`, `.quiet`, `.danger`) | 44px tall, pill shape, 14/20 semibold label in Title Case, verb and object in one to three words, on one line. | Primary (the accent fill), quiet (`--fill`), danger (red text, no fill: a destructive action or the action of a notice). Hover, pressed, focus, disabled, waiting. |
-| Round button (`.round`, `.close`) | A 44px circle with one 20px icon, an accessible name and a tooltip. | Outlined on the surface, bare (`.close`), send (the accent fill). Hover, pressed, focus, disabled. |
+| Round button (`.round`, `.close`) | A 44px circle with one 20px icon, an accessible name and a tooltip. | Outlined on the surface, bare (`.close`), send (the accent fill). Hover, pressed, focus, disabled. Every back button is the outlined one with the same arrow, `BackArrow` in `PageShell.tsx`: in the pages, the classroom and the first run. |
 | Pill button | A label and a counter, such as "Caderno 4". | Hover, pressed, focus. |
 | Field (`.field`, `.label`, `.input`) | A label 4px above a 48px input. A `textarea` with `.input` starts at one line and grows with the text. | Empty, filled, focus (a 2px ink ring inside its edge). |
 | Chip | A suggestion that fills a field. 28px tall, with a 44px touch area on a touch screen. | Hover, pressed, focus. |
@@ -238,18 +240,18 @@ Checked with a static page outside the repository, at 680px and 390px: no horizo
 
 ## The first run
 
-With no pupil in the browser, the home screen is `FirstRun` (`components/onboarding/`) instead of the shelf: six full-screen steps in one 480px column, one primary button at the bottom. Once a pupil exists, "Novo Pupilo" opens the short create dialog as before.
+With no pupil in the browser, the home screen is `FirstRun` (`components/onboarding/`) instead of the shelf: six full-screen steps in one 480px column, one primary button fixed at the bottom. The screen is as tall as the window and only the content between the top bar and the button scrolls, fading into the page under each of them. Once a pupil exists, "Novo Pupilo" opens the short create dialog as before.
 
 | Step | What it shows |
 | --- | --- |
-| 1 | A large pupil in the default colour with a blank notebook, the title "Este É um Pupilo", one line, "Começar" in ink, the line "O pupilo é uma inteligência artificial. Você não precisa criar conta, e tudo fica guardado neste navegador.", and the links to "Como Funciona", "Preferências" and "Privacidade". |
+| 1 | A large pupil in the default colour with a blank notebook, the title "Este É um Pupilo", one line, "Começar" in ink, "Como Funciona" as a quiet button under it, the line "O pupilo é uma inteligência artificial. Você não precisa criar conta, e tudo fica guardado neste navegador.", and the links to "Preferências" and "Privacidade". |
 | 2 | The pupil's bubble, the name field and the colour swatches of the create dialog. |
 | 3 | The three prepared topics as full-width options, and the free field with its hint. Once a topic is set, the optional question "Quanto você já sabe sobre {topic}?" with three options, none chosen; pressing the chosen one again clears it. |
 | 4 | "Me conta a primeira coisa sobre {topic}.", a text field with the microphone button, and "Ensinar". No placeholder or example says anything about the topic. |
 | 5 | The pupil with its facts tab, "Anotei. Agora eu sei N coisas.", and the notebook page with the facts as noted. |
 | 6 | The three examiner dots and what the exam will do, then "Continuar a Aula", which creates the pupil and opens its room. |
 
-From step 2 the screen takes the pupil's colour: a four-segment progress bar and a back button sit above steps 2 to 5. Step 4 sends one request to the `notes` route. While it waits, the pupil thinks, the bubble says "Anotando…" and the notebook page shows an empty numbered line that grows and shrinks, and stays still under reduced motion. The reaction on step 5 is the same whatever the fact says. When nothing was noted, the pupil says it did not understand and the step stays; when the route fails, the error offers "Começar do Zero", which goes on with a blank notebook. The facts are stored as taught, with how they were taught, and the exchange opens the room's conversation. The answer to "Quanto você já sabe?" is kept on the pupil record and has one effect: with "Estou começando", and only when the source search is on, the room shows a card above the composer, "Quer ler uma fonte sobre {topic} antes de continuar?", with "Agora Não" and "Procurar", hidden while an exam runs. It goes away after either button or the first message, and it is never sent to a route or a prompt. The room's greeting says "Tudo o que eu sei veio de você. Me ensina mais?" when the notebook has facts the user taught, and "Ainda não sei nada. Me ensina?" only when it is empty.
+From step 2 the screen takes the pupil's colour: a four-segment progress bar and a back button sit above steps 2 to 5. Step 4 sends one request to the `notes` route. While it waits, the pupil thinks, the bubble says "Anotando…" and the notebook page shows an empty numbered line that grows and shrinks, and stays still under reduced motion. The reaction on step 5 is the same whatever the fact says. When nothing was noted, the pupil says it did not understand and the step stays; when the route fails, the error offers "Enviar Depois", which goes on with a blank notebook and keeps the text on the pupil record (`unsent`). The room puts that text back in the composer, under the line "Este texto ainda não foi anotado.", and drops it from the record once a message is sent. The facts are stored as taught, with how they were taught, and the exchange opens the room's conversation. The answer to "Quanto você já sabe?" is kept on the pupil record and has one effect: with "Estou começando", and only when the source search is on, the room shows a card above the composer, "Quer ler uma fonte sobre {topic} antes de continuar?", with "Agora Não" and "Procurar", hidden while an exam runs. It goes away after either button or the first message, and it is never sent to a route or a prompt. The room's greeting says "Tudo o que eu sei veio de você. Me ensina mais?" when the notebook has facts the user taught, and "Ainda não sei nada. Me ensina?" only when it is empty.
 
 Checked headless at 375px and 1100px with the route faked, and with the real route on two topics: no horizontal overflow, no console error, focus on each step's field or button.
 
@@ -260,9 +262,9 @@ Four pages share one frame, `PageShell` (`components/onboarding/`): a round butt
 | Route | What it is | Built from |
 | --- | --- | --- |
 | `/me` | "Seu Conhecimento": what the records in the browser say about what the user taught and what is still open. | `Insights` and the pure function `summarise` (`components/insights/`) |
-| `/about` | "Como Funciona": the product in three steps, beside a still image of a pupil. | `HowItWorks` (`components/onboarding/`) |
+| `/about` | "Como Funciona": the product in three steps shown one at a time, with a back and a forward button and three dots. A live pupil stays on the left of the stage and reacts, and the scene beside it changes: a sample message under the label "Você", in a bubble that points right, and the note under "Pupilo", in a bubble that points left at the pupil, the three examiners by name with what each asks, and a doubt card. The pieces of a scene enter once, one after another, and nothing loops or advances by itself. The sample topic is one with no prepared exam. | `HowItWorks` (`components/onboarding/`) |
 | `/privacy` | "Privacidade": four sections of plain text. | `PageShell` and its `prose` class |
-| `/preferences` | "Preferências": the pupil's voice, motion and text size, each a set of round radio choices under a title and one line that says what it changes. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
+| `/preferences` | "Preferências": the pupil's voice as a switch, motion as a segmented control and text size as a slider with five marked positions, each under a title and one line that says what it changes. Every change applies at once. Kept in this browser. | `Preferences` (`components/preferences/`), the hook in `lib/storage.ts` |
 
 `/me` has five parts, in this order:
 
@@ -330,6 +332,7 @@ Rules:
 - A loop runs only for something happening now: the step the pupil is on, a skeleton, a spinner, the microphone while it listens (R98).
 - Hover styles apply only where a mouse exists (`hover: hover` and `pointer: fine`), so a tap does not leave a control looking hovered.
 - With `prefers-reduced-motion`, movement and scaling are removed. Colour changes stay. "Reduzir" on the preferences page sets `data-motion="reduce"` on the root, which stops every CSS animation and transition, and the 3D pupil, the room's greeting and the notebook's scroll check it beside the system setting (`reducedMotion` in `lib/preferences.ts`).
+- Between the first screen and "Como Funciona" the pupil is one shared element: both screens wrap it in React's `<ViewTransition name="pupil">`, and the browser moves and resizes a picture of it from one place to the other over 360ms, in both directions. The picture is still while it travels and the live pupil takes over when it lands. `Pupil` creates its scene in a layout effect so the new screen's pupil is drawn when the transition starts. The browser's own back button and a browser without view transitions change screens with no animation. With `prefers-reduced-motion` or "Reduzir" the pupil does not travel.
 
 ## Accessibility
 

@@ -22,6 +22,7 @@ import { ExaminerLine } from '../exam/ExaminerLine'
 import { QuestionCard, type Verdict } from '../exam/QuestionCard'
 import { ResultCard } from '../exam/ResultCard'
 import { StepTrail } from '../exam/StepTrail'
+import { BackArrow } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { Notebook } from './Notebook'
@@ -102,9 +103,20 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const log = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLTextAreaElement>(null)
   const [shown, setShown] = useState(0)
+  /** Whether the conversation has already left its empty state, so a failed first message does not play the greeting again. */
+  const left = useRef(false)
   const pupil = pupils?.find((p) => p.id === id)
   const hasPupil = Boolean(pupil)
   const welcome = pupil?.chat.length === 0
+  const unsent = pupil?.unsent
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when the room opens, so what the user types after is kept
+  useEffect(() => {
+    if (!unsent) return
+    setDraft(unsent.text)
+    setPasted(unsent.pasted)
+    setSpokenDraft(unsent.spoken)
+  }, [hasPupil])
   const introduced = shown === INTRO.length
   const save = (next: PupilRecord) => update((all) => all.map((p) => (p.id === next.id ? next : p)))
   const messages = pupil?.chat.length
@@ -112,7 +124,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   useEffect(() => {
     if (!hasPupil) return
-    if (!welcome || reducedMotion()) return setShown(INTRO.length)
+    if (!welcome) left.current = true
+    if (!welcome || left.current || reducedMotion()) return setShown(INTRO.length)
     character.current?.play(['pupil.arrived'])
     const timers = INTRO.map((at, i) => setTimeout(() => setShown(i + 1), at))
     const skip = () => {
@@ -217,7 +230,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     tap()
     const pastedPart = Math.min(pasted, message.length)
     const how = originOf(pastedPart, spokenDraft)
-    const asked: PupilRecord = { ...pupil, chat: [...pupil.chat, { from: 'me', text: message }], ...(pupil.known === 'starting' && { offered: true }) }
+    const asked: PupilRecord = {
+      ...pupil,
+      unsent: undefined,
+      chat: [...pupil.chat, { from: 'me', text: message }],
+      ...(pupil.known === 'starting' && { offered: true }),
+    }
     setDraft('')
     setPasted(0)
     setSpokenDraft(false)
@@ -382,9 +400,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     >
       <header className={styles.top}>
         <Link className="round" href="/" aria-label="Voltar para a prateleira" data-tip="Voltar">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M19 12H5M11 6l-6 6 6 6" />
-          </svg>
+          <BackArrow />
         </Link>
         <div className={styles.actions}>
           {search && (
@@ -455,7 +471,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         data-scrolled={scrolled || undefined}
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
       >
-        <p className={styles.pupil}>{greeting(pupil).join(' ')}</p>
+        {!welcome && <p className={styles.pupil}>{greeting(pupil).join(' ')}</p>}
         {pupil.chat.map((m, i) =>
           m.from === 'question' ? (
             <QuestionCard
@@ -629,6 +645,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       {exam.running && (
         <p className={`muted small appear ${styles.status}`} role="status">
           {pupil.name} está fazendo a prova. Você volta a ensinar no fim.
+        </p>
+      )}
+      {introduced && unsent && draft === unsent.text && (
+        <p className={`muted small ${styles.status}`} role="status">
+          Este texto ainda não foi anotado.
         </p>
       )}
       <form className={styles.composer} onSubmit={send} data-hidden={!introduced || undefined}>

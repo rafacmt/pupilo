@@ -75,9 +75,6 @@ export function Shelf() {
           <Link href="/me" className="tint">
             Seu Conhecimento
           </Link>
-          <Link href="/about" className="tint">
-            Como Funciona
-          </Link>
           <button type="button" className="primary" onClick={() => setCreating(true)}>
             Novo Pupilo
           </button>
@@ -108,6 +105,9 @@ export function Shelf() {
       </div>
 
       <footer className={`${styles.foot} small`}>
+        <Link href="/about" className="tint">
+          Como Funciona
+        </Link>
         <Link href="/preferences" className="tint">
           Preferências
         </Link>
