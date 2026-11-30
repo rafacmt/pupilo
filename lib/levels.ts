@@ -29,13 +29,28 @@ export function levelOf(pupil: PupilRecord): 1 | 2 | 3 | 4 {
 
 /**
  * The user's title, from what their pupils showed in exams: the levels of different topics, each topic counted
- * once at its best pupil. `line` says what each title takes; achievements no longer decide it. `en` is the same in English.
+ * once at its best pupil. `line` says what each title takes and `goal` says it as a step still to take; achievements no longer decide it. `en` is the same in English.
  */
 export const TITLES = [
-  { name: 'Monitor', line: 'Começou a ensinar.', en: { name: 'Tutor', line: 'Started teaching.' } },
-  { name: 'Professor', line: 'Um pupilo chegou a Veterano.', en: { name: 'Teacher', line: 'A pupil reached Veteran.' } },
-  { name: 'Mestre', line: 'Dois assuntos em Veterano, ou um em Especialista.', en: { name: 'Master', line: 'Two topics at Veteran, or one at Expert.' } },
-  { name: 'Catedrático', line: 'Três assuntos em Especialista.', en: { name: 'Professor', line: 'Three topics at Expert.' } },
+  { name: 'Monitor', line: 'Começou a ensinar.', goal: 'Comece a ensinar.', en: { name: 'Tutor', line: 'Started teaching.', goal: 'Start teaching.' } },
+  {
+    name: 'Professor',
+    line: 'Um pupilo chegou a Veterano.',
+    goal: 'Leve um pupilo a Veterano.',
+    en: { name: 'Teacher', line: 'A pupil reached Veteran.', goal: 'Bring a pupil to Veteran.' },
+  },
+  {
+    name: 'Mestre',
+    line: 'Dois assuntos em Veterano, ou um em Especialista.',
+    goal: 'Leve dois assuntos a Veterano, ou um a Especialista.',
+    en: { name: 'Master', line: 'Two topics at Veteran, or one at Expert.', goal: 'Bring two topics to Veteran, or one to Expert.' },
+  },
+  {
+    name: 'Catedrático',
+    line: 'Três assuntos em Especialista.',
+    goal: 'Leve três assuntos a Especialista.',
+    en: { name: 'Professor', line: 'Three topics at Expert.', goal: 'Bring three topics to Expert.' },
+  },
 ]
 
 /** The title the user's pupils earn, and the next one, if any, named in `locale`. */
