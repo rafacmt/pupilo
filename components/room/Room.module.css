@@ -1,37 +1,13 @@
 .room {
   position: relative;
   height: 100%;
-  width: min(680px, 100%);
-  margin-inline: auto;
-  padding: var(--space-5) var(--space-4);
+  width: 100%;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  overflow: clip;
+  overflow: hidden auto;
   text-align: center;
-}
-
-.missing {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-4);
-  padding: var(--space-7) var(--space-4);
-  text-align: center;
-}
-
-.missing a,
-.top a {
-  display: inline-grid;
-  place-items: center;
-  color: inherit;
-  text-decoration: none;
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
 }
 
 .actions {
@@ -65,39 +41,35 @@
   gap: var(--space-1);
 }
 
+.dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
+  background: var(--page);
+}
+
+.room[data-exam] .dock {
+  background: var(--page-dim);
+}
+
+.small {
+  width: 56px;
+  height: 76px;
+}
+
+@media (max-width: 899px) {
+  :global(html[data-lesson-quiet]) :global(nav[aria-label="Principal"]) {
+    display: none;
+  }
+}
+
 .view {
   width: 220px;
   height: clamp(150px, 30vh, 250px);
-}
-
-.name {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.about {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  max-width: 100%;
-  white-space: nowrap;
-}
-
-.about > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.about a {
-  color: inherit;
-}
-
-.hero b {
-  font-size: var(--text-lg);
-  font-weight: var(--weight-semibold);
-  line-height: var(--leading-tight);
 }
 
 .pill:disabled,
@@ -259,8 +231,8 @@
   height: clamp(220px, 44vh, 380px);
 }
 
-.room[data-welcome][data-ways] .view {
-  height: clamp(140px, 24vh, 260px);
+.room[data-ways] .view {
+  height: clamp(96px, 15vh, 160px);
 }
 
 .room[data-welcome][data-offer] .view {
@@ -325,9 +297,9 @@
 }
 
 .room[data-exam] {
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
   background: var(--page-dim);
-  box-shadow: 0 0 0 100vmax var(--page-dim);
-  clip-path: inset(0 -100vmax);
   transition: background var(--duration-base) var(--ease-out);
 }
 
@@ -436,9 +408,5 @@
     grid-row: span 2;
     width: 96px;
     height: 96px;
-  }
-
-  .room[data-doubt] .hero > span {
-    display: none;
   }
 }

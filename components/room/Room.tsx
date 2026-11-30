@@ -1,7 +1,7 @@
 'use client'
 
-import Link from 'next/link'
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { newlyEarned, type Progress, progressOf, sealsOf, titleOf } from '../../lib/achievements'
 import { stream } from '../../lib/api'
 import type { PupilEvent } from '../../lib/core/events'
@@ -11,7 +11,7 @@ import type { Move } from '../../lib/core/moves'
 import { type Fact, taught } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { returningDoubts, returningLine, usedFacts } from '../../lib/doubts'
-import { LEVELS, levelOf, MISSIONS, type Mission, missionOf } from '../../lib/levels'
+import { MISSIONS, type Mission, missionOf } from '../../lib/levels'
 import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, headOnlyOf, localDay, type Message, type PupilRecord, sectionsOf, withDay } from '../../lib/pupils'
@@ -19,7 +19,6 @@ import { usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
 import { AchievementMoment } from '../achievements/AchievementMoment'
-import { LevelMark } from '../achievements/LevelMark'
 import { MissionCard } from '../achievements/MissionCard'
 import type { Tier } from '../achievements/seal'
 import { DoubtCard } from '../exam/DoubtCard'
@@ -98,6 +97,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [ownWords, setOwnWords] = useState<string | null>(null)
   const [choosing, setChoosing] = useState(false)
   const [writing, setWriting] = useState(false)
+  const [slots, setSlots] = useState<{ pupil: HTMLElement | null; actions: HTMLElement | null }>({ pupil: null, actions: null })
   const [starting, setStarting] = useState<PupilRecord | null>(null)
   const before = useRef('')
   const voice = useVoice((text) => {
@@ -154,6 +154,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   useEffect(() => {
     log.current?.scrollTo(0, log.current.scrollHeight)
   }, [messages, busy, offering, introduced])
+
+  const quiet = writing || exam.running
+  // On a phone the menu bar gives the field and the keyboard its room while the user writes or the exam runs.
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-lesson-quiet', quiet)
+    return () => document.documentElement.removeAttribute('data-lesson-quiet')
+  }, [quiet])
+
+  // The pupil's header, drawn by the pupil frame around the lesson, holds the live pupil and the lesson's actions.
+  useEffect(() => setSlots({ pupil: document.getElementById('lesson-pupil'), actions: document.getElementById('lesson-actions') }), [])
 
   const pinned = useRef(true)
   // A card under the conversation, or a line that settles its height, changes the sizes after the scroll above ran,
@@ -217,16 +227,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     return () => removeEventListener('keydown', byNumber)
   })
 
-  if (!pupils) return null
-  if (!pupil)
-    return (
-      <main className={styles.missing}>
-        <h1>Esse pupilo não mora neste navegador.</h1>
-        <Link className="primary" href="/">
-          Ir para a prateleira
-        </Link>
-      </main>
-    )
+  if (!pupil) return null
 
   async function send(event: FormEvent) {
     event.preventDefault()
@@ -383,7 +384,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
 
   const counts = sectionsOf(pupil)
-  const level = levelOf(pupil)
   const mission = missionOf(pupil)
   const missionAction: Partial<Record<Mission, { label: string; onSelect: () => void }>> = {
     'first-fact': { label: 'Ensinar', onSelect: () => input.current?.focus() },
@@ -457,6 +457,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const calm = introduced && !open && !exam.running && !busy && !starting && !choosing
   const offerSettings = calm && !preferences.settingsOffered && taught(pupil.notebook).length > 0
   const ways = !offerSettings && taught(pupil.notebook).length < 3 && !draft && calm
+  const big = welcome || ways
   const pick = (start: string) => {
     setDraft(start)
     requestAnimationFrame(() => {
@@ -467,9 +468,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const closedBook = headOnly && Boolean(draft.trim())
 
   return (
-    <main
+    <div
       className={styles.room}
-      data-pupil={pupil.color}
       data-welcome={welcome || undefined}
       data-offer={offering || undefined}
       data-ways={ways || undefined}
@@ -477,41 +477,51 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       data-doubt={open ? true : undefined}
       data-compact={writing || pupil.chat.length > 3 || undefined}
     >
-      <header className={styles.top}>
-        <Link className="round" href="/" aria-label="Voltar para a prateleira">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-        </Link>
-        <div className={styles.actions}>
-          {search && (
-            <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar fontes" disabled={closedBook}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="11" cy="11" r="6" />
-                <path d="M20 20l-4.5-4.5" />
-              </svg>
+      {slots.actions &&
+        createPortal(
+          <>
+            {voice.canSpeak && (
+              <button
+                type="button"
+                className="round"
+                onClick={voice.toggleMute}
+                aria-pressed={voice.muted}
+                aria-label={voice.muted ? `Ouvir a voz de ${pupil.name}` : `Silenciar ${pupil.name}`}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 10v4h4l5 4V6L8 10z" />
+                  {voice.muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M17 9a4 4 0 010 6" />}
+                </svg>
+              </button>
+            )}
+            {search && (
+              <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar fontes" disabled={closedBook}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6" />
+                  <path d="M20 20l-4.5-4.5" />
+                </svg>
+              </button>
+            )}
+            <button
+              type="button"
+              className={styles.pill}
+              onClick={() => setReading(true)}
+              disabled={closedBook}
+              title={closedBook ? 'Aula de cabeça: o caderno abre de novo depois que você enviar.' : undefined}
+            >
+              Caderno <b>{counts.facts + counts.guesses}</b>
             </button>
-          )}
-          <button
-            type="button"
-            className={styles.pill}
-            onClick={() => setReading(true)}
-            disabled={closedBook}
-            title={closedBook ? 'Aula de cabeça: o caderno abre de novo depois que você enviar.' : undefined}
-          >
-            Caderno <b>{counts.facts + counts.guesses}</b>
-          </button>
-          <button
-            type="button"
-            className={pupil.invited || choosing || starting ? 'quiet' : 'primary'}
-            onClick={() => (isReview(pupil) ? setChoosing(true) : setStarting(pupil))}
-            disabled={busy || exam.running || Boolean(starting)}
-          >
-            Testar
-          </button>
-        </div>
-      </header>
-
+            <button
+              type="button"
+              className={pupil.invited || choosing || starting ? 'quiet' : 'primary'}
+              onClick={() => (isReview(pupil) ? setChoosing(true) : setStarting(pupil))}
+              disabled={busy || exam.running || Boolean(starting)}
+            >
+              Testar
+            </button>
+          </>,
+          slots.actions,
+        )}
       {moment[0] && settled && (
         <div className={styles.toast}>
           <AchievementMoment
@@ -524,50 +534,23 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           />
         </div>
       )}
-      <div className={styles.hero}>
-        <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} seals={sealsOf(pupil)} className={styles.view} />
-        {welcome ? (
-          <div className={styles.hello} aria-live="polite">
-            {greeting(pupil).map((line, i) => (
-              <p key={line} data-shown={shown > i || undefined}>
-                {line}
-              </p>
-            ))}
-          </div>
-        ) : (
-          <>
-            <div className={styles.name}>
-              <b>{pupil.name}</b>
-              {voice.canSpeak && (
-                <button
-                  type="button"
-                  className="round"
-                  onClick={voice.toggleMute}
-                  aria-pressed={voice.muted}
-                  aria-label={voice.muted ? `Ouvir a voz de ${pupil.name}` : `Silenciar ${pupil.name}`}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 10v4h4l5 4V6L8 10z" />
-                    {voice.muted ? <path d="M17 9l5 6M22 9l-5 6" /> : <path d="M17 9a4 4 0 010 6" />}
-                  </svg>
-                </button>
-              )}
+      {big ? (
+        <div className={styles.hero}>
+          <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} seals={sealsOf(pupil)} className={styles.view} />
+          {welcome && (
+            <div className={styles.hello} aria-live="polite">
+              {greeting(pupil).map((line, i) => (
+                <p key={line} data-shown={shown > i || undefined}>
+                  {line}
+                </p>
+              ))}
             </div>
-            <span className={`muted small ${styles.about}`}>
-              <span>Aprendendo {pupil.topic}</span>·
-              <Link href="/progress/achievements" aria-label={`Conquistas · nível ${level} de 4: ${LEVELS[level - 1].name}`}>
-                <LevelMark level={level} label={LEVELS[level - 1].name} showLabel />
-              </Link>
-              {level === 4 && (
-                <>
-                  ·<Link href={`/pupils/${pupil.id}/diploma`}>Diploma</Link>
-                </>
-              )}
-            </span>
-          </>
-        )}
-      </div>
-
+          )}
+        </div>
+      ) : (
+        slots.pupil &&
+        createPortal(<Pupil ref={character} color={coverColor(pupil.color)} sections={counts} seals={sealsOf(pupil)} className={styles.small} />, slots.pupil)
+      )}
       <div
         className={styles.log}
         ref={log}
@@ -784,84 +767,86 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
         </section>
       )}
-      <form
-        id="composer"
-        className={styles.composer}
-        onSubmit={send}
-        data-hidden={!introduced || undefined}
-        data-keyboard={keyboard || undefined}
-        data-speaking={speaking || undefined}
-      >
-        <input
-          ref={input}
-          onFocus={() => setWriting(true)}
-          onBlur={() => setWriting(false)}
-          value={draft}
-          onChange={(e) => {
-            setDraft(e.target.value)
-            if (!e.target.value) {
-              setPasted(0)
-              setSpokenDraft(false)
-            }
-          }}
-          onPaste={(e) => setPasted(pasted + e.clipboardData.getData('text').length)}
-          maxLength={500}
-          autoComplete="off"
-          placeholder={
-            exam.running
-              ? `${pupil.name} está fazendo a prova. Você volta a ensinar no fim.`
-              : voice.listening
-                ? 'Ouvindo…'
-                : open
-                  ? 'Explique com as suas palavras'
-                  : `Ensine algo para ${pupil.name}…`
-          }
-          disabled={exam.running}
-          aria-label={exam.running ? 'Campo de mensagem desativado durante a prova' : 'Sua mensagem'}
-        />
-        {speaking && draft.trim() && !voice.listening && (
-          <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running} aria-label="Enviar">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 19V5M6 11l6-6 6 6" />
-            </svg>
-          </button>
-        )}
-        {voice.canListen && (speaking || voice.listening || !draft.trim()) ? (
-          <button
-            type="button"
-            className={`round ${styles.send}`}
-            data-listening={voice.listening || undefined}
-            data-mic
-            disabled={busy || exam.running}
-            onClick={() => {
-              before.current = draft.trim()
-              voice.listen()
+      <div className={styles.dock}>
+        <form
+          id="composer"
+          className={styles.composer}
+          onSubmit={send}
+          data-hidden={!introduced || undefined}
+          data-keyboard={keyboard || undefined}
+          data-speaking={speaking || undefined}
+        >
+          <input
+            ref={input}
+            onFocus={() => setWriting(true)}
+            onBlur={() => setWriting(false)}
+            value={draft}
+            onChange={(e) => {
+              setDraft(e.target.value)
+              if (!e.target.value) {
+                setPasted(0)
+                setSpokenDraft(false)
+              }
             }}
-            aria-pressed={voice.listening}
-            aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {voice.listening ? (
-                <rect x="7" y="7" width="10" height="10" rx="2" />
-              ) : (
-                <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
-              )}
-            </svg>
+            onPaste={(e) => setPasted(pasted + e.clipboardData.getData('text').length)}
+            maxLength={500}
+            autoComplete="off"
+            placeholder={
+              exam.running
+                ? `${pupil.name} está fazendo a prova. Você volta a ensinar no fim.`
+                : voice.listening
+                  ? 'Ouvindo…'
+                  : open
+                    ? 'Explique com as suas palavras'
+                    : `Ensine algo para ${pupil.name}…`
+            }
+            disabled={exam.running}
+            aria-label={exam.running ? 'Campo de mensagem desativado durante a prova' : 'Sua mensagem'}
+          />
+          {speaking && draft.trim() && !voice.listening && (
+            <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running} aria-label="Enviar">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 19V5M6 11l6-6 6 6" />
+              </svg>
+            </button>
+          )}
+          {voice.canListen && (speaking || voice.listening || !draft.trim()) ? (
+            <button
+              type="button"
+              className={`round ${styles.send}`}
+              data-listening={voice.listening || undefined}
+              data-mic
+              disabled={busy || exam.running}
+              onClick={() => {
+                before.current = draft.trim()
+                voice.listen()
+              }}
+              aria-pressed={voice.listening}
+              aria-label={voice.listening ? 'Parar de ouvir' : 'Falar'}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {voice.listening ? (
+                  <rect x="7" y="7" width="10" height="10" rx="2" />
+                ) : (
+                  <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
+                )}
+              </svg>
+            </button>
+          ) : (
+            <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label="Enviar">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 19V5M6 11l6-6 6 6" />
+              </svg>
+            </button>
+          )}
+        </form>
+        <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined}>
+          {closedBook ? 'O caderno e as fontes ficam fechados enquanto você escreve.' : 'Ele só aprende o que você explicar.'}{' '}
+          <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
+            Aula de cabeça
           </button>
-        ) : (
-          <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label="Enviar">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 19V5M6 11l6-6 6 6" />
-            </svg>
-          </button>
-        )}
-      </form>
-      <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined}>
-        {closedBook ? 'O caderno e as fontes ficam fechados enquanto você escreve.' : 'Ele só aprende o que você explicar.'}{' '}
-        <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
-          Aula de cabeça
-        </button>
-      </p>
+        </p>
+      </div>
 
       {reading && (
         <Notebook
@@ -889,6 +874,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           opened={() => save({ ...pupil, sourceRead: pupil.sourceRead ?? 'opened' })}
         />
       )}
-    </main>
+    </div>
   )
 }

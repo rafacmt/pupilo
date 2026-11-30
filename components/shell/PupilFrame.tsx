@@ -13,7 +13,9 @@ import styles from './Page.module.css'
 
 /**
  * The pages of one pupil: its header with "Ensinar", its tabs, in its colour; or a notice when this browser has no
- * such pupil. On the diploma page "Ensinar" is quiet, so printing is the page's one primary action.
+ * such pupil. On the diploma page "Ensinar" is quiet, so printing is the page's one primary action. On the lesson
+ * ("Aula") the page fills the column, and the header leaves two places the lesson fills: the live pupil and the
+ * lesson's actions.
  */
 export function PupilFrame({ id, children }: { id: string; children: ReactNode }) {
   const [pupils] = usePupils()
@@ -32,6 +34,7 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
     )
 
   const base = `/pupils/${id}`
+  const lesson = path === base
   const level = levelOf(pupil)
   const facts = taught(pupil.notebook).length
   return (
@@ -39,7 +42,8 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
       <Page
         back
         wide
-        still={<PupilBook className={styles.still} />}
+        fill={lesson}
+        still={lesson ? <div id="lesson-pupil" className={styles.still} /> : <PupilBook className={styles.still} />}
         title={
           <>
             {pupil.name} <LevelMark level={level} label={LEVELS[level - 1].name} showLabel />
@@ -47,13 +51,18 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
         }
         line={`${pupil.topic} · ${facts} ${facts === 1 ? 'fato' : 'fatos'}`}
         action={
-          <Link className={path === `${base}/diploma` ? 'quiet' : 'primary'} href={base}>
-            Ensinar
-          </Link>
+          lesson ? (
+            <div id="lesson-actions" className={styles.lessonActions} />
+          ) : (
+            <Link className={path === `${base}/diploma` ? 'quiet' : 'primary'} href={base}>
+              Ensinar
+            </Link>
+          )
         }
         tabs={{
           label: pupil.name,
           items: [
+            { href: base, label: 'Aula' },
             { href: `${base}/notebook`, label: 'Caderno' },
             { href: `${base}/exams`, label: 'Provas' },
             { href: `${base}/diploma`, label: 'Diploma' },
