@@ -102,6 +102,13 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     }
   }
 
+  function finish() {
+    const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
+    const text = draft.trim().replace(/\s+/g, ' ')
+    if (taught) return start(firstLesson(fresh, taught.message, taught.facts, taught.how))
+    start(text ? { ...fresh, unsent: { text, pasted: Math.min(pasted, text.length), spoken } } : fresh)
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault()
     if (step === 1) {
@@ -115,12 +122,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     if (step === 3 && subject) return go(4)
     if (step === 4) return void teach()
     if (step === 5) return go(6)
-    if (step === 6) {
-      const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
-      const text = draft.trim().replace(/\s+/g, ' ')
-      if (taught) return start(firstLesson(fresh, taught.message, taught.facts, taught.how))
-      start(text ? { ...fresh, unsent: { text, pasted: Math.min(pasted, text.length), spoken } } : fresh)
-    }
+    if (step === 6) finish()
   }
 
   const ready = [true, pupilName, subject, draft.trim() && !noting, true, true][step - 1]
@@ -299,7 +301,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
             {failed && (
               <div className={styles.failed} role="alert">
                 <p>Não deu para anotar agora. O seu texto fica guardado para você enviar de novo na aula.</p>
-                <button type="button" className="quiet" onClick={() => go(6)}>
+                <button type="button" className="quiet" onClick={finish}>
                   Enviar Depois
                 </button>
               </div>
