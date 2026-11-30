@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { type AchievementId, wornBy } from '../../lib/achievements'
 import { post, stream } from '../../lib/api'
 import { type PupilEvent, stepEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
@@ -17,10 +18,11 @@ import { withContext } from '../../lib/firstRun'
 import { tap } from '../../lib/haptic'
 import { asksOwnWords, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
-import { type ExamQuestion, type Message, type PupilRecord, sectionsOf, taughtAt } from '../../lib/pupils'
-import { usePreferences, usePupils } from '../../lib/storage'
+import { type ExamQuestion, type Message, type PupilRecord, QUESTIONS, sectionsOf, taughtAt } from '../../lib/pupils'
+import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
+import { Earned } from '../badge/Earned'
 import { useDialog } from '../dialog/useDialog'
 import { DoubtCard } from '../exam/DoubtCard'
 import { ExaminerLine } from '../exam/ExaminerLine'
@@ -35,7 +37,7 @@ import { Drawing } from './Drawing'
 import { Notebook } from './Notebook'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
-import { askOne, examAnswer, QUESTIONS, useExam } from './useExam'
+import { askOne, examAnswer, useExam } from './useExam'
 import { useIdle } from './useIdle'
 import { useVoice } from './useVoice'
 
@@ -116,7 +118,18 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const character = useRef<PupilHandle>(null)
   const pressed = useRef<{ x: number; y: number } | null>(null)
   const lessonTurns = useRef(0)
-  const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character)
+  const badges = useBadges()
+  const exam = useExam((next) => update((all) => all.map((p) => (p.id === next.id ? next : p))), character, badges)
+  // The badges the user had when the room opened, so that one earned during the conversation is announced once.
+  const had = useRef<AchievementId[] | null>(null)
+  const [won, setWon] = useState<AchievementId[]>([])
+  useEffect(() => {
+    if (!pupils) return
+    const before = had.current
+    had.current = badges
+    const now = before ? badges.filter((b) => !before.includes(b)) : []
+    if (now.length) setWon(now)
+  }, [pupils, badges])
   const log = useRef<HTMLDivElement>(null)
   const dock = useRef<HTMLDivElement>(null)
   const pinned = useRef(true)
@@ -489,7 +502,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           if (Math.hypot(e.clientX - from.x, e.clientY - from.y) < 8) setReading(true)
         }}
       >
-        <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} className={styles.view} />
+        <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} accessories={wornBy(pupil, badges)} className={styles.view} />
         {welcome ? (
           <div className={styles.hello} aria-live="polite">
             {greeting(pupil).map((line, i) => (
@@ -883,6 +896,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         />
       )}
       {shortcuts && <Shortcuts close={() => setShortcuts(false)} />}
+      {won.length > 0 && <Earned fresh={won} pupil={pupil} badges={badges} wear={(wearing) => save({ ...pupil, wearing })} close={() => setWon([])} />}
       {drawingOpen && <Drawing attach={setDrawing} close={() => setDrawingOpen(false)} kept={sketch} keep={setSketch} />}
       {searching && <SourceSearch pupil={pupil} query={query} save={(sources) => save({ ...pupil, sources })} close={() => setSearching(false)} />}
     </main>

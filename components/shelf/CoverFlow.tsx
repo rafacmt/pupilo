@@ -1,9 +1,11 @@
 'use client'
 
 import { type CSSProperties, type RefObject, useEffect, useRef, useState } from 'react'
+import { type AchievementId, wornBy } from '../../lib/achievements'
 import { tap } from '../../lib/haptic'
 import { reducedMotion } from '../../lib/preferences'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
+import { useBadges } from '../../lib/storage'
 import { Icon } from '../icon/Icon'
 import { coverColor } from '../pupil/color'
 import { ThoughtBubble } from '../pupil/Pupil'
@@ -29,9 +31,9 @@ const reachAt = (place: number) => Math.max(-1, Math.min(1, place / RAMP))
  * Draws a notebook into its canvas turned toward the selected one: `reach` 0 faces the user, 1 is turned `SIDE`
  * radians to the left. `REST` undoes the three-quarter pose every still has. Without WebGL it shows the flat drawing.
  */
-function paint(canvas: HTMLCanvasElement, pupil: PupilRecord, reach: number) {
+function paint(canvas: HTMLCanvasElement, pupil: PupilRecord, reach: number, badges: AchievementId[]) {
   const color = coverColor(pupil.color)
-  if (paintStill(canvas, color, sectionsOf(pupil), REST - reach * SIDE)) return
+  if (paintStill(canvas, color, sectionsOf(pupil), REST - reach * SIDE, wornBy(pupil, badges))) return
   const flat = new Image()
   flat.onload = () => canvas.getContext('2d')?.drawImage(flat, 0, 0, canvas.width, canvas.height)
   flat.src = flatStill(color)
@@ -45,18 +47,21 @@ function paint(canvas: HTMLCanvasElement, pupil: PupilRecord, reach: number) {
 function useTurn(row: RefObject<HTMLDivElement | null>, pupils: PupilRecord[], selected: number) {
   const reach = useRef<number[]>([])
   const drawn = useRef<PupilRecord[] | null>(null)
+  const wore = useRef<AchievementId[] | null>(null)
+  const badges = useBadges()
   useEffect(() => {
     const el = row.current
     if (!el) return
-    // New pupil records (a doubt added, a fact noted) draw every notebook again, straight at its angle.
-    if (drawn.current !== pupils) reach.current = []
+    // New pupil records (a doubt added, a fact noted) or a new badge draw every notebook again, straight at its angle.
+    if (drawn.current !== pupils || wore.current !== badges) reach.current = []
     drawn.current = pupils
+    wore.current = badges
     const canvases = Array.from(el.querySelectorAll('canvas'))
     const target = pupils.map((_, i) => reachAt(i - selected))
     const from = pupils.map((_, i) => reach.current[i] ?? Number.NaN)
     const draw = (now: number[]) => {
       canvases.forEach((canvas, i) => {
-        if (pupils[i] && !(Math.abs(now[i] - reach.current[i]) < 1e-4)) paint(canvas, pupils[i], now[i])
+        if (pupils[i] && !(Math.abs(now[i] - reach.current[i]) < 1e-4)) paint(canvas, pupils[i], now[i], badges)
       })
       reach.current = now
     }
@@ -71,7 +76,7 @@ function useTurn(row: RefObject<HTMLDivElement | null>, pupils: PupilRecord[], s
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [row, pupils, selected])
+  }, [row, pupils, selected, badges])
 }
 
 /** The row's inner width and a slot's width, measured, for the step between two notebooks. */

@@ -1,10 +1,11 @@
 'use client'
 
 import { type RefObject, useRef, useState } from 'react'
+import { type AchievementId, award } from '../../lib/achievements'
 import { post, stream } from '../../lib/api'
 import { stepEvent } from '../../lib/core/events'
 import { DONT_KNOW, finishedLine } from '../../lib/core/lines'
-import type { ExamQuestion, PupilRecord } from '../../lib/pupils'
+import { type ExamQuestion, PASS, type PupilRecord, QUESTIONS } from '../../lib/pupils'
 import { withStep } from '../../lib/trail'
 import type { PupilHandle } from '../pupil/Pupil'
 
@@ -12,8 +13,6 @@ type Graded = Omit<ExamQuestion, 'index' | 'learned'>
 /** The question being asked right now: its header and trail while the pupil works, then the options it scans. */
 export type LiveQuestion = { step: number; examiner: string; question: string; trail: string[]; graded?: Graded; scanning?: number }
 
-export const QUESTIONS = 6
-export const PASS = 5
 const SCAN_MS = 320
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
@@ -36,7 +35,7 @@ export type Verdict = { right: boolean; last: boolean }
  * steps run, the highlight goes over the notebook facts offered as options and stops on the ones it marked, and
  * the answer gets its verdict. The record is saved after every question, so the score tab grows as it goes.
  */
-export function useExam(save: (next: PupilRecord) => void, character: RefObject<PupilHandle | null>) {
+export function useExam(save: (next: PupilRecord) => void, character: RefObject<PupilHandle | null>, badges: AchievementId[]) {
   const [running, setRunning] = useState(false)
   const [live, setLive] = useState<LiveQuestion | null>(null)
   const [verdict, setVerdict] = useState<Verdict | null>(null)
@@ -108,8 +107,13 @@ export function useExam(save: (next: PupilRecord) => void, character: RefObject<
             unknown: failed.filter((q) => !q.marked.length).map((q) => q.question),
           },
           { from: 'system', text: `${score} de ${QUESTIONS} · ${factCount(new Set(asked.flatMap((q) => q.marked)).size)} · ${doubtCount(failed.length)}` },
-          { from: 'pupil', text: finishedLine(failed.length) },
         ],
+      }
+      const { lines, wearing } = award(record, badges)
+      record = {
+        ...record,
+        wearing,
+        chat: [...record.chat, ...lines.map((text) => ({ from: 'system' as const, text })), { from: 'pupil', text: finishedLine(failed.length) }],
       }
       save(record)
       character.current?.play([score >= PASS ? 'exam.passed' : 'exam.failed'])

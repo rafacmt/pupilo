@@ -37,6 +37,7 @@ const nina: PupilRecord = {
   offered: true,
   unsent: { text: 'A Lua', pasted: 0, spoken: false },
   archived: true,
+  wearing: { glasses: 'juliet', leather: false, stickers: ['🚀', '🐶'], tabs: 'swallow', ribbon: true, teeth: false, patch: true, hat: true },
 }
 
 it('brings back the same pupil under a new id', () => {
@@ -74,6 +75,10 @@ it('refuses a pupil with a field in the wrong shape', () => {
   expect(broken({ chat: [{ from: 'teacher', text: 'x' }] })).toBeNull()
   expect(broken({ sources: [{ title: 'x', url: 'javascript:alert(1)', snippet: '' }] })).toBeNull()
   expect(broken({ sources: [{ title: 'x', url: 'https://', snippet: '' }] })).toBeNull()
+  expect(broken({ wearing: { stickers: ['<b>'] } })).toBeNull()
+  expect(broken({ wearing: { stickers: ['⭐', '⭐', '⭐', '⭐'] } })).toBeNull()
+  expect(broken({ wearing: { tabs: 'heart' } })).toBeNull()
+  expect(broken({ wearing: { glasses: 'monocle' } })).toBeNull()
   expect(broken({ chat: [{ from: 'me', text: 'x', drawing: 'https://example.com/a.png' }] })).toBeNull()
   expect(broken({ chat: [{ from: 'me', text: 'x', drawing: 'data:image/svg+xml;base64,PHN2Zz4=' }] })).toBeNull()
   expect(broken({ chat: [{ from: 'me', text: 'x', drawing: `data:image/webp;base64,${'A'.repeat(DRAWING_MAX)}` }] })).toBeNull()
