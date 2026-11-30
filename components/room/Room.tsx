@@ -14,7 +14,7 @@ import { usedFacts } from '../../lib/doubts'
 import { LEVELS, levelOf, MISSIONS, type Mission, missionOf } from '../../lib/levels'
 import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
-import { type ExamQuestion, localDay, type Message, type PupilRecord, sectionsOf, withDay } from '../../lib/pupils'
+import { type ExamQuestion, headOnlyOf, localDay, type Message, type PupilRecord, sectionsOf, withDay } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
@@ -384,7 +384,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
   const action = missionAction[mission]
   const speaking = preferences.teach === 'speaking' && voice.canListen
-  const closedBook = Boolean(pupil.headOnly && draft.trim())
+  const headOnly = headOnlyOf(pupil)
+  const closedBook = headOnly && Boolean(draft.trim())
 
   return (
     <main
@@ -801,15 +802,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       </form>
       <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined}>
         Ele só aprende o que você explicar com as suas palavras.{' '}
-        <button
-          type="button"
-          className={styles.toggle}
-          aria-pressed={Boolean(pupil.headOnly)}
-          onClick={() => save({ ...pupil, headOnly: !pupil.headOnly || undefined })}
-        >
+        <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
           Aula de cabeça
         </button>
-        {pupil.headOnly && ' O caderno e as fontes ficam fechados enquanto você escreve. Abrem de novo depois de enviar.'}
+        {headOnly && ' O caderno e as fontes ficam fechados enquanto você escreve. Abrem de novo depois de enviar.'}
       </p>
 
       {reading && (

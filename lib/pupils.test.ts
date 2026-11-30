@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PREPARED } from './core/prepared'
-import { AREAS, areaOf, localDay, newPupil, sectionsOf, suggestedTopics, TOPICS, teachAgain, withDay } from './pupils'
+import { AREAS, areaOf, headOnlyOf, localDay, newPupil, sectionsOf, suggestedTopics, TOPICS, teachAgain, withDay } from './pupils'
 
 it('offers exactly the topics that have a hand-written exam', () => expect([...TOPICS].sort()).toEqual(PREPARED.map((p) => p.topic).sort()))
 
@@ -65,4 +65,15 @@ describe('teachAgain', () => {
     expect(teachAgain({ ...nina, from: 'z' }, 'b')?.from).toBe('z')
   })
   it('has nothing to offer before the first exam was sealed', () => expect(teachAgain({ ...nina, sealed: null }, 'b')).toBeNull())
+})
+
+describe('headOnlyOf', () => {
+  const nina = newPupil('a', 'Nina', 'Fases da Lua', 'blue')
+  it('is off before the first exam and on after it, unless the user set it', () => {
+    expect(headOnlyOf(nina)).toBe(false)
+    expect(headOnlyOf({ ...nina, attempts: [{ round: 1, score: 3 }] })).toBe(true)
+    expect(headOnlyOf({ ...nina, scores: [3] })).toBe(true)
+    expect(headOnlyOf({ ...nina, attempts: [{ round: 1, score: 3 }], headOnly: false })).toBe(false)
+    expect(headOnlyOf({ ...nina, headOnly: true })).toBe(true)
+  })
 })
