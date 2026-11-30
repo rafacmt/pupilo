@@ -31,6 +31,7 @@ The first run does not ask how the user prefers to teach, whether the pupil spea
 | Movimento | Seguir o sistema, Reduzir | "Reduzir" stops the animations of the pupil and of the screens even when the system does not ask for reduced motion. |
 | Tamanho do texto | Normal, Maior | "Maior" raises every text size by about 15%. |
 | O que você quer estudar? | Linguagens, Matemática, Ciências da Natureza, Ciências Humanas; any number, or none | The topics suggested when a pupil is created: about three ordinary Ensino Médio chapters per chosen area, from a closed list in `lib/pupils.ts`, those with a prepared exam first. With no area, the three prepared topics. A suggested topic without a prepared exam is like any topic the user types. |
+| Modo desenho | Ligado, Desligado; off by default | Whether the lesson shows the button that attaches a drawing to a message. The facts still come only from the text; the drawing lets the pupil point at a part the text did not explain and ask what it is. |
 | Como você prefere ensinar? | Falando, Escrevendo; shown only where the browser can listen | With "Falando", the microphone is the main control where the user teaches, and the text field stays. |
 
 The four areas are those the BNCC uses for Ensino Médio. "Ciências Humanas" is short for "Ciências Humanas e Sociais Aplicadas". They were taken from a search excerpt of the BNCC document, not from the document read in full.

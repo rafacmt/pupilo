@@ -26,5 +26,6 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 - The drawn pupil has recorded limits, among them that the drawing has no accessible name of its own. ([pupil character](pupil-character.md#limitations))
 - A pupil lives only in the browser that made it; nothing is synchronised or exported.
+- The pupil learns nothing from a drawing itself. The look step only points at a part the text did not explain, and the pupil asks what it is; the facts come from the text. The look step was measured on ten drawn shapes with typed labels, not on handwriting or real drawings by students. Drawing was checked in headless Chromium with a mouse, not with a finger or a pen on a touch device. ([drawing](../experiments/drawing.md))
 - The knowledge map was not checked with a screen reader or on a touch device. ([design system](design-system.md))
 - The screens were measured in one headless browser, Chromium, at two widths. The exam while it runs, a real touch device, Safari, Firefox and a screen reader were not checked, and there is no automated visual regression check. ([design system](design-system.md#what-was-checked))

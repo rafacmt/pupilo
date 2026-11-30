@@ -124,6 +124,10 @@
   margin-right: auto;
 }
 
+.dialog[data-closing] {
+  animation: sink var(--duration-base) var(--ease-out) forwards;
+}
+
 /* On a phone the drawing is a sheet that rises from the bottom edge, as the notebook does, and the paper fills it. */
 @media (max-width: 480px) {
   .dialog {
@@ -185,6 +189,13 @@
 @keyframes sheet-up {
   from {
     translate: 0 100%;
+  }
+}
+
+@keyframes sink {
+  to {
+    opacity: 0;
+    translate: 0 8px;
   }
 }
 

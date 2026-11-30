@@ -7,10 +7,12 @@ import { stream } from '../../lib/api'
 import type { PupilEvent } from '../../lib/core/events'
 import { toneOf } from '../../lib/core/examiners'
 import { DONT_KNOW, type Line, OWN_WORDS, spoken } from '../../lib/core/lines'
+import type { Box } from '../../lib/core/look'
 import type { Move } from '../../lib/core/moves'
 import { type Fact, taught } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { returningDoubts, returningLine, usedFacts } from '../../lib/doubts'
+import { crop, type Stroke, WHAT_IS_THIS } from '../../lib/drawing'
 import { MISSIONS, type Mission, missionOf } from '../../lib/levels'
 import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
@@ -25,9 +27,11 @@ import { DoubtCard } from '../exam/DoubtCard'
 import { ExamCard, type ExamPage } from '../exam/ExamCard'
 import { QuestionCard, type Verdict } from '../exam/QuestionCard'
 import { StepTrail } from '../exam/StepTrail'
+import { Icon } from '../icons'
 import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import { Drawing } from './Drawing'
 import { examLog, type LogItem } from './examLog'
 import { Notebook } from './Notebook'
 import styles from './Room.module.css'
@@ -36,7 +40,7 @@ import { TeachWays } from './TeachWays'
 import { askOne, examAnswer, isReview, QUESTIONS, useExam } from './useExam'
 import { useVoice } from './useVoice'
 
-type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[] }
+type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[]; look: Box | null }
 
 const noted = (reply: TurnReply): Message[] =>
   reply.added.length
@@ -90,6 +94,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [scrolled, setScrolled] = useState(false)
   const [pasted, setPasted] = useState(0)
   const [spokenDraft, setSpokenDraft] = useState(false)
+  const [drawing, setDrawing] = useState<string | null>(null)
+  const [drawingOpen, setDrawingOpen] = useState(false)
+  const [sketch, setSketch] = useState<Stroke[]>([])
   const [ownWords, setOwnWords] = useState<string | null>(null)
   const [choosing, setChoosing] = useState(false)
   const [writing, setWriting] = useState(false)
@@ -231,8 +238,14 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     if (!pupil || !message || busy) return
     const pastedPart = Math.min(pasted, message.length)
     const how = originOf(pastedPart, spokenDraft)
-    const asked: PupilRecord = { ...pupil, chat: [...pupil.chat, { from: 'me', text: message }], ...(pupil.known === 'starting' && { offered: true }) }
+    const asked: PupilRecord = {
+      ...pupil,
+      chat: [...pupil.chat, { from: 'me', text: message, ...(drawing && { drawing }) }],
+      ...(pupil.known === 'starting' && { offered: true }),
+    }
     setDraft('')
+    setDrawing(null)
+    setSketch([])
     setPasted(0)
     setSpokenDraft(false)
     if (asksOwnWords(message, pastedPart, ownWords) || copiesSource(message, pupil.sources ?? [], ownWords)) {
@@ -268,6 +281,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         pending: pupil.pending,
         doubts: pupil.doubts,
         doubt: Boolean(open),
+        ...(drawing && { drawing }),
       }
       const reply = await stream<TurnReply>('turn', body, (step) => {
         steps = withStep(steps, step)
@@ -279,6 +293,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           character.current?.play(['fact.added', 'turn.waiting'])
         }
       })
+      const asking = drawing && reply.look ? await crop(drawing, reply.look).catch(() => null) : null
       const taughtFact = reply.added.some((n) => !reply.notebook.find((f) => f.n === n)?.from)
       const replied: PupilRecord = {
         ...asked,
@@ -291,10 +306,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         ownWords: (pupil.ownWords ?? 0) + (reexplained && taughtFact ? 1 : 0),
         untaught: (pupil.untaught ?? 0) + (reply.move === null && reply.lines.length === 1 && reply.lines[0].text === DONT_KNOW ? 1 : 0),
         sourceRead: pupil.sourceRead === 'opened' && taughtFact ? 'taught' : pupil.sourceRead,
-        chat: [...asked.chat, ...noted(reply), ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000))],
+        chat: [
+          ...asked.chat,
+          ...noted(reply),
+          ...replyMessages(reply.lines, steps, Math.round((Date.now() - started) / 1000)),
+          ...(asking ? [{ from: 'pupil' as const, text: WHAT_IS_THIS, drawing: asking }] : []),
+        ],
       }
       save(replied)
-      voice.speak(spoken(reply.lines))
+      voice.speak(asking ? `${spoken(reply.lines)} ${WHAT_IS_THIS}` : spoken(reply.lines))
       setFresh(reply.added)
       if (open && reply.added.length) setExplained(reply.added[0])
       character.current?.play(reply.events.filter((e) => !(shownNote && e === 'fact.added')))
@@ -305,6 +325,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       setDraft(message)
       setPasted(pastedPart)
       setSpokenDraft(how === 'spoken')
+      setDrawing(drawing)
+      setSketch(sketch)
       setFailed('turn')
       character.current?.play(['rest'])
     } finally {
@@ -597,6 +619,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                   {opened === i && <StepTrail steps={m.steps.map((label) => ({ label, state: 'done' }))} />}
                 </>
               )}
+              {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
+              {m.drawing && <img className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? 'Seu desenho' : 'Parte do seu desenho'} />}
               <p>{m.text}</p>
             </div>
           )
@@ -776,6 +800,17 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           data-keyboard={keyboard || undefined}
           data-speaking={speaking || undefined}
         >
+          {drawing && (
+            <div className={styles.attached}>
+              {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
+              <img src={drawing} alt="Desenho anexado" />
+              <button type="button" aria-label="Tirar o desenho" onClick={() => setDrawing(null)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
+          )}
           <input
             ref={input}
             onFocus={() => setWriting(true)}
@@ -796,13 +831,27 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 ? `${pupil.name} está fazendo a prova. Você volta a ensinar no fim.`
                 : voice.listening
                   ? 'Ouvindo…'
-                  : open
-                    ? 'Explique com as suas palavras'
-                    : `Ensine algo para ${pupil.name}…`
+                  : drawing
+                    ? `Explique o desenho para ${pupil.name}…`
+                    : open
+                      ? 'Explique com as suas palavras'
+                      : `Ensine algo para ${pupil.name}…`
             }
             disabled={exam.running}
             aria-label={exam.running ? 'Campo de mensagem desativado durante a prova' : 'Sua mensagem'}
           />
+          {preferences.drawing && (
+            <button
+              type="button"
+              className="round"
+              disabled={busy || exam.running || voice.listening}
+              onClick={() => setDrawingOpen(true)}
+              aria-label={drawing ? 'Trocar o desenho' : 'Desenhar'}
+              title={drawing ? 'Trocar o desenho' : 'Desenhar'}
+            >
+              <Icon name="draw" />
+            </button>
+          )}
           {speaking && draft.trim() && !voice.listening && (
             <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running} aria-label="Enviar">
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -865,6 +914,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           printed={() => save({ ...pupil, printed: (pupil.printed ?? 0) + 1 })}
         />
       )}
+      {drawingOpen && <Drawing attach={setDrawing} close={() => setDrawingOpen(false)} kept={sketch} keep={setSketch} />}
       {searching && (
         <SourceSearch
           pupil={pupil}

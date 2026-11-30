@@ -196,6 +196,60 @@
   outline: none;
 }
 
+.drawing {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin-bottom: var(--space-2);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.attached {
+  position: relative;
+  flex: none;
+  margin-left: calc(var(--space-2) - var(--space-5));
+}
+
+.attached img {
+  display: block;
+  width: var(--control);
+  height: var(--control);
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.attached button {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  right: calc(-1 * var(--space-2));
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.attached button::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+}
+
+.attached svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
 .send {
   background: var(--primary);
   color: var(--on-primary);

@@ -77,24 +77,37 @@ export function Preferences() {
         </div>
       </Card>
       <Card title="Estudo">
-        <fieldset className={styles.setting}>
-          <legend>O que você quer estudar?</legend>
-          <p className="muted small">Os assuntos sugeridos ao criar um pupilo vêm das áreas escolhidas. Pode ser mais de uma, ou nenhuma.</p>
-          <div className={styles.choices}>
-            {AREAS.map((a) => (
-              <label key={a.value}>
-                <input
-                  type="checkbox"
-                  checked={preferences.areas.includes(a.value)}
-                  onChange={() =>
-                    set({ areas: preferences.areas.includes(a.value) ? preferences.areas.filter((x) => x !== a.value) : [...preferences.areas, a.value] })
-                  }
-                />
-                {a.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <div className={styles.list}>
+          <fieldset className={styles.setting}>
+            <legend>O que você quer estudar?</legend>
+            <p className="muted small">Os assuntos sugeridos ao criar um pupilo vêm das áreas escolhidas. Pode ser mais de uma, ou nenhuma.</p>
+            <div className={styles.choices}>
+              {AREAS.map((a) => (
+                <label key={a.value}>
+                  <input
+                    type="checkbox"
+                    checked={preferences.areas.includes(a.value)}
+                    onChange={() =>
+                      set({ areas: preferences.areas.includes(a.value) ? preferences.areas.filter((x) => x !== a.value) : [...preferences.areas, a.value] })
+                    }
+                  />
+                  {a.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <Setting
+            name="drawing"
+            title="Modo desenho"
+            line="Mostra na aula um botão para anexar um desenho à mensagem. O pupilo aprende só com o que você explicar; do desenho, ele pode perguntar o que é uma parte que o texto não explicou."
+            choices={[
+              { value: 'on', label: 'Ligado' },
+              { value: 'off', label: 'Desligado' },
+            ]}
+            value={preferences.drawing ? 'on' : 'off'}
+            choose={(value) => set({ drawing: value === 'on' })}
+          />
+        </div>
       </Card>
     </>
   )

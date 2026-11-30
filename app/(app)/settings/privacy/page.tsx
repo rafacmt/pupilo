@@ -17,13 +17,15 @@ export default function Privacy() {
           neste aparelho, no armazenamento local do site. Eles não aparecem em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
         </p>
         <p>
-          As suas preferências (a voz do pupilo, o movimento, o tamanho do texto, as áreas que você quer estudar, se prefere ensinar falando ou escrevendo e se
-          o cartão de ajustes da aula já apareceu) e a resposta a “Quanto você já sabe?” também ficam só aqui. Nenhuma delas vai para o servidor.
+          As suas preferências (a voz do pupilo, o movimento, o tamanho do texto, as áreas que você quer estudar, se prefere ensinar falando ou escrevendo, o
+          modo desenho e se o cartão de ajustes da aula já apareceu) e a resposta a “Quanto você já sabe?” também ficam só aqui. Nenhuma delas vai para o
+          servidor.
         </p>
         <p>
           O nome que você escreve no diploma de um pupilo fica só na página aberta: não é guardado nem enviado, e imprimir ou salvar a imagem não faz nenhum
           pedido.
         </p>
+        <p>Um desenho que você anexa a uma mensagem fica guardado na conversa, neste navegador.</p>
       </section>
       <section>
         <h2>O que sai do seu navegador</h2>
@@ -31,6 +33,10 @@ export default function Privacy() {
           Cada mensagem que você envia vai para o servidor do Pupilo junto com o assunto, o caderno do pupilo, a última fala dele, o palpite que ele espera você
           confirmar e as dúvidas da última prova. A conversa inteira não vai. De lá, esse texto vai para um modelo de linguagem da Anthropic, que gera a
           resposta; a Anthropic guarda o que recebe segundo as regras dela.
+        </p>
+        <p>
+          Se a mensagem leva um desenho, a imagem vai junto, e o modelo da Anthropic a recebe uma vez, para dizer que parte do desenho o seu texto não explica.
+          Ele devolve só a posição dessa parte, nenhuma palavra; o pupilo mostra o recorte e pergunta o que é. O servidor do Pupilo não grava a imagem.
         </p>
         <p>
           O servidor do Pupilo não grava as suas mensagens nem os cadernos. Para limitar abusos, ele mantém na memória o endereço IP e a hora dos últimos
