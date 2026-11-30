@@ -4,7 +4,7 @@
   gap: var(--space-4);
 }
 
-@container (min-width: 840px) {
+@container (min-width: 520px) {
   .two {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
@@ -120,8 +120,16 @@
 .totals div {
   display: flex;
   flex-direction: column-reverse;
+  justify-content: flex-end;
   gap: var(--space-1);
   padding-block: var(--space-2);
+}
+
+/* Every drawing in the same 32px box, standing on its bottom edge, so the numbers under them share one line. */
+.glyph {
+  height: 32px;
+  display: flex;
+  align-items: flex-end;
 }
 
 .totals dt {

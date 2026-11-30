@@ -30,7 +30,9 @@ export function Badge({ id, label, description, tier, progress, compact }: Badge
       <div className={compact ? seal.hidden : styles.text}>
         <b>{label}</b>
         <span className={seal.hidden}>{tier > 0 ? '. Conquistada. ' : state === 'progress' ? '. Em andamento. ' : '. Ainda não conquistada. '}</span>
-        <span className={styles.description}>{description}</span>
+        <span className={styles.description} title={description}>
+          {description}
+        </span>
         {count && (
           <span className={styles.count}>
             <span className={seal.hidden}> Progresso: </span>
