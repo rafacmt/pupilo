@@ -41,8 +41,10 @@ export type PupilScene = {
   setColor(color: string): void
   setSections(next: Partial<Sections>): void
   react(event: PupilEvent): void
-  /** Renders one frame and returns it as an image, turned `turn` radians from its usual pose. Only for scenes created with `animate: false`. */
-  capture(turn?: number): string
+  /** Renders one frame and returns it as an image. Only for scenes created with `animate: false`. */
+  capture(): string
+  /** Renders one frame turned `turn` radians from the usual pose and returns the canvas, to copy at once. Only for scenes created with `animate: false`. */
+  render(turn?: number): HTMLCanvasElement
   /** Looks at a point on the page, in client coordinates, over the mouse; `null` goes back to following the mouse. */
   look(point: { x: number; y: number } | null): void
   dispose(): void
@@ -616,12 +618,15 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
           if (reaction.entrance && !still) hop = 1
         }, reaction.hold)
     },
-    capture(turn = 0) {
+    capture() {
+      return pupil.render().toDataURL('image/png')
+    },
+    render(turn = 0) {
       spin = turn
       lastSpin = turn
       resize()
       draw(0)
-      return element.toDataURL('image/png')
+      return element
     },
     look(point) {
       aim = point && toward(point.x, point.y, 2.5)

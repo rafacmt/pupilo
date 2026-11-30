@@ -12,15 +12,9 @@ export const flatStill = (color: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 344"><rect x="48" y="72" width="160" height="220" rx="12" fill="${color}"/><ellipse cx="104" cy="172" rx="8" ry="12" fill="#1c1c1c"/><ellipse cx="152" cy="172" rx="8" ry="12" fill="#1c1c1c"/></svg>`,
   )}`
 
-/**
- * A still image of a pupil, turned `turn` radians from its usual three-quarter pose. Browsers allow only a few WebGL contexts, so the shelf does not open one per
- * notebook: a single hidden scene draws each pupil once and the image is kept until its colour or counts change.
- */
-export function stillOf(color: string, sections: Sections, turn = 0): string {
-  const key = JSON.stringify([color, sections, turn])
-  const cached = cache.get(key)
-  if (cached) return cached
-  if (flat) return flatStill(color)
+/** The hidden scene every still is drawn in, opened on first use; `null` where the browser cannot open a WebGL context. */
+function sharedScene(color: string): PupilScene | null {
+  if (flat) return null
   if (!shared) {
     const host = document.createElement('div')
     host.style.cssText = `position:fixed;left:-10000px;top:0;width:${SIZE.width}px;height:${SIZE.height}px`
@@ -31,12 +25,41 @@ export function stillOf(color: string, sections: Sections, turn = 0): string {
     } catch {
       host.remove()
       flat = true
-      return flatStill(color)
+      return null
     }
   }
-  shared.setColor(color)
-  shared.setSections(sections)
-  const image = shared.capture(turn)
+  return shared
+}
+
+/**
+ * A still image of a pupil. Browsers allow only a few WebGL contexts, so the shelf does not open one per
+ * notebook: a single hidden scene draws each pupil once and the image is kept until its colour or counts change.
+ */
+export function stillOf(color: string, sections: Sections): string {
+  const key = JSON.stringify([color, sections])
+  const cached = cache.get(key)
+  if (cached) return cached
+  const scene = sharedScene(color)
+  if (!scene) return flatStill(color)
+  scene.setColor(color)
+  scene.setSections(sections)
+  const image = scene.capture()
   cache.set(key, image)
   return image
+}
+
+/**
+ * Draws a pupil turned `turn` radians from its usual pose into `target`, from the same hidden scene, at once: for a
+ * notebook that turns on screen. Says whether it could; without WebGL the caller shows the flat drawing.
+ */
+export function paintStill(target: HTMLCanvasElement, color: string, sections: Sections, turn: number): boolean {
+  const scene = sharedScene(color)
+  const context = target.getContext('2d')
+  if (!scene || !context) return false
+  scene.setColor(color)
+  scene.setSections(sections)
+  const frame = scene.render(turn)
+  context.clearRect(0, 0, target.width, target.height)
+  context.drawImage(frame, 0, 0, target.width, target.height)
+  return true
 }
