@@ -1,21 +1,24 @@
-/* The variables the generated figures read, set from the tokens. Faces shade toward ink, never toward white. */
+/*
+ * The variables the generated figures read, set from the tokens. Faces shade toward ink in light and toward the page
+ * in dark, so a side is always darker than the top, and a pupil's eyes stay dark on its cover.
+ */
 .figure {
   --stationery-paper: var(--surface);
-  --stationery-top: var(--surface);
-  --stationery-shade-3: var(--page);
-  --stationery-shade-2: var(--subtle);
-  --stationery-shade-1: var(--shelf);
-  --stationery-shade-0: var(--shelf-edge);
+  --stationery-top: light-dark(var(--surface), color-mix(in oklch, var(--surface) 88%, var(--ink)));
+  --stationery-shade-3: light-dark(var(--page), var(--surface));
+  --stationery-shade-2: light-dark(var(--subtle), color-mix(in oklch, var(--surface) 66%, var(--page)));
+  --stationery-shade-1: light-dark(var(--shelf), color-mix(in oklch, var(--surface) 33%, var(--page)));
+  --stationery-shade-0: light-dark(var(--shelf-edge), var(--page));
   --stationery-hi: var(--ink);
   --stationery-mid: var(--muted);
   --stationery-lo: var(--disabled);
-  --stationery-faint: var(--shelf-edge);
-  --stationery-halo: var(--ink);
-  --stationery-halo-opacity: 0.14;
+  --stationery-faint: light-dark(var(--shelf-edge), color-mix(in oklch, var(--disabled) 45%, var(--surface)));
+  --stationery-halo: light-dark(color-mix(in oklch, var(--ink) 14%, transparent), color-mix(in oklch, var(--page) 90%, transparent));
+  --stationery-halo-opacity: 1;
   --stationery-dot: var(--ink);
   --stationery-weight: 0.9px;
-  --stationery-deep: var(--ink);
-  --stationery-card: var(--surface);
+  --stationery-deep: light-dark(var(--ink), var(--page));
+  --stationery-card: light-dark(var(--surface), var(--ink));
   display: block;
   flex: none;
   pointer-events: none;
