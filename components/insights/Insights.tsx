@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { progressOf, titleOf } from '../../lib/achievements'
-import { ACHIEVEMENTS as BADGES, TIERS } from '../../lib/badges'
+import { ACHIEVEMENTS as BADGES, progressOf as pointsOf, TIERS } from '../../lib/badges'
 import { titleFor } from '../../lib/levels'
 import type { Origin } from '../../lib/origin'
 import { AREAS, type PupilRecord } from '../../lib/pupils'
@@ -187,6 +187,8 @@ export function Teaching() {
 /** The badges: each one the user earned and the item it released for every pupil, then the ones still to earn and what earns them. */
 export function Badges() {
   const badges = useBadges()
+  const [pupils] = usePupils()
+  const points = (pupils ?? []).reduce((sum, p) => sum + pointsOf(p).points, 0)
   const row = (b: (typeof BADGES)[number], earned: boolean) => (
     <ListRow
       key={b.id}
@@ -196,7 +198,10 @@ export function Badges() {
     />
   )
   return (
-    <Section title="Insígnias" line={`${badges.length} de ${BADGES.length} insígnias. Cada uma libera um acessório para os pupilos, em "…" › Acessórios.`}>
+    <Section
+      title="Insígnias"
+      line={`${points} ${points === 1 ? 'ponto' : 'pontos'} · ${badges.length} de ${BADGES.length} insígnias. Cada uma libera um acessório para os pupilos, em "…" › Acessórios.`}
+    >
       {badges.length > 0 && <List label="Conquistadas">{BADGES.filter((b) => badges.includes(b.id)).map((b) => row(b, true))}</List>}
       <List label="Para conquistar">{BADGES.filter((b) => !badges.includes(b.id)).map((b) => row(b, false))}</List>
     </Section>
