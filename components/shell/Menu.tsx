@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { type KeyboardEvent, type ToggleEvent, useId, useRef, useState } from 'react'
+import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from 'react'
 import { type ICONS, Icon } from '../icons'
 import styles from './Menu.module.css'
 
@@ -9,9 +9,8 @@ export type MenuItem = { label: string; icon?: keyof typeof ICONS; danger?: bool
 
 /**
  * The "…" menu of one object. `label` names it for a screen reader ("Mais opções de Fubá"). `items` are actions or
- * links; `null` draws a divider between groups. It opens under the trigger, aligned to its right edge, above it when
- * there is no room below. Arrow keys, Home and End move between items; Escape or a click outside closes it, and focus
- * goes back to the trigger.
+ * links; `null` draws a divider between groups. It stays within the viewport and scrolls on short screens. Arrow keys, Home and End move
+ * between items. Escape or a click outside closes it and focus goes back to the trigger.
  */
 export function Menu({ label, items }: { label: string; items: (MenuItem | null)[] }) {
   const id = useId()
@@ -19,18 +18,32 @@ export function Menu({ label, items }: { label: string; items: (MenuItem | null)
   const menu = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
 
-  const toggled = (event: ToggleEvent<HTMLDivElement>) => {
-    const isOpen = event.newState === 'open'
-    setOpen(isOpen)
-    const box = trigger.current?.getBoundingClientRect()
+  useLayoutEffect(() => {
+    const button = trigger.current
     const el = menu.current
-    if (!isOpen || !box || !el) return
-    const below = box.bottom + 4 + el.offsetHeight <= innerHeight
-    el.style.top = `${below ? box.bottom + 4 : box.top - 4 - el.offsetHeight}px`
-    el.style.left = `${Math.max(8, box.right - el.offsetWidth)}px`
-    el.dataset.above = below ? '' : 'true'
+    if (!open || !button || !el) return
+    const style = getComputedStyle(el)
+    const gap = Number.parseFloat(style.getPropertyValue('--space-1'))
+    const margin = Number.parseFloat(style.getPropertyValue('--space-2'))
+    const place = () => {
+      const box = button.getBoundingClientRect()
+      const below = innerHeight - box.bottom - gap - margin
+      const above = box.top - gap - margin
+      const up = el.offsetHeight > below && above > below
+      const top = up ? box.top - gap - el.offsetHeight : box.bottom + gap
+      el.style.top = `${Math.max(margin, Math.min(top, innerHeight - margin - el.offsetHeight))}px`
+      el.style.left = `${Math.max(margin, Math.min(box.right - el.offsetWidth, innerWidth - margin - el.offsetWidth))}px`
+      el.dataset.above = up ? 'true' : ''
+    }
+    place()
     el.querySelector<HTMLElement>('[role=menuitem]')?.focus()
-  }
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+    }
+  }, [open])
 
   const keys = (event: KeyboardEvent) => {
     const all = [...(menu.current?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])]
@@ -48,7 +61,16 @@ export function Menu({ label, items }: { label: string; items: (MenuItem | null)
       <button ref={trigger} type="button" className="icon" aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={id} popoverTarget={id}>
         <Icon name="more" />
       </button>
-      <div ref={menu} id={id} popover="auto" role="menu" aria-label={label} className={styles.menu} onToggle={toggled} onKeyDown={keys}>
+      <div
+        ref={menu}
+        id={id}
+        popover="auto"
+        role="menu"
+        aria-label={label}
+        className={styles.menu}
+        onToggle={(event) => setOpen(event.newState === 'open')}
+        onKeyDown={keys}
+      >
         {items.map((item, i) =>
           item === null ? (
             // biome-ignore lint/suspicious/noArrayIndexKey: dividers have no identity of their own
