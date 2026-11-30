@@ -6,56 +6,68 @@ import { reducedMotion } from '../../lib/preferences'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { coverColor } from '../pupil/color'
 import { ThoughtBubble } from '../pupil/Pupil'
-import { stillOf } from '../pupil/stills'
+import { flatStill, paintStill } from '../pupil/stills'
 import styles from './CoverFlow.module.css'
 
 const doubtLabel = (n: number) => (n === 1 ? '1 dúvida aberta' : `${n} dúvidas abertas`)
 const doubtBadge = (n: number) => (n === 1 ? '1 dúvida' : `${n} dúvidas`)
 
 const RAMP = 3
-const STEPS = 3
-const MOST = RAMP * STEPS
 const SIDE = 1
 const REST = 0.4
 const CLEAR = 0.2
 const TIGHT = 0.35
 const SLIDE = 0.55
+const TURN_MS = 420
+
+/** Where a notebook `place`s from the selected one sits on the turn, from -1 to 1: fully turned `RAMP` places away. */
+const reachAt = (place: number) => Math.max(-1, Math.min(1, place / RAMP))
 
 /**
- * How far a notebook `place`s from the selected one is turned, in steps: the selected one faces the user and the turn
- * grows by `STEPS` a place, to the full `SIDE` radians `RAMP` places away. Positive turns toward the left.
+ * Draws a notebook into its canvas turned toward the selected one: `reach` 0 faces the user, 1 is turned `SIDE`
+ * radians to the left. `REST` undoes the three-quarter pose every still has. Without WebGL it shows the flat drawing.
  */
-const stepAt = (place: number) => Math.max(-MOST, Math.min(MOST, place * STEPS))
-
-/** The still of a notebook turned `step` steps. `REST` undoes the three-quarter pose every still has by default. */
-const still = (pupil: PupilRecord, step: number) => stillOf(coverColor(pupil.color), sectionsOf(pupil), REST - (step / MOST) * SIDE)
+function paint(canvas: HTMLCanvasElement, pupil: PupilRecord, reach: number) {
+  const color = coverColor(pupil.color)
+  if (paintStill(canvas, color, sectionsOf(pupil), REST - reach * SIDE)) return
+  const flat = new Image()
+  flat.onload = () => canvas.getContext('2d')?.drawImage(flat, 0, 0, canvas.width, canvas.height)
+  flat.src = flatStill(color)
+}
 
 /**
- * Turns each notebook toward the selected one. The 3D notebook is drawn again at each step on the way, one step a
- * frame, so its spine and depth turn with it; with reduced motion it goes straight to its new angle.
+ * Turns each notebook toward the selected one over `TURN_MS`, easing out. Every frame draws the 3D notebook again at
+ * the exact angle, so the turn has no steps; a new selection mid-turn starts from where each notebook is. With reduced
+ * motion it goes straight to its new angle.
  */
 function useTurn(row: RefObject<HTMLDivElement | null>, pupils: PupilRecord[], selected: number) {
-  const steps = useRef<number[]>([])
+  const reach = useRef<number[]>([])
+  const drawn = useRef<PupilRecord[] | null>(null)
   useEffect(() => {
     const el = row.current
     if (!el) return
-    const target = pupils.map((_, i) => stepAt(i - selected))
-    const now = reducedMotion() ? [...target] : target.map((t, i) => steps.current[i] ?? t)
-    let frame = 0
-    const tick = () => {
-      let moving = false
-      el.querySelectorAll('img').forEach((img, i) => {
-        if (now[i] !== target[i]) {
-          now[i] += Math.sign(target[i] - now[i])
-          moving = true
-        }
-        const src = still(pupils[i], now[i])
-        if (img.src !== src) img.src = src
+    // New pupil records (a doubt added, a fact noted) draw every notebook again, straight at its angle.
+    if (drawn.current !== pupils) reach.current = []
+    drawn.current = pupils
+    const canvases = Array.from(el.querySelectorAll('canvas'))
+    const target = pupils.map((_, i) => reachAt(i - selected))
+    const from = pupils.map((_, i) => reach.current[i] ?? Number.NaN)
+    const draw = (now: number[]) => {
+      canvases.forEach((canvas, i) => {
+        if (pupils[i] && !(Math.abs(now[i] - reach.current[i]) < 1e-4)) paint(canvas, pupils[i], now[i])
       })
-      steps.current = now
-      if (moving) frame = requestAnimationFrame(tick)
+      reach.current = now
     }
-    tick()
+    if (reducedMotion() || from.some(Number.isNaN)) return draw(target)
+    const start = performance.now()
+    let frame = 0
+    const tick = (time: number) => {
+      const progress = Math.min(1, (time - start) / TURN_MS)
+      const eased = 1 - (1 - progress) ** 3
+      draw(from.map((f, i) => f + (target[i] - f) * eased))
+      if (progress < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [row, pupils, selected])
 }
@@ -128,7 +140,6 @@ function Book({
   select: () => void
   open: () => void
 }) {
-  const [first] = useState(() => still(pupil, stepAt(place)))
   const selectOnly = useRef(false)
   const selected = place === 0
   return (
@@ -158,8 +169,7 @@ function Book({
         }}
         aria-label={`Abrir ${pupil.name}, ${pupil.topic}${pupil.doubts.length ? `, ${doubtLabel(pupil.doubts.length)}` : ''}`}
       >
-        {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
-        <img src={first} alt="" />
+        <canvas width={384} height={516} />
         <ThoughtBubble open={wondering} icon="doubt" />
       </button>
       <div className={`${styles.label} small`} aria-hidden={!selected || undefined}>
