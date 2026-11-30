@@ -156,27 +156,55 @@
   flex-shrink: 0;
 }
 
-.log > :first-child {
-  margin-top: auto;
-}
-
 .pupil,
 .me,
 .failed {
   max-width: 86%;
 }
 
+/* The pupil's lines are flat bubbles, the create dialog's fill with no outline or shadow, beside its small avatar; the first line of a turn has the avatar and a rounded tail toward it. */
 .pupil {
+  --bubble: light-dark(var(--surface), color-mix(in oklch, var(--surface) 88%, var(--ink)));
+  position: relative;
+  align-self: flex-start;
+  margin-left: calc(var(--space-6) + var(--space-2));
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--bubble);
   font-size: var(--text-speech);
   line-height: var(--leading);
+}
+
+.pupil:has(> .face)::before {
+  content: "";
+  position: absolute;
+  top: var(--space-3);
+  left: calc(-1 * var(--space-1));
+  width: var(--space-4);
+  height: var(--space-4);
+  border-radius: var(--radius-xs);
+  background: var(--bubble);
+  rotate: 45deg;
+}
+
+.face {
+  position: absolute;
+  top: 0;
+  left: calc(-1 * (var(--space-6) + var(--space-2)));
+  width: var(--space-6);
+  height: var(--space-6);
+}
+
+.face > * {
+  width: 100%;
+  height: 100%;
 }
 
 .me {
   align-self: flex-end;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  background: var(--pupil-tint);
 }
 
 /* A message reached from a fact in the notebook lights up once. */
@@ -189,14 +217,14 @@
 
 @keyframes shown {
   from {
-    background: var(--pupil-tint);
+    background: color-mix(in oklch, var(--pupil) 40%, var(--page));
   }
 }
 
-/* The note chip is centred between the user's message and the reply, and opens the notebook on the facts it names. */
+/* The note chip sits under the user's message it is the receipt for, and opens the notebook on the facts it names. */
 .noted {
   position: relative;
-  align-self: center;
+  align-self: flex-end;
   max-width: 100%;
   margin-top: calc(-1 * var(--space-2));
   padding: 0;

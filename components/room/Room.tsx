@@ -35,6 +35,7 @@ import { summarise } from '../insights/summary'
 import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import { PupilAvatar } from '../pupil/Still'
 import { useLessonRail } from '../shell/AppShell'
 import { Pill } from '../shell/Pill'
 import { Drawing } from './Drawing'
@@ -689,6 +690,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     })
   }
   const closedBook = headOnly && Boolean(draft.trim())
+  const face = (
+    <span className={styles.face} aria-hidden="true">
+      <PupilAvatar pupil={pupil} />
+    </span>
+  )
 
   return (
     <div
@@ -811,7 +817,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 8
         }}
       >
-        <p className={styles.pupil}>{greeting(pupil, t).join(' ')}</p>
+        <div className={styles.pupil}>
+          {face}
+          <p>{greeting(pupil, t).join(' ')}</p>
+        </div>
         {log_.map((item, n, items) => {
           if (item.kind === 'exam') {
             if (exam.running && !item.result) return null
@@ -819,6 +828,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           }
           const m = item.message
           const i = item.at
+          const previous = items[n - 1]
           return m.from === 'question' ? (
             <QuestionCard
               key={i}
@@ -852,6 +862,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             </button>
           ) : (
             <div key={i} id={`message-${i}`} className={styles[m.from]}>
+              {m.from === 'pupil' && !(previous?.kind === 'message' && previous.message.from === 'pupil') && face}
               {/* biome-ignore lint/performance/noImgElement: a data URL drawn in the browser, not an asset next/image could optimise */}
               {m.drawing && <img className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? t.yourDrawing : t.partOfDrawing} />}
               <p>{m.text}</p>
