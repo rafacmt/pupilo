@@ -118,6 +118,19 @@ export function Preferences() {
           />
         </div>
       </Card>
+      <Card title="Dev Tools">
+        <Setting
+          name="coverFlow"
+          title="Prateleira em cover flow"
+          line="Ideias em teste, que podem mudar ou sair sem aviso. Mostra os pupilos numa fileira que gira em direção ao pupilo escolhido."
+          choices={[
+            { value: 'on', label: 'Ligada' },
+            { value: 'off', label: 'Desligada' },
+          ]}
+          value={preferences.coverFlow ? 'on' : 'off'}
+          choose={(value) => set({ coverFlow: value === 'on' })}
+        />
+      </Card>
     </>
   )
 }

@@ -1,0 +1,200 @@
+/* The shelf as a cover flow, a "Dev Tools" choice in "Preferências". */
+
+/*
+ * The board sits behind the scroller, so it stays put while the notebooks slide over it: a top seen from a little
+ * above, deeper at the front, and its front edge below. `--floor` is the foot of a notebook's image, `--image` the
+ * height the still is drawn at (256 by 344, contained in the slot). The drawn notebook stands about 14% of that height
+ * above the foot of its image: `--feet` puts the board under it.
+ * The row reaches past the page's side padding, so when it has to scroll a notebook is cut only at the edge of the
+ * window; the board keeps to the page.
+ */
+.stage {
+  --slot: 176px;
+  --book: 236px;
+  --lift: var(--space-6);
+  --floor: calc(var(--lift) + var(--book));
+  --image: min(var(--book), var(--slot) * 344 / 256);
+  --feet: calc(var(--image) * 0.14);
+  position: relative;
+  isolation: isolate;
+  margin-inline: calc(var(--space-4) * -1);
+}
+
+.stage::before,
+.stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline: var(--space-4);
+}
+
+.stage::before {
+  top: calc(var(--floor) - var(--feet) - 16px);
+  height: 28px;
+  background: var(--shelf);
+  clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+}
+
+.stage::after {
+  top: calc(var(--floor) - var(--feet) + 12px);
+  height: 12px;
+  border-radius: 0 0 var(--radius-xs) var(--radius-xs);
+  background: var(--shelf-edge);
+}
+
+/* Every notebook fits on the board, centred; past the room there is the row scrolls. */
+.row {
+  position: relative;
+  display: flex;
+  justify-content: safe center;
+  padding: var(--lift) var(--space-4) var(--space-2);
+  overflow-x: auto;
+}
+
+/* `--pitch` is the step between two notebooks, `--clear` the room each side of the selected one, both set by the code. */
+.item {
+  position: relative;
+  flex: 0 0 var(--slot);
+  margin-inline: calc((var(--pitch, var(--slot)) - var(--slot)) / 2);
+  display: grid;
+  grid-template-rows: var(--book) auto;
+  align-items: end;
+  row-gap: max(var(--space-2), calc(var(--space-3) + 24px - var(--feet)));
+}
+
+.item > * {
+  translate: calc(var(--shift) * var(--clear, 0px)) 0;
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+/* Each notebook turns toward the selected one, `--reach` from -1 to 1; on a phone the selected one also comes forward. */
+.slot {
+  position: relative;
+  container-type: size;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--radius-md);
+  transform-origin: 50% calc(100% - var(--feet));
+  transition:
+    filter var(--duration-fast) var(--ease-out),
+    translate var(--duration-base) var(--ease-out),
+    scale var(--duration-base) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slot:hover {
+    filter: brightness(1.06);
+  }
+}
+
+.slot:active {
+  filter: brightness(0.96);
+}
+
+/*
+ * On a phone the row slides and snaps to the notebook in the middle, which comes forward with room on each side.
+ * The padding lets the first and the last notebook reach the middle.
+ */
+.row[data-sliding] {
+  justify-content: flex-start;
+  padding-inline: calc(50% - var(--pitch) / 2);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.row[data-sliding] .item {
+  scroll-snap-align: center;
+}
+
+.row[data-sliding] .slot {
+  scale: 0.88;
+}
+
+.row[data-sliding] .item[data-selected] .slot {
+  scale: 1.12;
+}
+
+.slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  transform: perspective(900px) rotateY(calc(var(--reach) * -40deg));
+  transition: transform 420ms var(--ease-out);
+}
+
+.label {
+  min-width: 0;
+  align-self: start;
+  min-height: 44px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.item[data-selected] .label {
+  opacity: 1;
+}
+
+.label b,
+.label span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label span.topic {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+}
+
+.label b {
+  font-weight: var(--weight-medium);
+}
+
+.label .doubt {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--section-doubts);
+  color: var(--on-pupil);
+  vertical-align: top;
+}
+
+@media (max-width: 720px) {
+  .stage {
+    --slot: 96px;
+    --book: 136px;
+  }
+
+  /* The row slides under it, so the board runs to both edges of the window, with no ends. */
+  .stage::before,
+  .stage::after {
+    inset-inline: 0;
+  }
+
+  .stage::before {
+    clip-path: none;
+  }
+
+  .stage::after {
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item > *,
+  .slot,
+  .slot img,
+  .label {
+    transition: none;
+  }
+}

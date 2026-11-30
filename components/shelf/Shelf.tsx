@@ -6,7 +6,7 @@ import { type CSSProperties, useState } from 'react'
 import { returningDoubts } from '../../lib/doubts'
 import { LEVELS, levelOf, MISSIONS, missionOf } from '../../lib/levels'
 import type { PupilRecord } from '../../lib/pupils'
-import { usePupils } from '../../lib/storage'
+import { usePreferences, usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
 import { Icon } from '../icons'
 import { summarise } from '../insights/summary'
@@ -15,6 +15,7 @@ import { Card } from '../shell/Card'
 import { Page } from '../shell/Page'
 import { SHELF } from '../stationery/figures'
 import { PupilBook, PupilFront, ShelfBoard, ShelfBook } from '../stationery/Stationery'
+import { CoverFlow } from './CoverFlow'
 import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
 
@@ -37,6 +38,7 @@ function Book({ pupil, open }: { pupil: PupilRecord; open: () => void }) {
 /** The home screen: every pupil in this browser, standing on a shelf. */
 export function Shelf() {
   const [pupils, update] = usePupils()
+  const [preferences] = usePreferences()
   const [creating, setCreating] = useState(false)
   const router = useRouter()
   if (!pupils) return null
@@ -82,36 +84,40 @@ export function Shelf() {
         </section>
       )}
 
-      <div className={styles.shelf} style={{ '--book': SHELF.book, '--below': SHELF.below } as CSSProperties}>
-        <div className={styles.books}>
-          <ShelfBoard className={styles.board} />
-          {pupils.map((p) => (
-            <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
-          ))}
-          <button type="button" className={styles.new} onClick={() => setCreating(true)} aria-label="Criar um pupilo">
-            <ShelfBook ghost />
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          </button>
+      {preferences.coverFlow ? (
+        <CoverFlow pupils={pupils} open={(id) => router.push(`/pupils/${id}`)} />
+      ) : (
+        <div className={styles.shelf} style={{ '--book': SHELF.book, '--below': SHELF.below } as CSSProperties}>
+          <div className={styles.books}>
+            <ShelfBoard className={styles.board} />
+            {pupils.map((p) => (
+              <Book key={p.id} pupil={p} open={() => router.push(`/pupils/${p.id}`)} />
+            ))}
+            <button type="button" className={styles.new} onClick={() => setCreating(true)} aria-label="Criar um pupilo">
+              <ShelfBook ghost />
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+          </div>
+          <div className={styles.labels}>
+            {pupils.map((p) => (
+              <div key={p.id} className={`${styles.label} small`} data-pupil={p.color}>
+                <b>
+                  <LevelMark level={levelOf(p)} label={LEVELS[levelOf(p) - 1].name} /> {p.name}
+                </b>
+                <span className={`muted ${styles.topic}`}>{p.topic}</span>
+                {p.doubts.length > 0 && (
+                  <span className={styles.doubt} title={doubtLabel(p.doubts.length)}>
+                    {p.doubts.length === 1 ? '1 dúvida' : `${p.doubts.length} dúvidas`}
+                  </span>
+                )}
+              </div>
+            ))}
+            <div className={`${styles.label} small muted`}>Novo pupilo</div>
+          </div>
         </div>
-        <div className={styles.labels}>
-          {pupils.map((p) => (
-            <div key={p.id} className={`${styles.label} small`} data-pupil={p.color}>
-              <b>
-                <LevelMark level={levelOf(p)} label={LEVELS[levelOf(p) - 1].name} /> {p.name}
-              </b>
-              <span className={`muted ${styles.topic}`}>{p.topic}</span>
-              {p.doubts.length > 0 && (
-                <span className={styles.doubt} title={doubtLabel(p.doubts.length)}>
-                  {p.doubts.length === 1 ? '1 dúvida' : `${p.doubts.length} dúvidas`}
-                </span>
-              )}
-            </div>
-          ))}
-          <div className={`${styles.label} small muted`}>Novo pupilo</div>
-        </div>
-      </div>
+      )}
 
       <Card title="Próximo passo" line="Uma sugestão por pupilo. Nada aqui é obrigatório.">
         <ul className={styles.steps}>
