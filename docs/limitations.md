@@ -20,7 +20,7 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 - A question of the pupil's that the user never answered does not come back later in the conversation. ([lesson replies](../experiments/lesson-replies.md), third pass)
 - Asked to explain back, the pupil recites the facts close to word for word. The reply is faithful to the notebook and reads as recitation. ([lesson replies](../experiments/lesson-replies.md), fifth pass)
-- A guess comes only from combinations of taught facts, with arithmetic only on taught numbers, so it can miss the number the user had in mind. One such turn took 24 seconds. ([lesson replies](../experiments/lesson-replies.md), fifth pass)
+- A guess comes only from combinations of taught facts, with arithmetic only on taught numbers, so it can miss the number the user had in mind. The calculator keeps each operand’s sign and percent unit. If the facts contain a price and a rate with the same magnitude, the calculation requires their written units. One measured reasoning turn took 24 seconds. ([lesson replies](../experiments/lesson-replies.md), fifth pass)
 - A lesson turn makes two or three model calls in sequence, at a median of 1.7 seconds per call. Turning off the model's thinking made each call about 20 to 30% faster and cost the pupil its follow-up questions (1 of 4 lessons instead of 4 of 4), so it was reverted. ([lesson replies](../experiments/lesson-replies.md), fourth pass; [thinking off](../experiments/thinking-off.md))
 
 ## The character and the interface

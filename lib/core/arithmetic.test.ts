@@ -17,6 +17,26 @@ describe('calculate', () => {
   it('does plain sums', () => expect(calculate({ a: 1000, op: '-', b: 250 }, facts)).toBe('750'))
   it('refuses a number that is not written in the facts', () => expect(calculate({ a: 1000, op: '+', b: 7 }, facts)).toBeNull())
   it('refuses a result that is not finite', () => expect(calculate({ a: 0, op: '/', b: 0 }, '0 e 0')).toBeNull())
+  it('keeps the sign on each taught operand', () => {
+    const facts = 'Fazia −3 graus e esquentou 2 graus.'
+    expect(calculate({ a: -3, op: '+', b: 2 }, facts)).toBe('-1')
+    expect(calculate({ a: 3, op: '+', b: 2 }, facts)).toBeNull()
+  })
+
+  it('uses the written unit when a price and its discount have the same magnitude', () => {
+    const facts = 'O desconto é 10 % sobre um preço de 10 reais.'
+    expect(calculate({ a: '10', op: '-', b: '10%' }, facts)).toBe('9')
+    expect(calculate({ a: 10, op: '-', b: 10 }, facts)).toBeNull()
+    expect(calculate({ a: '10%', op: '-', b: '10' }, facts)).toBeNull()
+    expect(calculate({ a: '10', op: '*', b: '10%' }, 'Só há 10 reais.')).toBeNull()
+  })
+
+  it('does not use fragments of an invalid or negative decimal', () => {
+    expect(calculate({ a: 5, op: '+', b: 2 }, 'Fazia -1.2.5 graus e esquentou 2 graus.')).toBeNull()
+    expect(calculate({ a: '-1,5', op: '+', b: 2 }, 'Fazia −1,5 graus e esquentou 2 graus.')).toBe('0,5')
+    expect(calculate({ a: '-1.5', op: '+', b: 2 }, 'It was −1.5 degrees and warmed by 2.', 'en')).toBe('0.5')
+  })
+
   it('keeps the percent sign when both numbers are percentages', () => expect(calculate({ a: 10, op: '+', b: 5 }, 'subiu 10% e depois 5%')).toBe('15%'))
 })
 

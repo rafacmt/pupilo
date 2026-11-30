@@ -1,21 +1,20 @@
 import type { Locale } from './locale'
 
-export type Sum = { a: number; op: '+' | '-' | '*' | '/'; b: number }
+export type Sum = { a: number | string; op: '+' | '-' | '*' | '/'; b: number | string }
 
-const WRITTEN_NUMBER = /\d+(?:\.\d{3})*(?:,\d+)?%?/g
-const WRITTEN_NUMBER_EN = /\d+(?:,\d{3})*(?:\.\d+)?%?/g
+const NUMBER = {
+  pt: /^[+-]?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$/,
+  en: /^[+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/,
+}
 
-/** Reads a number as written in Brazilian Portuguese: "1.000,5" is 1000.5 and "10%" is 10. */
-export const parseNumber = (t: string) =>
-  Number(
-    t
-      .replace(/\.(?=\d{3})/g, '')
-      .replace(',', '.')
-      .replace('%', ''),
-  )
+function parseWrittenNumber(token: string, locale: Locale) {
+  const number = token.trim().replace(/\s*%$/, '').replace('−', '-')
+  if (!NUMBER[locale].test(number)) return Number.NaN
+  return Number(locale === 'pt' ? number.replace(/\./g, '').replace(',', '.') : number.replace(/,/g, ''))
+}
 
-/** Reads a number as written in English: "1,000.5" is 1000.5 and "10%" is 10. */
-export const parseNumberEn = (t: string) => Number(t.replace(/,/g, '').replace('%', ''))
+export const parseNumber = (t: string) => parseWrittenNumber(t, 'pt')
+export const parseNumberEn = (t: string) => parseWrittenNumber(t, 'en')
 
 /**
  * Does the sum the model asked for, only with numbers written in `facts`, read and written as in `locale`.
@@ -23,23 +22,29 @@ export const parseNumberEn = (t: string) => Number(t.replace(/,/g, '').replace('
  * Returns null when a number is not in the facts or the result is not finite.
  */
 export function calculate({ a, op, b }: Sum, facts: string, locale: Locale = 'pt'): string | null {
-  const written = facts.match(locale === 'pt' ? WRITTEN_NUMBER : WRITTEN_NUMBER_EN) ?? []
   const parse = locale === 'pt' ? parseNumber : parseNumberEn
-  const has = (x: number) => written.some((t) => parse(t) === x)
-  const percent = (x: number) => written.some((t) => t.endsWith('%') && parse(t) === x)
-  if (!has(a) || !has(b)) return null
+  const written = (facts.match(/[+−-]?\d+(?:[.,]\d+)*(?:\s*%)?/g) ?? []).map((t) => ({ value: parse(t), percent: t.endsWith('%') }))
+  function operand(input: number | string) {
+    const value = typeof input === 'string' ? parse(input) : input
+    const matches = written.filter((t) => t.value === value && (typeof input === 'number' || t.percent === input.trim().endsWith('%')))
+    return matches.length && matches.every((t) => t.percent === matches[0].percent) ? matches[0] : null
+  }
+  const left = operand(a)
+  const right = operand(b)
+  if (!left || !right) return null
   const additive = op === '+' || op === '-'
   const sign = op === '-' ? -1 : 1
-  const pa = percent(a)
-  const pb = percent(b)
+  const { value: x, percent: pa } = left
+  const { value: y, percent: pb } = right
+  if (additive && pa && !pb) return null
   const result =
     additive && pb && !pa
-      ? a * (1 + (sign * b) / 100)
+      ? x * (1 + (sign * y) / 100)
       : additive
-        ? a + sign * b
+        ? x + sign * y
         : op === '*'
-          ? (pa ? a / 100 : a) * (pb ? b / 100 : b)
-          : (pa ? a / 100 : a) / (pb ? b / 100 : b)
+          ? (pa ? x / 100 : x) * (pb ? y / 100 : y)
+          : (pa ? x / 100 : x) / (pb ? y / 100 : y)
   if (!Number.isFinite(result)) return null
   return Number(result.toFixed(2)).toLocaleString(locale === 'pt' ? 'pt-BR' : 'en-US') + (additive && pa && pb ? '%' : '')
 }

@@ -15,6 +15,11 @@ describe('close', () => {
   it('puts in the result computed by code', () => {
     expect(close({ texto: 'depois de um mês ela tem [conta] reais', conta: { a: 1000, op: '+', b: 10 } }, facts)).toBe('depois de um mês ela tem 1.100 reais')
   })
+  it('keeps the units the model copied for operands with the same number', () => {
+    expect(
+      close({ texto: 'o preço fica [conta] reais', conta: { a: '10', op: '-', b: '10%' } }, [{ n: 1, text: 'O preço é 10 reais, com 10% de desconto.' }]),
+    ).toBe('o preço fica 9 reais')
+  })
   it('strips the lead-in and the final stop', () =>
     expect(close({ texto: 'Então, eu acho que a pessoa aplicou reais.', conta: null }, facts)).toBe('a pessoa aplicou reais'))
   it('refuses a sum with a number that is not in the facts', () =>

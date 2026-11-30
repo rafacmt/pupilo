@@ -25,7 +25,7 @@ Se não vier pergunta: escolha até 3 fatos que, juntos, levam a uma conclusão 
 const conclusion = z.object({
   texto: z.string(),
   conta: z
-    .object({ a: z.number(), op: z.enum(['+', '-', '*', '/']), b: z.number() })
+    .object({ a: z.union([z.string(), z.number()]), op: z.enum(['+', '-', '*', '/']), b: z.union([z.string(), z.number()]) })
     .nullable()
     .describe('a conta que dá o número marcado com [conta] no texto; a e b são números escritos nos fatos'),
 })
@@ -40,7 +40,7 @@ Regras:
 - Use só palavras que estão escritas nos fatos, mais palavrinhas de ligação (então, não, sem, só, também, todo, mais, menos, precisa, vem, fica, outro, outra, coisa, lugar, dele, dela). Nenhum termo novo, nenhum sinônimo, nenhum nome técnico, nada que você saiba de fora.
 - Em português. Cada conclusão é uma frase só, que continua "Eu acho que" sem repetir essas palavras: começa com letra minúscula (a não ser nome próprio) e não tem ponto final.
 - Não repita um fato com outras palavras.
-- Se a conclusão precisa de uma conta, não faça a conta. Escreva [conta] no lugar do resultado e preencha "conta" com dois números que estão nos fatos e uma operação. Porcentagem: use o número como está no fato, e o código entende o resto: quanto é 10% de 100 se escreve 100 * 10; 100 mais 10% se escreve 100 + 10.
+- Se a conclusão precisa de uma conta, não faça a conta. Escreva [conta] no lugar do resultado e preencha "conta" com uma operação e copie os dois números dos fatos como texto, com seu sinal e sua unidade. Para calcular 10% de 100, use a="100", op="*", b="10%". Para aplicar desconto de 10% a 10 reais, use a="10", op="-", b="10%".
 - Qualquer outro número no texto tem que estar escrito nos fatos.
 - Se nada segue dos fatos, devolva a lista vazia.`
 
