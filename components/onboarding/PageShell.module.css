@@ -14,6 +14,10 @@
   gap: var(--space-4);
 }
 
+.top h1 {
+  flex: 1;
+}
+
 .prose {
   display: grid;
   max-width: 66ch;

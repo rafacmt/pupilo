@@ -309,8 +309,9 @@
   padding-inline: var(--space-4);
 }
 
-.import {
-  align-self: start;
+.pupils {
+  display: grid;
+  gap: var(--space-4);
 }
 
 .undo {
