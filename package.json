@@ -22,6 +22,7 @@
     "eval:explain": "tsx --env-file=.env.local scripts/eval-explain.ts",
     "eval:conversation": "tsx --env-file=.env.local scripts/eval-conversation.ts",
     "eval:tone": "tsx --env-file=.env.local scripts/eval-tone.ts",
+    "eval:drawing": "tsx --env-file=.env.local scripts/eval-drawing.ts",
     "stationery": "node scripts/stationery.mjs",
     "medals": "node scripts/medals.mjs"
   },

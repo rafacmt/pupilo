@@ -1,8 +1,16 @@
 /** A web page the user can read. It is never a fact and never reaches a model: only what the user explains is learned. */
 export type Source = { title: string; url: string; snippet: string }
 
-/** The only sites a search may return: reference and school sites in Portuguese. */
-export const ALLOWED_SITES = ['pt.wikipedia.org', 'brasilescola.uol.com.br', 'mundoeducacao.uol.com.br', 'todamateria.com.br', 'pt.khanacademy.org']
+/** The only sites a search may return, with the name the interface shows: reference and school sites in Portuguese. */
+export const SITES = {
+  'pt.wikipedia.org': 'Wikipédia',
+  'brasilescola.uol.com.br': 'Brasil Escola',
+  'mundoeducacao.uol.com.br': 'Mundo Educação',
+  'todamateria.com.br': 'Toda Matéria',
+  'pt.khanacademy.org': 'Khan Academy',
+}
+
+const ALLOWED_SITES = Object.keys(SITES)
 
 const SNIPPET = 200
 

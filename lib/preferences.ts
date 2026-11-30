@@ -13,9 +13,11 @@ export type Preferences = {
   teach: 'writing' | 'speaking'
   /** Whether the lesson already offered the settings card, which it does once in this browser. */
   settingsOffered: boolean
+  /** "Modo Desenho": whether the lesson shows the button that attaches a drawing to a message. */
+  drawing: boolean
 }
 
-export const DEFAULTS: Preferences = { motion: 'system', text: 'normal', areas: [], teach: 'writing', settingsOffered: false }
+export const DEFAULTS: Preferences = { motion: 'system', text: 'normal', areas: [], teach: 'writing', settingsOffered: false, drawing: false }
 
 /** The stored preferences over the defaults. A missing, broken or unknown value gives its default. */
 export function parsePreferences(raw: string | null): Preferences {
@@ -28,6 +30,7 @@ export function parsePreferences(raw: string | null): Preferences {
       areas: AREAS.flatMap((a) => (areas.includes(a.value) ? [a.value] : [])),
       teach: stored.teach === 'speaking' ? 'speaking' : 'writing',
       settingsOffered: stored.settingsOffered === true,
+      drawing: stored.drawing === true,
     }
   } catch {
     return DEFAULTS

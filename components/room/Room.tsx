@@ -67,11 +67,7 @@ const INTRO = [1300, 1900, 2500, 3100]
 const greeting = (p: PupilRecord) => [
   `Oi! Eu sou ${p.name}.`,
   `Quero virar especialista em ${p.topic}.`,
-  p.notebook.some((f) => f.prior)
-    ? 'Já sei um pouco, mas falta muito. Me ensina?'
-    : p.notebook.length
-      ? 'Tudo o que eu sei veio de você. Me ensina mais?'
-      : 'Ainda não sei nada. Me ensina?',
+  p.notebook.length ? 'Tudo o que eu sei veio de você. Me ensina mais?' : 'Ainda não sei nada. Me ensina?',
 ]
 
 /** The classroom: a conversation with one pupil, its notebook in a drawer, and the exam. */

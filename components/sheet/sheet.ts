@@ -27,6 +27,6 @@ export function sheetOf(pupil: PupilRecord) {
       m.from === 'question' && !m.question.ungraded ? [{ question: m.question.question, right: m.question.right, facts: [...m.question.marked] }] : [],
     ),
     doubts: [...pupil.doubts],
-    facts: taught(pupil.notebook).map((f) => ({ n: f.n, text: f.text, how: (f.how ?? null) as Origin | null, prior: Boolean(f.prior) })),
+    facts: taught(pupil.notebook).map((f) => ({ n: f.n, text: f.text, how: (f.how ?? null) as Origin | null })),
   }
 }

@@ -10,6 +10,7 @@ export type Step =
   | { kind: 'noted'; added: number[]; removed: boolean; notebook: Fact[] }
   | { kind: 'looked'; facts: number[] }
   | { kind: 'premises'; facts: number[] }
+  | { kind: 'calculated' }
   | { kind: 'concluded'; found: boolean }
   | { kind: 'checked' }
   | { kind: 'wrote'; asking: boolean }

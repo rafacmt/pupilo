@@ -96,7 +96,7 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
         {fact ? (
           <>
             <span className={styles.kind}>
-              {fact.from ? 'Palpite' : fact.prior ? 'Já sabia' : 'Fato'} {fact.n}
+              {fact.from ? 'Palpite' : 'Fato'} {fact.n}
               {fact.how && <OriginMark how={fact.how} label />}
             </span>
             <p>{fact.from ? `Acho que ${fact.text}.` : fact.text}</p>
@@ -125,7 +125,6 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
 
       <ul className={`${styles.legend} small muted`}>
         <li data-kind="taught">Ensinado</li>
-        <li data-kind="prior">Já sabia</li>
         <li data-kind="guess">Palpite</li>
         <li data-kind="open">Pergunta em aberto</li>
         <li data-kind="taught" data-how="spoken">

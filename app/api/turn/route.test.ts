@@ -1,10 +1,13 @@
 import { expect, it, vi } from 'vitest'
+import { look } from '../../../lib/core/look'
 import { report } from '../../../lib/core/steps'
 import { teach } from '../../../lib/core/turn'
 import { POST } from './route'
 
 vi.mock('../../../lib/core/turn', () => ({ teach: vi.fn() }))
+vi.mock('../../../lib/core/look', () => ({ look: vi.fn() }))
 const taught = vi.mocked(teach)
+const looked = vi.mocked(look)
 
 const body = { topic: 'Lua', notebook: [], message: 'A Lua reflete a luz do Sol.', last: '', turn: 1, temperament: 'curious' }
 const post = (b: unknown) => new Request('http://test/api/turn', { method: 'POST', headers: { 'x-forwarded-for': '10.2.0.1' }, body: JSON.stringify(b) })
@@ -33,7 +36,7 @@ it('streams each finished step, then the turn with the character events', async 
   expect(await lines(await POST(post(body)))).toEqual([
     { step: { kind: 'noted', added: [1], removed: false, notebook: [fact] } },
     { step: { kind: 'wrote', asking: false } },
-    { done: { notebook: [fact], added: [1], move: 'repeat', lines: turn.lines, events: ['fact.added'] } },
+    { done: { notebook: [fact], added: [1], move: 'repeat', lines: turn.lines, events: ['fact.added'], look: null } },
   ])
 })
 
@@ -60,4 +63,22 @@ it('passes whether an exam doubt is open to the turn, off unless the room says s
   expect(taught.mock.calls[0].at(-1)).toBe(false)
   await lines(await POST(post({ ...body, doubt: true })))
   expect(taught.mock.calls[1].at(-1)).toBe(true)
+})
+
+it('looks at an attached drawing and returns only the part to ask about', async () => {
+  taught.mockResolvedValue(turn)
+  looked.mockResolvedValue({ x: 0.1, y: 0.2, w: 0.3, h: 0.3 })
+  const drawing = 'data:image/webp;base64,UklGRg=='
+  const [result] = (await lines(await POST(post({ ...body, drawing })))).map((l) => l.done)
+  expect(looked).toHaveBeenCalledWith(drawing, body.message)
+  expect(result.look).toEqual({ x: 0.1, y: 0.2, w: 0.3, h: 0.3 })
+})
+
+it('keeps the turn when the look fails and refuses a drawing that is not an inline image', async () => {
+  taught.mockResolvedValue(turn)
+  looked.mockRejectedValue(new Error('vision'))
+  const [result] = (await lines(await POST(post({ ...body, drawing: 'data:image/png;base64,iVBORw==' })))).map((l) => l.done)
+  expect(result.lines).toEqual(turn.lines)
+  expect(result.look).toBeNull()
+  expect((await POST(post({ ...body, drawing: 'https://example.com/a.png' }))).status).toBe(400)
 })

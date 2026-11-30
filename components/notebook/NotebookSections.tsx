@@ -10,7 +10,7 @@ import { OriginMark } from '../voice/OriginMark'
 import styles from './NotebookSections.module.css'
 
 export type NotebookSection = {
-  key: 'prior' | 'facts' | 'guesses' | 'doubts' | 'map' | 'sources'
+  key: 'facts' | 'guesses' | 'doubts' | 'map' | 'sources'
   label: string
   /** A section colour token, for the square before the label. */
   mark?: string
@@ -48,8 +48,8 @@ const factLines = (facts: Fact[], fresh?: number[]) => (
 )
 
 /**
- * The sections of a pupil's notebook, read-only, for the notebook page and the lesson's notebook panel: what it
- * already knew, the facts the user taught, its guesses with the facts they came from, the open doubts, the map and
+ * The sections of a pupil's notebook, read-only, for the notebook page and the lesson's notebook panel: the
+ * facts the user taught, its guesses with the facts they came from, the open doubts, the map and
  * the sources. A section with nothing in it says what will appear there. `openDoubt` adds the doubts section.
  */
 export function notebookSections(
@@ -57,21 +57,17 @@ export function notebookSections(
   { fresh = [], opened, openDoubt }: { fresh?: number[]; opened: () => void; openDoubt?: (question: string) => void },
 ): NotebookSection[] {
   const facts = pupil.notebook.filter((f) => !f.from)
-  const known = facts.filter((f) => f.prior)
-  const taught = facts.filter((f) => !f.prior)
   const guesses = pupil.notebook.filter((f) => f.from)
   const sources = pupil.sources ?? []
   const sections: NotebookSection[] = []
-  if (known.length)
-    sections.push({ key: 'prior', label: 'Já sabia', mark: 'var(--section-facts)', count: known.length, line: '', empty: null, body: factLines(known) })
   sections.push({
     key: 'facts',
     label: 'Fatos',
     mark: 'var(--section-facts)',
-    count: taught.length,
+    count: facts.length,
     line: 'Cada frase que você ensinou, com um número.',
-    empty: taught.length ? null : 'Ainda em branco. Ensine a primeira coisa.',
-    body: factLines(taught, fresh),
+    empty: facts.length ? null : 'Ainda em branco. Ensine a primeira coisa.',
+    body: factLines(facts, fresh),
   })
   sections.push({
     key: 'guesses',

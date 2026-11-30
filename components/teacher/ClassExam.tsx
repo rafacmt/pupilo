@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { post } from '../../lib/api'
 import { authorOf } from '../../lib/pupils'
+import { isObscene } from '../../lib/topic'
 import { Card } from '../shell/Card'
 import { classLink } from './link'
 import styles from './Teacher.module.css'
@@ -37,14 +38,19 @@ export function ClassExam() {
           className={styles.row}
           onSubmit={(e) => {
             e.preventDefault()
-            if (topic.trim()) create()
+            if (topic.trim() && !isObscene(topic)) create()
           }}
         >
           <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} aria-label="Assunto" placeholder="Um assunto que caiba em uma aula" />
-          <button type="submit" className="primary" disabled={!topic.trim() || state === 'busy'}>
+          <button type="submit" className="primary" disabled={!topic.trim() || isObscene(topic) || state === 'busy'}>
             {state === 'busy' ? 'Criando…' : state === 'failed' ? 'Tentar de novo' : 'Criar a prova'}
           </button>
         </form>
+        {isObscene(topic) && (
+          <p className="small" role="alert">
+            Escolha outro assunto para a prova.
+          </p>
+        )}
         {state === 'failed' && (
           <p className="small" role="alert">
             Não deu para criar a prova agora. O assunto continua no campo.

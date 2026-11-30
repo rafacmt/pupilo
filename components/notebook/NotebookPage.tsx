@@ -36,7 +36,7 @@ export function NotebookPage({ id }: { id: string }) {
   return (
     <>
       <div className={styles.columns}>
-        <div className={styles.column}>{sections.filter((s) => s.key === 'prior' || s.key === 'facts' || s.key === 'guesses').map(card)}</div>
+        <div className={styles.column}>{sections.filter((s) => s.key === 'facts' || s.key === 'guesses').map(card)}</div>
         <div className={styles.column}>{sections.filter((s) => s.key === 'map' || s.key === 'sources').map(card)}</div>
       </div>
       <div>

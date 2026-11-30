@@ -8,7 +8,7 @@ import { Empty } from '../shell/Card'
 import { Stationery } from '../stationery/Stationery'
 import styles from './Notebook.module.css'
 
-const PRINTED = ['prior', 'facts', 'sources']
+const PRINTED = ['facts', 'sources']
 
 /**
  * The notebook, read-only, beside the lesson: a panel at the right on a wide screen, a bottom sheet on a phone. The

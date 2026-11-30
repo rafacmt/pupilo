@@ -8,12 +8,13 @@ it('gives the defaults for nothing stored, broken JSON or unknown values', () =>
 })
 
 it('keeps the stored choices', () => {
-  expect(parsePreferences('{"motion":"reduce","text":"larger","areas":["math"],"teach":"speaking","settingsOffered":true}')).toEqual({
+  expect(parsePreferences('{"motion":"reduce","text":"larger","areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true}')).toEqual({
     motion: 'reduce',
     text: 'larger',
     areas: ['math'],
     teach: 'speaking',
     settingsOffered: true,
+    drawing: true,
   })
 })
 

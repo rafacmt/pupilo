@@ -5,6 +5,7 @@ import { post } from '../../lib/api'
 import type { Fact } from '../../lib/core/notebook'
 import { COLORS, newPupil, type PupilColor, type PupilRecord, suggestedTopics } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
+import { isObscene } from '../../lib/topic'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import styles from './CreatePupil.module.css'
@@ -36,7 +37,8 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
   useEffect(() => dialog.current?.querySelector<HTMLElement>('input:not([type=radio]), textarea')?.focus(), [step])
   useEffect(() => setCover(coverColor(color)), [color])
 
-  const ready = [name.trim(), topic.trim(), !knows || prior.trim()][step - 1]
+  const refused = isObscene(topic.trim())
+  const ready = [name.trim(), topic.trim() && !refused, !knows || prior.trim()][step - 1]
   const bubble = [
     'Oi! Eu ainda não tenho nome. Como você quer me chamar?',
     `Prazer, eu sou ${name.trim()}. O que você vai me ensinar?`,
@@ -148,7 +150,13 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
                 </button>
               ))}
             </div>
-            <p className="muted small">Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.</p>
+            {refused ? (
+              <p className="small" role="alert">
+                Escolha outro assunto para o seu pupilo.
+              </p>
+            ) : (
+              <p className="muted small">Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.</p>
+            )}
           </div>
         )}
 

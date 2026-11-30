@@ -14,6 +14,8 @@ export function stepLabel(step: Step): string {
       return step.facts.length ? `Achou ${facts(step.facts)}` : 'Não achou nada no caderno'
     case 'premises':
       return step.facts.length ? `Juntou ${facts(step.facts)}` : 'Não achou fatos para juntar'
+    case 'calculated':
+      return 'Fez uma conta'
     case 'concluded':
       return step.found ? 'Tirou uma conclusão' : 'Não chegou a uma conclusão'
     case 'checked':

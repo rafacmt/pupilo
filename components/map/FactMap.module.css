@@ -90,12 +90,6 @@
   line-height: 1;
 }
 
-.node[data-kind="prior"],
-.legend [data-kind="prior"]::before {
-  background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--section-facts);
-}
-
 .node[data-kind="guess"],
 .legend [data-kind="guess"]::before {
   background: var(--section-guesses);

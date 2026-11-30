@@ -144,11 +144,9 @@ it('counts the days with a noted fact once, across pupils, in a four-week strip 
   expect(days.undated).toBe(false)
 })
 
-it('leaves records without days out of the count and says so, but not a pupil that only knew facts already', () => {
+it('leaves records without days out of the count and says so', () => {
   const old = pupil('Nina', { notebook: [{ n: 1, text: 'A' }] })
-  const prior = pupil('Bia', { notebook: [{ n: 1, text: 'A', prior: true }] })
   expect(summarise([old]).days).toMatchObject({ taught: 0, undated: true })
-  expect(summarise([prior]).days.undated).toBe(false)
   expect(summarise([pupil('Leo', {})]).days).toMatchObject({ taught: 0, undated: false })
 })
 

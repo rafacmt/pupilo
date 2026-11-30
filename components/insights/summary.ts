@@ -160,7 +160,7 @@ export function summarise(pupils: PupilRecord[], chosen: Area[] = [], today = lo
     days: {
       taught: days.size,
       weeks: strip(days, today),
-      undated: pupils.some((p) => !p.days?.length && taught(p.notebook).some((f) => !f.prior)),
+      undated: pupils.some((p) => !p.days?.length && taught(p.notebook).length > 0),
     },
   }
 }

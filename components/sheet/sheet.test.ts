@@ -36,7 +36,7 @@ it('lists the exams, the questions of the latest exam with the facts marked, the
     attempts: [{ round: 1, review: false, day: '2026-11-28', score: 4, predicted: 3, author: 'team' }],
     questions: [{ question: 'O que a Lua reflete?', right: true, facts: [1] }],
     doubts: ['Por que a Lua muda?'],
-    facts: [{ n: 1, text: 'A Lua reflete a luz do Sol.', how: 'typed', prior: false }],
+    facts: [{ n: 1, text: 'A Lua reflete a luz do Sol.', how: 'typed' }],
   })
 })
 

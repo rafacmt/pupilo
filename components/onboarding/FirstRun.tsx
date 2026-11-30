@@ -10,6 +10,7 @@ import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { AREAS, type Area, COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, suggestedTopics, TOPICS } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
+import { isObscene } from '../../lib/topic'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { WAKE_SECONDS } from '../pupil/reactions'
@@ -84,6 +85,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
   const facts = taught?.facts ?? []
   const pupilName = name.trim()
   const subject = topic.trim()
+  const refused = isObscene(subject)
   const bubbles: Partial<Record<Step, string>> = {
     name: 'Oi! Acabei de abrir os olhos e ainda não tenho nome. Como você quer me chamar?',
     topic: `Prazer, eu sou ${pupilName}. O que você vai me ensinar?`,
@@ -133,7 +135,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
   function submit(event: FormEvent) {
     event.preventDefault()
     if (step === 'name' && !pupilName) return
-    if (step === 'topic' && !subject) return
+    if (step === 'topic' && (!subject || refused)) return
     if (step === 'fact') return void teach()
     if (step === 'name') pupil.current?.play(['question.asked'])
     if (step !== 'next') return go(STEPS[at + 1])
@@ -142,7 +144,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     start({ ...firstLesson(fresh, taught.message, taught.facts, taught.how), ...(taught.reexplained && { ownWords: 1 }) })
   }
 
-  const ready = step === 'name' ? pupilName : step === 'topic' ? subject : step === 'fact' ? draft.trim() && !noting : true
+  const ready = step === 'name' ? pupilName : step === 'topic' ? subject && !refused : step === 'fact' ? draft.trim() && !noting : true
   const teachLabel = noting ? 'Anotando…' : failed ? 'Tentar de novo' : 'Ensinar'
   const action = { welcome: 'Começar', fact: teachLabel, next: 'Continuar a aula' }[step as string] ?? 'Continuar'
 
@@ -269,13 +271,19 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
                 autoComplete="off"
                 placeholder="Um assunto que você estuda"
               />
-              <p className="muted small" aria-live="polite">
-                {subject && !topics.includes(topic)
-                  ? examLine(subject)
-                  : 'Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.'}
-              </p>
+              {refused ? (
+                <p className="small" role="alert">
+                  Escolha outro assunto para o seu pupilo.
+                </p>
+              ) : (
+                <p className="muted small" aria-live="polite">
+                  {subject && !topics.includes(topic)
+                    ? examLine(subject)
+                    : 'Escolha algo que caiba em uma conversa. Um capítulo funciona melhor do que uma matéria inteira.'}
+                </p>
+              )}
             </div>
-            {subject && (
+            {subject && !refused && (
               <fieldset className={create.field}>
                 <legend>
                   Quanto você já sabe sobre {subject}? <span className="muted">Opcional</span>

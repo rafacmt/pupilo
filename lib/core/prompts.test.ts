@@ -1,4 +1,5 @@
 import { expect, it, vi } from 'vitest'
+import { look } from './look'
 import { ask } from './model'
 import { note } from './note'
 import { answer, explain, respond } from './reply'
@@ -24,5 +25,12 @@ it('sends the note prompt unchanged, byte for byte', async () => {
   model.mockReset()
   model.mockResolvedValue({ fala: 'aula', operacoes: [] })
   await note('Fases da Lua', notebook, 'A Lua gira em volta da Terra.')
+  expect(model.mock.calls.map(([, system, prompt]) => ({ system, prompt }))).toMatchSnapshot()
+})
+
+it('sends the look prompt unchanged, byte for byte', async () => {
+  model.mockReset()
+  model.mockResolvedValue({ falta: false, x: 0, y: 0, largura: 0, altura: 0 })
+  await look('data:image/webp;base64,UklGRg==', 'O Sol fica no meio e a Terra gira em volta.')
   expect(model.mock.calls.map(([, system, prompt]) => ({ system, prompt }))).toMatchSnapshot()
 })

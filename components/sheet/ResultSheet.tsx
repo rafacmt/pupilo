@@ -123,7 +123,6 @@ export function ResultSheet({ id }: { id: string }) {
             {sheet.facts.map((f) => (
               <li key={f.n} value={f.n}>
                 {f.text} {f.how && <span className="muted">{ORIGIN_LABEL[f.how]}</span>}
-                {f.prior && <span className="muted">já sabia</span>}
               </li>
             ))}
           </ol>
