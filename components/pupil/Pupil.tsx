@@ -12,53 +12,91 @@ export type PupilHandle = {
   play(events: PupilEvent[]): void
 }
 
-const QUESTION = (
-  <>
-    <path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-.9.4-1.5 1.3-1.5 2.3v.5" />
-    <circle cx="12" cy="18.5" r=".6" />
-  </>
+const glyph = (text: string, size = 22) => (
+  <text x="12" y="20" fontSize={size} textAnchor="middle">
+    {text}
+  </text>
 )
 
-const ICONS: Record<Thought, React.ReactNode> = {
-  dots: (
-    <>
-      <circle cx="6" cy="12" r="1" />
-      <circle cx="12" cy="12" r="1" />
-      <circle cx="18" cy="12" r="1" />
-    </>
-  ),
-  link: (
-    <>
-      <circle cx="5.5" cy="12" r="2.5" />
-      <circle cx="18.5" cy="12" r="2.5" />
-      <path d="M8.5 12h7M13.5 10l2 2-2 2" />
-    </>
-  ),
-  sum: <path d="M4 8h6M7 5v6M14 8h6M9 15.5h6M9 19h6" />,
-  question: QUESTION,
-  doubt: <g transform="rotate(-20 12 12) translate(2.4 2.4) scale(.8)">{QUESTION}</g>,
-  scribble: <path d="M3 11c2-5 3 5 5 0s3 5 5 0 3 5 5 0 2 3 3 1M5 17c3-2 6 2 9 0s4 1 5 0" />,
-  zz: <path d="M4 10h6l-6 7h6M14 4h5l-5 6h5" />,
-  note: (
-    <>
-      <path d="M9 18V6l10-2v12" />
-      <circle cx="7" cy="18" r="2" />
-      <circle cx="17" cy="16" r="2" />
-    </>
-  ),
-  gear: (
-    <>
-      <path d="M18.3 9.9L20.9 10.5L20.9 13.5L18.3 14.1L17.9 14.9L19.4 17.2L17.2 19.4L14.9 17.9L14.1 18.3L13.5 20.9L10.5 20.9L9.9 18.3L9.1 17.9L6.8 19.4L4.6 17.2L6.1 14.9L5.7 14.1L3.1 13.5L3.1 10.5L5.7 9.9L6.1 9.1L4.6 6.8L6.8 4.6L9.1 6.1L9.9 5.7L10.5 3.1L13.5 3.1L14.1 5.7L14.9 6.1L17.2 4.6L19.4 6.8L17.9 9.1Z" />
-      <circle cx="12" cy="12" r="2.6" />
-    </>
-  ),
-  lock: (
-    <>
-      <rect x="5" y="11" width="14" height="10" rx="2" />
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-    </>
-  ),
+/** Solid icons in the notebook's section colours, so the bubble reads as part of the pupil. */
+const ICONS: Record<Thought, { color: string; icon: React.ReactNode }> = {
+  dots: {
+    color: 'var(--section-facts)',
+    icon: (
+      <>
+        <circle cx="5" cy="13" r="2.4" />
+        <circle cx="12" cy="13" r="2.4" />
+        <circle cx="19" cy="13" r="2.4" />
+      </>
+    ),
+  },
+  link: {
+    color: 'var(--section-guesses)',
+    icon: (
+      <>
+        <circle cx="5" cy="12" r="3.4" />
+        <circle cx="19" cy="12" r="3.4" />
+        <rect x="6" y="10.6" width="12" height="2.8" rx="1.4" />
+      </>
+    ),
+  },
+  sum: {
+    color: 'var(--section-facts)',
+    icon: <path d="M4 7h7v2.6H4zM6.2 4.7h2.6v7.2H6.2zM13 7h7v2.6h-7zM8 14h8v2.6H8zM8 18.2h8v2.6H8z" />,
+  },
+  question: { color: 'var(--section-doubts)', icon: glyph('?') },
+  doubt: { color: 'var(--section-doubts)', icon: <g transform="rotate(-18 12 12)">{glyph('?', 20)}</g> },
+  scribble: {
+    color: 'var(--danger)',
+    icon: (
+      <path d="M3 11c2-5 3 5 5 0s3 5 5 0 3 5 5 0 2 3 3 1M5 17c3-2 6 2 9 0s4 1 5 0" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+    ),
+  },
+  zz: {
+    color: 'var(--section-guesses)',
+    icon: (
+      <>
+        <text x="8" y="21" fontSize="16" textAnchor="middle">
+          Z
+        </text>
+        <text x="17" y="11" fontSize="11" textAnchor="middle">
+          z
+        </text>
+      </>
+    ),
+  },
+  note: {
+    color: 'var(--section-exam)',
+    icon: (
+      <>
+        <circle cx="7" cy="18" r="2.8" />
+        <circle cx="17" cy="16" r="2.8" />
+        <path d="M8.6 18V6.2L20.6 4v12h-1.8V8.4l-8.4 1.6V18z" />
+      </>
+    ),
+  },
+  gear: {
+    color: 'var(--section-facts)',
+    icon: (
+      <path
+        fillRule="evenodd"
+        d="M18.3 9.9L20.9 10.5L20.9 13.5L18.3 14.1L17.9 14.9L19.4 17.2L17.2 19.4L14.9 17.9L14.1 18.3L13.5 20.9L10.5 20.9L9.9 18.3L9.1 17.9L6.8 19.4L4.6 17.2L6.1 14.9L5.7 14.1L3.1 13.5L3.1 10.5L5.7 9.9L6.1 9.1L4.6 6.8L6.8 4.6L9.1 6.1L9.9 5.7L10.5 3.1L13.5 3.1L14.1 5.7L14.9 6.1L17.2 4.6L19.4 6.8L17.9 9.1ZM12 9.2a2.8 2.8 0 1 0 0 5.6a2.8 2.8 0 1 0 0-5.6Z"
+      />
+    ),
+  },
+  lock: {
+    color: 'var(--section-doubts)',
+    icon: (
+      <>
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2.6" />
+        <rect x="4.5" y="10.5" width="15" height="11" rx="2.5" />
+      </>
+    ),
+  },
 }
+
+const CLOUD =
+  'M72 10A16.5 16.5 0 0 1 97.7 17A13.9 13.9 0 0 1 111.4 34.8A12.9 12.9 0 0 1 106.6 55A15.4 15.4 0 0 1 85.7 68.2A17 17 0 0 1 58.3 68.2A15.4 15.4 0 0 1 37.4 55A12.9 12.9 0 0 1 32.6 34.8A13.9 13.9 0 0 1 46.3 17A16.5 16.5 0 0 1 72 10Z'
 
 /** The live 3D pupil. The canvas and its thought bubble are decorative: the screen states the pupil's state in text beside it. */
 export function Pupil({ color, sections, ref, className }: { color: string; sections: Sections; ref?: Ref<PupilHandle>; className?: string }) {
@@ -66,7 +104,8 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
   const scene = useRef<PupilScene | null>(null)
   const queue = useRef<ReturnType<typeof setTimeout>[]>([])
   const first = useRef({ color, sections })
-  const [thought, setThought] = useState<Thought | null>(null)
+  // The bubble is always drawn, closed, so opening it is a transition. The last icon stays while it closes; a new one fades in over it.
+  const [bubble, setBubble] = useState<{ open: boolean; icon: Thought | null }>({ open: false, icon: null })
   const failures = useRef(0)
 
   // A layout effect, so the pupil is already drawn when a page transition takes its picture of the new screen.
@@ -105,7 +144,8 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
             const [shown, inRow] = afterFailures(event, failures.current)
             failures.current = inRow
             scene.current?.react(shown)
-            setThought(REACTIONS[shown].thought ?? null)
+            const next = REACTIONS[shown].thought
+            setBubble((b) => ({ open: Boolean(next), icon: next ?? b.icon }))
           }, at),
         )
         at += REACTIONS[event].hold ?? 0
@@ -115,16 +155,24 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
 
   return (
     <div ref={host} className={`${styles.host} ${className ?? ''}`} aria-hidden="true">
-      {thought && (
-        <svg className={styles.thought} viewBox="0 0 120 100" aria-hidden="true">
-          <circle cx="12" cy="92" r="5" />
-          <circle cx="26" cy="78" r="8" />
-          <ellipse cx="72" cy="40" rx="44" ry="36" />
-          <g transform="translate(48 16) scale(2)" className={styles.icon}>
-            {ICONS[thought]}
-          </g>
-        </svg>
-      )}
+      <svg className={styles.thought} data-open={bubble.open || undefined} viewBox="0 0 120 100" aria-hidden="true">
+        <circle className={styles.puff} style={{ '--i': 0 } as React.CSSProperties} cx="13" cy="92" r="5" />
+        <circle className={styles.puff} style={{ '--i': 1 } as React.CSSProperties} cx="27" cy="77" r="8" />
+        <g className={styles.cloud} style={{ '--i': 2 } as React.CSSProperties}>
+          <path className={styles.puff} d={CLOUD} />
+          {(Object.keys(ICONS) as Thought[]).map((name) => (
+            <g
+              key={name}
+              className={styles.icon}
+              data-on={name === bubble.icon || undefined}
+              style={{ color: ICONS[name].color }}
+              transform="translate(44.4 12.4) scale(2.3)"
+            >
+              {ICONS[name].icon}
+            </g>
+          ))}
+        </g>
+      </svg>
     </div>
   )
 }

@@ -138,7 +138,7 @@ The app does not choose expressions. It reports what happened, and the table ins
 
 After the hold time the face returns to `attentive`.
 
-The thought bubble is HTML drawn by `Pupil.tsx` over the canvas, beside the notebook's head, and stays until the next event; any event without a thought removes it. Leaving one of the welcome's links plays `rest`, and so does pressing "Começar", so a tap on a touch screen does not carry the smile into the next step. The live pupil is only on the welcome, so the same links on the shelf have no reaction.
+The thought bubble is an SVG drawn by `Pupil.tsx` over the canvas, beside the notebook's head: two small puffs and a translucent cloud, with a solid icon in one of the notebook's section colours. It stays until the next event; any event without a thought removes it. The puffs and the cloud appear one after another, from the head outward, and leave in the reverse order. They are CSS transitions, so a new thought reverses them midway, and the old icon fades into the new one, as when the pointer moves from "Como Funciona" to "Preferências". Leaving one of the welcome's links plays `rest`, and so does pressing "Começar", so a tap on a touch screen does not carry the smile into the next step. The live pupil is only on the welcome, so the same links on the shelf have no reaction.
 
 Sad, frustrated and upset follow the exam's grading and the app's failures only. Teaching never triggers them: a wrong fact gets the same reaction as a right one. Waiting, reasoning, calculating, idle, hover and `rest` are marked `ongoing` in the table, so they do not count as a request that ended well and keep the count of failures in a row.
 
