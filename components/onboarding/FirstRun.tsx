@@ -14,6 +14,7 @@ import { useVoice } from '../room/useVoice'
 import create from '../shelf/CreatePupil.module.css'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './FirstRun.module.css'
+import { BackArrow } from './PageShell'
 
 const BARS = 4
 
@@ -131,10 +132,8 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     >
       {step > 1 && step < 6 && (
         <div className={styles.top}>
-          <button type="button" className={`round ${styles.back}`} aria-label="Voltar" disabled={noting} onClick={() => go(step - 1)}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 6l-6 6 6 6" />
-            </svg>
+          <button type="button" className="round" aria-label="Voltar" data-tip="Voltar" disabled={noting} onClick={() => go(step - 1)}>
+            <BackArrow />
           </button>
           <div className={styles.progress} role="progressbar" aria-valuemin={1} aria-valuemax={BARS} aria-valuenow={step - 1} aria-label="Progresso">
             {Array.from({ length: BARS }, (_, i) => (

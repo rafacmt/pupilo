@@ -172,7 +172,7 @@ The pieces every screen shares are global classes in `app/globals.css`. A compon
 | Component | What it is | Variants and states |
 | --- | --- | --- |
 | Button (`.primary`, `.quiet`, `.danger`) | 44px tall, pill shape, 14/20 semibold label in Title Case, verb and object in one to three words, on one line. | Primary (the accent fill), quiet (`--fill`), danger (red text, no fill: a destructive action or the action of a notice). Hover, pressed, focus, disabled, waiting. |
-| Round button (`.round`, `.close`) | A 44px circle with one 20px icon, an accessible name and a tooltip. | Outlined on the surface, bare (`.close`), send (the accent fill). Hover, pressed, focus, disabled. |
+| Round button (`.round`, `.close`) | A 44px circle with one 20px icon, an accessible name and a tooltip. | Outlined on the surface, bare (`.close`), send (the accent fill). Hover, pressed, focus, disabled. Every back button is the outlined one with the same arrow, `BackArrow` in `PageShell.tsx`: in the pages, the classroom and the first run. |
 | Pill button | A label and a counter, such as "Caderno 4". | Hover, pressed, focus. |
 | Field (`.field`, `.label`, `.input`) | A label 4px above a 48px input. A `textarea` with `.input` starts at one line and grows with the text. | Empty, filled, focus (a 2px ink ring inside its edge). |
 | Chip | A suggestion that fills a field. 28px tall, with a 44px touch area on a touch screen. | Hover, pressed, focus. |

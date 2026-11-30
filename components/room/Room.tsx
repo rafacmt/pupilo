@@ -22,6 +22,7 @@ import { ExaminerLine } from '../exam/ExaminerLine'
 import { QuestionCard, type Verdict } from '../exam/QuestionCard'
 import { ResultCard } from '../exam/ResultCard'
 import { StepTrail } from '../exam/StepTrail'
+import { BackArrow } from '../onboarding/PageShell'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { Notebook } from './Notebook'
@@ -370,9 +371,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     >
       <header className={styles.top}>
         <Link className="round" href="/" aria-label="Voltar para a prateleira" data-tip="Voltar">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M19 12H5M11 6l-6 6 6 6" />
-          </svg>
+          <BackArrow />
         </Link>
         <div className={styles.actions}>
           {search && (

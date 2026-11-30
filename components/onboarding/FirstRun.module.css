@@ -13,12 +13,6 @@
   padding: var(--space-5) var(--gutter) 0;
 }
 
-.back {
-  margin-left: calc(-1 * var(--space-2));
-  background: none;
-  box-shadow: none;
-}
-
 .progress {
   flex: 1;
   display: grid;
