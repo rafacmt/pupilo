@@ -11,6 +11,17 @@ const facts = [{ n: 1, text: 'A Lua reflete a luz do Sol.' }]
 const lesson = { notebook: facts, added: [1], removed: false, kind: 'lesson' as const }
 
 describe('respond', () => {
+  it.each([
+    ['pt', 'Oi!'],
+    ['en', 'Hi!'],
+  ] as const)('keeps a generic greeting in the fixed chat lines when it repeats (%s)', async (locale, message) => {
+    const chat = { ...lesson, added: [], kind: 'chat' as const }
+    const [first] = await respond(facts, chat, 'chat', message, '', 1, locale)
+    const [second] = await respond(facts, chat, 'chat', message, first.text, 2, locale)
+    expect(linesFor(locale).CHAT.other).toContain(second.text)
+    expect(model).not.toHaveBeenCalled()
+  })
+
   it('answers chat with a fixed line for what the user did, different from the last one, and no model call', async () => {
     const first = await respond(facts, { ...lesson, added: [], kind: 'chat' }, 'chat', 'isso mesmo')
     expect(CHAT.confirmed).toContain(first[0].text)
