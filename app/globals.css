@@ -377,7 +377,7 @@ textarea.input {
   z-index: 1;
   bottom: calc(100% + var(--space-2));
   left: 50%;
-  translate: -50% var(--space-1);
+  translate: var(--tip-x, -50%) var(--space-1);
   width: max-content;
   max-width: min(280px, 80vw);
   padding: var(--space-2) var(--space-3);
@@ -403,8 +403,25 @@ textarea.input {
 
 [data-tip]:is(:hover, :focus-visible)::after {
   opacity: 1;
-  translate: -50% 0;
+  translate: var(--tip-x, -50%) 0;
   transition-delay: 400ms;
+}
+
+/* Where the tooltip would leave the screen or a container that clips, it opens below or lines up with an edge of its button. */
+[data-tip-place~="below"]::after {
+  top: calc(100% + var(--space-2));
+  bottom: auto;
+}
+
+[data-tip-place~="start"]::after {
+  --tip-x: 0;
+  left: 0;
+}
+
+[data-tip-place~="end"]::after {
+  --tip-x: 0;
+  left: auto;
+  right: 0;
 }
 
 dialog {

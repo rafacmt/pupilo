@@ -197,7 +197,7 @@ The pieces every screen shares are global classes in `app/globals.css`. A compon
 | Notice that floats | What just happened, with its undo: "Pupilo apagado" and "Desfazer". It leaves on its own after about 8 seconds. An import shows it with no action: "Pupilo importado", or why the file was not read. | One at a time. |
 | Empty state (`.empty`, `.empty-mark`) | A mark in a 64px circle, a title, one line and the action. Also the pages for an unknown address, a missing pupil and a screen that failed to draw. | One. |
 | Skeleton (`.skeleton`) | Blocks in the shape of the screen while the browser storage is read. | One. |
-| Tooltip (`data-tip`) | The full text of something cut short, or the name of an icon button. Frosted glass. | Hidden, shown after 400ms on hover or keyboard focus. |
+| Tooltip (`data-tip`) | The full text of something cut short, or the name of an icon button. Frosted glass. Above and centred; `data-tip-place` opens it `below` or lines it up with the button's `start` or `end` where it would leave the screen or a container that clips. | Hidden, shown after 400ms on hover or keyboard focus. |
 
 A disabled control keeps its shape, loses its colour (`--fill` and ink) and drops to 40% opacity (R108). A waiting button keeps its label's width and shows a spinner in its place (R17).
 
@@ -210,7 +210,7 @@ Notes that are easy to get wrong:
 - A placeholder says what to write ("Um nome curto", "Um assunto que você estuda"), never an example value.
 - An empty section says what is missing in one short sentence ("Nenhuma fonte guardada."). Interface text never describes the screen or teaches a gesture (R87).
 - Deleting a pupil asks nothing. It removes the pupil and shows the notice with "Desfazer".
-- Icons are one set, Material Symbols Rounded at weight 400, filled in the text colour, at 16, 20 or 32px. `Icon` in `components/icon/Icon.tsx` holds the paths of the icons in use; a new one is copied there from the set. The note chip draws `library_add` as a mask in CSS. No text glyph is used as an icon.
+- Icons are one set, Material Symbols Rounded at weight 400, outlined except the microphone, which is solid, drawn in the text colour, at 16, 20 or 32px. `Icon` in `components/icon/Icon.tsx` holds the paths of the icons in use; a new one is copied there from the set. The note chip draws `library_add` as a mask in CSS. No text glyph is used as an icon.
 - The keys the classroom answers to are listed in a dialog that opens with `?`.
 
 ## The exam in the conversation
@@ -254,7 +254,7 @@ With no pupil in the browser, the home screen is `FirstRun` (`components/onboard
 | 1 | A large pupil in the default colour with a blank notebook, the title "Este É um Pupilo", one line, "Começar" in ink, "Como Funciona" as a quiet button under it, the line "O pupilo é uma inteligência artificial. Você não precisa criar conta, e tudo fica guardado neste navegador.", and the links to "Importar Pupilo" (which opens "Seu Conhecimento", where a pupil file is read), "Preferências" and "Privacidade". |
 | 2 | The pupil's bubble, the name field and the colour swatches. |
 | 3 | The three prepared topics as full-width options, and the free field with its hint. Once a topic is set, the optional question "Quanto você já sabe sobre {topic}?" with three options, none chosen; pressing the chosen one again clears it. |
-| 4 | "Me conta a primeira coisa sobre {topic}.", a text field with the microphone button, and "Ensinar". No placeholder or example says anything about the topic. |
+| 4 | "Me conta a primeira coisa sobre {topic}.", a field in the shape of the room's composer (a pill that grows with the text, typed or spoken, with the microphone inside), and "Ensinar". No placeholder or example says anything about the topic. |
 | 5 | The pupil with its facts tab, "Anotei. Agora eu sei N coisas.", and the notebook page with the facts as noted. |
 | 6 | The three examiner dots and what the exam will do, then "Continuar a Aula", which creates the pupil and opens its room. |
 

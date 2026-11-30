@@ -11,7 +11,7 @@ export function PageShell({ title, children }: { title: string; children: ReactN
   return (
     <main className={styles.page}>
       <header className={styles.top}>
-        <Link className="round" href="/" aria-label="Voltar para a prateleira" data-tip="Voltar">
+        <Link className="round" href="/" aria-label="Voltar para a prateleira" data-tip="Voltar" data-tip-place="below start">
           <BackArrow />
         </Link>
         <h1>{title}</h1>

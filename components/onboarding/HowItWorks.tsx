@@ -110,7 +110,15 @@ export function HowItWorks() {
       </div>
 
       <div className={styles.nav}>
-        <button type="button" className="round" aria-label="Passo Anterior" data-tip="Anterior" disabled={at === 0} onClick={() => go(at - 1)}>
+        <button
+          type="button"
+          className="round"
+          aria-label="Passo Anterior"
+          data-tip="Anterior"
+          data-tip-place="start"
+          disabled={at === 0}
+          onClick={() => go(at - 1)}
+        >
           <Icon name="chevron_left" />
         </button>
         <div className={styles.dots}>
@@ -118,7 +126,15 @@ export function HowItWorks() {
             <button key={s.title} type="button" aria-label={`Passo ${i + 1}: ${s.title}`} aria-current={i === at ? 'step' : undefined} onClick={() => go(i)} />
           ))}
         </div>
-        <button type="button" className="round" aria-label="Próximo Passo" data-tip="Próximo" disabled={at === STEPS.length - 1} onClick={() => go(at + 1)}>
+        <button
+          type="button"
+          className="round"
+          aria-label="Próximo Passo"
+          data-tip="Próximo"
+          data-tip-place="end"
+          disabled={at === STEPS.length - 1}
+          onClick={() => go(at + 1)}
+        >
           <Icon name="chevron_right" />
         </button>
       </div>

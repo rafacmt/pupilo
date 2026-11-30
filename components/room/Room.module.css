@@ -17,11 +17,6 @@
   text-decoration: none;
 }
 
-.top [data-tip]::after {
-  bottom: auto;
-  top: calc(100% + var(--space-2));
-}
-
 .top {
   display: flex;
   align-items: center;
@@ -114,6 +109,16 @@
   font-size: var(--text-lg);
   line-height: var(--lh-lg);
   letter-spacing: var(--tracking-title);
+}
+
+/* Trimmed to its capitals, the name's box centres on its letters, so the voice button lines up with them. */
+.name b {
+  text-box: trim-both cap alphabetic;
+}
+
+/* The bare button's corner offset is for a dialog's close button; beside the name it sits in line. */
+.name > button {
+  margin: 0;
 }
 
 .topic {

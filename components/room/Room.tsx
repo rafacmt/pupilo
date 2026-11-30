@@ -410,12 +410,19 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       data-doubt={open ? true : undefined}
     >
       <header className={styles.top}>
-        <Link className="round" href="/" aria-label="Voltar para a prateleira" data-tip="Voltar">
+        <Link className="round" href="/" aria-label="Voltar para a prateleira" data-tip="Voltar" data-tip-place="below start">
           <BackArrow />
         </Link>
         <div className={styles.actions}>
           {search && (
-            <button type="button" className="round" onClick={() => findSource(pupil.topic)} aria-label="Buscar Fontes" data-tip="Buscar Fontes">
+            <button
+              type="button"
+              className="round"
+              onClick={() => findSource(pupil.topic)}
+              aria-label="Buscar Fontes"
+              data-tip="Buscar Fontes"
+              data-tip-place="below"
+            >
               <Icon name="search" />
             </button>
           )}
@@ -466,7 +473,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             </div>
             <span className={`muted small ${styles.topic}`}>
               Aprendendo {pupil.topic}
-              <button type="button" className={`tint ${styles.info}`} aria-label={TAUGHT_ONLY} data-tip={TAUGHT_ONLY}>
+              <button type="button" className={`tint ${styles.info}`} aria-label={TAUGHT_ONLY} data-tip={TAUGHT_ONLY} data-tip-place="end">
                 <Icon name="info" />
               </button>
             </span>

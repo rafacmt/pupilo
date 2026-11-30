@@ -132,6 +132,7 @@ function PupilBlock({ pupil, insight, rename, remove }: { pupil: PupilRecord; in
                 className={`round ${styles.trigger}`}
                 aria-label="Mais Ações"
                 data-tip="Mais Ações"
+                data-tip-place="end"
                 aria-haspopup="menu"
                 aria-expanded={menu}
                 onClick={() => setMenu(!menu)}

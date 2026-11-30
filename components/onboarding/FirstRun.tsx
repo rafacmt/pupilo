@@ -148,6 +148,7 @@ export function FirstRun({ start, leave }: { start: (pupil: PupilRecord) => void
             className="round"
             aria-label="Voltar"
             data-tip="Voltar"
+            data-tip-place="below start"
             disabled={noting}
             onClick={() => (leave && step === 2 ? leave() : go(step - 1))}
           >
