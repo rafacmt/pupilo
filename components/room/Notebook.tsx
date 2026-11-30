@@ -1,58 +1,19 @@
 'use client'
 
 import Link from 'next/link'
-import { type CSSProperties, type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react'
-import { sealsOf } from '../../lib/achievements'
-import { because } from '../../lib/core/lines'
-import type { Fact } from '../../lib/core/notebook'
-import { knowledgeMap } from '../../lib/map'
-import { reducedMotion } from '../../lib/preferences'
-import { type PupilRecord, sectionsOf } from '../../lib/pupils'
-import { FactMap } from '../map/FactMap'
-import { coverColor } from '../pupil/color'
-import { stillOf } from '../pupil/stills'
-import { OriginMark } from '../voice/OriginMark'
+import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import type { PupilRecord } from '../../lib/pupils'
+import { notebookSections } from '../notebook/NotebookSections'
+import { Empty } from '../shell/Card'
+import { Stationery } from '../stationery/Stationery'
 import styles from './Notebook.module.css'
 
-type Entry = { key: string | number; n: number | string; body: React.ReactNode; fresh?: boolean }
-type Section = { key: string; label: string; color: string; empty: string; entries: Entry[]; body?: React.ReactNode }
-
-const order = (i: number) => ({ '--i': i }) as CSSProperties
-
-function Guess({ guess, facts }: { guess: Fact; facts: Fact[] }) {
-  const [pointed, setPointed] = useState(false)
-  const from = guess.from ?? []
-  return (
-    <div onPointerEnter={() => setPointed(true)} onPointerLeave={() => setPointed(false)}>
-      <button
-        type="button"
-        className={styles.plain}
-        aria-pressed={pointed}
-        onClick={() => setPointed(!pointed)}
-        onFocus={() => setPointed(true)}
-        onBlur={() => setPointed(false)}
-      >
-        Acho que {guess.text}.
-      </button>
-      <small>{because(from)}</small>
-      <ul className={styles.premises}>
-        {facts
-          .filter((f) => from.includes(f.n))
-          .map((f) => (
-            <li key={f.n} data-pointed={pointed || undefined}>
-              {f.n}. {f.text}
-            </li>
-          ))}
-      </ul>
-    </div>
-  )
-}
+const PRINTED = ['prior', 'facts', 'sources']
 
 /**
- * The notebook, read-only, as a centered modal. Each section is a panel side by side with the next one, which
- * shows cut at the edge: what the pupil already knew, the facts the user taught, its guesses with the facts they
- * came from, the doubts from the last exam, and the sources the user saved. Panels change by clicking the next
- * one, the arrow keys, the marks under the header, or dragging.
+ * The notebook, read-only, beside the lesson: a panel at the right on a wide screen, a bottom sheet on a phone. The
+ * conversation stays usable beside it. One tab per section, the same sections as the notebook page. Escape or the
+ * close button closes it, and focus goes back to where it was.
  */
 export function Notebook({
   pupil,
@@ -69,237 +30,112 @@ export function Notebook({
   opened: () => void
   printed: () => void
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
-  const track = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ x: number; left: number } | null>(null)
-  const [dragging, setDragging] = useState(false)
-  const [at, setAt] = useState(0)
-  const [cover, setCover] = useState('')
+  const sections = notebookSections(pupil, { fresh, opened, openDoubt })
+  const [at, setAt] = useState('facts')
+  const current = sections.find((s) => s.key === at) ?? sections[0]
+  const facts = pupil.notebook.filter((f) => !f.from).length
+  const guesses = pupil.notebook.length - facts
 
   useEffect(() => {
-    dialog.current?.showModal()
+    const back = document.activeElement as HTMLElement | null
     title.current?.focus()
-    setCover(stillOf(coverColor(pupil.color), sectionsOf(pupil), sealsOf(pupil)))
-  }, [pupil])
-
-  const facts = pupil.notebook.filter((f) => !f.from)
-  const known = facts.filter((f) => f.prior)
-  const taught = facts.filter((f) => !f.prior)
-  const guesses = pupil.notebook.filter((f) => f.from)
-  const sources = pupil.sources ?? []
-  const fact = (f: Fact): Entry => ({
-    key: f.n,
-    n: f.n,
-    body: f.how ? (
-      <>
-        {f.text}
-        <small>
-          <OriginMark how={f.how} label />
-        </small>
-      </>
-    ) : (
-      f.text
-    ),
-    fresh: fresh.includes(f.n),
-  })
-  const sections: Section[] = [
-    ...(known.length ? [{ key: 'prior', label: 'Já sabia', color: 'var(--section-facts)', empty: '', entries: known.map((f) => fact(f)) }] : []),
-    { key: 'facts', label: 'Fatos', color: 'var(--section-facts)', empty: 'Ainda em branco. Ensine a primeira coisa.', entries: taught.map((f) => fact(f)) },
-    {
-      key: 'guesses',
-      label: 'Palpites',
-      color: 'var(--section-guesses)',
-      empty: 'Nenhum ainda. Eles aparecem quando ele tira uma conclusão e você confirma.',
-      entries: guesses.map((g) => ({ key: g.n, n: g.n, body: <Guess guess={g} facts={facts} /> })),
-    },
-    {
-      key: 'doubts',
-      label: 'Dúvidas',
-      color: 'var(--section-doubts)',
-      empty: 'Nenhuma. Elas aparecem depois de uma prova.',
-      entries: pupil.doubts.map((text, i) => ({
-        key: text,
-        n: i + 1,
-        body: (
-          <button type="button" className={styles.plain} onClick={() => openDoubt(text)}>
-            {text}
-          </button>
-        ),
-      })),
-    },
-    {
-      key: 'map',
-      label: 'Mapa',
-      color: 'var(--subtle)',
-      empty: '',
-      entries: [],
-      body: <FactMap map={knowledgeMap(pupil.notebook, pupil.doubts)} fresh={fresh} />,
-    },
-    {
-      key: 'sources',
-      label: 'Fontes',
-      color: 'var(--subtle)',
-      empty: 'Nenhuma. As fontes que você guardar numa busca aparecem aqui.',
-      entries: sources.map((s, i) => ({
-        key: s.url,
-        n: i + 1,
-        body: (
-          <>
-            <a href={s.url} target="_blank" rel="noopener noreferrer" onClick={opened}>
-              {s.title}
-            </a>
-            <small>{s.snippet}</small>
-          </>
-        ),
-      })),
-    },
-  ]
-
-  function goTo(i: number) {
-    const next = Math.max(0, Math.min(sections.length - 1, i))
-    setAt(next)
-    const panel = track.current?.children[next] as HTMLElement | undefined
-    const smooth = !reducedMotion()
-    track.current?.scrollTo({
-      left: (panel?.offsetLeft ?? 0) - ((track.current?.clientWidth ?? 0) - (panel?.clientWidth ?? 0)) / 2,
-      behavior: smooth ? 'smooth' : 'auto',
-    })
-  }
-
-  function settle() {
-    const box = track.current
-    if (!box || drag.current) return
-    const middle = box.scrollLeft + box.clientWidth / 2
-    const panels = [...box.children] as HTMLElement[]
-    const nearest = panels.reduce(
-      (best, p, i) =>
-        Math.abs(p.offsetLeft + p.clientWidth / 2 - middle) < Math.abs(panels[best].offsetLeft + panels[best].clientWidth / 2 - middle) ? i : best,
-      0,
-    )
-    if (nearest !== at) setAt(nearest)
-  }
+    const esc = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) close()
+    }
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('keydown', esc)
+      back?.focus()
+    }
+  }, [close])
 
   const keys = (event: KeyboardEvent) => {
-    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: sections.length - 1 }[event.key]
+    const i = sections.indexOf(current)
+    const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: sections.length - 1 }[event.key]
     if (to === undefined) return
     event.preventDefault()
-    goTo(to)
-  }
-  const grab = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse' || !track.current) return
-    drag.current = { x: event.clientX, left: track.current.scrollLeft }
-    setDragging(true)
-  }
-  const move = (event: PointerEvent) => {
-    if (drag.current && track.current) track.current.scrollLeft = drag.current.left - (event.clientX - drag.current.x)
-  }
-  const drop = () => {
-    if (!drag.current) return
-    drag.current = null
-    setDragging(false)
-    settle()
-    goTo(at)
+    const next = sections[(to + sections.length) % sections.length]
+    setAt(next.key)
+    document.getElementById(`notebook-tab-${next.key}`)?.focus()
   }
 
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: a click on the backdrop closes the notebook; Escape already does the same from the keyboard
-    <dialog
-      ref={dialog}
-      className={styles.dialog}
-      aria-labelledby="notebook-title"
-      onClose={close}
-      onClick={(e) => e.target === dialog.current && dialog.current.close()}
-    >
+    <section className={styles.panel} role="dialog" aria-labelledby="notebook-title">
+      <i className={styles.handle} aria-hidden="true" />
       <header className={styles.head}>
-        {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
-        {cover && <img src={cover} alt="" className={styles.cover} />}
-        <h2 id="notebook-title" ref={title} tabIndex={-1}>
-          Caderno de {pupil.name}
-        </h2>
-        <p className="muted small">
-          {facts.length} {facts.length === 1 ? 'fato' : 'fatos'} · {guesses.length} {guesses.length === 1 ? 'palpite' : 'palpites'}
-        </p>
+        <Stationery name="cards" size={40} />
+        <div>
+          <h2 id="notebook-title" ref={title} tabIndex={-1}>
+            Caderno
+          </h2>
+          <p className="muted small">
+            {facts} {facts === 1 ? 'fato' : 'fatos'} · {guesses} {guesses === 1 ? 'palpite' : 'palpites'}
+          </p>
+        </div>
+        <button type="button" className="close" aria-label="Fechar o caderno" onClick={close}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </header>
+
+      <div className={styles.tabs} role="tablist" aria-label="Seções do caderno" onKeyDown={keys}>
+        {sections.map((s) => (
+          <button
+            key={s.key}
+            type="button"
+            role="tab"
+            id={`notebook-tab-${s.key}`}
+            aria-selected={s === current}
+            aria-controls={`notebook-panel-${s.key}`}
+            tabIndex={s === current ? 0 : -1}
+            onClick={() => setAt(s.key)}
+          >
+            {s.mark && <i style={{ '--mark': s.mark } as CSSProperties} aria-hidden="true" />}
+            {s.label}
+            {s.count !== undefined && <span className={styles.hidden}>, {s.count}</span>}
+          </button>
+        ))}
+      </div>
+
+      <div className={styles.body}>
+        {sections.map((s) => (
+          <div
+            key={s.key}
+            id={`notebook-panel-${s.key}`}
+            role="tabpanel"
+            aria-labelledby={`notebook-tab-${s.key}`}
+            className={styles.section}
+            data-current={s === current || undefined}
+            data-printed={PRINTED.includes(s.key) || undefined}
+          >
+            <h3>{s.label}</h3>
+            {s.line && <p className="muted small">{s.line}</p>}
+            {s.empty ? (
+              <Empty icon={<Stationery name={s.key === 'guesses' ? 'pencil' : 'cards'} size={40} />} title="Nada aqui ainda" text={s.empty} />
+            ) : (
+              s.body
+            )}
+          </div>
+        ))}
+      </div>
+
+      <footer className={styles.foot}>
         <button
           type="button"
-          className={`quiet ${styles.print}`}
+          className="quiet"
           onClick={() => {
             printed()
             print()
           }}
         >
-          Imprimir folha de estudo
+          Imprimir folha
         </button>
-        <Link className={styles.full} href={`/pupils/${pupil.id}/notebook`}>
-          Abrir o caderno completo
+        <Link className="quiet" href={`/pupils/${pupil.id}/notebook`}>
+          Caderno completo
         </Link>
-        <button type="button" className={styles.close} aria-label="Fechar" onClick={() => dialog.current?.close()}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </button>
-        <div className={styles.marks} role="tablist" aria-label="Seções do caderno" onKeyDown={keys}>
-          {sections.map((s, i) => (
-            <button
-              key={s.key}
-              type="button"
-              role="tab"
-              id={`tab-${s.key}`}
-              aria-selected={i === at}
-              aria-controls={`panel-${s.key}`}
-              aria-label={s.body ? s.label : `${s.label}, ${s.entries.length}`}
-              tabIndex={i === at ? 0 : -1}
-              onClick={() => goTo(i)}
-            >
-              {i === at && s.label}
-            </button>
-          ))}
-        </div>
-      </header>
-
-      <div
-        ref={track}
-        className={styles.track}
-        onScroll={settle}
-        onPointerDown={grab}
-        onPointerMove={move}
-        onPointerUp={drop}
-        onPointerLeave={drop}
-        data-dragging={dragging || undefined}
-      >
-        {sections.map((s, i) => (
-          // biome-ignore lint/a11y/useKeyWithClickEvents: the marks above are the keyboard way to change panels
-          <section
-            key={s.key}
-            id={`panel-${s.key}`}
-            role="tabpanel"
-            aria-labelledby={`tab-${s.key}`}
-            className={styles.panel}
-            data-current={i === at || undefined}
-            data-unprinted={s.key === 'guesses' || s.key === 'doubts' || s.key === 'map' || undefined}
-            data-map={s.key === 'map' || undefined}
-            style={{ '--section': s.color } as CSSProperties}
-            onClick={() => i !== at && goTo(i)}
-          >
-            <h3>
-              {s.label} {!s.body && <b>{s.entries.length}</b>}
-            </h3>
-            {s.body ??
-              (s.entries.length ? (
-                <ol>
-                  {s.entries.map((e, j) => (
-                    <li key={e.key} style={order(j)} data-fresh={e.fresh || undefined}>
-                      <span>{e.n}</span>
-                      <div>{e.body}</div>
-                    </li>
-                  ))}
-                </ol>
-              ) : (
-                <p className="muted">{s.empty}</p>
-              ))}
-          </section>
-        ))}
-      </div>
-    </dialog>
+      </footer>
+    </section>
   )
 }
