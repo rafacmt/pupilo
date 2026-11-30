@@ -41,16 +41,15 @@
 }
 
 .preview {
-  --preview: 168px;
-  height: var(--preview);
   border-radius: var(--radius-md);
   background: var(--subtle);
 }
 
 /* The pupil keeps its drawing's proportions inside the panel's padding, so it never reaches past the panel's edge. */
 .view {
-  height: calc(var(--preview) - 2 * var(--space-4));
-  width: calc((var(--preview) - 2 * var(--space-4)) * 128 / 172);
+  order: 2;
+  height: 112px;
+  width: calc(112px * 128 / 172);
 }
 
 .field {
@@ -143,19 +142,37 @@
 
 .preview {
   display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
+  justify-items: center;
   gap: var(--space-4);
-  padding: var(--space-4);
+  padding: var(--space-5) var(--space-4) var(--space-4);
 }
 
+/* The pupil's line, above it: a flat bubble with a rounded tail pointing down at the pupil, raised above the panel in dark. */
 .bubble {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
-  font-size: var(--text-xs);
-  line-height: var(--leading);
+  --paper: light-dark(var(--surface), color-mix(in oklch, var(--surface) 84%, var(--ink)));
+  position: relative;
+  order: 1;
+  max-width: 300px;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--paper);
+  font-size: var(--text-sm);
+  line-height: var(--leading-tight);
+  text-align: center;
+}
+
+.bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: 14px;
+  height: 14px;
+  translate: -50% 0;
+  rotate: 45deg;
+  border-radius: 0 0 var(--radius-xs) 0;
+  background: var(--paper);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
 .field textarea {
