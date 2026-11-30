@@ -228,11 +228,10 @@ export function Notebook({
         <h2 id="notebook-title" ref={title} tabIndex={-1}>
           Caderno de {pupil.name}
         </h2>
-        <p className="muted small">
-          {facts.length} {facts.length === 1 ? 'fato' : 'fatos'} · {guesses.length} {guesses.length === 1 ? 'palpite' : 'palpites'}
-        </p>
-        <button type="button" className={`quiet ${styles.print}`} onClick={() => print()}>
-          Imprimir Folha
+        <button type="button" className={`close ${styles.close}`} aria-label="Imprimir folha" data-tip="Imprimir" onClick={() => print()}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z" />
+          </svg>
         </button>
         <button type="button" className={`close ${styles.close}`} aria-label="Fechar" onClick={dismiss}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
