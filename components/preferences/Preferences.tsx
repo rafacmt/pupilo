@@ -178,7 +178,7 @@ export function Preferences() {
         >
           <span className={styles.setting}>
             <span className={styles.title}>Modo Desenho</span>
-            <span className="muted small">Mostra um lápis na aula para anexar um desenho à mensagem. O pupilo aprende só com o texto.</span>
+            <span className="muted small">Mostra um botão na aula para anexar um desenho à mensagem. O pupilo aprende com o que você explicar.</span>
           </span>
           <span className={styles.switch} />
         </button>

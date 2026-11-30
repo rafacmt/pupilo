@@ -17,10 +17,7 @@ export default function Privacy() {
             Os seus pupilos, os cadernos, as conversas e as provas ficam guardados só neste navegador, neste aparelho, no armazenamento local do site. Eles não
             aparecem sozinhos em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
           </p>
-          <p>
-            Um desenho que você anexa a uma mensagem fica só na conversa, neste navegador. Ele não vai para o servidor do Pupilo nem para nenhum modelo de
-            linguagem: o pupilo aprende só com o texto da mensagem.
-          </p>
+          <p>Um desenho que você anexa a uma mensagem fica guardado na conversa, neste navegador.</p>
           <p>
             Em Seu Conhecimento, “Exportar” baixa um arquivo com um pupilo: o caderno, a conversa e as provas dele. O arquivo não passa pelo servidor do Pupilo.
             Quem abrir o arquivo lê o caderno e a conversa, então envie só para quem você quer que leia. “Importar Pupilo” lê um arquivo desses e guarda o
@@ -42,6 +39,11 @@ export default function Privacy() {
             O servidor do Pupilo não grava as suas mensagens nem os cadernos. Para limitar abusos, ele mantém na memória o endereço IP e a hora dos últimos
             pedidos. Isso não vai para o disco e some quando o servidor reinicia. Quando algo dá errado, ele registra só qual rota falhou e o tipo do erro,
             nunca o texto. A empresa que hospeda o site pode registrar o endereço, o horário e a rota de cada pedido, como em qualquer site.
+          </p>
+          <p>
+            Se a mensagem leva um desenho, a imagem vai junto, e o modelo da Anthropic a recebe uma vez, para dizer que parte do desenho o seu texto não
+            explica. Ele devolve só a posição dessa parte, nenhuma palavra; o pupilo mostra o recorte e pergunta o que é. O servidor do Pupilo não grava a
+            imagem.
           </p>
           <p>Quando você busca fontes, só o termo que você digitou vai para o Firecrawl, um serviço de busca. O caderno e a conversa não vão.</p>
         </section>
