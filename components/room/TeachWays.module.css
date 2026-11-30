@@ -1,0 +1,112 @@
+.ways {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.ways h2 {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.ways ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ways button {
+  width: 100%;
+  height: 100%;
+  min-height: var(--control);
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--border);
+  text-align: left;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
+}
+
+.ways button:active {
+  scale: 0.98;
+}
+
+.ways svg {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ways button > span {
+  min-width: 0;
+  display: grid;
+}
+
+.ways b {
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+}
+
+.ways b + span {
+  margin-top: var(--space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ways button:hover {
+    background: var(--subtle);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ways li {
+    animation: rise var(--duration-base) var(--ease-out) backwards;
+    animation-delay: calc(var(--i) * 40ms);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* On a phone the cards are two short rows wide, icon beside the label, so the field stays on screen. */
+@media (max-width: 599px) {
+  .ways ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ways button {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    align-content: center;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .ways svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2;
+  }
+
+  .ways b + span {
+    display: none;
+  }
+}

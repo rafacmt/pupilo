@@ -209,6 +209,16 @@ Viewed as screenshots only by the design system work on 2026-11-29; nothing was 
 - Searchable, [tutorials](https://mobbin.com/screens/98145430-e683-489f-8a74-2761fe173a2a). Taken: pill links as a second level of navigation. Left out: the modal frame.
 - From the owner's uistash library: "Gaming platform sidebar navigation menu", for the current row as a white row with a hairline on a grey sidebar and the settings row pinned to the bottom (left out: the plan badge and the renewal card); and "Sidebar", for a small labelled group of the user's own items under the main rows (left out: the icon rail and its tooltip).
 
+### Ways to teach: Intercom, Canva and Contra, viewed on Mobbin, November 2026
+
+Used for `TeachWays`, the lesson's empty state. Viewed as screenshots only. The owner's own reference, a dark assistant start screen with six cards whose line icons have small faces, was described to this work and not seen.
+
+- Intercom, [new chat](https://mobbin.com/screens/c9b71ba0-6b38-4aeb-96e4-26e9f9a8cab1). Taken: suggestions as outlined cards with a bold line and a muted line saying what a press does. Left out: the serif greeting, the suggestions under the field.
+- Canva, [new chat](https://mobbin.com/screens/86e35457-0a85-4255-b746-b44caec167e3). Taken: the cards above the field, which stays at the bottom with the microphone. Left out: the illustrated cards, the gradients, the sideways scroll.
+- Contra, [new chat](https://mobbin.com/screens/34bcf616-7852-4214-aa73-e2d7d6550bac). Taken: the character above one question. Left out: the chips that fill in a whole request.
+
+What differs from all three: their suggestions are tasks with content. Ours are ways of explaining, with no content about the topic, because the pupil brings no knowledge.
+
 ### Landing page: Superr, Craft, Firecrawl, Attio, Neura and Medusa, from the owner's uistash library, November 2026
 
 Used for the public page in `components/site/`. Read as captures of the sites, with their design notes, their style sheets and a record of their animations (property, duration, easing). No code, text or image was copied.

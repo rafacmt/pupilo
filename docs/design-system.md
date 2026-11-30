@@ -197,6 +197,16 @@ Notes that are easy to get wrong:
 - An empty section says what will appear there.
 - Icons are one set: 20px, 2px stroke, round caps. No text glyph is used as an icon.
 
+## Ways to teach
+
+`TeachWays` (`components/room/`) is the lesson's empty state: under the pupil and above the field, the line "Como você quer me ensinar?" and five or six cards, each a way of explaining. They are the same for every topic and carry no content about any of them: "Diga o que é", "Dê um exemplo", "Conte por que acontece", "Compare com outra coisa", "Conte o passo a passo" and, where the browser can listen, "Ensine falando". A press gives the room the start of a sentence for the field ("Um exemplo é ", "Isso acontece porque ", "{topic} quer dizer ", which reads right for a singular or a plural topic) and sends nothing; "Ensine falando" starts dictation. The room decides when the cards show.
+
+- A card is a button: `--surface` with the outline, `--radius-md`, no primary fill, so the send button stays the only primary. From 600px up there are three columns, each card with its icon above the label and the sentence start under it in `--muted`. Under 600px there are two columns of short cards, 53px tall, with the icon beside the label and no second line, so the field stays on screen.
+- The six icons are in `components/icons.tsx`, in the stroke of the icon set, and each carries the pupil's face: two dots and a smile. They are drawn at 32px with a 1.75 stroke, 24px with a 2 stroke on a phone.
+- The cards rise once, 8px, 40ms apart. Under reduced motion they are simply there.
+
+Checked headless on a stand-in page, not in the lesson, at 1100, 375 and 360px: no horizontal overflow, the field inside the screen with six cards (at 360 by 640 too), and a press putting the sentence start in the field.
+
 ## The exam in the conversation
 
 The exam can also run as messages in the classroom, where the user watches the pupil read each question, look through its notebook and answer. These five components draw it. They are in `components/exam/`, each with its own CSS module. They take props only: they fetch nothing and hold no state, and the caller binds any keyboard shortcut.
