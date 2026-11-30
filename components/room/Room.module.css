@@ -127,8 +127,12 @@
   cursor: default;
 }
 
-/* The conversation scrolls under the pupil's bar with no scrollbar of its own; the wheel, touch and keys still scroll it. */
+/*
+ * The conversation scrolls under the pupil's bar with no scrollbar of its own; the wheel, touch and keys still scroll it.
+ * Lines fade out at both edges instead of being cut, and padding as tall as the fade lets the first and last scroll clear of it.
+ */
 .log {
+  --fade: var(--space-6);
   position: relative;
   flex: 1;
   min-height: 0;
@@ -137,8 +141,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-2) var(--space-1);
+  padding: var(--fade) var(--space-1);
   text-align: left;
+  mask-image: linear-gradient(to bottom, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
 }
 
 .log::-webkit-scrollbar {
