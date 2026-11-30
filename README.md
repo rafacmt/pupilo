@@ -44,7 +44,7 @@ To run it on your own machine you need Node.js 22 or newer and an Anthropic API 
 
    | Variable | Needed | What it is for |
    | --- | --- | --- |
-   | `ANTHROPIC_API_KEY` | Yes | Every model call: the lesson, the exam, and noting what a new pupil already knows. |
+   | `ANTHROPIC_API_KEY` | Yes | Every model call: the lesson, the exam, and noting the first message of a new pupil. |
    | `ANSWER_KEY_SECRET` | Yes, for the exam | Seals the exam's answer key, so the browser carries it without being able to read it. It must be 64 hexadecimal characters; `openssl rand -hex 32` makes one. |
    | `FIRECRAWL_API_KEY` | No | The source search. Left empty, the search is off. |
 

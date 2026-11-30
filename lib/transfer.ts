@@ -50,7 +50,6 @@ const pupil: z.ZodType<PupilRecord> = z.object({
     guess.extend({
       n: z.number().int().positive(),
       from: numbers.optional(),
-      prior: z.literal(true).optional(),
       how: z.enum(['spoken', 'typed', 'pasted']).optional(),
     }),
   ),

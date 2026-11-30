@@ -47,9 +47,9 @@ it('brings back a pupil that was never taught', () => {
   expect(importPupil(exportPupil(fresh), 'b')).toEqual({ ...fresh, id: 'b' })
 })
 
-it('keeps a fact the pupil already knew and a guess with its origin', () => {
+it('keeps a fact and a guess with its origin', () => {
   const notebook: PupilRecord['notebook'] = [
-    { n: 1, text: 'A Lua gira', prior: true },
+    { n: 1, text: 'A Lua gira' },
     { n: 2, text: 'A Lua muda', from: [1] },
   ]
   expect(importPupil(exportPupil({ ...nina, notebook }), 'b')?.notebook).toEqual(notebook)

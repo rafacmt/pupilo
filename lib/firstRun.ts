@@ -7,7 +7,7 @@ export const notedLine = (n: number) => `Anotei. Agora eu sei ${n} ${n === 1 ? '
 
 /**
  * The pupil the first run creates: the first message kept as a lesson turn that noted `facts`, each marked with
- * how it was taught. The note step marks its facts as already known; these were taught, so the mark is dropped.
+ * how it was taught.
  */
 export function firstLesson(pupil: PupilRecord, message: string, facts: Fact[], how: Origin): PupilRecord {
   const taught = facts.map((f) => ({ n: f.n, text: f.text }))

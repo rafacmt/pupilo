@@ -51,7 +51,7 @@ function Guess({ guess, facts, show }: { guess: Fact; facts: Fact[]; show: (n: n
 
 /**
  * The notebook, read-only, as a centered modal. Each section is a panel side by side with the next one, which
- * shows cut at the edge: what the pupil already knew, the facts the user taught, its guesses with the facts they
+ * shows cut at the edge: the facts the user taught, its guesses with the facts they
  * came from, the doubts from the last exam, and the sources the user saved. Panels change by clicking the next
  * one, the arrow keys, the tabs under the header, or dragging.
  */
@@ -103,8 +103,6 @@ export function Notebook({
   }, [at])
 
   const facts = pupil.notebook.filter((f) => !f.from)
-  const known = facts.filter((f) => f.prior)
-  const taught = facts.filter((f) => !f.prior)
   const guesses = pupil.notebook.filter((f) => f.from)
   const sources = pupil.sources ?? []
   const fact = (f: Fact): Entry => ({
@@ -124,8 +122,7 @@ export function Notebook({
     id: `fact-${f.n}`,
   })
   const sections: Section[] = [
-    ...(known.length ? [{ key: 'prior', label: 'Já Sabia', color: 'var(--section-facts)', empty: '', entries: known.map((f) => fact(f)) }] : []),
-    { key: 'facts', label: 'Fatos', color: 'var(--section-facts)', empty: 'Nenhum fato ensinado.', entries: taught.map((f) => fact(f)) },
+    { key: 'facts', label: 'Fatos', color: 'var(--section-facts)', empty: 'Nenhum fato ensinado.', entries: facts.map((f) => fact(f)) },
     {
       key: 'guesses',
       label: 'Palpites',

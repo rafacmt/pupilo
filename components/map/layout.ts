@@ -1,6 +1,6 @@
 import type { KnowledgeMap } from '../../lib/map'
 
-type NodeKind = 'prior' | 'taught' | 'guess'
+type NodeKind = 'taught' | 'guess'
 type Placed = { n: number; kind: NodeKind; x: number; y: number }
 type Layout = { capacity: number; nodes: Placed[]; open: { text: string; x: number; y: number }[] }
 
@@ -21,7 +21,7 @@ export function layoutOf(map: KnowledgeMap): Layout {
   const nodes = map.facts.map((f): Placed => {
     const radius = FACTS_RADIUS * Math.sqrt(f.n / capacity)
     const angle = f.n * GOLDEN_ANGLE
-    return { n: f.n, kind: f.from ? 'guess' : f.prior ? 'prior' : 'taught', x: radius * Math.cos(angle), y: radius * Math.sin(angle) }
+    return { n: f.n, kind: f.from ? 'guess' : 'taught', x: radius * Math.cos(angle), y: radius * Math.sin(angle) }
   })
   const open = map.open.map((text, i) => {
     const angle = ((i % OPEN_SLOTS) + 0.5) * ((2 * Math.PI) / OPEN_SLOTS) + Math.floor(i / OPEN_SLOTS) * (Math.PI / OPEN_SLOTS)

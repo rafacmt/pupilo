@@ -10,8 +10,8 @@ it('counts the noted facts in the singular and the plural', () => {
 it('keeps the first message as a lesson turn with taught facts marked by origin', () => {
   const pupil = newPupil('p', 'Bia', 'Fases da Lua', 'blue')
   const facts = [
-    { n: 1, text: 'A Lua não tem luz própria.', prior: true as const },
-    { n: 2, text: 'Ela reflete a luz do Sol.', prior: true as const },
+    { n: 1, text: 'A Lua não tem luz própria.' },
+    { n: 2, text: 'Ela reflete a luz do Sol.' },
   ]
   const record = firstLesson(pupil, 'A Lua não tem luz própria, ela reflete a luz do Sol.', facts, 'spoken')
   expect(record.notebook).toEqual([

@@ -1,8 +1,5 @@
-/**
- * A notebook entry. Taught facts have no `from`; guesses list the facts they were derived from. `prior` marks a fact
- * the user wrote when creating the pupil, as what it already knew: still the user's own fact.
- */
-export type Fact = { n: number; text: string; from?: number[]; prior?: true; how?: 'spoken' | 'typed' | 'pasted' }
+/** A notebook entry. Taught facts have no `from`; guesses list the facts they were derived from. */
+export type Fact = { n: number; text: string; from?: number[]; how?: 'spoken' | 'typed' | 'pasted' }
 export type Guess = { text: string; from: number[] }
 
 export type Edit = { kind: 'add' | 'replace' | 'remove'; n: number | null; text: string | null; contradicts: number | null }

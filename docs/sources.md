@@ -15,7 +15,7 @@ Reading depth: **excerpts** means the relevant sections were read; **abstract** 
 - With the agent switching into a questioner that asks "why" and "how" (Mode-shifting) plus feedback on teaching, the share of knowledge-building messages rose from 3.5% to 8.4% (N=40, p=0.03, Cohen's d=0.71). Metacognition ratings and cognitive load did not differ.
 - The discussion proposes letting learners set the agent's starting knowledge, so someone who knows the basics can skip them.
 
-Supports: the notebook kept outside the model; the pupil never drawing on the model's own knowledge; follow-up questions as the pupil's main move; the optional "already knew" section written by the user.
+Supports: the notebook kept outside the model; the pupil never drawing on the model's own knowledge; follow-up questions as the pupil's main move.
 
 ### Playing Dumb to Get Smart: Creating and Evaluating an LLM-based Teachable Agent within University Computer Science Classes. CHI 2025.
 
