@@ -420,18 +420,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           <BackArrow />
         </Link>
         <div className={styles.actions}>
-          {search && (
-            <button
-              type="button"
-              className="round"
-              onClick={() => findSource(pupil.topic)}
-              aria-label="Buscar Fontes"
-              data-tip="Buscar Fontes"
-              data-tip-place="below"
-            >
-              <Icon name="search" />
-            </button>
-          )}
           <button type="button" className={`tint ${styles.pill}`} onClick={() => setReading(true)}>
             <Icon name="menu_book" />
             <span>Caderno</span> <b>{counts.facts + counts.guesses}</b>
@@ -759,6 +747,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           pupil={pupil}
           fresh={fresh}
           close={() => setReading(false)}
+          findSource={search ? () => findSource(pupil.topic) : undefined}
           openDoubt={(question) => {
             const at = misses.findIndex((q) => q.question === question)
             if (at >= 0) {
