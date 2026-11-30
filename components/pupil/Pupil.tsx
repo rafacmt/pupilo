@@ -2,8 +2,9 @@
 
 import { type Ref, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import type { PupilEvent } from '../../lib/core/events'
+import { Icon } from '../icon/Icon'
 import styles from './Pupil.module.css'
-import { afterFailures, REACTIONS, type Sections, type Thought } from './reactions'
+import { afterFailures, type Expression, REACTIONS, type Sections, type Thought } from './reactions'
 import { createPupilScene, type PupilScene } from './scene'
 import { flatStill } from './stills'
 
@@ -52,29 +53,6 @@ const ICONS: Record<Thought, { color: string; icon: React.ReactNode }> = {
       <path d="M3 11c2-5 3 5 5 0s3 5 5 0 3 5 5 0 2 3 3 1M5 17c3-2 6 2 9 0s4 1 5 0" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
     ),
   },
-  zz: {
-    color: 'var(--section-guesses)',
-    icon: (
-      <>
-        <text x="8" y="21" fontSize="16" textAnchor="middle">
-          Z
-        </text>
-        <text x="17" y="11" fontSize="11" textAnchor="middle">
-          z
-        </text>
-      </>
-    ),
-  },
-  note: {
-    color: 'var(--section-exam)',
-    icon: (
-      <>
-        <circle cx="7" cy="18" r="2.8" />
-        <circle cx="17" cy="16" r="2.8" />
-        <path d="M8.6 18V6.2L20.6 4v12h-1.8V8.4l-8.4 1.6V18z" />
-      </>
-    ),
-  },
   gear: {
     color: 'var(--section-facts)',
     icon: (
@@ -95,6 +73,9 @@ const ICONS: Record<Thought, { color: string; icon: React.ReactNode }> = {
   },
 }
 
+// A round body beside the cover, with a long tail whose tip, the bottom left corner of the view box, sits on the corner of the mouth.
+const SPEECH = 'M2 98Q70 86 100 64H128A28 28 0 0 0 128 8H104A28 28 0 0 0 88 59Q58 84 2 98Z'
+
 const CLOUD =
   'M72 10A16.5 16.5 0 0 1 97.7 17A13.9 13.9 0 0 1 111.4 34.8A12.9 12.9 0 0 1 106.6 55A15.4 15.4 0 0 1 85.7 68.2A17 17 0 0 1 58.3 68.2A15.4 15.4 0 0 1 37.4 55A12.9 12.9 0 0 1 32.6 34.8A13.9 13.9 0 0 1 46.3 17A16.5 16.5 0 0 1 72 10Z'
 
@@ -106,6 +87,7 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
   const first = useRef({ color, sections })
   // The bubble is always drawn, closed, so opening it is a transition. The last icon stays while it closes; a new one fades in over it.
   const [bubble, setBubble] = useState<{ open: boolean; icon: Thought | null }>({ open: false, icon: null })
+  const [mouth, setMouth] = useState<Expression | null>(null)
   const failures = useRef(0)
 
   // A layout effect, so the pupil is already drawn when a page transition takes its picture of the new screen.
@@ -146,6 +128,7 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
             scene.current?.react(shown)
             const next = REACTIONS[shown].thought
             setBubble((b) => ({ open: Boolean(next), icon: next ?? b.icon }))
+            setMouth(REACTIONS[shown].expression)
           }, at),
         )
         at += REACTIONS[event].hold ?? 0
@@ -172,6 +155,23 @@ export function Pupil({ color, sections, ref, className }: { color: string; sect
             </g>
           ))}
         </g>
+      </svg>
+      <svg className={styles.speech} data-open={mouth === 'whistling' || undefined} viewBox="0 0 160 100" aria-hidden="true">
+        <path className={styles.bubble} d={SPEECH} />
+        {[0, 1].map((i) => (
+          <g key={i} className={styles.note} style={{ '--i': i } as React.CSSProperties}>
+            <svg x={i ? 114 : 86} y={i ? 10 : 20} width="30" height="30" aria-hidden="true">
+              <Icon name="music_note" />
+            </svg>
+          </g>
+        ))}
+      </svg>
+      <svg className={styles.sleep} data-open={mouth === 'sleepy' || undefined} viewBox="0 0 60 60" aria-hidden="true">
+        {[0, 1, 2].map((i) => (
+          <text key={i} className={styles.z} style={{ '--i': i } as React.CSSProperties} x="6" y="54">
+            Z
+          </text>
+        ))}
       </svg>
     </div>
   )

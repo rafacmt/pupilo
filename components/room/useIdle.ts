@@ -4,12 +4,13 @@ import { type RefObject, useEffect } from 'react'
 import type { PupilHandle } from '../pupil/Pupil'
 
 const DISTRACTED_MS = 45_000
+const WHISTLES = 3
 const SLEEPY_MS = 180_000
 const INPUT = ['pointerdown', 'keydown', 'wheel'] as const
 
 /**
- * With no input for a while the pupil gets distracted and whistles, and later grows sleepy. Any input brings it
- * back, except a poke on the pupil itself. `paused` while a request is in flight, the exam runs or an error waits for the user.
+ * With no input for a while the pupil gets distracted and whistles a short tune, three times 45 s apart, and then
+ * falls asleep. Any input brings it back, except a poke on the pupil itself. `paused` while a request is in flight, the exam runs or an error waits for the user.
  */
 export function useIdle(character: RefObject<PupilHandle | null>, paused: boolean) {
   useEffect(() => {
@@ -23,10 +24,15 @@ export function useIdle(character: RefObject<PupilHandle | null>, paused: boolea
       if (idle) character.current?.play(['rest'])
       idle = false
       timers = [
-        setTimeout(() => {
-          idle = true
-          character.current?.play(['pupil.idle'])
-        }, DISTRACTED_MS),
+        ...Array.from({ length: WHISTLES }, (_, i) =>
+          setTimeout(
+            () => {
+              idle = true
+              character.current?.play(['pupil.idle', 'rest'])
+            },
+            DISTRACTED_MS * (i + 1),
+          ),
+        ),
         setTimeout(() => character.current?.play(['pupil.sleepy']), SLEEPY_MS),
       ]
     }

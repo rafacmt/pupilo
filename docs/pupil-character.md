@@ -21,7 +21,9 @@ Every visible part carries one piece of state. Nothing is decoration.
 | Four side tabs | Which sections of the notebook have content, and how much | `setSections` |
 | Face | What the pupil is feeling right now | `react`, `setExpression` |
 | Magnifier and flying pages | The pupil is looking something up | `react`, `setActivity` |
-| Thought bubble | What the pupil is doing in its head, as an icon: three dots (thinking), two linked dots (joining facts), plus and minus (a sum), a question mark (asking), a tilted question mark (not knowing), a scribble (frustrated), Z z (sleepy), a note (whistling), a gear or a lock | `react` |
+| Thought bubble | What the pupil is doing in its head, as an icon: three dots (thinking), two linked dots (joining facts), plus and minus (a sum), a question mark (asking), a tilted question mark (not knowing), a scribble (frustrated), a gear or a lock | `react` |
+| Sleeping Z's | Three Z's that drift out of the mouth one after another while the pupil sleeps, growing and fading as they rise | `react` |
+| Speech bubble | The whistle: a bubble whose tail comes out of the corner of the mouth, with two Material Symbols `music_note` icons taking turns leaving it | `react` |
 | Grain, groove on the cover, page lines | Nothing. They make it read as a real notebook. | fixed |
 
 The grain and the pressed groove are one bump map on the cover material, so they take the cover colour by themselves. Any future pressed or embossed detail should be added to that map, not drawn in a fixed colour.
@@ -88,8 +90,8 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `sad` | got an exam answer wrong | lids drooping outward, mouth turned down |
 | `verySad` | failed the exam | lids drooping further, mouth well down, a tear under one eye |
 | `tired` | a long lesson | heavy lids, flat mouth |
-| `sleepy` | nothing has happened for minutes | eyes almost closed, no glint, small open mouth |
-| `whistling` | distracted while nothing happens | looking up and aside, small round mouth off-centre |
+| `sleepy` | nothing has happened for minutes | eyes closed as arcs bowing down, a round open mouth that grows and shrinks with each 3 s breath |
+| `whistling` | distracted while nothing happens | looking up and aside, small round mouth off-centre that puckers once per note |
 
 ## Activities
 
@@ -128,8 +130,8 @@ The app does not choose expressions. It reports what happened, and the table ins
 | `exam.failed` | the exam ended below the pass mark | verySad | | 4 s |
 | `request.failed` | a request failed and the screen shows an error (noting the first fact, a lesson turn, asking a doubt again, the exam) | upset | | until the next event, which is the user's next action: sending again, starting the exam again, or leaving |
 | `request.failed.again` | shown by `Pupil.tsx` in place of `request.failed` when no request ended well since the last failure | frustrated, thought: scribble | | until the next event |
-| `pupil.idle` | 45 s in the room with no pointer, key or wheel input, and no request, exam or error on screen | whistling, thought: note | | until any input other than a poke on the pupil, which plays `rest` |
-| `pupil.sleepy` | 3 min with no input under the same conditions | sleepy, thought: Z z | | until any input, which plays `rest` |
+| `pupil.idle` | 45 s in the room with no pointer, key or wheel input, and no request, exam or error on screen | whistling, speech bubble with notes | | 5 s, then `rest`; again at 90 s and 135 s, three times in all; any input other than a poke on the pupil ends it sooner and starts the count again |
+| `pupil.sleepy` | 3 min with no input under the same conditions | sleepy, Z's drifting out of the mouth | | until any input, which plays `rest` |
 | `pupil.named` | the user names the pupil in the first run, before it asks what it will learn | smitten | | 1.8 s |
 | `pupil.tired` | after every 30th lesson turn in one visit to the room, once that turn's events have played | tired | | 4 s |
 | `hover.start` | the pointer is over "Começar" on the first run's welcome | understood | | until the next event |
@@ -145,6 +147,8 @@ After the hold time the face returns to `attentive`.
 The four shaped eyes (heart, star, swirl, flame) replace both eyes. A shape bounces in over 0.9 s, overshooting and settling like a spring, and shrinks out when the expression changes; a new shape waits until the old one has gone. They are filled in ink like the plain eyes, so they read on every cover: the heart and the star with the same white glint, the flame with a yellow core. The heart beats and the star sways and twinkles; the swirl turns and throbs and the flame flickers in a loop for as long as they show. With reduced motion they appear and go at once and hold still.
 
 The thought bubble is an SVG drawn by `Pupil.tsx` over the canvas, beside the notebook's head: two small puffs and a translucent cloud, with a solid icon in one of the notebook's section colours. It stays until the next event; any event without a thought removes it. The puffs and the cloud appear one after another, from the head outward, and leave in the reverse order. They are CSS transitions, so a new thought reverses them midway, and the old icon fades into the new one, as when the pointer moves from "Como Funciona" to "Preferências". Leaving one of the welcome's links plays `rest`, and so does pressing "Começar", so a tap on a touch screen does not carry the smile into the next step. The live pupil is only on the welcome, so the same links on the shelf have no reaction.
+
+The whistle uses a speech bubble instead, since a whistle is a sound and not a thought. While the face whistles or sleeps, the scene projects the corner of the mouth to the screen each frame and keeps it in `--mouth-x` and `--mouth-y` on the pupil's element; the tip of the bubble's tail sits there and its body sits beside the cover. Two `music_note` icons leave the bubble in turns, one every 0.8 s, and the mouth puckers on the same beat. Asleep, three Z's about the size of the notes leave the mouth one per second, drifting right past the cover, then rising, growing and fading over 3 s. With reduced motion the notes and the Z's stand still and the mouth does not pucker.
 
 Sad, frustrated and upset follow the exam's grading and the app's failures only. Teaching never triggers them: a wrong fact gets the same reaction as a right one. Waiting, reasoning, calculating, idle, hover and `rest` are marked `ongoing` in the table, so they do not count as a request that ended well and keep the count of failures in a row.
 

@@ -28,9 +28,14 @@ const COVER = 0.05
 const FLOOR = -HEIGHT / 2
 const SIZE = 0.6
 const TAB = 0.5
+const FACE = 1.84
 const LEFT_EYE = [162, 220] as const
 const RIGHT_EYE = [350, 220] as const
 const MOUTH = [256, 346] as const
+/** Seconds between two puffs of a whistle: the mouth puckers once per note in the speech bubble. */
+const WHISTLE_BEAT = 0.8
+/** Seconds of one breath through the mouth while asleep. */
+const SLEEP_BREATH = 3
 
 export type PupilScene = {
   setColor(color: string): void
@@ -160,7 +165,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const faceTexture = new THREE.CanvasTexture(faceCanvas)
   faceTexture.encoding = THREE.sRGBEncoding
   faceTexture.anisotropy = renderer.capabilities.getMaxAnisotropy()
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.84, 1.84), new THREE.MeshBasicMaterial({ map: faceTexture, transparent: true, depthWrite: false }))
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(FACE, FACE), new THREE.MeshBasicMaterial({ map: faceTexture, transparent: true, depthWrite: false }))
   face.position.x = 0.06
   notebook.add(face)
 
@@ -236,6 +241,19 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ec.restore()
     ec.globalCompositeOperation = 'source-over'
     ink.drawImage(eyeCanvas, x - 110 + gaze.x, y - 110 + drop + gaze.y)
+    if (shown.asleep > 0.01) {
+      // A closed eye: an arc bowing down, fading in as the lid covers the open eye.
+      const r = shown.width * 0.9
+      ink.save()
+      ink.globalAlpha = shown.asleep
+      ink.strokeStyle = color
+      ink.lineWidth = 11
+      ink.lineCap = 'round'
+      ink.beginPath()
+      ink.arc(x + gaze.x, y + drop + gaze.y - r * 0.55, r, Math.PI * 0.2, Math.PI * 0.8)
+      ink.stroke()
+      ink.restore()
+    }
   }
   // Shapes are drawn around 0,0 at size `r` and filled in ink like the plain eyes, with the same white glint.
   // The swirl and the flame never stop moving while they show.
@@ -305,22 +323,34 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     }
     ink.restore()
   }
-  function drawMouth(color: string, drop: number) {
+  function drawMouth(color: string, drop: number, pucker: number, breath: number) {
     const x = MOUTH[0] + shown.mouthX + gaze.x
     const y = MOUTH[1] + drop + gaze.y
-    const curve = shown.smile * shown.mouthWidth * 0.9
+    ink.save()
+    if (shown.asleep > 0.01) {
+      // Asleep, the mouth is a circle that grows and shrinks with each breath.
+      ink.globalAlpha = shown.asleep
+      ink.fillStyle = color
+      ink.beginPath()
+      ink.arc(x, y + 8, 16 + 10 * breath, 0, Math.PI * 2)
+      ink.fill()
+      ink.globalAlpha = 1 - shown.asleep
+    }
+    const width = shown.mouthWidth * (1 + 0.5 * pucker)
+    const curve = shown.smile * width * 0.9
     ink.strokeStyle = ink.fillStyle = color
     ink.lineWidth = 11
     ink.lineCap = ink.lineJoin = 'round'
     ink.beginPath()
-    ink.moveTo(x - shown.mouthWidth, y)
-    ink.quadraticCurveTo(x, y + curve, x + shown.mouthWidth, y)
+    ink.moveTo(x - width, y)
+    ink.quadraticCurveTo(x, y + curve, x + width, y)
     if (shown.mouthOpen > 0.05) {
-      ink.quadraticCurveTo(x, y + curve + shown.mouthOpen * 34, x - shown.mouthWidth, y)
+      ink.quadraticCurveTo(x, y + curve + shown.mouthOpen * (34 + 14 * pucker), x - width, y)
       ink.closePath()
       ink.fill()
     }
     ink.stroke()
+    ink.restore()
   }
   function drawTear(color: string, drop: number) {
     const r = 9 * shown.tear
@@ -345,6 +375,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       eyeLeave = 1
     }
     eyeSize = eyeShape ? (still ? 1 : bounce((t - eyeSince) / EYE_BOUNCE_SECONDS)) * Math.max(0, eyeLeave) : 0
+    const pucker = expression === 'whistling' && !still ? Math.max(0, Math.sin((t * Math.PI * 2) / WHISTLE_BEAT)) : 0
+    const breath = still ? 0.5 : 0.5 + 0.5 * Math.sin((t * Math.PI * 2) / SLEEP_BREATH)
     ink.clearRect(0, 0, 512, 512)
     // A faint light copy below the ink reads as the edge of a pressed shape.
     for (const [color, drop] of [
@@ -356,7 +388,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       const light = color === INK ? null : color
       drawShaped(LEFT_EYE, -1, light, drop, still ? 0 : t)
       drawShaped(RIGHT_EYE, 1, light, drop, still ? 0 : t)
-      drawMouth(color, drop)
+      drawMouth(color, drop, pucker, breath)
       if (shown.tear > 0.05) drawTear(color, drop)
     }
     faceTexture.needsUpdate = true
@@ -478,6 +510,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const observer = new ResizeObserver(resize)
   observer.observe(container)
 
+  const mouth = new THREE.Vector3()
   let hop = 0
   let whirl = 0
   let lastSpin = 0
@@ -535,6 +568,14 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     })
     drawFace(t)
     renderer.render(scene, camera)
+    // The whistle's bubble and the sleeping Z's are HTML over the canvas: they follow the corner of the mouth on screen.
+    if (expression === 'whistling' || expression === 'sleepy') {
+      const corner = (MOUTH[0] + shown.mouthX + gaze.x + shown.mouthWidth) / 512
+      mouth.set((corner - 0.5) * FACE, (0.5 - (MOUTH[1] + gaze.y) / 512) * FACE, 0)
+      face.localToWorld(mouth).project(camera)
+      container.style.setProperty('--mouth-x', `${((mouth.x + 1) / 2) * 100}%`)
+      container.style.setProperty('--mouth-y', `${((1 - mouth.y) / 2) * 100}%`)
+    }
   }
   const loop = (ms: number) => {
     draw(ms / 1000)
