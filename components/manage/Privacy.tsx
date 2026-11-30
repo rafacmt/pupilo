@@ -16,12 +16,13 @@ const TEXT = {
     stays: 'O que fica no seu navegador',
     staysText: [
       'Os seus pupilos, os cadernos, as conversas, as provas, os dias em que você ensinou e as contagens das conquistas ficam guardados só neste navegador, neste aparelho, no armazenamento local do site. Eles não aparecem em outro aparelho nem em outro navegador. O Pupilo não usa cookies.',
-      'As suas preferências (o idioma, a voz do pupilo, o tema, o movimento, o tamanho do texto, as áreas que você quer estudar, se prefere ensinar falando ou escrevendo, o modo desenho e se o cartão de ajustes da aula já apareceu) e a resposta a “Quanto você já sabe?” também ficam só aqui. Nenhuma delas vai para o servidor.',
+      'As suas escolhas (a voz do pupilo, o tema, o movimento, o tamanho do texto, as áreas que você quer estudar, se prefere ensinar falando ou escrevendo, o modo desenho e se o cartão de ajustes da aula já apareceu) e a resposta a “Quanto você já sabe?” também ficam só aqui. Nenhuma delas vai para o servidor.',
       'O nome que você escreve no diploma de um pupilo fica só na página aberta: não é guardado nem enviado, e imprimir ou salvar a imagem não faz nenhum pedido.',
       'Um desenho que você anexa a uma mensagem fica guardado na conversa, neste navegador.',
     ],
     leaves: 'O que sai do seu navegador',
     leavesText: [
+      'O idioma escolhido, português ou inglês, vai para o servidor quando você ensina, faz uma prova ou busca fontes. Ele define a língua das respostas.',
       'Cada mensagem que você envia vai para o servidor do Pupilo junto com o assunto, o caderno do pupilo, a última fala dele, o palpite que ele espera você confirmar e as dúvidas da última prova. A conversa inteira não vai. De lá, esse texto vai para um modelo de linguagem da Anthropic, que gera a resposta; a Anthropic guarda o que recebe segundo as regras dela.',
       'Reescrever o contexto no caderno envia o texto novo, com o assunto, ao servidor e de lá ao modelo da Anthropic, que anota os fatos dele.',
       'Se a mensagem leva um desenho, a imagem vai junto, e o modelo da Anthropic a recebe uma vez, para dizer que parte do desenho o seu texto não explica. Ele devolve só a posição dessa parte, nenhuma palavra; o pupilo mostra o recorte e pergunta o que é. O servidor do Pupilo não grava a imagem.',
@@ -65,12 +66,13 @@ const TEXT = {
     stays: 'What stays in your browser',
     staysText: [
       "Your pupils, the notebooks, the conversations, the exams, the days you taught and the achievement counts are kept only in this browser, on this device, in the site's local storage. They don't show up on another device or in another browser. Pupilo uses no cookies.",
-      'Your preferences (the language, the pupil’s voice, the theme, motion, text size, the areas you want to study, whether you prefer to teach by speaking or writing, drawing mode and whether the lesson’s settings card has already appeared) and your answer to “How much do you already know?” also stay only here. None of them goes to the server.',
+      'Your choices (the pupil’s voice, the theme, motion, text size, the areas you want to study, whether you prefer to teach by speaking or writing, drawing mode and whether the lesson’s settings card has already appeared) and your answer to “How much do you already know?” also stay only here. None of them goes to the server.',
       "The name you write on a pupil's diploma stays only on the open page: it is not kept or sent, and printing or saving the image makes no request.",
       'A drawing you attach to a message is kept in the conversation, in this browser.',
     ],
     leaves: 'What leaves your browser',
     leavesText: [
+      'Your chosen language, Portuguese or English, goes to the server when you teach, take an exam or search for sources. It sets the language of the responses.',
       "Each message you send goes to Pupilo's server together with the topic, the pupil's notebook, its last line, the guess it is waiting for you to confirm and the questions from the last exam. The whole conversation does not go. From there, that text goes to a language model from Anthropic, which writes the reply; Anthropic keeps what it receives under its own rules.",
       "Rewriting the context in the notebook sends the new text, with the topic, to the server and from there to Anthropic's model, which writes down its facts.",
       "If the message carries a drawing, the image goes with it, and Anthropic's model receives it once, to say which part of the drawing your text doesn't explain. It returns only the position of that part, no words; the pupil shows the crop and asks what it is. Pupilo's server does not store the image.",

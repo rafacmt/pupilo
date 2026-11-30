@@ -5,7 +5,7 @@ export const PREFERENCES_KEY = 'pupilo.preferences'
 
 /**
  * Settings kept in this browser. They change how the screens look (theme and text size) and move, which topics are suggested, and
- * whether teaching starts from the microphone; none of them changes what the pupil knows or reaches a route.
+ * whether teaching starts from the microphone. The routes receive the selected language.
  */
 /** The text sizes of the preferences page, in percent of the browser's own size. A preference keeps the position in this list. */
 export const TEXT_SIZES = [100, 110, 120, 130, 140]
