@@ -8,11 +8,13 @@ const OBSCENE = new Set(
   caralho caralhos porra buceta bucetas boceta bocetas xoxota xereca xana piroca pirocas rola cacetao pinto
   punheta punheteiro siririca boquete chupeta gozada gozar gozando broxa tesao tesuda gostosa gostosas
   cuzao cuzona arrombado arrombada merda viado viados bicha sapatao traveco
-  fuck fucking pussy blowjob cumshot milf`.split(/\s+/),
+  fuck fucks fucked fucker fuckers fucking motherfucker pussy pussies blowjob blowjobs handjob cumshot milf
+  pornography pornographic xxx slut sluts whore whores cunt cunts dick dicks cock cocks dildo tits boobs
+  horny wank wanker jerkoff gangbang deepthroat bitch bitches asshole shit bullshit faggot`.split(/\s+/),
 )
 
 /** Words in the list that are also everyday or school words: refused only when nothing else in the topic gives them another sense. */
-const AMBIGUOUS = new Set(['rola', 'pinto', 'chupeta', 'gozar', 'bicha', 'xana'])
+const AMBIGUOUS = new Set(['rola', 'pinto', 'chupeta', 'gozar', 'bicha', 'xana', 'dick', 'cock', 'bitch', 'tits'])
 
 /**
  * True when a topic uses a word of the list as a whole word, ignoring case and accents. It reads the words only:

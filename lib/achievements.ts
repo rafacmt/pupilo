@@ -1,5 +1,6 @@
 import { summarise } from '../components/insights/summary'
 import { QUESTIONS } from '../components/room/useExam'
+import type { Locale } from './core/locale'
 import { taught } from './core/notebook'
 import { alone, knowledgeMap } from './map'
 import { areaOf, type PupilRecord } from './pupils'
@@ -31,6 +32,7 @@ export type AchievementId =
 
 /** The names of the three tiers of a tiered achievement. */
 export const TIER_NAMES = ['Lápis', 'Caneta', 'Nanquim']
+const TIER_NAMES_EN = ['Pencil', 'Pen', 'Ink']
 
 type Definition = {
   id: AchievementId
@@ -40,6 +42,8 @@ type Definition = {
   /** One threshold per tier, lowest first. An achievement without tiers has one threshold. */
   tiers: number[]
   value: (pupils: PupilRecord[], summary: ReturnType<typeof summarise>) => number
+  /** The name and description in English. */
+  en: { name: string; description: string | ((n: number) => string) }
 }
 
 const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0)
@@ -53,6 +57,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: 'Você ensinou o primeiro fato a um pupilo.',
     tiers: [1],
     value: (_, s) => s.totals.facts,
+    en: { name: 'First line', description: 'You taught a pupil its first fact.' },
   },
   {
     id: 'facts',
@@ -60,6 +65,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: (n) => `${n} fatos no caderno de um mesmo pupilo.`,
     tiers: [10, 25, 40],
     value: (pupils) => most(pupils.map((p) => taught(p.notebook).length)),
+    en: { name: 'Thick notebook', description: (n) => `${n} facts in the notebook of one pupil.` },
   },
   {
     id: 'why-answered',
@@ -67,6 +73,10 @@ export const ACHIEVEMENTS: Definition[] = [
     description: (n) => `Você respondeu a ${n === 1 ? 'uma pergunta' : `${n} perguntas`} de “por quê” ou “como” do pupilo com um fato novo.`,
     tiers: [1, 10, 30],
     value: (_, s) => s.teaching.answered,
+    en: {
+      name: 'Answered the why',
+      description: (n) => `You answered ${n === 1 ? 'a' : n} “why” or “how” ${n === 1 ? 'question' : 'questions'} from the pupil with a new fact.`,
+    },
   },
   {
     id: 'own-words',
@@ -74,6 +84,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: (n) => `O pupilo pediu e você explicou de novo, com as suas palavras, ${n === 1 ? 'uma vez' : `${n} vezes`}.`,
     tiers: [1, 3, 10],
     value: (pupils) => sum(pupils.map((p) => p.ownWords ?? 0)),
+    en: { name: 'Your own words', description: (n) => `The pupil asked and you explained again, in your own words, ${n === 1 ? 'once' : `${n} times`}.` },
   },
   {
     id: 'spoken',
@@ -81,6 +92,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: (n) => `${n} fatos ensinados por voz.`,
     tiers: [5, 20, 50],
     value: (_, s) => s.teaching.how.spoken,
+    en: { name: 'Spoken lesson', description: (n) => `${n} facts taught by voice.` },
   },
   {
     id: 'connected',
@@ -88,6 +100,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: (n) => `Um mapa com ${n} fatos ou mais e nenhum fato solto.`,
     tiers: [6, 12, 24],
     value: (pupils) => most(pupils.map((p) => (alone(knowledgeMap(p.notebook, [])).length ? 0 : taught(p.notebook).length))),
+    en: { name: 'All connected', description: (n) => `A map with ${n} facts or more and no fact on its own.` },
   },
   {
     id: 'corrected',
@@ -95,6 +108,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: (n) => `Você mudou ${n === 1 ? 'um fato' : `${n} fatos`} que tinha ensinado.`,
     tiers: [1, 3, 10],
     value: (_, s) => s.teaching.corrected,
+    en: { name: 'Second draft', description: (n) => `You changed ${n === 1 ? 'a fact' : `${n} facts`} you had taught.` },
   },
   {
     id: 'doubt-solved',
@@ -102,6 +116,11 @@ export const ACHIEVEMENTS: Definition[] = [
     description: (n) => (n === 1 ? 'Uma dúvida voltou da prova e o pupilo aprendeu depois.' : `${n} dúvidas voltaram da prova e o pupilo aprendeu depois.`),
     tiers: [1, 5, 15],
     value: (_, s) => s.learned,
+    en: {
+      name: 'Doubt solved',
+      description: (n) =>
+        n === 1 ? 'A doubt came back from the exam and the pupil learned it later.' : `${n} doubts came back from the exam and the pupil learned them later.`,
+    },
   },
   {
     id: 'no-doubts',
@@ -109,6 +128,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: 'Um pupilo fez prova e não tem nenhuma dúvida aberta.',
     tiers: [1],
     value: (_, s) => any(s.pupils.some((p) => p.scores.length > 0 && p.doubts === 0)),
+    en: { name: 'No open doubts', description: 'A pupil took an exam and has no open doubt.' },
   },
   {
     id: 'first-exam',
@@ -116,6 +136,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: 'Um pupilo seu fez a primeira prova.',
     tiers: [1],
     value: (_, s) => s.totals.exams,
+    en: { name: 'First exam', description: 'A pupil of yours took its first exam.' },
   },
   {
     id: 'second-round',
@@ -123,6 +144,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: 'Um pupilo seu fez a segunda rodada.',
     tiers: [1],
     value: (_, s) => any(s.pupils.some((p) => p.history.some((a) => !a.review && (a.round ?? 1) >= 2))),
+    en: { name: 'Second round', description: 'A pupil of yours took the second round.' },
   },
   {
     id: 'score-up',
@@ -130,6 +152,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: 'Uma rodada teve nota maior que a anterior.',
     tiers: [1],
     value: (_, s) => any(s.pupils.some((p) => p.scores.some((score, i) => i > 0 && score > p.scores[i - 1]))),
+    en: { name: 'Score went up', description: 'A round scored higher than the one before.' },
   },
   {
     id: 'perfect',
@@ -137,6 +160,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: 'Um pupilo seu respondeu as 6 perguntas de uma rodada.',
     tiers: [1],
     value: (_, s) => any(s.pupils.some((p) => p.scores.includes(QUESTIONS))),
+    en: { name: 'Six out of six', description: 'A pupil of yours answered all 6 questions in a round.' },
   },
   {
     id: 'tried-to-trick',
@@ -144,6 +168,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: 'Você perguntou algo que o caderno não tinha e o pupilo disse que não sabia.',
     tiers: [1],
     value: (pupils) => sum(pupils.map((p) => p.untaught ?? 0)),
+    en: { name: 'Trick question', description: 'You asked something the notebook did not have and the pupil said it did not know.' },
   },
   {
     id: 'polymath',
@@ -151,6 +176,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: (n) => `Pupilos em ${n} áreas de estudo.`,
     tiers: [2, 3, 4],
     value: (pupils) => new Set(pupils.flatMap((p) => areaOf(p.topic) ?? [])).size,
+    en: { name: 'Many areas', description: (n) => `Pupils in ${n} study areas.` },
   },
   {
     id: 'source-read',
@@ -158,6 +184,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: 'Você abriu uma fonte e depois ensinou.',
     tiers: [1],
     value: (pupils) => any(pupils.some((p) => p.sourceRead === 'taught')),
+    en: { name: 'Went to the source', description: 'You opened a source and then taught.' },
   },
   {
     id: 'sheet-printed',
@@ -165,6 +192,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: 'Você imprimiu a folha de estudo.',
     tiers: [1],
     value: (pupils) => sum(pupils.map((p) => p.printed ?? 0)),
+    en: { name: 'On paper', description: 'You printed the study sheet.' },
   },
   {
     id: 'guess',
@@ -172,6 +200,7 @@ export const ACHIEVEMENTS: Definition[] = [
     description: 'O pupilo guardou uma conclusão tirada dos seus fatos.',
     tiers: [1],
     value: (pupils) => any(pupils.some((p) => p.notebook.some((f) => f.from))),
+    en: { name: 'Connected the dots', description: 'The pupil kept a conclusion drawn from your facts.' },
   },
 ]
 
@@ -190,10 +219,12 @@ export type Progress = {
   next: number | null
 }
 
-/** Every achievement's progress for `pupils`, in the order of `ACHIEVEMENTS`. */
-export function progressOf(pupils: PupilRecord[]): Progress[] {
+/** Every achievement's progress for `pupils`, in the order of `ACHIEVEMENTS`, named in `locale`. */
+export function progressOf(pupils: PupilRecord[], locale: Locale = 'pt'): Progress[] {
   const summary = summarise(pupils)
-  return ACHIEVEMENTS.map(({ id, name, description, tiers, value }) => {
+  return ACHIEVEMENTS.map((a) => {
+    const { id, tiers, value } = a
+    const { name, description } = locale === 'pt' ? a : a.en
     const v = value(pupils, summary)
     const tier = tiers.filter((t) => v >= t).length
     const next = tiers[tier] ?? null
@@ -205,8 +236,9 @@ export function progressOf(pupils: PupilRecord[]): Progress[] {
 /** The tiers reached in `after` that were not reached in `before`, each achievement at most once, at its new tier. */
 export const newlyEarned = (before: Progress[], after: Progress[]) => after.filter((a) => a.tier > (before.find((b) => b.id === a.id)?.tier ?? 0))
 
-/** The full name of an earned achievement, with its tier name when it has tiers: "Caderno grosso · Caneta". */
-export const titleOf = (p: Progress) => (p.tiers.length > 1 && p.tier > 0 ? `${p.name} · ${TIER_NAMES[p.tier - 1]}` : p.name)
+/** The full name of an earned achievement, with its tier name in `locale` when it has tiers: "Caderno grosso · Caneta". */
+export const titleOf = (p: Progress, locale: Locale = 'pt') =>
+  p.tiers.length > 1 && p.tier > 0 ? `${p.name} · ${(locale === 'pt' ? TIER_NAMES : TIER_NAMES_EN)[p.tier - 1]}` : p.name
 
 /**
  * The achievements one pupil's record earns alone, highest tier first and then in list order: the seals pressed

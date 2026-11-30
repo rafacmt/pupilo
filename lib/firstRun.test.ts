@@ -9,6 +9,23 @@ it('counts the noted facts in the singular and the plural', () => {
 
 it('names the noted facts the way the conversation does', () => expect(notedTag([{ n: 1 }, { n: 2 }])).toBe('Anotado no caderno · fato 1, fato 2'))
 
+it('says the same lines in English', () => {
+  expect(notedLine(1, 'en')).toBe('Noted. Now I know 1 thing.')
+  expect(notedLine(3, 'en')).toBe('Noted. Now I know 3 things.')
+  expect(notedTag([{ n: 1 }, { n: 2 }], 'en')).toBe('Noted in the notebook · fact 1, fact 2')
+})
+
+it('keeps an English first lesson and reads its facts back as the context', () => {
+  const pupil = newPupil('p', 'Bia', 'Phases of the Moon', 'blue')
+  const facts = [{ n: 1, text: 'The Moon has no light of its own.' }]
+  const record = firstLesson(pupil, 'The Moon has no light of its own.', facts, 'typed', '2026-11-29', 'en')
+  expect(record.chat.slice(1)).toEqual([
+    { from: 'noted', text: 'Noted in the notebook · fact 1' },
+    { from: 'pupil', text: 'Noted. Now I know 1 thing.' },
+  ])
+  expect(contextOf({ ...record, context: undefined }).facts).toEqual([1])
+})
+
 it('keeps the first message as a lesson turn with taught facts marked by origin', () => {
   const pupil = newPupil('p', 'Bia', 'Fases da Lua', 'blue')
   const facts = [

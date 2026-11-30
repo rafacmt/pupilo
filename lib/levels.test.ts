@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { levelOf, missionOf, titleFor } from './levels'
+import { LEVELS, levelOf, missionLine, missionOf, titleFor } from './levels'
 import { newPupil, type PupilRecord } from './pupils'
 
 const pupil = (change: Partial<PupilRecord> = {}): PupilRecord => ({ ...newPupil('p', 'Nina', 'Fases da Lua', 'blue'), ...change })
@@ -55,4 +55,11 @@ it('reads only the first attempt of a round: a review of the same questions earn
   expect(levelOf(pupil({ attempts: [{ round: 1, score: 2 }, review] }))).toBe(2)
   expect(levelOf(pupil({ attempts: [{ round: 1, score: 2 }, review, { round: 2, score: 6 }] }))).toBe(4)
   expect(levelOf(pupil({ attempts: [{ round: 1, score: 4 }] }))).toBe(3)
+})
+
+it('names levels, titles and missions in English', () => {
+  expect(LEVELS.map((l) => l.en.name)).toEqual(['Freshman', 'Apprentice', 'Veteran', 'Expert'])
+  expect(titleFor([pupil({ attempts: [{ round: 1, score: 6 }] })], 'en')).toMatchObject({ title: { name: 'Master' }, next: { name: 'Professor' } })
+  expect(missionLine('first-fact', 'Nina', 'en')).toBe('Teach Nina its first fact.')
+  expect(missionLine('first-fact', 'Nina')).toBe('Ensine o primeiro fato a Nina.')
 })

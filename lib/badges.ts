@@ -1,13 +1,14 @@
 import { summarise } from '../components/insights/summary'
+import type { Locale } from './core/locale'
 import { taught } from './core/notebook'
 import { PASS, type PupilRecord, QUESTIONS } from './pupils'
 
-/** The shapes the outer end of the four side tabs may have. `flag` is the plain tab every pupil starts with. */
+/** The shapes the outer end of the four side tabs may have, with `en` the label in English. `flag` is the plain tab every pupil starts with. */
 export const TAB_SHAPES = [
-  { value: 'flag', label: 'Reto' },
-  { value: 'swallow', label: 'Em V' },
-  { value: 'point', label: 'Em ponta' },
-  { value: 'round', label: 'Redondo' },
+  { value: 'flag', label: 'Reto', en: 'Straight' },
+  { value: 'swallow', label: 'Em V', en: 'V-cut' },
+  { value: 'point', label: 'Em ponta', en: 'Pointed' },
+  { value: 'round', label: 'Redondo', en: 'Round' },
 ] as const
 export type TabShape = (typeof TAB_SHAPES)[number]['value']
 
@@ -59,7 +60,7 @@ export function progressOf(pupil: PupilRecord): Progress {
   const learned = new Set((pupil.failed ?? []).filter((q) => q.learned).map((q) => q.question))
   let review = false
   for (const message of pupil.chat) {
-    if (message.from === 'system' && message.text.startsWith('Repetição da rodada')) review = true
+    if (message.from === 'system' && (message.text.startsWith('Repetição da rodada') || message.text.startsWith('Review of round'))) review = true
     if (message.from === 'result') review = false
     if (message.from !== 'question' || message.question.ungraded) continue
     const { question, right } = message.question
@@ -81,6 +82,10 @@ export function progressOf(pupil: PupilRecord): Progress {
 
 export const TIERS = { bronze: 'Bronze', silver: 'Prata', gold: 'Ouro' } as const
 export type Tier = keyof typeof TIERS
+const TIERS_EN: Record<Tier, string> = { bronze: 'Bronze', silver: 'Silver', gold: 'Gold' }
+
+/** The name of a badge level in `locale`. */
+export const tierName = (tier: Tier, locale: Locale = 'pt') => (locale === 'pt' ? TIERS : TIERS_EN)[tier]
 
 type Achievement = {
   id: string
@@ -92,6 +97,8 @@ type Achievement = {
   reward: string
   wear: Wearing
   earned: (p: Progress) => boolean
+  /** The badge's text in English. */
+  en: { title: string; how: string; did: string; reward: string }
 }
 
 /**
@@ -110,6 +117,7 @@ export const ACHIEVEMENTS = [
     reward: 'Fita marca-página',
     wear: { ribbon: true },
     earned: (p) => p.facts >= 5,
+    en: { title: 'First lines', how: 'Teach a pupil 5 facts', did: 'Taught a pupil 5 facts', reward: 'Bookmark ribbon' },
   },
   {
     id: 'facts-2',
@@ -120,6 +128,7 @@ export const ACHIEVEMENTS = [
     reward: 'Óculos de grau',
     wear: { glasses: 'reading' },
     earned: (p) => p.facts >= 20,
+    en: { title: 'Packed notebook', how: 'Teach the same pupil 20 facts', did: 'Taught the same pupil 20 facts', reward: 'Reading glasses' },
   },
   {
     id: 'facts-3',
@@ -130,6 +139,7 @@ export const ACHIEVEMENTS = [
     reward: 'Adesivos de espaço',
     wear: { stickers: ['🪐'] },
     earned: (p) => p.facts >= FACT_POINTS,
+    en: { title: 'Walking encyclopedia', how: 'Teach the same pupil 40 facts', did: 'Taught the same pupil 40 facts', reward: 'Space stickers' },
   },
   {
     id: 'exams-1',
@@ -140,6 +150,7 @@ export const ACHIEVEMENTS = [
     reward: 'Marcadores em outros formatos',
     wear: { tabs: 'swallow' },
     earned: (p) => p.exams >= 1,
+    en: { title: 'Butterflies', how: 'Take an exam with a pupil', did: 'Took an exam with a pupil', reward: 'Tabs in other shapes' },
   },
   {
     id: 'exams-2',
@@ -150,6 +161,7 @@ export const ACHIEVEMENTS = [
     reward: 'Tapa-olho de pirata',
     wear: { patch: true },
     earned: (p) => p.exams >= 5,
+    en: { title: 'Thick skin', how: 'Take 5 exams with the same pupil', did: 'Took 5 exams with the same pupil', reward: 'Pirate eye patch' },
   },
   {
     id: 'exams-3',
@@ -160,6 +172,7 @@ export const ACHIEVEMENTS = [
     reward: 'Óculos Juliet',
     wear: { glasses: 'juliet' },
     earned: (p) => p.exams >= 15,
+    en: { title: 'Class legend', how: 'Take 15 exams with the same pupil', did: 'Took 15 exams with the same pupil', reward: 'Juliet glasses' },
   },
   {
     id: 'passed-1',
@@ -170,6 +183,12 @@ export const ACHIEVEMENTS = [
     reward: 'Adesivos na contracapa',
     wear: { stickers: ['⭐'] },
     earned: (p) => p.passed >= 1,
+    en: {
+      title: 'Moved up a grade',
+      how: `Get ${PASS} of ${QUESTIONS} right in an exam`,
+      did: `Got ${PASS} of ${QUESTIONS} right in an exam`,
+      reward: 'Back cover stickers',
+    },
   },
   {
     id: 'passed-2',
@@ -180,6 +199,7 @@ export const ACHIEVEMENTS = [
     reward: 'Gorrinho de Natal',
     wear: { hat: true },
     earned: (p) => p.passed >= 3,
+    en: { title: 'On a roll', how: 'Pass 3 exams with the same pupil', did: 'Passed 3 exams with the same pupil', reward: 'Santa hat' },
   },
   {
     id: 'passed-3',
@@ -190,6 +210,7 @@ export const ACHIEVEMENTS = [
     reward: 'Capa de couro',
     wear: { leather: true },
     earned: (p) => p.passed >= 6,
+    en: { title: "Teacher's pride", how: 'Pass 6 exams with the same pupil', did: 'Passed 6 exams with the same pupil', reward: 'Leather cover' },
   },
   {
     id: 'doubts-1',
@@ -200,6 +221,12 @@ export const ACHIEVEMENTS = [
     reward: 'Óculos de coração',
     wear: { glasses: 'heart' },
     earned: (p) => p.learned >= 1,
+    en: {
+      title: 'This time',
+      how: 'Get a question right in an exam that the pupil had gotten wrong',
+      did: 'Got a question right in an exam that the pupil had gotten wrong',
+      reward: 'Heart glasses',
+    },
   },
   {
     id: 'doubts-2',
@@ -210,6 +237,7 @@ export const ACHIEVEMENTS = [
     reward: 'Óculos gatinho',
     wear: { glasses: 'cat' },
     earned: (p) => p.learned >= 3,
+    en: { title: 'Knot untier', how: 'Solve 3 doubts of the same pupil', did: 'Solved 3 doubts of the same pupil', reward: 'Cat-eye glasses' },
   },
   {
     id: 'doubts-3',
@@ -220,6 +248,7 @@ export const ACHIEVEMENTS = [
     reward: 'Óculos de sol',
     wear: { glasses: 'sun' },
     earned: (p) => p.learned >= 6,
+    en: { title: 'No loose ends', how: 'Solve 6 doubts of the same pupil', did: 'Solved 6 doubts of the same pupil', reward: 'Sunglasses' },
   },
   {
     id: 'spoken',
@@ -229,6 +258,7 @@ export const ACHIEVEMENTS = [
     reward: 'Dentes de vampiro',
     wear: { teeth: true },
     earned: (p) => p.spoken >= 5,
+    en: { title: 'Straight talk', how: 'Teach a pupil 5 facts by speaking', did: 'Taught a pupil 5 facts by speaking', reward: 'Vampire teeth' },
   },
   {
     id: 'detective',
@@ -238,6 +268,12 @@ export const ACHIEVEMENTS = [
     reward: 'Adesivos de bichos',
     wear: { stickers: ['🐶'] },
     earned: (p) => p.guesses >= 3,
+    en: {
+      title: 'Connected the dots',
+      how: 'Have a pupil keep 3 conclusions it drew on its own',
+      did: 'A pupil kept 3 conclusions it drew on its own',
+      reward: 'Animal stickers',
+    },
   },
   {
     id: 'reviser',
@@ -247,6 +283,7 @@ export const ACHIEVEMENTS = [
     reward: 'Adesivos de comida',
     wear: { stickers: ['🍕'] },
     earned: (p) => p.corrected >= 3,
+    en: { title: 'On second thought', how: 'Change 3 facts you had taught a pupil', did: 'Changed 3 facts you had taught a pupil', reward: 'Food stickers' },
   },
 ] as const satisfies readonly Achievement[]
 export type AchievementId = (typeof ACHIEVEMENTS)[number]['id']
@@ -254,23 +291,23 @@ export type AchievementId = (typeof ACHIEVEMENTS)[number]['id']
 /** The level of a badge. A badge with no levels has a gold medal and no level to name. */
 export const tierOf = (id: AchievementId): Tier | undefined => (ACHIEVEMENTS as readonly Achievement[]).find((a) => a.id === id)?.tier
 
-/** The glasses, each with the badge that releases it. A pupil wears one pair at a time. */
+/** The glasses, each with its label in English and the badge that releases it. A pupil wears one pair at a time. */
 export const GLASSES = [
-  { value: 'reading', label: 'De grau', badge: 'facts-2' },
-  { value: 'heart', label: 'De coração', badge: 'doubts-1' },
-  { value: 'cat', label: 'Gatinho', badge: 'doubts-2' },
-  { value: 'sun', label: 'De sol', badge: 'doubts-3' },
-  { value: 'juliet', label: 'Juliet', badge: 'exams-3' },
-] as const satisfies readonly { value: NonNullable<Wearing['glasses']>; label: string; badge: AchievementId }[]
+  { value: 'reading', label: 'De grau', en: 'Reading', badge: 'facts-2' },
+  { value: 'heart', label: 'De coração', en: 'Heart', badge: 'doubts-1' },
+  { value: 'cat', label: 'Gatinho', en: 'Cat-eye', badge: 'doubts-2' },
+  { value: 'sun', label: 'De sol', en: 'Sun', badge: 'doubts-3' },
+  { value: 'juliet', label: 'Juliet', en: 'Juliet', badge: 'exams-3' },
+] as const satisfies readonly { value: NonNullable<Wearing['glasses']>; label: string; en: string; badge: AchievementId }[]
 
-/** The items a pupil has on or not, each with the badge that releases it. */
+/** The items a pupil has on or not, each with its label in English and the badge that releases it. */
 export const EXTRAS = [
-  { key: 'ribbon', label: 'Fita marca-página', badge: 'facts-1' },
-  { key: 'teeth', label: 'Dentes de vampiro', badge: 'spoken' },
-  { key: 'patch', label: 'Tapa-olho de pirata', badge: 'exams-2' },
-  { key: 'hat', label: 'Gorrinho de Natal', badge: 'passed-2' },
-  { key: 'leather', label: 'Capa de couro', badge: 'passed-3' },
-] as const satisfies readonly { key: 'ribbon' | 'teeth' | 'hat' | 'leather' | 'patch'; label: string; badge: AchievementId }[]
+  { key: 'ribbon', label: 'Fita marca-página', en: 'Bookmark ribbon', badge: 'facts-1' },
+  { key: 'teeth', label: 'Dentes de vampiro', en: 'Vampire teeth', badge: 'spoken' },
+  { key: 'patch', label: 'Tapa-olho de pirata', en: 'Pirate eye patch', badge: 'exams-2' },
+  { key: 'hat', label: 'Gorrinho de Natal', en: 'Santa hat', badge: 'passed-2' },
+  { key: 'leather', label: 'Capa de couro', en: 'Leather cover', badge: 'passed-3' },
+] as const satisfies readonly { key: 'ribbon' | 'teeth' | 'hat' | 'leather' | 'patch'; label: string; en: string; badge: AchievementId }[]
 
 /** The sets of stickers, each with the badge that releases it. A closed list, so an imported file cannot bring any other text to the cover. */
 export const STICKER_SETS = [
@@ -312,13 +349,13 @@ export function dressed(pupil: PupilRecord, fresh: AchievementId[]): Wearing {
 }
 
 /**
- * What an exam gives a user who has `badges`: the line the conversation shows for each new badge, and what the pupil
- * that earned them wears from then on.
+ * What an exam gives a user who has `badges`: the line the conversation shows for each new badge, in `locale`, and
+ * what the pupil that earned them wears from then on.
  */
-export function award(pupil: PupilRecord, badges: AchievementId[]): { lines: string[]; wearing: Wearing } {
+export function award(pupil: PupilRecord, badges: AchievementId[], locale: Locale = 'pt'): { lines: string[]; wearing: Wearing } {
   const fresh = ACHIEVEMENTS.filter((a) => earnedBy(pupil).includes(a.id) && !badges.includes(a.id))
   return {
-    lines: fresh.map((a) => `Insígnia · ${a.title} · ${a.reward}`),
+    lines: fresh.map((a) => (locale === 'pt' ? `Insígnia · ${a.title} · ${a.reward}` : `Badge · ${a.en.title} · ${a.en.reward}`)),
     wearing: dressed(
       pupil,
       fresh.map((a) => a.id),

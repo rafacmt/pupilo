@@ -1,16 +1,17 @@
 import type { Sections } from '../components/pupil/reactions'
 import type { Wearing } from './badges'
+import type { Locale } from './core/locale'
 import type { Temperament } from './core/moves'
 import type { Fact, Guess } from './core/notebook'
 import type { Source } from './sources'
 
 export const COLORS = [
-  { name: 'orange', label: 'Laranja' },
-  { name: 'yellow', label: 'Amarelo' },
-  { name: 'pink', label: 'Rosa' },
-  { name: 'purple', label: 'Roxo' },
-  { name: 'blue', label: 'Azul' },
-  { name: 'cyan', label: 'Ciano' },
+  { name: 'orange', label: 'Laranja', en: 'Orange' },
+  { name: 'yellow', label: 'Amarelo', en: 'Yellow' },
+  { name: 'pink', label: 'Rosa', en: 'Pink' },
+  { name: 'purple', label: 'Roxo', en: 'Purple' },
+  { name: 'blue', label: 'Azul', en: 'Blue' },
+  { name: 'cyan', label: 'Ciano', en: 'Cyan' },
 ] as const
 export type PupilColor = (typeof COLORS)[number]['name']
 
@@ -19,23 +20,42 @@ export const TOPICS = ['Juros compostos', 'Fases da Lua', 'Fotossíntese']
 
 /** The four BNCC areas of Ensino Médio, chosen on the first run and on the preferences page. */
 export const AREAS = [
-  { value: 'languages', label: 'Linguagens' },
-  { value: 'math', label: 'Matemática' },
-  { value: 'nature', label: 'Ciências da Natureza' },
-  { value: 'humanities', label: 'Ciências Humanas' },
+  { value: 'languages', label: 'Linguagens', en: 'Languages' },
+  { value: 'math', label: 'Matemática', en: 'Mathematics' },
+  { value: 'nature', label: 'Ciências da Natureza', en: 'Natural Sciences' },
+  { value: 'humanities', label: 'Ciências Humanas', en: 'Humanities' },
 ] as const
 export type Area = (typeof AREAS)[number]['value']
 
-/** Topic names only, ordinary Ensino Médio chapters. A topic here without a prepared exam is like any free topic. */
-const SUGGESTED: Record<Area, string[]> = {
-  languages: ['Figuras de linguagem', 'Modernismo no Brasil', 'Variação linguística'],
-  math: ['Juros compostos', 'Função afim', 'Probabilidade'],
-  nature: ['Fases da Lua', 'Fotossíntese', 'Leis de Newton'],
-  humanities: ['Revolução Industrial', 'Era Vargas', 'Globalização'],
+/**
+ * Topic names only, ordinary Ensino Médio chapters, in both languages. A topic here without a prepared exam is like any
+ * free topic; the prepared exams are keyed by the Portuguese name only.
+ */
+const SUGGESTED: Record<Area, Record<Locale, string>[]> = {
+  languages: [
+    { pt: 'Figuras de linguagem', en: 'Figures of speech' },
+    { pt: 'Modernismo no Brasil', en: 'Modernism in Brazil' },
+    { pt: 'Variação linguística', en: 'Language variation' },
+  ],
+  math: [
+    { pt: 'Juros compostos', en: 'Compound interest' },
+    { pt: 'Função afim', en: 'Linear functions' },
+    { pt: 'Probabilidade', en: 'Probability' },
+  ],
+  nature: [
+    { pt: 'Fases da Lua', en: 'Phases of the Moon' },
+    { pt: 'Fotossíntese', en: 'Photosynthesis' },
+    { pt: 'Leis de Newton', en: "Newton's laws" },
+  ],
+  humanities: [
+    { pt: 'Revolução Industrial', en: 'Industrial Revolution' },
+    { pt: 'Era Vargas', en: 'Vargas Era' },
+    { pt: 'Globalização', en: 'Globalization' },
+  ],
 }
 
-/** The area whose suggested topics include `topic`, or `null` for a topic the user wrote. Never guessed from the text. */
-export const areaOf = (topic: string): Area | null => AREAS.find((a) => SUGGESTED[a.value].includes(topic))?.value ?? null
+/** The area whose suggested topics include `topic` in either language, or `null` for a topic the user wrote. Never guessed from the text. */
+export const areaOf = (topic: string): Area | null => AREAS.find((a) => SUGGESTED[a.value].some((t) => t.pt === topic || t.en === topic))?.value ?? null
 
 /** The local calendar day of `date`, as YYYY-MM-DD, with no time. */
 export function localDay(date = new Date()): string {
@@ -46,18 +66,21 @@ export function localDay(date = new Date()): string {
 /** `days` with `day` added once. */
 export const withDay = (days: string[] | undefined, day: string) => (days?.includes(day) ? days : [...(days ?? []), day])
 
-/** The topics to suggest for the chosen areas, those with a prepared exam first; with no area, the prepared ones. */
-export function suggestedTopics(areas: Area[]): string[] {
-  if (!areas.length) return TOPICS
-  const chosen = AREAS.flatMap((a) => (areas.includes(a.value) ? SUGGESTED[a.value] : []))
-  return [...chosen.filter((t) => TOPICS.includes(t)), ...chosen.filter((t) => !TOPICS.includes(t))]
+/**
+ * The topics to suggest for the chosen areas, in `locale`, those with a prepared exam first; with no area, the prepared
+ * ones. In English they are the counterparts of the Portuguese topics, which have no hand-written exam.
+ */
+export function suggestedTopics(areas: Area[], locale: Locale = 'pt'): string[] {
+  const all = AREAS.flatMap((a) => (!areas.length || areas.includes(a.value) ? SUGGESTED[a.value] : []))
+  const prepared = all.filter((t) => TOPICS.includes(t.pt))
+  return [...prepared, ...(areas.length ? all.filter((t) => !TOPICS.includes(t.pt)) : [])].map((t) => t[locale])
 }
 
 /** How much the user said they already know of the topic, asked once in the first run. It changes no prompt. */
 export const KNOWN = [
-  { value: 'starting', label: 'Estou começando' },
-  { value: 'some', label: 'Já sei um pouco' },
-  { value: 'well', label: 'Sei bem' },
+  { value: 'starting', label: 'Estou começando', en: "I'm just starting" },
+  { value: 'some', label: 'Já sei um pouco', en: 'I know a little' },
+  { value: 'well', label: 'Sei bem', en: 'I know it well' },
 ] as const
 export type Known = (typeof KNOWN)[number]['value']
 
@@ -196,7 +219,7 @@ export function teachAgain(pupil: PupilRecord, id: string): PupilRecord | null {
  * or that line when no message precedes it. -1 when no lesson noted it.
  */
 export function taughtAt(chat: Message[], n: number) {
-  const named = new RegExp(`\\bfato ${n}\\b`, 'i')
+  const named = new RegExp(`\\b(?:fato|fact) ${n}\\b`, 'i')
   const i = chat.findLastIndex((m) => m.from === 'noted' && named.test(m.text))
   return chat[i - 1]?.from === 'me' ? i - 1 : i
 }

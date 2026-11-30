@@ -1,3 +1,4 @@
+import type { Locale } from './core/locale'
 import type { Fact } from './core/notebook'
 import { words } from './core/vocabulary'
 import type { Source } from './sources'
@@ -6,6 +7,10 @@ import type { Source } from './sources'
 export type Origin = NonNullable<Fact['how']>
 
 export const ORIGIN_LABEL: Record<Origin, string> = { spoken: 'falado', typed: 'digitado', pasted: 'colado' }
+const ORIGIN_LABEL_EN: Record<Origin, string> = { spoken: 'spoken', typed: 'typed', pasted: 'pasted' }
+
+/** How a fact was taught, as a word in a language. */
+export const originLabel = (how: Origin, locale: Locale = 'pt') => (locale === 'pt' ? ORIGIN_LABEL : ORIGIN_LABEL_EN)[how]
 
 export const PASTE_MIN = 80
 export const PASTE_SHARE = 0.6

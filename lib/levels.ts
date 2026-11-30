@@ -1,14 +1,19 @@
 import { summarise, WHY_OR_HOW } from '../components/insights/summary'
 import { QUESTIONS } from '../components/room/useExam'
+import type { Locale } from './core/locale'
 import { taught } from './core/notebook'
 import type { PupilRecord } from './pupils'
 
-/** A pupil's level, from what its exams show: created, tested once, at least 4 of 6 in a round, 6 of 6. */
+/** A pupil's level, from what its exams show: created, tested once, at least 4 of 6 in a round, 6 of 6. `en` is the same in English. */
 export const LEVELS = [
-  { name: 'Calouro', line: 'Ainda não fez prova.' },
-  { name: 'Aprendiz', line: 'Já fez prova.' },
-  { name: 'Veterano', line: 'Respondeu a pelo menos 4 das 6 perguntas de uma rodada.' },
-  { name: 'Especialista', line: 'Respondeu as 6 perguntas de uma rodada.' },
+  { name: 'Calouro', line: 'Ainda não fez prova.', en: { name: 'Freshman', line: 'Has not taken an exam yet.' } },
+  { name: 'Aprendiz', line: 'Já fez prova.', en: { name: 'Apprentice', line: 'Has taken an exam.' } },
+  {
+    name: 'Veterano',
+    line: 'Respondeu a pelo menos 4 das 6 perguntas de uma rodada.',
+    en: { name: 'Veteran', line: 'Answered at least 4 of the 6 questions in a round.' },
+  },
+  { name: 'Especialista', line: 'Respondeu as 6 perguntas de uma rodada.', en: { name: 'Expert', line: 'Answered all 6 questions in a round.' } },
 ]
 
 /** The one pass mark: at least 4 of 6 on the first attempt of a round makes a pupil Veterano. */
@@ -23,17 +28,17 @@ export function levelOf(pupil: PupilRecord): 1 | 2 | 3 | 4 {
 
 /**
  * The user's title, from what their pupils showed in exams: the levels of different topics, each topic counted
- * once at its best pupil. `line` says what each title takes; achievements no longer decide it.
+ * once at its best pupil. `line` says what each title takes; achievements no longer decide it. `en` is the same in English.
  */
 export const TITLES = [
-  { name: 'Monitor', line: 'Começou a ensinar.' },
-  { name: 'Professor', line: 'Um pupilo chegou a Veterano.' },
-  { name: 'Mestre', line: 'Dois assuntos em Veterano, ou um em Especialista.' },
-  { name: 'Catedrático', line: 'Três assuntos em Especialista.' },
+  { name: 'Monitor', line: 'Começou a ensinar.', en: { name: 'Tutor', line: 'Started teaching.' } },
+  { name: 'Professor', line: 'Um pupilo chegou a Veterano.', en: { name: 'Teacher', line: 'A pupil reached Veteran.' } },
+  { name: 'Mestre', line: 'Dois assuntos em Veterano, ou um em Especialista.', en: { name: 'Master', line: 'Two topics at Veteran, or one at Expert.' } },
+  { name: 'Catedrático', line: 'Três assuntos em Especialista.', en: { name: 'Professor', line: 'Three topics at Expert.' } },
 ]
 
-/** The title the user's pupils earn, and the next one, if any. */
-export function titleFor(pupils: PupilRecord[]) {
+/** The title the user's pupils earn, and the next one, if any, named in `locale`. */
+export function titleFor(pupils: PupilRecord[], locale: Locale = 'pt') {
   const best = new Map<string, number>()
   for (const p of pupils) {
     const topic = p.topic.trim().toLowerCase()
@@ -43,7 +48,8 @@ export function titleFor(pupils: PupilRecord[]) {
   const veteran = levels.filter((l) => l >= 3).length
   const expert = levels.filter((l) => l === 4).length
   const at = expert >= 3 ? 3 : veteran >= 2 || expert >= 1 ? 2 : veteran >= 1 ? 1 : 0
-  return { title: TITLES[at], next: TITLES[at + 1] ?? null }
+  const named = (t: (typeof TITLES)[number]) => (locale === 'pt' ? t : t.en)
+  return { at, title: named(TITLES[at]), next: TITLES[at + 1] ? named(TITLES[at + 1]) : null }
 }
 
 export type Mission = 'first-fact' | 'five-facts' | 'answer-why' | 'first-exam' | 'solve-doubt' | 'new-round' | 'none'
@@ -71,3 +77,16 @@ export const MISSIONS: Record<Mission, (name: string) => string> = {
   'new-round': (name) => `Comece uma rodada nova com ${name}.`,
   none: (name) => `Continue ensinando ${name}.`,
 }
+
+const MISSIONS_EN: Record<Mission, (name: string) => string> = {
+  'first-fact': (name) => `Teach ${name} its first fact.`,
+  'five-facts': (name) => `Teach ${name} until it has 5 facts.`,
+  'answer-why': (name) => `Answer ${name}'s question.`,
+  'first-exam': (name) => `Give ${name} its first exam.`,
+  'solve-doubt': () => 'Explain a doubt that came back from the exam.',
+  'new-round': (name) => `Start a new round with ${name}.`,
+  none: (name) => `Keep teaching ${name}.`,
+}
+
+/** The line for a mission in `locale`, with the pupil's name. */
+export const missionLine = (mission: Mission, name: string, locale: Locale = 'pt') => (locale === 'pt' ? MISSIONS : MISSIONS_EN)[mission](name)

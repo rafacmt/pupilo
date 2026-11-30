@@ -27,6 +27,15 @@ describe('isObscene', () => {
     expect(isObscene('O pinto e a galinha')).toBe(false)
   })
 
+  it('refuses common English obscene words, and an ambiguous one only alone', () => {
+    expect(isObscene('Fucking history')).toBe(true)
+    expect(isObscene('Pornography')).toBe(true)
+    expect(isObscene('dick')).toBe(true)
+    expect(isObscene('Moby Dick')).toBe(false)
+    expect(isObscene('Blue tits')).toBe(false)
+    expect(isObscene('Sex education')).toBe(false)
+  })
+
   it('does not read a disguised spelling', () => {
     expect(isObscene('p0rn0')).toBe(false)
   })

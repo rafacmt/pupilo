@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asksOwnWords, copiesSource, marked, originOf } from './origin'
+import { asksOwnWords, copiesSource, marked, originLabel, originOf } from './origin'
 
 const long = 'A fotossíntese acontece nos cloroplastos das folhas, onde a clorofila absorve a luz do Sol para produzir glicose.'
 
@@ -69,4 +69,9 @@ describe('copiesSource', () => {
     expect(copiesSource(copied, [source], copied)).toBe(false)
     expect(copiesSource(copied, [], null)).toBe(false)
   })
+})
+
+it('names how a fact was taught in either language', () => {
+  expect(originLabel('spoken')).toBe('falado')
+  expect(originLabel('pasted', 'en')).toBe('pasted')
 })

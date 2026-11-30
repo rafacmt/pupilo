@@ -191,3 +191,15 @@ it('orders a pupil’s seals by tier, then by the list', () => {
     ['first-exam', 1],
   ])
 })
+
+it('names and describes the achievements in English', () => {
+  const after = progressOf([pupil({ notebook: facts(10), corrected: 1 })], 'en')
+  const facts10 = after.find((p) => p.id === 'facts') as never
+  expect(titleOf(facts10, 'en')).toBe('Thick notebook · Pencil')
+  expect(after.find((p) => p.id === 'facts')?.description).toBe('10 facts in the notebook of one pupil.')
+  const corrected = after.find((p) => p.id === 'corrected')
+  expect(corrected?.description).toBe('You changed a fact you had taught.')
+  expect(corrected?.ask).toBe('You changed 3 facts you had taught.')
+  expect(after.find((p) => p.id === 'why-answered')?.ask).toBe('You answered a “why” or “how” question from the pupil with a new fact.')
+  expect(titleOf(after.find((p) => p.id === 'first-fact') as never, 'en')).toBe('First line')
+})

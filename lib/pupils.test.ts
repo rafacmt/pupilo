@@ -41,6 +41,14 @@ it('suggests every prepared topic, each exactly once, when all areas are chosen'
   expect(new Set(all).size).toBe(all.length)
 })
 
+it('suggests the English counterparts in English, keeping the Portuguese prepared topics as they are', () => {
+  expect(suggestedTopics([], 'en')).toEqual(['Compound interest', 'Phases of the Moon', 'Photosynthesis'])
+  expect(suggestedTopics(['nature'], 'en')).toEqual(['Phases of the Moon', 'Photosynthesis', "Newton's laws"])
+  expect(suggestedTopics([], 'en').some((t) => TOPICS.includes(t))).toBe(false)
+})
+
+it('finds the area of an English suggested topic', () => expect(areaOf('Vargas Era')).toBe('humanities'))
+
 it('finds the area of a suggested topic only, never of a free one', () => {
   expect(areaOf('Fotossíntese')).toBe('nature')
   expect(areaOf('Era Vargas')).toBe('humanities')
@@ -90,4 +98,13 @@ it('finds the message that last taught a fact', () => {
   expect(taughtAt(chat, 12)).toBe(3)
   expect(taughtAt(chat, 2)).toBe(-1)
   expect(taughtAt([{ from: 'noted', text: 'Anotado no caderno · fato 3' }], 3)).toBe(0)
+})
+
+it('finds the message that last taught a fact in an English conversation', () => {
+  const chat: Message[] = [
+    { from: 'me', text: 'a' },
+    { from: 'noted', text: 'Noted in the notebook · fact 4, guess 5' },
+  ]
+  expect(taughtAt(chat, 4)).toBe(0)
+  expect(taughtAt(chat, 5)).toBe(-1)
 })

@@ -21,3 +21,12 @@ it('keeps trail lines unique', () => {
   const once = withStep([], { kind: 'checked' })
   expect(withStep(once, { kind: 'checked' })).toEqual(['Conferiu com o caderno'])
 })
+
+it('names the steps in English', () => {
+  expect(stepLabel({ kind: 'noted', added: [4], removed: false, notebook: [] }, 'en')).toBe('Noted 1 fact · fact 4')
+  expect(stepLabel({ kind: 'noted', added: [4, 5], removed: false, notebook: [] }, 'en')).toBe('Noted 2 facts · facts 4 and 5')
+  expect(stepLabel({ kind: 'noted', added: [], removed: false, notebook: [] }, 'en')).toBe('Read what you wrote')
+  expect(stepLabel({ kind: 'looked', facts: [] }, 'en')).toBe('Found nothing in the notebook')
+  expect(stepLabel({ kind: 'premises', facts: [1, 2, 3] }, 'en')).toBe('Joined facts 1, 2 and 3')
+  expect(withStep(['Checked against the notebook'], { kind: 'checked' }, 'en')).toEqual(['Checked against the notebook'])
+})

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { ACHIEVEMENTS, award, BARE, badgesOf, dressed, earnedBy, progressOf, stickersFor, tierOf, wornBy } from './badges'
+import { ACHIEVEMENTS, award, BARE, badgesOf, dressed, earnedBy, progressOf, stickersFor, tierName, tierOf, wornBy } from './badges'
 import type { Fact } from './core/notebook'
 import { type ExamQuestion, newPupil, type PupilRecord } from './pupils'
 
@@ -159,4 +159,21 @@ it('gives no point and no badge for repeating a round, as levels count only its 
   expect(progressOf(repeated).points).toBe(progressOf(first).points)
   expect(earnedBy(repeated)).toEqual(earnedBy(first))
   expect(earnedBy(repeated)).not.toContain('passed-1')
+})
+
+it('names the badges an exam brings in English, each with its own English name and item', () => {
+  const after = pupil({ notebook: facts(20), scores: [6] })
+  expect(award(after, ['facts-1', 'exams-1'], 'en').lines).toEqual([
+    'Badge · Packed notebook · Reading glasses',
+    'Badge · Moved up a grade · Back cover stickers',
+  ])
+  expect(new Set(ACHIEVEMENTS.map((a) => a.en.title)).size).toBe(ACHIEVEMENTS.length)
+  expect(new Set(ACHIEVEMENTS.map((a) => a.en.reward)).size).toBe(ACHIEVEMENTS.length)
+  expect(tierName('silver', 'en')).toBe('Silver')
+  expect(tierName('silver')).toBe('Prata')
+})
+
+it('counts no badge for a review written in English', () => {
+  const chat = [{ from: 'system' as const, text: 'Review of round 1 · the same 6 questions' }, asked('a', false), asked('a', true)]
+  expect(progressOf(pupil({ chat })).learned).toBe(0)
 })
