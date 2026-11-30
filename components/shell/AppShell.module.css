@@ -117,7 +117,7 @@
 }
 
 .figure {
-  margin: 0 -4px;
+  margin: -8px -10px;
 }
 
 .new svg {
@@ -232,7 +232,7 @@
   }
 
   .figure {
-    margin: -4px 0;
+    margin: -8px 0 -6px;
   }
 
   .content {

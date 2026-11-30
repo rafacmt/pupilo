@@ -9,7 +9,7 @@ function Questions({ title, questions, onFindSource }: { title: string; question
       <ul>
         {questions.map((question) => (
           <li key={question}>
-            {onFindSource && <Stationery name="cards" size={36} className={styles.figure} />}
+            {onFindSource && <Stationery name="cards" size={40} className={styles.figure} />}
             <span>{question}</span>
             {onFindSource && (
               <button type="button" className="quiet" onClick={() => onFindSource(question)}>

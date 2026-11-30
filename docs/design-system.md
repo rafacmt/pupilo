@@ -25,7 +25,7 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 - Every colour comes from a token. A face turned from the light is its colour mixed toward ink, never toward white; there are no gradients. Inside a `.stage` scope the neutral parts follow the dark tokens.
 - `PupilBook` takes the colour of the nearest `data-pupil` scope.
 - An object is the same for every topic and carries no meaning about it. Nothing about an object says whether something taught is right.
-- The smallest use is the 28px menu icon; everywhere else they are 36px or larger.
+- None is drawn under 40px: below that the small parts blur.
 - The stamp appears only on an exam result.
 
 | Place | Objects |
@@ -300,7 +300,7 @@ Every page but the classroom, the first run and `/site` sits inside the app shel
 
 A link to the current URL has `aria-current="page"`, the menu row of its section `"true"`. A skip link, "Pular para o conteúdo", is the first focusable element and goes to `<main id="content">`. Entering another section moves focus to its `h1`; changing tab inside one does not. The shell draws nothing until the records are read, is left out on `/` while there is no pupil, so the first run keeps the whole screen, and is hidden in print.
 
-Each page is a `Page` (`components/shell/`): under 900px a top row with the brand and the page's action, then the header (`h1` at `--text-xl`, one optional muted line, the action at the right end from 900px up), the section's tabs, and the content, in a 720px column (960px on wide pages). Header, tabs and content rise once, 8px and `--duration-base`, 40ms apart, when the section is entered; the section's layout keeps them mounted between its tabs, so the entrance does not replay. The tabs, `Tabs`, are links in one pill: `--surface` with the outline, links `--control` tall, the current one on `--subtle`; up to 480px the links share the row with `--space-2` of side padding, so a pupil's four tabs fit at 360px; a row that still does not fit (the settings) scrolls sideways, with the current link scrolled into view on load. Icons come from one set, `components/icons.tsx`, stroke-only on a 24 grid, used by the landing page and the shell. None of these pages calls a model.
+Each page is a `Page` (`components/shell/`): under 900px a top row with the brand and the page's action, then the header (`h1` at `--text-xl`, one optional muted line, the action at the right end from 900px up), the section's tabs, and the content, in a 720px column (960px on wide pages). Header, tabs and content rise once, 8px and `--duration-base`, 40ms apart, when the section is entered; the section's layout keeps them mounted between its tabs, so the entrance does not replay. The tabs, `Tabs`, are links in one pill: `--surface` with the outline, links `--control` tall, the current one on `--subtle`; up to 480px the links share the row with `--space-2` of side padding, so a pupil's four tabs fit at 360px; a row that still does not fit (the settings) scrolls sideways, with the current link scrolled into view on load. Line icons come from one set, `components/icons.tsx`, stroke-only on a 24 grid, used by the landing page and the app; the menu's three sections use stationery objects instead. None of these pages calls a model.
 
 | Route | What it is | Built from |
 | --- | --- | --- |

@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-current={current(path, s.href)}
         data-through-pupil={(s === SHELF && path.startsWith('/pupils/')) || undefined}
       >
-        <Stationery name={s.figure} size={28} className={styles.figure} />
+        <Stationery name={s.figure} size={40} className={styles.figure} />
         {s.label}
       </Link>
     </li>
