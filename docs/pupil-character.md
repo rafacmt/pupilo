@@ -17,6 +17,7 @@ Every visible part carries one piece of state. Nothing is decoration.
 | Part | Shows | Driven by |
 | --- | --- | --- |
 | Cover colour | Which pupil this is | `setColor` |
+| Spine band | Nothing: a cloth band down the cover's left edge, in the cover colour mixed toward ink with a ridge at the head and the foot, so the notebook reads as a book | fixed |
 | Four side tabs | Which sections of the notebook have content | `sections` |
 | Face | What the pupil is feeling right now, and where it looks | `react`, `setExpression`, `look`, `talk` |
 | Calculator, note, Z's | A sum in progress, a whistle, sleep | the expression |

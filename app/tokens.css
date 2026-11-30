@@ -23,6 +23,8 @@
 
   --shelf: light-dark(#e4e5e9, #2c2c32);
   --shelf-edge: light-dark(#d3d5db, #3a3a41);
+  /* The light wood of the wall shelf. */
+  --wood: light-dark(#f2cbb5, #6a4a3b);
 
   --pupil-yellow: #ffc22e;
   --pupil-orange: #ff6a1f;

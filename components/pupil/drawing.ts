@@ -12,6 +12,8 @@ export type Motion = { look: { x: number; y: number }; talk: number; t: number }
 export const STILL: Motion = { look: { x: 0, y: 0 }, talk: 0, t: 0 }
 
 const COVER = { width: 42, height: 58 }
+/** Where the cloth spine band down the cover's left edge ends, in cover units. */
+const SPINE = 6.7
 const EYES = [11, 25] as const
 const EYE_Y = 24
 const MOUTH = [18, 33.5] as const
@@ -176,11 +178,11 @@ function tear(face: Face, gaze: { x: number; y: number }) {
   return `<g transform="${at}"><path d="M0 ${f(-r * 2.2)}Q${f(r * 1.1)} ${f(-r * 0.6)} ${f(r)} 0A${f(r)} ${f(r)} 0 0 1 ${f(-r)} 0Q${f(-r * 1.1)} ${f(-r * 0.6)} 0 ${f(-r * 2.2)}Z" style="fill:var(--section-facts)"/><circle cx="${f(-r * 0.35)}" cy="${f(-r * 0.1)}" r="${f(r * 0.22)}" style="fill:${LIGHT}"/></g>`
 }
 
-/** The top of the cover flushed when angry: one flat band of the cover colour turned toward red, with a straight lower edge above the eyes. */
+/** The top of the cover flushed when angry: one flat band of the cover colour turned toward red, with a straight lower edge above the eyes, right of the cloth spine. */
 function flush(amount: number) {
   if (amount < 0.01) return ''
-  const [left, right, bottom, r] = [0.8, COVER.width - 0.8, 16, 0.8]
-  const band = `M${left} ${bottom}V${r}Q${left} 0 ${left + r} 0H${right - r}Q${right} 0 ${right} ${r}V${bottom}Z`
+  const [left, right, bottom, r] = [SPINE, COVER.width - 0.8, 16, 0.8]
+  const band = `M${left} ${bottom}V0H${right - r}Q${right} 0 ${right} ${r}V${bottom}Z`
   return `<path d="${band}" style="fill:color-mix(in oklch, color-mix(in oklch, var(--pupil) 45%, var(--pupil-red)) 88%, ${INK});opacity:${f(Math.min(1, amount))}"/>`
 }
 
