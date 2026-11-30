@@ -55,8 +55,8 @@
   opacity: 1;
 }
 
-/* The whistle's bubble comes out of the mouth: the scene keeps --mouth-x and --mouth-y on the corner of the mouth,
-   and the tail's tip, the bottom left corner of the view box, sits there. */
+/* The whistle's bubble sits by the mouth: the scene keeps --mouth-x and --mouth-y on the corner of the mouth,
+   and the bottom left corner of the view box sits there, with the bubble up and to the side, its short tail pointing back. */
 .speech {
   position: absolute;
   left: var(--mouth-x, 54%);
@@ -82,6 +82,7 @@
   fill: var(--surface);
   stroke: var(--border);
   stroke-width: 1.5;
+  stroke-linejoin: round;
 }
 
 /* Two notes take turns leaving the bubble, one per pucker of the mouth (WHISTLE_BEAT in scene.ts). */

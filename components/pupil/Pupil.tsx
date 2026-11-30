@@ -82,8 +82,8 @@ const ICONS: Record<Thought, { color: string; icon: React.ReactNode }> = {
   },
 }
 
-// A round body beside the cover, with a long tail whose tip, the bottom left corner of the view box, sits on the corner of the mouth.
-const SPEECH = 'M2 98Q70 86 100 64H128A28 28 0 0 0 128 8H104A28 28 0 0 0 88 59Q58 84 2 98Z'
+// A round body beside the cover with a short tail that only points at the pupil. The bottom left corner of the view box sits on the corner of the mouth.
+const SPEECH = 'M104 8H128A28 28 0 0 1 128 64H104A28 28 0 0 1 90 60.2L73 67L79.8 50A28 28 0 0 1 104 8Z'
 
 const CLOUD =
   'M72 10A16.5 16.5 0 0 1 97.7 17A13.9 13.9 0 0 1 111.4 34.8A12.9 12.9 0 0 1 106.6 55A15.4 15.4 0 0 1 85.7 68.2A17 17 0 0 1 58.3 68.2A15.4 15.4 0 0 1 37.4 55A12.9 12.9 0 0 1 32.6 34.8A13.9 13.9 0 0 1 46.3 17A16.5 16.5 0 0 1 72 10Z'
