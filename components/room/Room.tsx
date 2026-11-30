@@ -476,7 +476,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         temperament: pupil.temperament,
         pending: pupil.pending,
         doubts: pupil.doubts,
-        doubt: Boolean(open),
+        doubt: Boolean(open && pupil.sealed),
         ...(drawing && { drawing }),
       }
       const reply = await stream<TurnReply>('turn', body, (step) => {
@@ -903,7 +903,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           used={usedFacts(open.marked, pupil.notebook, locale)}
           actions={doubtActions}
           noted={explained}
-          onRetry={busy ? undefined : retry}
+          onRetry={busy || !pupil.sealed ? undefined : retry}
           collapsed={folded}
           onToggle={() => setFolded(!folded)}
           onClose={() => setDoubt(null)}
