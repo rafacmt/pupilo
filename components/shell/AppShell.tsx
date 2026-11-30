@@ -10,6 +10,7 @@ import { PupilAvatar } from '../pupil/Still'
 import { CreatePupil } from '../shelf/CreatePupil'
 import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
 import styles from './AppShell.module.css'
+import { LanguageToggle, ThemeToggle } from './Corner'
 import { List, ListRow } from './ListRow'
 
 type Section = { href: string; label: string; figure: StationeryName }
@@ -185,9 +186,13 @@ export function AppShell({ children }: { children: ReactNode }) {
           {place(SETTINGS)}
           {place(HELP, false)}
         </ul>
-        <Link href="/settings/privacy" className={`small ${styles.help}`} aria-current={path === '/settings/privacy' ? 'page' : undefined}>
-          Privacidade
-        </Link>
+        <div className={styles.foot}>
+          <Link href="/settings/privacy" className={`small ${styles.help}`} aria-current={path === '/settings/privacy' ? 'page' : undefined}>
+            Privacidade
+          </Link>
+          <ThemeToggle />
+          <LanguageToggle />
+        </div>
       </nav>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: a click on the backdrop closes the sheet; Escape does the same from the keyboard */}
       <dialog ref={sheet} className={styles.sheet} aria-labelledby="pupils-title" onClick={(e) => e.target === sheet.current && close()}>
@@ -227,6 +232,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/settings/privacy" className="quiet" onClick={close}>
             Privacidade
           </Link>
+          <span className={styles.corner}>
+            <ThemeToggle />
+            <LanguageToggle />
+          </span>
         </div>
       </dialog>
       <div className={styles.content}>

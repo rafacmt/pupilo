@@ -64,7 +64,7 @@ export function usePupils(): [PupilRecord[] | null, (change: (pupils: PupilRecor
  */
 export function eraseAll() {
   for (const key of Object.keys(localStorage)) if (key.startsWith('pupilo.')) localStorage.removeItem(key)
-  apply(DEFAULTS)
+  apply(readPreferences())
   for (const listener of [...listeners, ...preferenceListeners]) listener()
 }
 
@@ -76,6 +76,7 @@ function apply(p: Preferences) {
   else delete root.dataset.motion
   if (p.text) root.dataset.text = String(p.text)
   else delete root.dataset.text
+  root.lang = p.locale === 'pt' ? 'pt-BR' : 'en'
 }
 
 const preferenceListeners = new Set<() => void>()
@@ -86,7 +87,7 @@ function readPreferences(): Preferences {
   try {
     raw = localStorage.getItem(PREFERENCES_KEY)
   } catch {}
-  if (raw !== cachedPreferences.raw) cachedPreferences = { raw, preferences: parsePreferences(raw) }
+  if (raw !== cachedPreferences.raw) cachedPreferences = { raw, preferences: parsePreferences(raw, navigator.language) }
   return cachedPreferences.preferences
 }
 
@@ -94,6 +95,9 @@ const subscribePreferences = (listener: () => void) => {
   preferenceListeners.add(listener)
   return () => preferenceListeners.delete(listener)
 }
+
+/** The language in use, for code outside React that runs in the browser. */
+export const currentLocale = () => readPreferences().locale
 
 /** The preferences of this browser and a setter that stores one change and applies it at once. */
 export function usePreferences(): [Preferences, (change: Partial<Preferences>) => void] {

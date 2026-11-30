@@ -1,0 +1,24 @@
+.button {
+  width: 36px;
+  height: 36px;
+}
+
+/* The theme glyph is drawn a little larger than the set's 20px, so its sun or moon spans the flag's 20px width beside it. */
+.button svg {
+  width: 22px;
+  height: 22px;
+}
+
+.button svg.flag {
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+  stroke: none;
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+
+.band {
+  stroke: #fff;
+  stroke-width: 0.7;
+}

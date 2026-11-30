@@ -1,3 +1,4 @@
+import { type Locale, localeOf } from './core/locale'
 import { AREAS, type Area } from './pupils'
 
 export const PREFERENCES_KEY = 'pupilo.preferences'
@@ -27,6 +28,8 @@ export type Preferences = {
   pupilStyle: '3d' | 'drawn'
   /** The menu from 900px up: the full sidebar, or its rail of icons only. */
   sidebar: 'open' | 'rail'
+  /** The language of every screen and of the pupil: until the user picks one, the browser's own. */
+  locale: Locale
 }
 
 export const DEFAULTS: Preferences = {
@@ -40,10 +43,11 @@ export const DEFAULTS: Preferences = {
   coverFlow: true,
   pupilStyle: 'drawn',
   sidebar: 'open',
+  locale: 'pt',
 }
 
-/** The stored preferences over the defaults. A missing, broken or unknown value gives its default. */
-export function parsePreferences(raw: string | null): Preferences {
+/** The stored preferences over the defaults. A missing, broken or unknown value gives its default; the language's is the browser's. */
+export function parsePreferences(raw: string | null, language = 'pt-BR'): Preferences {
   try {
     const stored = JSON.parse(raw ?? '{}')
     const areas: unknown[] = Array.isArray(stored.areas) ? stored.areas : []
@@ -59,14 +63,15 @@ export function parsePreferences(raw: string | null): Preferences {
       coverFlow: typeof stored.coverFlow === 'boolean' ? stored.coverFlow : DEFAULTS.coverFlow,
       pupilStyle: stored.pupilStyle === '3d' || stored.pupilStyle === 'drawn' ? stored.pupilStyle : DEFAULTS.pupilStyle,
       sidebar: stored.sidebar === 'rail' ? 'rail' : 'open',
+      locale: stored.locale === 'pt' || stored.locale === 'en' ? stored.locale : localeOf(language),
     }
   } catch {
-    return DEFAULTS
+    return { ...DEFAULTS, locale: localeOf(language) }
   }
 }
 
 /** Run in the page head before the first paint, so a stored choice never flashes the default. */
-export const APPLY_BEFORE_PAINT = `try{var p=JSON.parse(localStorage.getItem('${PREFERENCES_KEY}')||'{}'),d=document.documentElement;if(p.theme==='light'||p.theme==='dark')d.dataset.theme=p.theme;if(p.motion==='reduce')d.dataset.motion='reduce';var t=p.text==='larger'?2:p.text;if([1,2,3,4].indexOf(t)>=0)d.dataset.text=t}catch(e){}`
+export const APPLY_BEFORE_PAINT = `try{var p=JSON.parse(localStorage.getItem('${PREFERENCES_KEY}')||'{}'),d=document.documentElement;if(p.theme==='light'||p.theme==='dark')d.dataset.theme=p.theme;if(p.motion==='reduce')d.dataset.motion='reduce';var t=p.text==='larger'?2:p.text;if([1,2,3,4].indexOf(t)>=0)d.dataset.text=t;d.lang=(p.locale==='pt'||p.locale==='en'?p.locale:/^pt/i.test(navigator.language)?'pt':'en')==='pt'?'pt-BR':'en'}catch(e){}`
 
 /** Whether to keep still: the user chose "Reduzir" here, or the system asks for reduced motion. */
 export const reducedMotion = () => document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches

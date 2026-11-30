@@ -10,7 +10,7 @@ it('gives the defaults for nothing stored, broken JSON or unknown values', () =>
 it('keeps the stored choices', () => {
   expect(
     parsePreferences(
-      '{"theme":"dark","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"coverFlow":true,"pupilStyle":"drawn","sidebar":"rail"}',
+      '{"theme":"dark","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"coverFlow":true,"pupilStyle":"drawn","sidebar":"rail","locale":"en"}',
     ),
   ).toEqual({
     theme: 'dark',
@@ -23,6 +23,7 @@ it('keeps the stored choices', () => {
     coverFlow: true,
     pupilStyle: 'drawn',
     sidebar: 'rail',
+    locale: 'en',
   })
 })
 
@@ -57,4 +58,12 @@ it('opens the sidebar unless the user collapsed it to the rail', () => {
   expect(parsePreferences(null).sidebar).toBe('open')
   expect(parsePreferences('{"sidebar":"rail"}').sidebar).toBe('rail')
   expect(parsePreferences('{"sidebar":true}').sidebar).toBe('open')
+})
+
+it('takes the language from the browser until one is stored', () => {
+  expect(parsePreferences(null, 'pt-PT').locale).toBe('pt')
+  expect(parsePreferences(null, 'en-US').locale).toBe('en')
+  expect(parsePreferences('{', 'fr').locale).toBe('en')
+  expect(parsePreferences('{"locale":"pt"}', 'en-US').locale).toBe('pt')
+  expect(parsePreferences('{"locale":"de"}', 'pt-BR').locale).toBe('pt')
 })

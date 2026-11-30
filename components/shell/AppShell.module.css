@@ -90,15 +90,26 @@
   display: none;
 }
 
+/* "Privacidade", then the theme and language toggles at the right end. */
+.foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}
+
 .help {
   min-height: var(--control);
   display: flex;
   align-items: center;
-  margin-top: var(--space-1);
   padding-inline: var(--space-3);
   border-radius: var(--radius-md);
   color: var(--muted);
   text-decoration: none;
+}
+
+.foot .help {
+  margin-right: auto;
 }
 
 .help[aria-current] {
@@ -257,7 +268,7 @@
   .top,
   .pupils,
   .menu > .create,
-  .help {
+  .foot {
     display: none;
   }
 
@@ -371,6 +382,11 @@
     padding-top: var(--space-2);
   }
 
+  .corner {
+    display: flex;
+    margin-left: auto;
+  }
+
   .sheetFoot a {
     display: inline-grid;
     place-items: center;
@@ -403,6 +419,10 @@
 
   .shell[data-rail] :is(.brand, .group, .help) {
     display: none;
+  }
+
+  .shell[data-rail] .foot {
+    flex-direction: column;
   }
 
   .shell[data-rail] .row,
