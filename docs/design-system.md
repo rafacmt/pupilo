@@ -243,6 +243,8 @@ Checked headless on a stand-in page, not in the lesson, at 1100, 375 and 360px: 
 
 ## The exam in the conversation
 
+Leaving the lesson stops its current exam. Questions already saved stay in the conversation.
+
 The exam runs in the classroom as one card, `ExamCard`, a stepper: the user watches the pupil read each question, look through its notebook and answer, one question at a time. While the exam runs the card takes the conversation's place and scrolls inside, with its step marks fixed at its top; after it ends, the conversation has one line where it started and the card, now on its result, where it ended. The components are in `components/exam/`, each with its own CSS module. They fetch nothing; `ExamCard` keeps only which page is shown.
 
 One rule comes from the product and the components do not enforce it, so the caller must: the alternatives of a question are facts from the user's own notebook, plus "Não sei". They are never answers written by the application.

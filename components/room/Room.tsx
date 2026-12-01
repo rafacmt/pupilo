@@ -630,6 +630,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setDoubt(null)
     setOnStage(true)
     const missed = await exam.run({ ...next, drawingQuestion: undefined }, predicted)
+    if (missed === undefined) return
     setTimeout(() => setOnStage(false), RESULT_HOLD_MS)
     if (missed) {
       setFolded(false)

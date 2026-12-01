@@ -15,12 +15,13 @@ export async function post<T>(route: 'turn' | 'answer-key' | 'exam' | 'search' |
 }
 
 /** Posts to a streamed route, hands each finished step to `onStep`, and resolves with the final result. */
-export async function stream<T>(route: 'turn' | 'exam', body: object, onStep: (step: Step) => void): Promise<T> {
+export async function stream<T>(route: 'turn' | 'exam', body: object, onStep: (step: Step) => void, signal?: AbortSignal): Promise<T> {
+  const timeout = AbortSignal.timeout(70_000)
   const response = await fetch(`/api/${route}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ ...body, locale: currentLocale() }),
-    signal: AbortSignal.timeout(70_000),
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   })
   if (!response.ok || !response.body) throw new Error(route)
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()

@@ -1,6 +1,6 @@
 'use client'
 
-import { type RefObject, useState } from 'react'
+import { type RefObject, useEffect, useRef, useState } from 'react'
 import { post, stream } from '../../lib/api'
 import { stepEvent } from '../../lib/core/events'
 import { linesFor } from '../../lib/core/lines'
@@ -21,15 +21,28 @@ const SCAN_MS = 320
 /** How long the verdict of a question stays before the exam moves on by itself. */
 const VERDICT_MS = 1600
 
-const wait = (ms: number) => new Promise((done) => setTimeout(done, ms))
+function wait(ms: number, signal: AbortSignal) {
+  signal.throwIfAborted()
+  return new Promise<void>((resolve, reject) => {
+    const stop = () => {
+      clearTimeout(timer)
+      reject(signal.reason)
+    }
+    const timer = setTimeout(() => {
+      signal.removeEventListener('abort', stop)
+      resolve()
+    }, ms)
+    signal.addEventListener('abort', stop, { once: true })
+  })
+}
 
 /** In the exam the user cannot answer, so "não sei" drops its request for an explanation. */
 export const examAnswer = (answer: string, locale: Locale = 'pt') =>
   answer === linesFor(locale).DONT_KNOW ? (locale === 'pt' ? 'Isso eu ainda não sei.' : "I don't know that yet.") : answer
 
 /** Grades one question of the sealed exam through the streamed route, reporting each step. */
-export const askOne = (sealed: string, pupil: PupilRecord, index: number, onTrail: (step: Parameters<typeof withStep>[1]) => void) =>
-  stream<Graded>('exam', { sealed, notebook: pupil.notebook, index }, onTrail)
+export const askOne = (sealed: string, pupil: PupilRecord, index: number, onTrail: (step: Parameters<typeof withStep>[1]) => void, signal?: AbortSignal) =>
+  stream<Graded>('exam', { sealed, notebook: pupil.notebook, index }, onTrail, signal)
 
 /** The pupil's last line, by how the exam went. It talks about its answers, never about what was taught being right. */
 const endLine = (failed: number, locale: Locale) =>
@@ -69,8 +82,14 @@ export function useExam(write: (id: string, change: (pupil: PupilRecord) => Pupi
   const [running, setRunning] = useState(false)
   const [live, setLive] = useState<LiveQuestion | null>(null)
   const locale = useLocale()
+  const attempt = useRef<AbortController | null>(null)
+  useEffect(() => () => attempt.current?.abort(), [])
 
   async function run(pupil: PupilRecord, predicted?: number) {
+    if (attempt.current) return
+    const controller = new AbortController()
+    attempt.current = controller
+    const { signal } = controller
     setRunning(true)
     character.current?.play(['exam.started'])
     const round = pupil.round ?? 1
@@ -91,28 +110,37 @@ export function useExam(write: (id: string, change: (pupil: PupilRecord) => Pupi
     let { sealed } = pupil
     try {
       save((p) => ({ ...p, round, invited, previous, visited, sealed, chat: [...p.chat, opening] }))
-      const key = sealed ?? (await post<{ sealed: string }>('answer-key', { topic: pupil.topic, round, previous: previous ?? [] })).sealed
+      const key = sealed ?? (await post<{ sealed: string }>('answer-key', { topic: pupil.topic, round, previous: previous ?? [] }, signal)).sealed
+      signal.throwIfAborted()
       sealed = key
       save((p) => ({ ...p, sealed: key }))
       const asked: ExamQuestion[] = []
       for (let index = 0; index < QUESTIONS; index++) {
         let current: LiveQuestion = { step: index + 1, examiner: '', question: '', trail: [] }
         setLive(current)
-        const graded = await askOne(key, pupil, index, (step) => {
-          current =
-            step.kind === 'asked'
-              ? { ...current, examiner: step.examiner, question: step.question }
-              : { ...current, trail: withStep(current.trail, step, locale) }
-          setLive(current)
-          const event = stepEvent(step)
-          if (event) character.current?.play([event])
-        })
+        const graded = await askOne(
+          key,
+          pupil,
+          index,
+          (step) => {
+            signal.throwIfAborted()
+            current =
+              step.kind === 'asked'
+                ? { ...current, examiner: step.examiner, question: step.question }
+                : { ...current, trail: withStep(current.trail, step, locale) }
+            setLive(current)
+            const event = stepEvent(step)
+            if (event) character.current?.play([event])
+          },
+          signal,
+        )
+        signal.throwIfAborted()
         const last = graded.marked.length
           ? Math.max(...graded.marked.map((n) => graded.alternatives.findIndex((a) => a.fact === n)))
           : graded.alternatives.length
         for (let scanning = 0; scanning <= last && graded.alternatives.length; scanning++) {
           setLive({ ...current, graded, scanning })
-          await wait(SCAN_MS)
+          await wait(SCAN_MS, signal)
         }
         const question: ExamQuestion = { ...graded, index, answer: examAnswer(graded.answer, locale) }
         asked.push(question)
@@ -120,7 +148,7 @@ export function useExam(write: (id: string, change: (pupil: PupilRecord) => Pupi
         const score = asked.filter((q) => q.right).length
         save((p) => ({ ...p, score, chat: [...p.chat, { from: 'question', question }] }))
         setLive(null)
-        await wait(VERDICT_MS)
+        await wait(VERDICT_MS, signal)
       }
       const failed = asked.filter((q) => !q.right)
       const score = QUESTIONS - failed.length
@@ -155,6 +183,7 @@ export function useExam(write: (id: string, change: (pupil: PupilRecord) => Pupi
       character.current?.play([score >= PASSED ? 'exam.passed' : 'exam.failed'])
       return failed.length > 0
     } catch {
+      if (signal.aborted) return
       save((p) => ({
         ...p,
         chat: [
@@ -171,6 +200,7 @@ export function useExam(write: (id: string, change: (pupil: PupilRecord) => Pupi
       character.current?.play(['request.failed', 'rest'])
       return false
     } finally {
+      attempt.current = null
       setLive(null)
       setRunning(false)
     }
