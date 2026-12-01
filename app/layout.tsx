@@ -1,3 +1,4 @@
+import type { Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { APPLY_BEFORE_PAINT } from '../lib/preferences'
 import './globals.css'
@@ -7,6 +8,16 @@ export const metadata = {
   title: 'Pupilo',
   description: 'Um aluno que só sabe o que você ensinou.',
   robots: { index: false, follow: false },
+  appleWebApp: { capable: true, title: 'Pupilo', statusBarStyle: 'default' as const },
+}
+
+/** The browser and home-screen bar take the page colour of each theme (`--page` in `tokens.css`). */
+export const viewport: Viewport = {
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fafafb' },
+    { media: '(prefers-color-scheme: dark)', color: '#141417' },
+  ],
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
