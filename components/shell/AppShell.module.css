@@ -300,7 +300,9 @@
     gap: var(--space-1);
     padding: 0;
     border-radius: var(--radius-full);
-    font-size: var(--text-xs);
+    /* At 140% text on a 320px phone four labels would run into each other; the cap keeps them apart, and from 342px the default size is untouched. */
+    font-size: min(var(--text-xs), 3.8vw);
+    white-space: nowrap;
   }
 
   .row[aria-current] {
