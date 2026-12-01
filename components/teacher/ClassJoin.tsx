@@ -45,7 +45,12 @@ const TEXT = {
 /** What a student sees on opening a class link: the fixed topic and a name, then the lesson with the class's exam. */
 export function ClassJoin() {
   const [exam, setExam] = useState<ReturnType<typeof readClassLink> | undefined>(undefined)
-  useEffect(() => setExam(readClassLink(location.hash)), [])
+  useEffect(() => {
+    const read = () => setExam(readClassLink(location.hash))
+    read()
+    window.addEventListener('hashchange', read)
+    return () => window.removeEventListener('hashchange', read)
+  }, [])
   if (exam === undefined) return null
   return <div className={styles.alone}>{exam ? <Join exam={exam} /> : <NoExam />}</div>
 }
