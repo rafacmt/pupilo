@@ -15,8 +15,6 @@ import { PupilFront, Stationery } from '../stationery/Stationery'
 import { pupilLines, TOUR } from './script'
 import styles from './Tour.module.css'
 
-const SEEN_KEY = 'pupilo.tour'
-
 /** How long each scene plays, in milliseconds, and when the pupil reacts in it. */
 const SCENES: { length: number; cues: [number, PupilEvent][] }[] = [
   { length: 6500, cues: [[4300, 'turn.waiting']] },
@@ -322,18 +320,6 @@ export function Tour({ onClose, onStart }: { onClose: () => void; onStart: () =>
   )
 }
 
-/** The demo on the first visit to the shelf in this browser, remembered under `pupilo.tour` once closed. */
-export function FirstTour() {
-  const [open, setOpen] = useState(false)
-  useEffect(() => setOpen(localStorage.getItem(SEEN_KEY) === null), [])
-  if (!open) return null
-  const close = () => {
-    localStorage.setItem(SEEN_KEY, '1')
-    setOpen(false)
-  }
-  return <Tour onClose={close} onStart={close} />
-}
-
 /** A button that plays the demo again; "Começar" then leads to the shelf. */
 export function WatchTour() {
   const [open, setOpen] = useState(false)
@@ -344,15 +330,7 @@ export function WatchTour() {
       <button type="button" className="primary" onClick={() => setOpen(true)}>
         {text.watch}
       </button>
-      {open && (
-        <Tour
-          onClose={() => setOpen(false)}
-          onStart={() => {
-            localStorage.setItem(SEEN_KEY, '1')
-            router.push('/app')
-          }}
-        />
-      )}
+      {open && <Tour onClose={() => setOpen(false)} onStart={() => router.push('/app')} />}
     </>
   )
 }

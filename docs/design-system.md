@@ -299,7 +299,7 @@ Checked headless at 375px and 1100px with the route faked, once failing and once
 
 ## The demo
 
-`Tour` (`components/tour/`) is a short demo that plays by itself before the shelf. It opens once per browser, on the first visit to `/app`, as a full-screen dialog over the shelf, and `pupilo.tour` remembers that it was closed ("Apagar tudo" removes it, so it shows again). "Ver a demonstração" on "Como funciona" (`/about`) plays it again, and its "Começar" leads to the shelf.
+`Tour` (`components/tour/`) is a short demo that plays by itself as a full-screen dialog. "Ver a demonstração" on "Como funciona" (`/about`) opens it, and its "Começar" leads to the shelf. It does not open on its own.
 
 It is five scenes of one scripted lesson about the Moon, about 40 seconds in all, each with one caption line under it: the user types a message and sends it; the receipt "Anotado no caderno · fato 1, fato 2" appears, both facts fly into the notebook card and the pupil hops; the pupil asks a question and makes a guess from facts 1 and 2; Seu Porquê asks an exam question, the pupil checks fact 2, gets "Certo" and the round ends with the star and "4 de 6"; a doubt card comes back saying it found no fact for the question, the user explains, and the fact is noted. The scenes use the app's own pieces: `DrawnPupil` with its reactions, `Pill` for the receipt, `QuestionCard` and `DoubtCard`, and the lesson's bubbles. The scene is decorative (`aria-hidden` and `inert`); the caption is the dialog's description and is read when it changes.
 

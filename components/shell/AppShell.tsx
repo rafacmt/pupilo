@@ -11,7 +11,6 @@ import { FirstRun } from '../onboarding/FirstRun'
 import { PupilAvatar } from '../pupil/Still'
 import { CreatePupil } from '../shelf/CreatePupil'
 import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
-import { FirstTour } from '../tour/Tour'
 import styles from './AppShell.module.css'
 import { LanguageToggle, ThemeToggle } from './Corner'
 import { List, ListRow } from './ListRow'
@@ -151,12 +150,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (!pupils) return null
   if (path === '/app' && (!pupils.length || firstRunOpen))
     return (
-      <>
-        <main>
-          <FirstRun begin={() => setFirstRunOpen(true)} start={(id) => router.push(`/pupils/${id}`)} />
-        </main>
-        <FirstTour />
-      </>
+      <main>
+        <FirstRun begin={() => setFirstRunOpen(true)} start={(id) => router.push(`/pupils/${id}`)} />
+      </main>
     )
 
   const place = (s: Section, phone = true) => (
