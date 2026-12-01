@@ -104,14 +104,16 @@ export function DoubtCard({
         </span>
       </header>
 
-      {!collapsed && (
+      {(!collapsed || noted !== undefined) && (
         <>
-          <div className={styles.body}>
-            {intro && <p className={styles.intro}>{intro}</p>}
-            <h3>{question}</h3>
-            <p>{answer ? t.said(answer) : (used ?? t.unanswered)}</p>
-            {answer && used && <p className={styles.used}>{used}</p>}
-          </div>
+          {!collapsed && (
+            <div className={styles.body}>
+              {intro && <p className={styles.intro}>{intro}</p>}
+              <h3>{question}</h3>
+              <p>{answer ? t.said(answer) : (used ?? t.unanswered)}</p>
+              {answer && used && <p className={styles.used}>{used}</p>}
+            </div>
+          )}
 
           <footer className={styles.foot} aria-live="polite">
             {noted !== undefined ? (

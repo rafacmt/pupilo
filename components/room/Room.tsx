@@ -804,10 +804,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               type="button"
               className={pupil.invited || choosing || starting ? 'quiet' : 'primary'}
               onClick={() => {
-                if (isReview(pupil)) {
-                  setDoubt(null)
-                  setChoosing(true)
-                } else setStarting({})
+                setDoubt(null)
+                setExplained(undefined)
+                if (isReview(pupil)) setChoosing(true)
+                else setStarting({})
               }}
               disabled={busy || exam.running || Boolean(starting)}
             >
