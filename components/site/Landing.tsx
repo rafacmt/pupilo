@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { PupilEvent } from '../../lib/core/events'
-import { useLocale } from '../../lib/i18n'
+import { useLocale, usePageTitle } from '../../lib/i18n'
 import { reducedMotion } from '../../lib/preferences'
 import { Medal } from '../achievements/Medal'
 import { type ICONS, Icon as SharedIcon } from '../icons'
@@ -286,6 +286,7 @@ export function Landing() {
   const locale = useLocale()
   const language = hydrated ? locale : 'en'
   const t = COPY[language]
+  usePageTitle(t.tabTitle)
   const PIECES = pieces(t)
   const MOMENTS = moments(t)
   return (

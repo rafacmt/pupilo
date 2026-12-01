@@ -28,7 +28,7 @@ export function SubPages({ title, base, pages, home, children }: { title: string
   }, [pages, router])
 
   return (
-    <Page title={title} up={index ? undefined : { href: base, label: title }}>
+    <Page title={title} tabTitle={index ? title : current?.label} up={index ? undefined : { href: base, label: title }}>
       <div className={styles.split} data-index={index || undefined} data-home={home || undefined}>
         <nav className={styles.nav} aria-label={title}>
           <List>

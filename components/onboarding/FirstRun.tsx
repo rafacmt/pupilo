@@ -6,7 +6,7 @@ import { post } from '../../lib/api'
 import { linesFor } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
 import { firstLesson, notedLine, notedTag } from '../../lib/firstRun'
-import { useLocale, useText } from '../../lib/i18n'
+import { useLocale, usePageTitle, useText } from '../../lib/i18n'
 import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { AREAS, type Area, COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, suggestedTopics, TOPICS } from '../../lib/pupils'
@@ -153,6 +153,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
 
   const locale = useLocale()
   const t = useText(TEXT)
+  usePageTitle(t.blank)
   const lines = linesFor(locale)
   const examLine = (topic: string) => (teamWrites(topic) ? t.teamExam : t.modelExam)
   const at = STEPS.indexOf(step)

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { isExample } from '../../lib/examples'
-import { useLocale, useText } from '../../lib/i18n'
+import { useLocale, usePageTitle, useText } from '../../lib/i18n'
 import { LEVELS, levelOf } from '../../lib/levels'
 import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
@@ -15,8 +15,22 @@ import { Pill } from './Pill'
 import styles from './PupilFrame.module.css'
 
 const TEXT = {
-  pt: { missing: 'Este pupilo não está neste navegador.', shelf: 'Ir para a prateleira', teach: 'Ensinar', example: 'Exemplo' },
-  en: { missing: 'This pupil is not in this browser.', shelf: 'Go to the shelf', teach: 'Teach', example: 'Example' },
+  pt: {
+    missing: 'Este pupilo não está neste navegador.',
+    shelf: 'Ir para a prateleira',
+    teach: 'Ensinar',
+    lesson: 'Aula',
+    sheet: 'Folha para o professor',
+    example: 'Exemplo',
+  },
+  en: {
+    missing: 'This pupil is not in this browser.',
+    shelf: 'Go to the shelf',
+    teach: 'Teach',
+    lesson: 'Lesson',
+    sheet: 'Teacher’s sheet',
+    example: 'Example',
+  },
 }
 
 /**
@@ -30,8 +44,11 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
   const t = useText(TEXT)
   const locale = useLocale()
   const path = usePathname()
+  const pupil = pupils?.find((p) => p.id === id)
+  const base = `/pupils/${id}`
+  const lesson = path === base
+  usePageTitle(pupil && `${lesson ? t.lesson : t.sheet} · ${pupil.name}`)
   if (!pupils) return null
-  const pupil = pupils.find((p) => p.id === id)
   if (!pupil)
     return (
       <Page title={t.missing} back>
@@ -43,8 +60,6 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
       </Page>
     )
 
-  const base = `/pupils/${id}`
-  const lesson = path === base
   const level = levelOf(pupil)
   return (
     <div data-pupil={pupil.color}>

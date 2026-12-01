@@ -9,7 +9,7 @@ export const metadata = { title: 'Como funciona · Pupilo' }
 export default function About() {
   return (
     <Page
-      title={<Localized pt="Como funciona" en="How it works" />}
+      title={{ pt: 'Como funciona', en: 'How it works' }}
       line={
         <Localized
           pt="Você ensina um assunto a um pupilo que só sabe o que você explicou."

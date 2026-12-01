@@ -13,6 +13,7 @@ import styles from './Teacher.module.css'
 
 const TEXT = {
   pt: {
+    exam: 'Prova da turma',
     broken: 'Este link de prova está incompleto.',
     again: 'Peça o link de novo e cole inteiro.',
     shelf: 'Ir para a prateleira',
@@ -26,6 +27,7 @@ const TEXT = {
     start: 'Começar',
   },
   en: {
+    exam: 'Class exam',
     broken: 'This exam link is incomplete.',
     again: 'Ask for the link again and paste all of it.',
     shelf: 'Go to the shelf',
@@ -76,7 +78,7 @@ function Join({ exam }: { exam: { sealed: string; topic: string } }) {
   }
 
   return (
-    <Page title={exam.topic} line={t.line}>
+    <Page title={exam.topic} tabTitle={`${t.exam} · ${exam.topic}`} line={t.line}>
       <p className="muted">{t.intro(exam.topic)}</p>
       <p className="muted small">{t.fixed(exam.topic)}</p>
       <Card title={t.name} line={t.nameLine}>

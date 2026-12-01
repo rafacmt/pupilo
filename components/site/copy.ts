@@ -3,6 +3,7 @@
  * written after the product's screens, not captures.
  */
 const en = {
+  tabTitle: 'A student that only knows what you taught it',
   nav: { label: 'Main', how: 'How it works', privacy: 'Privacy', try: 'Try the demo' },
   soon: 'Coming soon',
   title: 'Explaining a topic to someone is a way to learn it and to check that you know it.',
@@ -146,6 +147,7 @@ const en = {
 }
 
 const pt: typeof en = {
+  tabTitle: 'Um aluno que só sabe o que você ensinou',
   nav: { label: 'Principal', how: 'Como funciona', privacy: 'Privacidade', try: 'Experimentar a demo' },
   soon: 'Em breve',
   title: 'Explicar um assunto para alguém é um jeito de aprender e de conferir que você sabe.',

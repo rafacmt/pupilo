@@ -1,7 +1,7 @@
 'use client'
 
 import { PupilBook } from '../components/stationery/Stationery'
-import { useText } from '../lib/i18n'
+import { usePageTitle, useText } from '../lib/i18n'
 import styles from './notice.module.css'
 
 const TEXT = {
@@ -11,6 +11,7 @@ const TEXT = {
 
 export default function ErrorPage({ reset }: { reset: () => void }) {
   const t = useText(TEXT)
+  usePageTitle(t.title)
   return (
     <main className={styles.notice}>
       <PupilBook className={styles.pupil} />

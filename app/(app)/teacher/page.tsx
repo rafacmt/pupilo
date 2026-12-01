@@ -7,7 +7,7 @@ export const metadata = { title: 'Turma · Pupilo' }
 export default function TeacherPage() {
   return (
     <Page
-      title={<Localized pt="Turma" en="Class" />}
+      title={{ pt: 'Turma', en: 'Class' }}
       line={<Localized pt="Uma prova para a turma inteira, por link, sem conta." en="One exam for the whole class, by link, with no account." />}
     >
       <ClassExam />

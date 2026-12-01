@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { useText } from '../../lib/i18n'
+import { useLocale, usePageTitle } from '../../lib/i18n'
 import { Icon } from '../icons'
 import styles from './Page.module.css'
 import { type Tab, Tabs } from './Tabs'
@@ -16,6 +16,7 @@ const TEXT = { pt: { back: 'Voltar para a prateleira' }, en: { back: 'Back to th
  */
 export function Page({
   title,
+  tabTitle,
   line,
   action,
   still,
@@ -25,7 +26,8 @@ export function Page({
   fill,
   children,
 }: {
-  title: ReactNode
+  title: string | { pt: string; en: string }
+  tabTitle?: string
   line?: ReactNode
   action?: ReactNode
   still?: ReactNode
@@ -36,7 +38,10 @@ export function Page({
   fill?: boolean
   children: ReactNode
 }) {
-  const t = useText(TEXT)
+  const locale = useLocale()
+  const t = TEXT[locale]
+  const heading = typeof title === 'string' ? title : title[locale]
+  usePageTitle(tabTitle ?? heading)
   return (
     <main id="content" tabIndex={-1} className={styles.page} data-fill={fill || undefined}>
       <div className={styles.toprow}>
@@ -59,7 +64,7 @@ export function Page({
       <header className={styles.head} data-pupil-head={back || undefined} data-up={up ? true : undefined}>
         {still}
         <div>
-          <h1 tabIndex={-1}>{title}</h1>
+          <h1 tabIndex={-1}>{heading}</h1>
           {line && <p className="muted small">{line}</p>}
         </div>
         {action && <div className={styles.action}>{action}</div>}

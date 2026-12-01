@@ -12,7 +12,7 @@ export default function NotFound() {
   return (
     <AppShell>
       <Page
-        title={<Localized pt="Esta página não existe" en="This page does not exist" />}
+        title={{ pt: 'Esta página não existe', en: 'This page does not exist' }}
         line={
           <Localized
             pt="Este endereço não existe. Os seus pupilos continuam na prateleira."
