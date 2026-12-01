@@ -53,6 +53,8 @@ type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: 
 
 const TEXT = {
   pt: {
+    you: 'Você',
+    system: 'Sistema',
     noted: 'Anotado no caderno',
     guess: 'palpite',
     fact: 'fato',
@@ -124,6 +126,8 @@ const TEXT = {
     closedBookToggle: 'Sem consulta',
   },
   en: {
+    you: 'You',
+    system: 'System',
     noted: 'Noted in the notebook',
     guess: 'guess',
     fact: 'fact',
@@ -856,13 +860,13 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         <div className={styles.hero}>
           {live(styles.view)}
           {welcome && (
-            <div className={styles.hello} aria-live="polite">
+            <article className={styles.hello} aria-label={pupil.name} aria-live="polite">
               {greeting(pupil, t).map((line, i) => (
                 <p key={line} data-shown={shown > i || undefined}>
                   {line}
                 </p>
               ))}
-            </div>
+            </article>
           )}
         </div>
       ) : onStage ? (
@@ -880,10 +884,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 8
         }}
       >
-        <div className={styles.pupil}>
+        <article className={styles.pupil} aria-label={pupil.name}>
           {face}
           <p>{greeting(pupil, t).join(' ')}</p>
-        </div>
+        </article>
         {log_.map((item, n, items) => {
           if (item.kind === 'exam') {
             if (exam.running && !item.result) return null
@@ -913,6 +917,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               id={`message-${i}`}
               type="button"
               className={styles.noted}
+              aria-label={`${t.system}: ${m.text}`}
               aria-haspopup="dialog"
               onClick={() => {
                 const named = (m.text.match(/\d+/g) ?? []).map(Number)
@@ -926,7 +931,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               </Pill>
             </button>
           ) : (
-            <div key={i} id={`message-${i}`} className={styles[m.from]}>
+            <article key={i} id={`message-${i}`} className={styles[m.from]} aria-label={m.from === 'me' ? t.you : m.from === 'pupil' ? pupil.name : t.system}>
               {m.from === 'pupil' && !(previous?.kind === 'message' && previous.message.from === 'pupil') && face}
               {referenced && 'drawing' in referenced && referenced.drawing && (
                 <a className={styles.drawingLink} href={`#message-${m.replyToDrawing}`}>
@@ -950,18 +955,18 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                   {t.viewOriginal}
                 </a>
               )}
-            </div>
+            </article>
           )
         })}
         {busy && (
-          <div className={styles.pupil} role="status">
+          <div className={styles.pupil} role="status" aria-label={pupil.name}>
             <StepTrail
               steps={[...trail.map((label) => ({ label, state: 'done' as const })), { label: trail.length ? t.thinking : t.reading, state: 'active' }]}
             />
           </div>
         )}
         {failed && (
-          <div className={styles.failed} role="alert">
+          <div className={styles.failed} role="alert" aria-label={t.system}>
             <p>
               {t.notSent} {failed === 'turn' ? t.backInField : t.tryAgain}
             </p>
