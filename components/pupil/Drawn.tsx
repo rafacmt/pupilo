@@ -110,7 +110,8 @@ export function DrawnPupil({
       easeFace(s.shown, s.expression, still ? 1 : 0.16)
       const waking = s.wokeAt ? Math.max(0, 1 - (now - s.wokeAt) / (WAKE_SECONDS * 1000)) : 0
       if (s.wokeAt && !waking) s.wokeAt = 0
-      const lid = now < s.blinkUntil ? 1 : waking
+      const blinking = !still && now < s.blinkUntil
+      const lid = blinking ? 1 : waking
       const t = still ? 0 : now / 1000
       const motion = { look: s.look, talk: s.talking && !still ? chatter(t) : 0, t }
       if (face.current) face.current.innerHTML = coverMarkup(NONE, s.awake ? s.shown : null, lid, wearing.current, motion)
@@ -118,7 +119,7 @@ export function DrawnPupil({
       const target = { ...NEUTRAL, ...EXPRESSIONS[s.expression] }
       const moving = (Object.keys(NEUTRAL) as (keyof typeof NEUTRAL)[]).some((k) => Math.abs(target[k] - s.shown[k]) > 0.01)
       const alive = !still && s.awake && (s.talking || ['sum', 'question', 'doubt'].includes(s.thought ?? '') || ALIVE.some((k) => s.shown[k] > 0.02))
-      if (moving || alive || s.wokeAt || now < s.blinkUntil) s.frame = requestAnimationFrame(tick)
+      if (moving || alive || s.wokeAt || blinking) s.frame = requestAnimationFrame(tick)
     }
     tick()
   }
@@ -152,7 +153,7 @@ export function DrawnPupil({
     const pending = queue.current
     draw()
     const blink = window.setInterval(() => {
-      if (!s.awake || document.hidden) return
+      if (!s.awake || document.hidden || reducedMotion()) return
       s.blinkUntil = performance.now() + BLINK_MS
       draw()
     }, 4200)
