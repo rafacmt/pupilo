@@ -399,15 +399,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     setDoubt(doubt !== null && doubt + 1 < misses.length ? doubt + 1 : null)
   }
 
-  useEffect(() => {
-    const byNumber = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || folded || explaining) return
-      doubtActions[Number(e.key) - 1]?.onSelect()
-    }
-    addEventListener('keydown', byNumber)
-    return () => removeEventListener('keydown', byNumber)
-  })
-
   // The panel opens beside the lesson from 1280px, and at the section an old page's address names (`?caderno=`).
   useEffect(() => {
     const asked = SECTIONS[new URLSearchParams(location.search).get('caderno') ?? '']

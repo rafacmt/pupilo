@@ -34,7 +34,7 @@ const TEXT = {
 /**
  * A question the pupil failed, held above the composer until the user deals with it.
  *
- * `actions` are numbered from 1 in the order given; the number is only shown, so the caller binds the keys.
+ * `actions` are numbered from 1 in the order given; their shortcuts work while a control inside the card has focus.
  * When `noted` is the number of a fact the user just taught, the footer says so and offers `onRetry`.
  */
 export function DoubtCard({
@@ -73,7 +73,18 @@ export function DoubtCard({
 }) {
   const t = useText(TEXT)
   return (
-    <section className={styles.card} aria-label={t.label(step, total)}>
+    <section
+      className={styles.card}
+      aria-label={t.label(step, total)}
+      onKeyDown={(event) => {
+        if (collapsed || noted !== undefined || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+        const action = actions[Number(event.key) - 1]
+        if (action) {
+          event.preventDefault()
+          action.onSelect()
+        }
+      }}
+    >
       <header className={styles.head}>
         <span className={styles.count}>
           {step}/{total}
