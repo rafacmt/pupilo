@@ -96,6 +96,29 @@
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * With the text-size preference above 100%, a narrow row wraps its title and line rather than cutting a name short, and
+ * a button in the trailing slot moves under the text when the two do not fit side by side.
+ */
+:global(:root[data-text]) .title,
+:global(:root[data-text]) .line {
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+:global(:root[data-text]) .row:has(> .trailing button) {
+  flex-wrap: wrap;
+  padding-bottom: var(--space-2);
+}
+
+:global(:root[data-text]) .row:has(> .trailing button) > .main {
+  flex-basis: 60%;
+}
+
+:global(:root[data-text]) .row:has(> .trailing button) > .trailing {
+  margin-left: auto;
+}
+
 .list[data-divided] .row + .row::before {
   content: "";
   position: absolute;
