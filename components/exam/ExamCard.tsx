@@ -133,7 +133,7 @@ export function ExamCard({
         </header>
       )}
       <p className={styles.hidden} aria-live="polite">
-        {page ? t.showing(showing + 1, total) : t.resultOf(result?.results.filter(Boolean).length ?? 0, total)}
+        {page?.question ? t.showing(showing + 1, total) : result ? t.resultOf(result.results.filter(Boolean).length, total) : ''}
       </p>
 
       {page &&

@@ -1,6 +1,6 @@
 'use client'
 
-import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { newlyEarned, type Progress, progressOf, sealsOf, titleOf } from '../../lib/achievements'
 import { post, stream } from '../../lib/api'
@@ -101,6 +101,7 @@ const TEXT = {
     repeat: (round: number) => `Repetir a rodada ${round}`,
     repeatLine: 'As mesmas 6 perguntas. Não conta para o nível.',
     before: 'Antes de começar',
+    preparing: 'Preparando a prova…',
     predict: (name: string) => `Quantas das 6 perguntas você acha que ${name} vai acertar?`,
     of6: (n: number) => `${n} de 6`,
     inExam: (name: string) => `${name} está fazendo a prova. Você volta a ensinar no fim.`,
@@ -171,6 +172,7 @@ const TEXT = {
     repeat: (round: number) => `Repeat round ${round}`,
     repeatLine: "The same 6 questions. Doesn't count toward the level.",
     before: 'Before you start',
+    preparing: 'Preparing the exam…',
     predict: (name: string) => `How many of the 6 questions do you think ${name} will get right?`,
     of6: (n: number) => `${n} of 6`,
     inExam: (name: string) => `${name} is taking the exam. You can teach again at the end.`,
@@ -263,6 +265,13 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [slots, setSlots] = useState<{ pupil: HTMLElement | null; actions: HTMLElement | null }>({ pupil: null, actions: null })
   // What the exam about to start changes on the pupil, merged onto the pupil as it is when the exam starts.
   const [starting, setStarting] = useState<Partial<PupilRecord> | null>(null)
+  const examPrompt = useRef<HTMLElement>(null)
+  const focusExamPrompt = useEffectEvent(() => {
+    if (keyboard) examPrompt.current?.focus()
+  })
+  useEffect(() => {
+    if (starting || choosing) focusExamPrompt()
+  }, [starting, choosing])
   const before = useRef('')
   const voice = useVoice((text) => {
     setDraft(before.current ? `${before.current} ${text}` : text)
@@ -301,7 +310,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }, [hasPupil, welcome])
 
   useEffect(() => {
-    const byKey = (e: KeyboardEvent) => e.key === 'Tab' && setKeyboard(true)
+    const byKey = (e: KeyboardEvent) => ['Tab', 'Enter', ' '].includes(e.key) && setKeyboard(true)
     const byPointer = () => setKeyboard(false)
     addEventListener('keydown', byKey)
     addEventListener('pointerdown', byPointer)
@@ -691,6 +700,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     return `${t.round(round.round, round.review)} · ${pupil.topic}`
   }
   const running = exam.running ? log_.at(-1) : undefined
+  const preparing = running?.kind === 'exam' && !running.questions.length && !exam.live?.question && !exam.live?.graded
   const examCard = (item: Extract<LogItem, { kind: 'exam' }>, latest: boolean, docked = false) => {
     const pages: ExamPage[] = item.questions.map((q) => ({
       examiner: q.examiner,
@@ -789,7 +799,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             <button
               type="button"
               className={pupil.invited || choosing || starting ? 'quiet' : 'primary'}
-              onClick={() => (isReview(pupil) ? setChoosing(true) : setStarting({}))}
+              onClick={() => {
+                if (isReview(pupil)) {
+                  setDoubt(null)
+                  setChoosing(true)
+                } else setStarting({})
+              }}
               disabled={busy || exam.running || Boolean(starting)}
             >
               {t.test}
@@ -1017,7 +1032,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         <MissionCard label={t.nextStep} line={missionLine(mission, pupil.name, locale)} action={action} />
       )}
       {!open && (pupil.invited || choosing) && !exam.running && !starting && (
-        <section className={`${styles.invite} ${styles.next}`} aria-label={t.nextExam}>
+        <section ref={examPrompt} tabIndex={-1} className={`${styles.invite} ${styles.next}`} aria-label={t.nextExam}>
           <p>{t.newQuestions(pupil.name)}</p>
           <button
             type="button"
@@ -1067,7 +1082,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </section>
       )}
       {starting && !exam.running && (
-        <section className={styles.predict} aria-labelledby="predict-title">
+        <section ref={examPrompt} tabIndex={-1} className={styles.predict} aria-labelledby="predict-title">
           <div>
             <p className="muted small">{t.before}</p>
             <p id="predict-title">{t.predict(pupil.name)}</p>
@@ -1217,7 +1232,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           )}
         </form>
         <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined} aria-live="polite">
-          {voice.stopped ?? (closedBook ? t.closedHint : t.hint)}{' '}
+          {preparing ? t.preparing : (voice.stopped ?? (closedBook ? t.closedHint : t.hint))}{' '}
           <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
             {t.closedBookToggle}
           </button>
