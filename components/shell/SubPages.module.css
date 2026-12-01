@@ -35,6 +35,20 @@
     display: block;
   }
 
+  .split[data-home][data-index] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .split[data-home][data-index] .pane {
+    display: grid;
+  }
+
+  .split[data-home] .index {
+    order: 1;
+  }
+
   /* With the page title kept for screen readers, the sub-page's first heading is the title on screen. */
   .pane > section:first-child > header > h2 {
     font-size: var(--text-xl);
