@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { post } from '../../lib/api'
 import { useText } from '../../lib/i18n'
 import { authorOf } from '../../lib/pupils'
@@ -23,6 +23,7 @@ const TEXT = {
     long: 'O link é longo. Copie e cole inteiro.',
     link: 'Link da prova',
     copied: 'Link copiado',
+    manual: 'Copie o link manualmente',
     copy: 'Copiar link',
     same: 'Todos que abrirem este link fazem a mesma prova na 1ª rodada. Da 2ª rodada em diante, cada pessoa recebe perguntas diferentes.',
     hidden: 'As respostas esperadas ficam escondidas. Nem você nem os alunos veem.',
@@ -46,6 +47,7 @@ const TEXT = {
     long: 'The link is long. Copy and paste all of it.',
     link: 'Exam link',
     copied: 'Link copied',
+    manual: 'Copy the link manually',
     copy: 'Copy link',
     same: 'Everyone who opens this link takes the same exam in round 1. From round 2 on, each person gets different questions.',
     hidden: 'The expected answers stay hidden. Neither you nor the students see them.',
@@ -66,7 +68,7 @@ export function ClassExam() {
   const [topic, setTopic] = useState('')
   const [link, setLink] = useState('')
   const [made, setMade] = useState('')
-  const [state, setState] = useState<'idle' | 'busy' | 'failed' | 'copied'>('idle')
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
   const t = useText(TEXT)
 
   async function create() {
@@ -110,19 +112,7 @@ export function ClassExam() {
       </Card>
       {link && (
         <Card title={t.linkOf(made)} line={t.long}>
-          <input className={styles.link} value={link} readOnly aria-label={t.link} onFocus={(e) => e.target.select()} />
-          <div>
-            <button
-              type="button"
-              className="quiet"
-              onClick={async () => {
-                await navigator.clipboard.writeText(link)
-                setState('copied')
-              }}
-            >
-              {state === 'copied' ? t.copied : t.copy}
-            </button>
-          </div>
+          <CopyLink key={link} link={link} />
           <ul className={styles.notes}>
             <li>{t.same}</li>
             <li>{t.hidden}</li>
@@ -133,6 +123,36 @@ export function ClassExam() {
           </ul>
         </Card>
       )}
+    </>
+  )
+}
+
+function CopyLink({ link }: { link: string }) {
+  const input = useRef<HTMLInputElement>(null)
+  const [state, setState] = useState<'idle' | 'copying' | 'copied' | 'manual'>('idle')
+  const t = useText(TEXT)
+
+  async function copy() {
+    setState('copying')
+    try {
+      await navigator.clipboard.writeText(link)
+      setState('copied')
+    } catch {
+      input.current?.focus()
+      input.current?.select()
+      setState('manual')
+    }
+  }
+
+  return (
+    <>
+      <input ref={input} className={styles.link} value={link} readOnly aria-label={t.link} onFocus={(e) => e.target.select()} />
+      <div>
+        <button type="button" className="quiet" disabled={state === 'copying'} onClick={copy}>
+          {state === 'copied' ? t.copied : t.copy}
+        </button>
+        {state === 'manual' && <p role="status">{t.manual}</p>}
+      </div>
     </>
   )
 }
