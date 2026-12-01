@@ -797,7 +797,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             <button
               type="button"
               className={pupil.invited || choosing || starting ? 'quiet' : 'primary'}
-              onClick={() => (isReview(pupil) ? setChoosing(true) : setStarting({}))}
+              onClick={() => {
+                setDoubt(null)
+                setExplained(undefined)
+                if (isReview(pupil)) setChoosing(true)
+                else setStarting({})
+              }}
               disabled={busy || exam.running || Boolean(starting)}
             >
               {t.test}
