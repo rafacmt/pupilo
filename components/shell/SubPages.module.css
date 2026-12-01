@@ -20,10 +20,6 @@
   display: none;
 }
 
-.chevron {
-  display: none;
-}
-
 /* On a phone the list is its own page and a sub-page shows alone, its way back in the page's top row. */
 @media (max-width: 899px) {
   .split {

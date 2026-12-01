@@ -33,7 +33,7 @@ export function SubPages({ title, base, pages, children }: { title: string; base
         <nav className={styles.nav} aria-label={title}>
           <List>
             {pages.map((p) => (
-              <ListRow key={p.href} href={p.href} title={p.label} current={p === current} trailing={<Icon name="chevron" className={styles.chevron} />} />
+              <ListRow key={p.href} href={p.href} title={p.label} current={p === current} />
             ))}
           </List>
         </nav>
