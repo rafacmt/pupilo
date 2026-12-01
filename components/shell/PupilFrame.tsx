@@ -8,6 +8,7 @@ import { useLocale, usePageTitle, useText } from '../../lib/i18n'
 import { LEVELS, levelOf } from '../../lib/levels'
 import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
+import { Icon } from '../icons'
 import { PupilAvatar } from '../pupil/Still'
 import { Page } from './Page'
 import page from './Page.module.css'
@@ -65,6 +66,11 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
     <div data-pupil={pupil.color}>
       <main id="content" tabIndex={-1} className={page.page} data-fill={lesson || undefined}>
         <header className={styles.bar}>
+          {lesson && (
+            <Link className={`round ${styles.back}`} href="/app" aria-label={t.shelf}>
+              <Icon name="back" />
+            </Link>
+          )}
           {lesson ? (
             <div id="lesson-pupil" className={styles.avatar} />
           ) : (

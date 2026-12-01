@@ -333,12 +333,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     log.current?.scrollTo(0, log.current.scrollHeight)
   }, [messages, busy, offering, introduced])
 
-  const quiet = writing || exam.running
-  // On a phone the menu bar gives the field and the keyboard its room while the user writes or the exam runs.
+  // On a phone the lesson hides the menu bar, as a chat app does, and leaves the field at the bottom; the pupil's bar leads back to the shelf.
   useEffect(() => {
-    document.documentElement.toggleAttribute('data-lesson-quiet', quiet)
+    document.documentElement.setAttribute('data-lesson-quiet', '')
     return () => document.documentElement.removeAttribute('data-lesson-quiet')
-  }, [quiet])
+  }, [])
 
   // The pupil's header, drawn by the pupil frame around the lesson, holds the live pupil and the lesson's actions.
   useEffect(() => setSlots({ pupil: document.getElementById('lesson-pupil'), actions: document.getElementById('lesson-actions') }), [])

@@ -201,8 +201,8 @@
   }
 
   :global(html[data-lesson-quiet]) .page[data-fill] {
-    height: calc(100dvh - var(--space-4) - var(--space-6) - env(safe-area-inset-bottom));
-    margin-bottom: calc(-64px - var(--space-3));
+    height: calc(100dvh - var(--space-4) - var(--space-2) - env(safe-area-inset-bottom));
+    margin-bottom: calc(var(--space-2) - 64px - var(--space-3) - var(--space-6));
   }
 
   .lessonActions {

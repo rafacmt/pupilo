@@ -2,7 +2,9 @@
   container-type: inline-size;
   flex: none;
   max-height: 40dvh;
-  overflow: hidden auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow:
@@ -12,6 +14,7 @@
 }
 
 .head {
+  flex: none;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -79,8 +82,13 @@
   stroke-linejoin: round;
 }
 
+/* Only the question scrolls when the card is too tall; the actions under it always show whole. */
 .body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   display: grid;
+  align-content: start;
   gap: var(--space-1);
   padding: 0 var(--space-5) var(--space-4);
 }
@@ -99,6 +107,7 @@
 }
 
 .foot {
+  flex: none;
   padding: var(--space-2);
   background: var(--subtle);
 }

@@ -7,6 +7,17 @@
   gap: var(--space-3);
 }
 
+.back {
+  flex: none;
+  margin-left: calc(-1 * var(--space-2));
+}
+
+@media (min-width: 900px) {
+  .back {
+    display: none;
+  }
+}
+
 .avatar {
   position: relative;
   flex: none;
