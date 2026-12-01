@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { NOTEBOOK_LIMIT } from './core/notebook'
-import { contextOf, firstLesson, notedLine, notedTag, withContext } from './firstRun'
+import { contextOf, firstLesson, notedLine, notedTag, reteachFirstLesson, withContext } from './firstRun'
 import { newPupil } from './pupils'
 
 it('counts the noted facts in the singular and the plural', () => {
@@ -93,4 +93,33 @@ it('keeps the existing notebook when a context rewrite would exceed its capacity
   expect(() => withContext(pupil, 'One and two', [one, { n: 2, text: 'Two' }])).toThrow(RangeError)
   expect(pupil.notebook[0]).toEqual({ n: 1, text: '1' })
   expect(pupil.notebook).toHaveLength(NOTEBOOK_LIMIT)
+})
+
+it('retains later facts, the conversation, the new name and exam progress when re-teaching the first fact', () => {
+  const pupil = newPupil('p', 'Lua', 'Fases da Lua', 'blue')
+  const first = firstLesson(pupil, 'A', [{ n: 1, text: 'A' }], 'typed')
+  const chat = [...first.chat, { from: 'me' as const, text: 'B' }]
+  const current = { ...first, name: 'Luar', notebook: [...first.notebook, { n: 2, text: 'B' }], chat, turn: 2, score: 3 }
+  const revised = firstLesson(pupil, 'C', [{ n: 1, text: 'C' }], 'spoken')
+  const result = reteachFirstLesson(current, first, revised)
+  expect(result).toMatchObject({
+    id: first.id,
+    name: 'Luar',
+    chat: [{ from: 'me', text: 'C' }, { from: 'noted', text: notedTag([{ n: 3 }]) }, { from: 'pupil', text: notedLine(1) }, chat[3]],
+    turn: 2,
+    score: 3,
+    notebook: [
+      { n: 2, text: 'B' },
+      { n: 3, text: 'C', how: 'spoken' },
+    ],
+    context: { text: 'C', facts: [3] },
+  })
+})
+
+it('keeps the revised first lesson on the same pupil and starts at fact one when the record has not changed', () => {
+  const pupil = newPupil('p', 'Lua', 'Fases da Lua', 'blue')
+  const first = firstLesson(pupil, 'A', [{ n: 1, text: 'A' }], 'typed')
+  const revised = firstLesson(pupil, 'B', [{ n: 1, text: 'B' }], 'typed')
+  const result = reteachFirstLesson(JSON.parse(JSON.stringify(first)), first, revised)
+  expect(result).toEqual(revised)
 })

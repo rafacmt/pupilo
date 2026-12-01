@@ -5,12 +5,12 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { post } from '../../lib/api'
 import { linesFor } from '../../lib/core/lines'
 import type { Fact } from '../../lib/core/notebook'
-import { firstLesson, notedLine, notedTag } from '../../lib/firstRun'
+import { firstLesson, firstRunDetails, notedLine, notedTag, reteachFirstLesson } from '../../lib/firstRun'
 import { useLocale, usePageTitle, useText } from '../../lib/i18n'
-import { asksOwnWords, type Origin, originOf } from '../../lib/origin'
+import { asksOwnWords, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { AREAS, type Area, COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, suggestedTopics, TOPICS } from '../../lib/pupils'
-import { usePreferences } from '../../lib/storage'
+import { usePreferences, usePupils } from '../../lib/storage'
 import { isObscene } from '../../lib/topic'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
@@ -123,14 +123,15 @@ const MIC = 'M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M
 /**
  * The first run, shown in place of the empty shelf: a welcome that says what the user will do, the pupil's name and
  * colour, its topic (with the study areas as filters), the first fact taught, the notebook with that fact, and what
- * the examiners will do. Three screens come before the fact. The pupil is created at the end.
+ * the examiners will do. The pupil is saved before the notebook preview appears.
  */
-export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
+export function FirstRun({ begin, start }: { begin: () => void; start: (id: string) => void }) {
   const root = useRef<HTMLFormElement>(null)
   const pupil = useRef<PupilHandle>(null)
   const before = useRef('')
   const [step, setStep] = useState<Step>('welcome')
   const [preferences, set] = usePreferences()
+  const [pupils, update] = usePupils()
   const [name, setName] = useState('')
   const [color, setColor] = useState<PupilColor>(COLORS[0].name)
   const [cover, setCover] = useState('')
@@ -145,7 +146,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
   const [lost, setLost] = useState(false)
   const [noting, setNoting] = useState(false)
   const [failed, setFailed] = useState(false)
-  const [taught, setTaught] = useState<{ message: string; facts: Fact[]; how: Origin; reexplained: boolean } | null>(null)
+  const [saved, setSaved] = useState<PupilRecord | null>(null)
   const voice = useVoice((text) => {
     setDraft(before.current ? `${before.current} ${text}` : text)
     setSpoken(true)
@@ -175,7 +176,9 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     root.current?.querySelector<HTMLElement>('[data-waiting], input, textarea, button[type=submit]')?.focus()
   }, [step, noting])
 
-  const facts = taught?.facts ?? []
+  const stored = pupils?.find((p) => p.id === saved?.id)
+  const preview = stored ?? saved
+  const facts = preview ? preview.notebook.filter((f) => preview.context?.facts.includes(f.n)) : []
   const pupilName = name.trim()
   const subject = topic.trim()
   const refused = isObscene(subject)
@@ -192,6 +195,8 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     setFailed(false)
   }
 
+  const fresh = (id: string = crypto.randomUUID()) => ({ ...newPupil(id, pupilName, subject, color), ...(known && { known }) })
+
   async function teach() {
     const message = draft.trim().replace(/\s+/g, ' ')
     if (!message || noting) return
@@ -202,7 +207,6 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     if (asksOwnWords(message, pastedPart, ownWords)) return setOwnWords(message)
     const reexplained = ownWords !== null && message !== ownWords && how !== 'pasted'
     setOwnWords(null)
-    setTaught(null)
     setNoting(true)
     if (voice.listening) voice.listen()
     pupil.current?.play(['turn.waiting'])
@@ -213,7 +217,15 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
         pupil.current?.play(['message.unclear'])
         return
       }
-      setTaught({ message, facts: notebook, how, reexplained })
+      const revised = { ...firstLesson(fresh(saved?.id), message, notebook, how, saved?.days?.[0], locale), ...(reexplained && { ownWords: 1 }) }
+      update((all) => {
+        if (!saved) return [...all, revised]
+        const current = all.find((p) => p.id === saved.id)
+        if (!current) throw new Error('Pupil was deleted')
+        const record = reteachFirstLesson(current, saved, revised, locale)
+        return all.map((p) => (p.id === record.id ? record : p))
+      })
+      setSaved(revised)
       setStep('noted')
       pupil.current?.play(['fact.added'])
       voice.speak(notedLine(notebook.length, locale))
@@ -225,11 +237,15 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     }
   }
 
-  /** The pupil, with a blank notebook, and the lesson open with what the user wrote back in the field. */
+  /** Open the lesson with the draft in the field and retain any first fact already saved. */
   function later() {
     const text = draft.trim().replace(/\s+/g, ' ')
-    const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
-    start({ ...fresh, unsent: { text, pasted: Math.min(pasted, text.length), spoken } })
+    const unsent = { text, pasted: Math.min(pasted, text.length), spoken }
+    const form = fresh(stored?.id)
+    update((all) =>
+      stored && saved ? all.map((p) => (p.id === stored.id ? { ...p, ...firstRunDetails(p, saved, form), unsent } : p)) : [...all, { ...form, unsent }],
+    )
+    start(form.id)
   }
 
   function submit(event: FormEvent) {
@@ -237,11 +253,14 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
     if (step === 'name' && !pupilName) return
     if (step === 'topic' && (!subject || refused)) return
     if (step === 'fact') return void teach()
+    if (step === 'welcome') begin()
     if (step === 'name') pupil.current?.play(['pupil.named', 'question.asked'])
     if (step !== 'next') return go(STEPS[at + 1])
-    if (!taught) return
-    const fresh = { ...newPupil(crypto.randomUUID(), pupilName, subject, color), ...(known && { known }) }
-    start({ ...firstLesson(fresh, taught.message, taught.facts, taught.how, undefined, locale), ...(taught.reexplained && { ownWords: 1 }) })
+    if (stored) start(stored.id)
+    else {
+      setSaved(null)
+      go('fact')
+    }
   }
 
   const ready = step === 'name' ? pupilName : step === 'topic' ? subject && !refused : step === 'fact' ? draft.trim() && !noting : true
@@ -474,7 +493,7 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
                   <li key={f.n}>
                     <span>{f.n}</span>
                     <p>
-                      {f.text} {taught && <OriginMark how={taught.how} />}
+                      {f.text} {f.how && <OriginMark how={f.how} />}
                     </p>
                   </li>
                 ))
