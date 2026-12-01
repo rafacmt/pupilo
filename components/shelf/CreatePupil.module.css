@@ -117,7 +117,19 @@
 }
 
 .swatch[aria-pressed="true"] {
+  border-radius: var(--radius-sm);
   box-shadow: 0 0 0 2px var(--ink);
+}
+
+@media (forced-colors: active) {
+  .swatch {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+  }
+
+  .swatch:focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

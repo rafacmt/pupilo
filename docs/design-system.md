@@ -212,7 +212,7 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 | Pill button | An icon, a label and a counter, such as "Caderno 4". | Hover, pressed, focus. |
 | Field | A single-line input with a label above it. | Empty, filled, focus. |
 | Chip | A suggestion that fills a field. | Hover, pressed, focus. |
-| Colour swatch | Picks the cover colour. A button with `aria-pressed`, named by its colour. | Default, selected (an ink ring), focus. |
+| Colour swatch | Picks the cover colour. A button with `aria-pressed`, named by its colour. | Default (round), selected (rounded square with an ink ring), focus. |
 | Shelf | A row of slots on a board, with a label under each: the level mark and the name on one line, the topic on up to two, its next step on up to three (on the main shelf only), and, when the pupil has open doubts, a pill with their count ("2 dúvidas") on its own row, never wider than the slot. | Slot with a notebook (rises 4px on hover), empty slot (a pupil greyed out with a pressed "+", rises 4px on hover or focus). With no pupil the shelf is not shown: the first run takes its place. |
 | Overlay | A surface above the screen, always the native `dialog` element: the create dialog. | Closed, open. Creating a pupil closes the dialog and opens the lesson. Back or dismissal cancels pending initial notes. |
 | Conversation | The pupil's speech in flat bubbles beside its avatar, the user's black bubble, and the chip that says a fact was noted. The transcript identifies each speaker for assistive technology with the user’s “Você” or “You”, the pupil’s name, or “Sistema” or “System” for app notices. | Pupil bubble (first of a turn, with avatar and tail; following), user bubble, note chip. |
@@ -425,7 +425,7 @@ Rules:
 - Text meets 4.5:1 in every pairing listed under Contrast. The two exceptions for non-text marks are stated there.
 - Buttons and fields are 44px tall, on phones and on desktop. The two smaller controls, the swatch and the chip, are described under Components.
 - Focus is always visible and always the same: a 2px ink ring.
-- Nothing is conveyed by colour alone. A selected swatch has a ring and `aria-pressed`, a verdict has its word, a section has its name.
+- Nothing is conveyed by colour alone. A selected swatch changes shape and has `aria-pressed`, a verdict has its word, a section has its name.
 - The character's drawing has no accessible name. The pupil's state is described in text next to it, as the character document requires.
 - An error is announced with `role="alert"`. The conversation is a polite live region.
 
