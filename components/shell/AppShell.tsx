@@ -7,9 +7,11 @@ import { useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { Icon } from '../icons'
+import { FirstRun } from '../onboarding/FirstRun'
 import { PupilAvatar } from '../pupil/Still'
 import { CreatePupil } from '../shelf/CreatePupil'
 import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
+import { FirstTour } from '../tour/Tour'
 import styles from './AppShell.module.css'
 import { LanguageToggle, ThemeToggle } from './Corner'
 import { List, ListRow } from './ListRow'
@@ -99,7 +101,7 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
  * pupilo" and the few places at the top, the pupils as the long list, and Ajustes and the help at the bottom. Below
  * 900px it is a floating bar of Prateleira, Pupilos (a sheet with the list), Progresso and Ajustes. The button beside
  * "Pupilo", or Cmd+\ and Ctrl+\, collapses the sidebar to a rail of icons and opens it again, kept in the preferences.
- * It draws nothing until the records are read, and on /app it leaves the screen to the first run while there is no pupil.
+ * It draws nothing until the records are read, and on /app it leaves the screen to the first run until the lesson opens.
  * Hidden when printing.
  */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -107,6 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter()
   const [pupils, update] = usePupils()
   const [creating, setCreating] = useState(false)
+  const [firstRunOpen, setFirstRunOpen] = useState(false)
   const t = useText(TEXT)
   const sheet = useRef<HTMLDialogElement>(null)
   const section = path.split('/')[1]
@@ -130,6 +133,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (entered.current === section) return
     entered.current = section
+    setFirstRunOpen(false)
     document.querySelector<HTMLElement>('main h1')?.focus()
   }, [section])
 
@@ -145,7 +149,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => sheet.current?.close(), [path])
 
   if (!pupils) return null
-  if (path === '/app' && !pupils.length) return children
+  if (path === '/app' && (!pupils.length || firstRunOpen))
+    return (
+      <>
+        <main>
+          <FirstRun begin={() => setFirstRunOpen(true)} start={(id) => router.push(`/pupils/${id}`)} />
+        </main>
+        <FirstTour />
+      </>
+    )
 
   const place = (s: Section, phone = true) => (
     <li className={phone ? undefined : styles.wide}>

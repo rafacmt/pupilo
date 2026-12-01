@@ -11,7 +11,6 @@ import type { PupilRecord } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
 import { summarise } from '../insights/summary'
-import { FirstRun } from '../onboarding/FirstRun'
 import { Page } from '../shell/Page'
 import { SHELF } from '../stationery/figures'
 import { PupilBook, ShelfBoard, ShelfBook } from '../stationery/Stationery'
@@ -115,17 +114,6 @@ export function Shelf() {
   const back = shelved.filter((p) => returningDoubts(p)).sort((a, b) => b.doubts.length - a.doubts.length)[0]
   const review = summarise(back ? [back] : shelved).review
   const reviewed = review && pupils.find((p) => p.id === review.id)
-  if (!pupils.length)
-    return (
-      <main>
-        <FirstRun
-          start={(pupil) => {
-            update((all) => [...all, pupil])
-            router.push(`/pupils/${pupil.id}`)
-          }}
-        />
-      </main>
-    )
 
   return (
     <Page title={t.shelf}>

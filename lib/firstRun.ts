@@ -53,9 +53,9 @@ export function contextOf(p: PupilRecord): NonNullable<PupilRecord['context']> {
 
 /**
  * The pupil with its context rewritten: the facts noted from the old text leave the notebook, with every guess
- * that rested on them, and the facts `noted` from the new text come in under new numbers, marked as typed.
+ * that rested on them, and the facts `noted` from the new text come in under new numbers, marked with how the new text was taught.
  */
-export function withContext(p: PupilRecord, text: string, noted: Fact[]): PupilRecord {
+export function withContext(p: PupilRecord, text: string, noted: Fact[], how: Origin = 'typed'): PupilRecord {
   // A context fact the user later reworded in a lesson keeps its number, so it leaves too.
   const old = contextOf(p).facts
   const first = nextNumber(p.notebook)
@@ -66,8 +66,33 @@ export function withContext(p: PupilRecord, text: string, noted: Fact[]): PupilR
   const kept = (n: number) => after.some((f) => f.n === n)
   return {
     ...p,
-    notebook: marked(p.notebook, after, added, 'typed'),
+    notebook: marked(p.notebook, after, added, how),
     pending: p.pending?.from.every(kept) ? p.pending : null,
     context: { text, facts: added },
+  }
+}
+
+/** Keep name and cover edits made in another tab while the first run is still open. */
+export function firstRunDetails(current: PupilRecord, previous: PupilRecord, form: PupilRecord) {
+  return {
+    name: current.name === previous.name ? form.name : current.name,
+    color: current.color === previous.color ? form.color : current.color,
+    topic: current.turn === 1 && !current.sealed && current.topic === previous.topic ? form.topic : current.topic,
+    known: current.known === previous.known ? form.known : current.known,
+  }
+}
+
+/** Revise the opening lesson and keep later lessons and exams recorded in another tab. */
+export function reteachFirstLesson(current: PupilRecord, previous: PupilRecord, revised: PupilRecord, locale: Locale = 'pt'): PupilRecord {
+  if (JSON.stringify(current) === JSON.stringify(previous)) return revised
+
+  const record = withContext(current, contextOf(revised).text, revised.notebook, revised.notebook[0]?.how)
+  const firstFacts = record.notebook.filter((f) => record.context?.facts.includes(f.n))
+  const opening = revised.chat.map((m) => (m.from === 'noted' ? { ...m, text: notedTag(firstFacts, locale) } : m))
+  return {
+    ...record,
+    ...firstRunDetails(current, previous, revised),
+    chat: [...opening, ...current.chat.slice(previous.chat.length)],
+    ownWords: Math.max(current.ownWords ?? 0, revised.ownWords ?? 0),
   }
 }
