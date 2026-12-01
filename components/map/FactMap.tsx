@@ -1,6 +1,6 @@
 'use client'
 
-import { type CSSProperties, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { useText } from '../../lib/i18n'
 import type { KnowledgeMap } from '../../lib/map'
 import { OriginMark } from '../voice/OriginMark'
@@ -47,9 +47,18 @@ const TEXT = {
  * and the facts it came from. Open exam questions sit on the rim with no line: a line would hint at the answer.
  * Selecting a number shows its text under the map. `fresh` are the numbers just added, which enter gently.
  */
-export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number[] }) {
+export function FactMap({
+  map,
+  fresh = [],
+  selected,
+  select,
+}: {
+  map: KnowledgeMap
+  fresh?: number[]
+  selected: number | string | null
+  select: (key: number | string | null) => void
+}) {
   const t = useText(TEXT)
-  const [selected, setSelected] = useState<number | string | null>(null)
   const { capacity, nodes, open } = layoutOf(map)
   const place = new Map(nodes.map((p) => [p.n, p]))
   const fact = typeof selected === 'number' ? map.facts.find((f) => f.n === selected) : undefined
@@ -63,7 +72,7 @@ export function FactMap({ map, fresh = [] }: { map: KnowledgeMap; fresh?: number
   }
   const taught = map.facts.filter((f) => !f.from).length
   const dense = map.edges.length > 2 * map.facts.length
-  const pick = (key: number | string) => setSelected(selected === key ? null : key)
+  const pick = (key: number | string) => select(selected === key ? null : key)
 
   if (!map.facts.length && !map.open.length) return <p className="muted">{t.empty}</p>
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inked, paint, type Stroke, WHAT_IS_THIS } from './drawing'
+import { inked, paint, paintLive, type Stroke, WHAT_IS_THIS } from './drawing'
 
 function recorder() {
   const calls: string[] = []
@@ -32,6 +32,53 @@ describe('paint', () => {
     expect(calls).toContain('moveTo(0,0)')
     expect(calls).toContain('quadraticCurveTo(50,0,75,50)')
     expect(calls).toContain('lineTo(100,100)')
+  })
+
+  it('paints each settled pen curve once while previewing its unfinished tip', () => {
+    const ink = recorder()
+    const tip = recorder()
+    const stroke: Stroke = { tool: 'pen', color: '#000', points: [] }
+    let bounds: ReturnType<typeof paintLive> | null = null
+    for (let i = 0; i < 10; i++) {
+      stroke.points.push([i / 10, i / 10])
+      bounds = paintLive(ink.context, tip.context, stroke, 100, 100, 2, bounds)
+    }
+    const restored = recorder()
+    paint(restored.context, [stroke], 100, 100, 2)
+    const curves = (calls: string[]) => calls.filter((call) => call.startsWith('quadraticCurveTo'))
+    expect(curves(ink.calls)).toEqual(curves(restored.calls))
+    expect(curves(ink.calls)).toHaveLength(8)
+    expect(bounds).toEqual([83, 83, 9, 9])
+    expect(tip.calls).toContain('clearRect(73,73,9,9)')
+    expect(tip.calls.slice(-3)).toEqual(['moveTo(85,85)', 'lineTo(90,90)', 'stroke()'])
+
+    const resized = recorder()
+    paintLive(resized.context, tip.context, stroke, 100, 100, 2, null, 1)
+    expect(curves(resized.calls)).toEqual(curves(restored.calls))
+  })
+
+  it('keeps a shape being resized entirely in the preview', () => {
+    const ink = recorder()
+    const tip = recorder()
+    paintLive(
+      ink.context,
+      tip.context,
+      {
+        tool: 'rect',
+        color: '#000',
+        points: [
+          [0, 0],
+          [0.5, 0.5],
+        ],
+      },
+      100,
+      100,
+      2,
+      [0, 0, 20, 20],
+    )
+    expect(ink.calls).toEqual([])
+    expect(tip.calls).toContain('clearRect(0,0,20,20)')
+    expect(tip.calls).toContain('rect(0,0,50,50)')
   })
 
   it('draws a shape inside the box of its first and last point, in its colour', () => {

@@ -190,7 +190,8 @@ function hatCloth(from: THREE.Vector2, bend: THREE.Vector2, tip: THREE.Vector2) 
  */
 export function createPupilScene(container: HTMLElement, options: Options): PupilScene {
   const animate = options.animate ?? true
-  const still = !animate || reducedMotion()
+  let still = !animate || reducedMotion()
+  let visible = false
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !animate })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
   renderer.outputEncoding = THREE.sRGBEncoding
@@ -829,10 +830,13 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     drag = null
     if (!wink?.held) return
     wink.held = false
+    if (still) wink.until = 0
+    invalidate()
     clearTimeout(restTimer)
     restTimer = setTimeout(
       () => {
         expression = calm
+        invalidate()
       },
       expression === 'angry' ? 2500 : 900,
     )
@@ -859,6 +863,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       clearTimeout(restTimer)
       expression = pokedFace(pokes, now)
       if (expression === 'angry' && !still) startHop()
+      invalidate()
       return
     }
     drag = { x: e.clientX, y: e.clientY, at: e.timeStamp }
@@ -872,12 +877,13 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       momentum = turned / Math.max(0.25, (e.timeStamp - drag.at) * 0.06)
       tilt = Math.max(-0.5, Math.min(0.5, tilt + (e.clientY - drag.y) * 0.006))
       drag = { x: e.clientX, y: e.clientY, at: e.timeStamp }
+      invalidate()
     }
   }
   // The whole page is watched, so the pupil follows the mouse anywhere on screen, not only over its canvas.
   const toward = (x: number, y: number, reach = 1) => towards(element.getBoundingClientRect(), x, y, reach)
   const onLook = (e: PointerEvent) => {
-    if (drag || e.pointerType === 'touch') return
+    if (!visible || still || drag || e.pointerType === 'touch') return
     const at = toward(e.clientX, e.clientY)
     if (!at) return
     pointer.x = at.x
@@ -889,6 +895,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   }
   const faceFront = () => {
     spin = tilt = momentum = 0
+    invalidate()
   }
   const listeners = [
     ['pointerdown', onDown],
@@ -898,8 +905,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ['dblclick', faceFront],
   ] as const
   if (animate) for (const [name, handler] of listeners) element.addEventListener(name, handler as EventListener)
-  const following = animate && !still
-  if (following) {
+  if (animate) {
     window.addEventListener('pointermove', onLook)
     document.documentElement.addEventListener('pointerleave', onLeave)
     window.addEventListener('blur', onLeave)
@@ -917,7 +923,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     camera.lookAt(0, middle, 0)
     camera.updateProjectionMatrix()
     // Resizing clears the canvas; drawing now keeps it from flashing empty while the room's top bar animates its size.
-    renderer.render(scene, camera)
+    if (visible && !document.hidden) draw(performance.now() / 1000)
   }
   const observer = new ResizeObserver(resize)
   observer.observe(container)
@@ -945,8 +951,8 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     drawnAt = t
     const target = aim ?? (pointer.active && !drag ? pointer : null)
     // The face gets there first and the body follows it.
-    const glance = eased(0.2, frames)
-    const follow = eased(0.07, frames)
+    const glance = still ? 1 : eased(0.2, frames)
+    const follow = still ? 1 : eased(0.07, frames)
     gaze.x += ((target?.x ?? 0) * 50 - gaze.x) * glance
     gaze.y += ((target?.y ?? 0) * 36 - gaze.y) * glance
     lean.x += ((target?.x ?? 0) - lean.x) * follow
@@ -964,7 +970,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     ground.scale.setScalar(1 + lift * 0.15)
     notebook.scale.set(SIZE * (1 - breath - stretch * 0.05), SIZE * (1 + taller), SIZE)
     notebook.position.y = FLOOR * (1 - SIZE) + lift * 0.18 + (SIZE * HEIGHT * taller) / 2
-    if (!drag) {
+    if (!drag && !still) {
       spin += momentum * frames
       momentum *= 0.94 ** frames
     }
@@ -977,6 +983,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       clearTimeout(restTimer)
       restTimer = setTimeout(() => {
         expression = calm
+        invalidate()
       }, 2600)
     }
     const { rise, turn } = arrivedAt < 0 ? { rise: 0, turn: 0 } : arrival((t - arrivedAt) / ARRIVAL_SECONDS)
@@ -1016,10 +1023,43 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       host.style.setProperty('--mouth-y', `${((1 - mouth.y) / 2) * 100}%`)
     }
   }
-  const loop = (ms: number) => {
-    draw(ms / 1000)
-    frame = requestAnimationFrame(loop)
+  function invalidate() {
+    if (visible && !document.hidden && !frame) frame = requestAnimationFrame(loop)
   }
+
+  function loop(ms: number) {
+    frame = 0
+    draw(ms / 1000)
+    if (!still) invalidate()
+  }
+
+  const visibilityChanged = () => {
+    cancelAnimationFrame(frame)
+    frame = 0
+    invalidate()
+  }
+  const intersection = animate
+    ? new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting
+        visibilityChanged()
+      })
+    : null
+  const motionChanged = () => {
+    still = reducedMotion()
+    if (still) {
+      pointer.active = false
+      eyelid = 1
+      hopAt = Number.NEGATIVE_INFINITY
+      arrivedAt = -1
+      momentum = 0
+    }
+    invalidate()
+  }
+  const media = animate ? matchMedia('(prefers-reduced-motion: reduce)') : null
+  const preference = animate ? new MutationObserver(motionChanged) : null
+  media?.addEventListener('change', motionChanged)
+  preference?.observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] })
+  if (animate) document.addEventListener('visibilitychange', visibilityChanged)
 
   const pupil: PupilScene = {
     setColor(color) {
@@ -1027,10 +1067,12 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       coverMaterial.color.set(color).convertSRGBToLinear()
       spineMaterial.color.copy(coverMaterial.color)
       ribbonMaterial.color.copy(coverMaterial.color).multiplyScalar(0.55)
+      invalidate()
     },
     setSections(next) {
       Object.assign(counts, next)
       layOut()
+      invalidate()
     },
     setAccessories(next) {
       if (JSON.stringify(next) === JSON.stringify(worn)) return
@@ -1066,6 +1108,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
           tab.geometry = tabShape(next.tabs)
         }
       worn = next
+      invalidate()
     },
     react(event) {
       const reaction = REACTIONS[event]
@@ -1076,9 +1119,11 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
       expression = reaction.expression
       if (reaction.hop && !still) startHop()
       if (reaction.entrance && !still) arrivedAt = performance.now() / 1000
+      invalidate()
       if (reaction.hold)
         restTimer = setTimeout(() => {
           expression = 'attentive'
+          invalidate()
           if (reaction.entrance && !still) startHop()
         }, reaction.hold)
     },
@@ -1104,11 +1149,17 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
     },
     look(point) {
       aim = point && toward(point.x, point.y, 2.5)
+      invalidate()
     },
     dispose() {
       cancelAnimationFrame(frame)
       clearTimeout(restTimer)
       observer.disconnect()
+      visible = false
+      intersection?.disconnect()
+      preference?.disconnect()
+      media?.removeEventListener('change', motionChanged)
+      document.removeEventListener('visibilitychange', visibilityChanged)
       for (const [name, handler] of listeners) element.removeEventListener(name, handler as EventListener)
       window.removeEventListener('pointermove', onLook)
       document.documentElement.removeEventListener('pointerleave', onLeave)
@@ -1133,7 +1184,12 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   pupil.setColor(options.color)
   if (options.accessories) pupil.setAccessories(options.accessories)
   pupil.setSections(options.sections ?? {})
+  if (animate) {
+    const box = container.getBoundingClientRect()
+    visible = box.width > 0 && box.height > 0 && box.right > 0 && box.bottom > 0 && box.left < innerWidth && box.top < innerHeight
+    intersection?.observe(container)
+  }
   resize()
-  if (animate) frame = requestAnimationFrame(loop)
+  if (!still) invalidate()
   return pupil
 }

@@ -1,10 +1,12 @@
 'use client'
 
 import { type CSSProperties, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { clean } from '../../lib/core/notebook'
 import { contextOf } from '../../lib/firstRun'
 import { useLocale, useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
+import { DiplomaPage } from '../diploma/DiplomaPage'
 import { notebookSections } from '../notebook/NotebookSections'
 import { Stationery } from '../stationery/Stationery'
 import styles from './Notebook.module.css'
@@ -43,7 +45,7 @@ const TEXT = {
 }
 
 /** The user's first message to the pupil. Rewriting it notes its facts again, in place of the ones it gave before. */
-function Context({ text, rewrite }: { text: string; rewrite: (text: string) => Promise<boolean> }) {
+function useFirstMessage(text: string, rewrite: (text: string) => Promise<boolean>) {
   const t = useText(TEXT)
   const [draft, setDraft] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -66,7 +68,14 @@ function Context({ text, rewrite }: { text: string; rewrite: (text: string) => P
       <div className={styles.context}>
         <h4>{t.first}</h4>
         <p>{text}</p>
-        <button type="button" className="quiet" onClick={() => setDraft(text)}>
+        <button
+          type="button"
+          className="quiet"
+          onClick={() => {
+            setDraft(text)
+            requestAnimationFrame(() => document.getElementById('context')?.focus())
+          }}
+        >
           {t.rewrite}
         </button>
       </div>
@@ -75,8 +84,7 @@ function Context({ text, rewrite }: { text: string; rewrite: (text: string) => P
     <form className={styles.context} onSubmit={submit}>
       <label htmlFor="context">{t.told}</label>
       <p className="muted small">{t.rewriteLine}</p>
-      {/* biome-ignore lint/a11y/noAutofocus: the field opens because the user asked to rewrite it */}
-      <textarea id="context" value={draft} maxLength={1000} rows={5} autoFocus onChange={(e) => setDraft(e.target.value)} />
+      <textarea id="context" value={draft} maxLength={1000} rows={5} onChange={(e) => setDraft(e.target.value)} />
       {failed && (
         <p className="small" role="alert">
           {t.failed}
@@ -129,11 +137,31 @@ export function Notebook({
   const title = useRef<HTMLHeadingElement>(null)
   const locale = useLocale()
   const t = TEXT[locale]
-  const sections = notebookSections(pupil, { fresh, opened, openDoubt, seeLesson }, locale)
+  const [name, setName] = useState('')
+  const [selected, select] = useState<number | string | null>(null)
+  const [printing, setPrinting] = useState(false)
   const context = contextOf(pupil).text
+  const firstMessage = useFirstMessage(context, rewrite)
+  const sections = notebookSections(
+    pupil,
+    { fresh, opened, openDoubt, seeLesson, mapSelection: { selected, select }, diploma: <DiplomaPage id={pupil.id} person={name} setPerson={setName} /> },
+    locale,
+  )
   const current = sections.find((s) => s.key === section) ?? sections[0]
+  const panels = sections.filter((s) => s === current || (printing && PRINTED.includes(s.key)))
   const facts = pupil.notebook.filter((f) => !f.from).length
   const guesses = pupil.notebook.length - facts
+
+  useEffect(() => {
+    const before = () => flushSync(() => setPrinting(document.documentElement.dataset.print !== 'diploma'))
+    const after = () => setPrinting(false)
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+    }
+  }, [])
 
   const closing = useRef(close)
   closing.current = close
@@ -209,7 +237,7 @@ export function Notebook({
               role="tab"
               id={`notebook-tab-${s.key}`}
               aria-selected={s === current}
-              aria-controls={`notebook-panel-${s.key}`}
+              aria-controls={s === current ? `notebook-panel-${s.key}` : undefined}
               tabIndex={s === current ? 0 : -1}
               onClick={() => choose(s.key)}
             >
@@ -221,7 +249,7 @@ export function Notebook({
         </div>
 
         <div className={styles.body}>
-          {sections.map((s) => (
+          {panels.map((s) => (
             <div
               key={s.key}
               id={`notebook-panel-${s.key}`}
@@ -233,8 +261,8 @@ export function Notebook({
               data-printed={PRINTED.includes(s.key) || undefined}
             >
               <h3>{s.label}</h3>
-              {s.key === 'facts' && context && <Context text={context} rewrite={rewrite} />}
-              {s.body}
+              {s.key === 'facts' && context && firstMessage}
+              {s.body()}
             </div>
           ))}
         </div>

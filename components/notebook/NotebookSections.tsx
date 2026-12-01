@@ -1,11 +1,10 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { linesFor } from '../../lib/core/lines'
 import type { Locale } from '../../lib/core/locale'
 import { knowledgeMap } from '../../lib/map'
 import type { PupilRecord } from '../../lib/pupils'
-import { DiplomaPage } from '../diploma/DiplomaPage'
 import { ExamsPage } from '../exams/ExamsPage'
 import { FactMap } from '../map/FactMap'
 import styles from './NotebookSections.module.css'
@@ -16,7 +15,7 @@ export type NotebookSection = {
   /** A section colour token, for the square before the label. */
   mark?: string
   count?: number
-  body: ReactNode
+  body: () => ReactNode
 }
 
 const TEXT = {
@@ -95,7 +94,16 @@ export function notebookSections(
     opened,
     openDoubt,
     seeLesson,
-  }: { fresh?: number[]; opened: () => void; openDoubt?: (question: string) => void; seeLesson?: (n: number) => (() => void) | undefined },
+    diploma,
+    mapSelection,
+  }: {
+    mapSelection: Pick<ComponentProps<typeof FactMap>, 'selected' | 'select'>
+    diploma: ReactNode
+    fresh?: number[]
+    opened: () => void
+    openDoubt?: (question: string) => void
+    seeLesson?: (n: number) => (() => void) | undefined
+  },
   locale: Locale = 'pt',
 ): NotebookSection[] {
   const t = TEXT[locale]
@@ -108,7 +116,7 @@ export function notebookSections(
       label: t.facts,
       mark: 'var(--section-facts)',
       count: facts.length,
-      body: (
+      body: () => (
         <>
           {facts.length ? (
             <Lines
@@ -151,11 +159,11 @@ export function notebookSections(
       label: t.exams,
       mark: 'var(--section-exam)',
       count: pupil.doubts.length,
-      body: (
+      body: () => (
         <>
           <ExamsPage id={pupil.id} openDoubt={openDoubt} />
           <Part title={t.diploma} empty={null} print={false} part="diploma">
-            <DiplomaPage id={pupil.id} />
+            {diploma}
           </Part>
         </>
       ),
@@ -163,10 +171,10 @@ export function notebookSections(
     {
       key: 'map',
       label: t.map,
-      body: (
+      body: () => (
         <>
           <p className="muted small">{t.mapLine}</p>
-          <FactMap map={knowledgeMap(pupil.notebook, pupil.doubts)} fresh={fresh} />
+          <FactMap map={knowledgeMap(pupil.notebook, pupil.doubts)} fresh={fresh} {...mapSelection} />
         </>
       ),
     },

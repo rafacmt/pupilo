@@ -212,7 +212,8 @@ export function Pupil3D({
     if (scene.current) scene.current.setColor(color)
     else if (host.current?.style.background) host.current.style.background = `url("${flatStill(color)}") center / contain no-repeat`
   }, [color])
-  useEffect(() => scene.current?.setSections(sections), [sections])
+  const { facts, guesses, doubts, exam } = sections
+  useEffect(() => scene.current?.setSections({ facts, guesses, doubts, exam }), [facts, guesses, doubts, exam])
   useEffect(() => scene.current?.setAccessories(accessories), [accessories])
 
   useImperativeHandle(ref, () => ({

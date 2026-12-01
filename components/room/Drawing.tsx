@@ -1,7 +1,7 @@
 'use client'
 
-import { type PointerEvent, useEffect, useRef, useState } from 'react'
-import { DRAWING_MAX, DRAWING_WIDTH, type Point, paint, type Stroke, trim } from '../../lib/drawing'
+import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { DRAWING_MAX, DRAWING_WIDTH, type Point, paint, paintLive, type Stroke, trim } from '../../lib/drawing'
 import { useText } from '../../lib/i18n'
 import { COLORS } from '../../lib/pupils'
 import { useDialog } from '../dialog/useDialog'
@@ -103,6 +103,9 @@ export function Drawing({
     close()
   })
   const canvas = useRef<HTMLCanvasElement>(null)
+  const liveInk = useRef<HTMLCanvasElement>(null)
+  const preview = useRef<HTMLCanvasElement>(null)
+  const previewBounds = useRef<ReturnType<typeof paintLive> | null>(null)
   const head = useRef<HTMLElement>(null)
   const pull = useRef<{ id: number; y: number; moved: boolean; last: number; lastAt: number; speed: number } | null>(null)
   const [undone, setUndone] = useState<Stroke[]>([])
@@ -114,20 +117,45 @@ export function Drawing({
   const [tooBig, setTooBig] = useState(false)
   const drawing = useRef<Stroke | null>(null)
 
-  function redraw(all: Stroke[]) {
-    const c = canvas.current
-    const context = c?.getContext('2d')
-    if (!c || !context) return
-    c.width = c.clientWidth * devicePixelRatio
-    c.height = c.clientHeight * devicePixelRatio
-    context.fillStyle = PAPER
-    context.fillRect(0, 0, c.width, c.height)
-    if (paper && image) context.drawImage(image, 0, 0, c.width, c.height)
-    paint(context, all, c.width, c.height, LINE * c.width)
-  }
+  const background = paper ? image : null
+  const painted = useRef<{ strokes: Stroke[]; background: HTMLImageElement | null } | null>(null)
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: redraw paints the restored image and strokes on the canvas ref
-  useEffect(() => redraw(strokes), [image, paper, strokes])
+  useLayoutEffect(() => {
+    const c = canvas.current
+    const live = liveInk.current
+    const layer = preview.current
+    const drawingInk = live?.getContext('2d')
+    const ink = c?.getContext('2d')
+    const tip = layer?.getContext('2d')
+    if (!c || !live || !layer || !ink || !drawingInk || !tip) return
+    const redraw = () => {
+      const w = Math.round(c.clientWidth * devicePixelRatio)
+      const h = Math.round(c.clientHeight * devicePixelRatio)
+      if (c.width !== w || c.height !== h) {
+        c.width = live.width = layer.width = w
+        c.height = live.height = layer.height = h
+      } else if (painted.current?.strokes === strokes && painted.current.background === background) return
+      ink.fillStyle = PAPER
+      ink.fillRect(0, 0, w, h)
+      if (background) ink.drawImage(background, 0, 0, w, h)
+      paint(ink, strokes, w, h, LINE * w)
+      drawingInk.clearRect(0, 0, w, h)
+      tip.clearRect(0, 0, w, h)
+      previewBounds.current = drawing.current ? paintLive(drawingInk, tip, drawing.current, w, h, LINE * w, null, 1) : null
+      painted.current = { strokes, background }
+    }
+    redraw()
+    const observer = new ResizeObserver(redraw)
+    observer.observe(c)
+    return () => observer.disconnect()
+  }, [background, strokes])
+
+  function trace(stroke: Stroke) {
+    const c = liveInk.current
+    const ink = c?.getContext('2d')
+    const tip = preview.current?.getContext('2d')
+    if (c && ink && tip) previewBounds.current = paintLive(ink, tip, stroke, c.width, c.height, LINE * c.width, previewBounds.current)
+  }
 
   useEffect(() => {
     if (!picking) return
@@ -142,28 +170,39 @@ export function Drawing({
   }
 
   function down(event: PointerEvent<HTMLCanvasElement>) {
+    if (drawing.current) return
     event.currentTarget.setPointerCapture(event.pointerId)
     drawing.current = { tool, color: resolve(color), points: [at(event)] }
-    redraw([...strokes, drawing.current])
+    trace(drawing.current)
   }
 
   function move(event: PointerEvent<HTMLCanvasElement>) {
     const stroke = drawing.current
-    if (!stroke) return
+    if (!stroke || !event.currentTarget.hasPointerCapture(event.pointerId)) return
     const [x, y] = at(event)
     if (stroke.tool === 'pen') {
       const [px, py] = stroke.points[stroke.points.length - 1]
       stroke.points.push([px + (x - px) * SMOOTHING, py + (y - py) * SMOOTHING])
     } else stroke.points[1] = [x, y]
-    redraw([...strokes, stroke])
+    trace(stroke)
   }
 
-  function up() {
+  function up(event: PointerEvent<HTMLCanvasElement>) {
     const stroke = drawing.current
+    const layer = event.currentTarget
+    if (!stroke || !layer.hasPointerCapture(event.pointerId)) return
     drawing.current = null
-    if (!stroke) return
-    if (stroke.tool !== 'pen' && stroke.points.length < 2) return redraw(strokes)
-    setStrokes([...strokes, stroke])
+    const save = stroke.tool === 'pen' || stroke.points.length > 1
+    const bounds = previewBounds.current
+    if (bounds) layer.getContext('2d')?.clearRect(...bounds)
+    previewBounds.current = null
+    liveInk.current?.getContext('2d')?.clearRect(0, 0, layer.width, layer.height)
+    if (!save) return
+    const ink = canvas.current?.getContext('2d')
+    if (ink) paint(ink, [stroke], layer.width, layer.height, LINE * layer.width)
+    const next = [...strokes, stroke]
+    painted.current = { strokes: next, background }
+    setStrokes(next)
     setUndone([])
   }
 
@@ -313,17 +352,19 @@ export function Drawing({
             )}
           </div>
         </div>
-        <canvas
-          ref={canvas}
-          className={styles.paper}
-          style={{ background: PAPER }}
-          onPointerDown={down}
-          onPointerMove={move}
-          onPointerUp={up}
-          onPointerCancel={up}
-          role="img"
-          aria-label={hasDrawing ? t.yours : t.blank}
-        />
+        <div className={styles.paper} style={{ background: PAPER }}>
+          <canvas ref={canvas} inert />
+          <canvas ref={liveInk} inert />
+          <canvas
+            ref={preview}
+            onPointerDown={down}
+            onPointerMove={move}
+            onPointerUp={up}
+            onPointerCancel={up}
+            role="img"
+            aria-label={hasDrawing ? t.yours : t.blank}
+          />
+        </div>
         {tooBig && (
           <p className="muted small" role="status">
             {t.tooBig}

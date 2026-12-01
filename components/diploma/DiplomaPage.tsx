@@ -1,6 +1,6 @@
 'use client'
 
-import { type ComponentProps, useRef, useState } from 'react'
+import { type ComponentProps, useRef } from 'react'
 import { pupilAchievements, sealsOf, titleOf } from '../../lib/achievements'
 import { isExample } from '../../lib/examples'
 import { useLocale, useText } from '../../lib/i18n'
@@ -56,9 +56,8 @@ function PupilDiploma({ pupil, ...props }: Omit<ComponentProps<typeof Diploma>, 
  * The diploma of a pupil at the top level, drawn in this browser. The name the user types is kept only while the
  * page is open: it is never stored and never sent, and printing or saving the image makes no request.
  */
-export function DiplomaPage({ id }: { id: string }) {
+export function DiplomaPage({ id, person, setPerson }: { id: string; person: string; setPerson: (name: string) => void }) {
   const [pupils] = usePupils()
-  const [person, setPerson] = useState('')
   const locale = useLocale()
   const t = useText(TEXT)
   const sheet = useRef<HTMLCanvasElement>(null)

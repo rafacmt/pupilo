@@ -19,6 +19,7 @@
 }
 
 .paper {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
@@ -27,6 +28,14 @@
   outline-offset: -1px;
   touch-action: none;
   cursor: crosshair;
+}
+
+.paper canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
 }
 
 .tools {

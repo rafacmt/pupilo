@@ -21,6 +21,14 @@ export const DRAWING_WIDTH = 480
 /** Only an inline WebP or PNG may be shown as a drawing, so an imported file cannot point an image at an address. */
 export const isDrawing = (value: string) => value.length <= DRAWING_MAX && /^data:image\/(webp|png);base64,[A-Za-z0-9+/]+=*$/.test(value)
 
+const midpoint = ([x, y]: Point, [u, v]: Point): Point => [(x + u) / 2, (y + v) / 2]
+
+function curve(context: CanvasRenderingContext2D, points: Point[], i: number, w: number, h: number) {
+  const [x, y] = points[i]
+  const [mx, my] = midpoint(points[i], points[i + 1])
+  context.quadraticCurveTo(x * w, y * h, mx * w, my * h)
+}
+
 /** Draws the strokes as round lines of `width` pixels on a canvas of `w` by `h`. A pen line curves through the midpoints of its points, which smooths the jitter of a hand. */
 export function paint(context: CanvasRenderingContext2D, strokes: Stroke[], w: number, h: number, width: number) {
   context.lineCap = 'round'
@@ -34,14 +42,45 @@ export function paint(context: CanvasRenderingContext2D, strokes: Stroke[], w: n
     else if (tool === 'circle') context.ellipse((x0 + x1) / 2, (y0 + y1) / 2, Math.abs(x1 - x0) / 2, Math.abs(y1 - y0) / 2, 0, 0, 2 * Math.PI)
     else {
       context.moveTo(x0, y0)
-      for (let i = 1; i < points.length - 1; i++) {
-        const [[ax, ay], [bx, by]] = [points[i], points[i + 1]]
-        context.quadraticCurveTo(ax * w, ay * h, ((ax + bx) / 2) * w, ((ay + by) / 2) * h)
-      }
+      for (let i = 1; i < points.length - 1; i++) curve(context, points, i, w, h)
       context.lineTo(points.length > 1 ? x1 : x0 + 0.1, y1)
     }
     context.stroke()
   }
+}
+
+/** Extends the ink with newly settled curves; only the last pen tip or the shape being sized lives on the transparent preview. */
+export function paintLive(
+  ink: CanvasRenderingContext2D,
+  preview: CanvasRenderingContext2D,
+  stroke: Stroke,
+  w: number,
+  h: number,
+  width: number,
+  previous: [number, number, number, number] | null,
+  from = stroke.points.length - 2,
+): [number, number, number, number] {
+  if (previous) preview.clearRect(...previous)
+  const { points } = stroke
+  const end = points[points.length - 1]
+  let start = points[0]
+  if (stroke.tool === 'pen' && points.length >= 3) {
+    const i = Math.max(1, from)
+    const [x, y] = i === 1 ? start : midpoint(points[i - 1], points[i])
+    ink.strokeStyle = stroke.color
+    ink.lineWidth = width
+    ink.lineCap = ink.lineJoin = 'round'
+    ink.beginPath()
+    ink.moveTo(x * w, y * h)
+    for (let j = i; j < points.length - 1; j++) curve(ink, points, j, w, h)
+    ink.stroke()
+    start = midpoint(points[points.length - 2], end)
+    paint(preview, [{ ...stroke, points: [start, end] }], w, h, width)
+  } else paint(preview, [stroke], w, h, width)
+  const pad = width / 2 + 1
+  const x = Math.floor(Math.min(start[0], end[0]) * w - pad)
+  const y = Math.floor(Math.min(start[1], end[1]) * h - pad)
+  return [x, y, Math.ceil(Math.max(start[0], end[0]) * w + pad) - x, Math.ceil(Math.max(start[1], end[1]) * h + pad) - y]
 }
 
 /** The pupil's fixed question beside a part of the drawing the text did not explain. It names nothing. */
