@@ -161,7 +161,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* One mark per question, 12px with 6px between; each a button 24px tall whose hit area reaches 44px. */
+/* The 12px marks sit in 24px buttons with a 44px vertical hit area. */
 .marks {
   display: flex;
   flex-wrap: wrap;
@@ -172,8 +172,8 @@
 
 .sum .marks button {
   position: relative;
-  width: 18px;
-  height: 24px;
+  width: var(--space-5);
+  height: var(--space-5);
   display: grid;
   place-items: center;
   padding: 0;
