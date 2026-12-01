@@ -20,12 +20,16 @@
 }
 
 .query {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2);
 }
 
+.query p {
+  grid-column: 1 / -1;
+}
+
 .query input {
-  flex: 1;
   min-width: 0;
   min-height: var(--control);
   padding: 0 var(--space-4);

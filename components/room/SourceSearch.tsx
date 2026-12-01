@@ -14,6 +14,7 @@ const TEXT = {
     line: (name: string) => `As fontes ficam no caderno para você ler. ${name} só aprende o que você explicar com as suas palavras.`,
     close: 'Fechar',
     query: 'O que buscar',
+    minimum: 'Digite pelo menos 2 caracteres.',
     search: 'Buscar',
     searching: (sites: string) => `Buscando em ${sites}`,
     found: (n: number) => (n === 1 ? '1 fonte' : `${n} fontes`),
@@ -31,6 +32,7 @@ const TEXT = {
     line: (name: string) => `Sources stay in the notebook for you to read. ${name} only learns what you explain in your own words.`,
     close: 'Close',
     query: 'What to search for',
+    minimum: 'Enter at least 2 characters.',
     search: 'Search',
     searching: (sites: string) => `Searching ${sites}`,
     found: (n: number) => (n === 1 ? '1 source' : `${n} sources`),
@@ -69,16 +71,18 @@ export function SourceSearch({
   const [query, setQuery] = useState(start ?? pupil.topic)
   const [found, setFound] = useState<Source[] | 'searching' | 'failed' | null>(null)
   const [asked, setAsked] = useState('')
+  const term = query.trim()
+  const canSearch = term.length >= 2 && found !== 'searching'
   const saved = pupil.sources ?? []
   useEffect(() => dialog.current?.showModal(), [])
 
   async function search(event: FormEvent) {
     event.preventDefault()
-    if (query.trim().length < 2) return
+    if (!canSearch) return
     setFound('searching')
-    setAsked(query.trim())
+    setAsked(term)
     try {
-      setFound((await post<{ sources: Source[] }>('search', { query: query.trim(), topic: pupil.topic })).sources)
+      setFound((await post<{ sources: Source[] }>('search', { query: term, topic: pupil.topic })).sources)
     } catch {
       setFound('failed')
     }
@@ -99,10 +103,13 @@ export function SourceSearch({
           </button>
         </header>
         <form className={styles.query} onSubmit={search}>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} maxLength={120} aria-label={t.query} />
-          <button type="submit" className="primary" disabled={found === 'searching'}>
+          <input value={query} onChange={(e) => setQuery(e.target.value)} maxLength={120} aria-label={t.query} aria-describedby="source-minimum" />
+          <button type="submit" className="primary" disabled={!canSearch}>
             {t.search}
           </button>
+          <p className="muted small" id="source-minimum">
+            {t.minimum}
+          </p>
         </form>
         <div className={styles.results} aria-live="polite" aria-busy={found === 'searching'}>
           {found === 'searching' && (
