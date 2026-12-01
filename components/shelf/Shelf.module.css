@@ -184,7 +184,7 @@
   padding: 0 var(--space-2);
   border-radius: var(--radius-full);
   background: var(--section-doubts);
-  color: var(--ink);
+  color: var(--on-section);
 }
 
 @media (max-width: 899px) {

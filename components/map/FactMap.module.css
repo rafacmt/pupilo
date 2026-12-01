@@ -72,7 +72,7 @@
 .legend li::before {
   border-radius: var(--radius-full);
   background: var(--section-facts);
-  color: var(--ink);
+  color: var(--on-section);
 }
 
 .node {

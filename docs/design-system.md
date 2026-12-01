@@ -99,7 +99,7 @@ Rules:
 | `--section-doubts` | `#ffcc40` | Questions failed in the last exam. |
 | `--section-exam` | `#5fd3a0` | The last exam. |
 
-These are the colours of the four tabs on the character, and they are the same for every pupil. In the interface they appear only as the square in each tab of the lesson's notebook panel, as the 12px square before the title of a section card on a pupil's pages, and as the 8px marker of the noted chip. The name carries the meaning; the marker links it to the tab. The character should read these four values from the token file, so the two cannot drift apart.
+These are the colours of the four tabs on the character, and they are the same for every pupil. In the interface they appear only as the square in each tab of the lesson's notebook panel, as the 12px square before the title of a section card on a pupil's pages, and as the 8px marker of the noted chip. The name carries the meaning; the marker links it to the tab. Map node numbers and the shelf's doubt count use `--on-section` (`#1d1f27`) on their section colours in both themes. The character should read these four values from the token file, so the two cannot drift apart.
 
 On the character, each tab has a thin edge in a darker shade of its own colour. Without it a tab can be lost on a cover of the same colour family: measured contrast between cover and tab is 1.1 for yellow and doubts, 1.3 for cyan and facts, and 1.8 for purple and guesses. Changing the cover colours would not solve it, because four of the six share a hue with some tab. Lighter tab colours were tried and rejected: they fade on the yellow cover (1.0 to 1.3) and as markers on a white surface (1.2 to 1.6). The edge belongs to the character and is not a token; it is derived from the tab's colour, as the cover's pressed details are derived from the cover.
 
@@ -142,6 +142,7 @@ Ratios are WCAG 2 contrast ratios computed from the token values. Text needs 4.5
 | muted on page, on surface, on subtle | 6.4, 6.7, 6.0 |
 | muted on the shelf board | 5.3 |
 | button label on each pupil colour | 4.5 (white on purple) to 10.1 (ink on yellow) |
+| `--on-section` on facts, guesses, doubts | 8.8, 6.3, 10.9 |
 | verdict text on success, on danger | 5.9, 6.2 |
 | danger on danger-soft | 5.4 |
 | stage: ink on page, on surface | 17.8, 15.0 |

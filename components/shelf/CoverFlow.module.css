@@ -184,7 +184,7 @@
   padding: 0 var(--space-2);
   border-radius: var(--radius-full);
   background: var(--section-doubts);
-  color: var(--on-pupil);
+  color: var(--on-section);
   vertical-align: top;
 }
 
