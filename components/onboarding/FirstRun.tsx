@@ -352,7 +352,6 @@ export function FirstRun({ start }: { start: (pupil: PupilRecord) => void }) {
                   <button
                     key={a.value}
                     type="button"
-                    aria-label={locale === 'pt' ? a.label : a.en}
                     aria-pressed={preferences.areas.includes(a.value)}
                     onClick={() =>
                       set({ areas: preferences.areas.includes(a.value) ? preferences.areas.filter((x) => x !== a.value) : [...preferences.areas, a.value] })
