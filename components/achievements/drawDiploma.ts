@@ -12,7 +12,7 @@ export type DiplomaContent = {
 }
 
 const RATIO = 297 / 210
-const MAX_SEALS = 6
+export const MAX_SEALS = 6
 
 function lines(context: CanvasRenderingContext2D, text: string, width: number) {
   const out: string[] = []

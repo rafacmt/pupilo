@@ -2,7 +2,7 @@
 
 import { type Ref, useEffect, useRef } from 'react'
 import styles from './Diploma.module.css'
-import { type DiplomaContent, drawDiploma } from './drawDiploma'
+import { type DiplomaContent, drawDiploma, MAX_SEALS } from './drawDiploma'
 
 /**
  * A pupil's diploma as one A4 canvas, so the page that prints and the image that is saved are the same drawing.
@@ -12,7 +12,7 @@ import { type DiplomaContent, drawDiploma } from './drawDiploma'
 export function Diploma({ cover, ref, ...content }: DiplomaContent & { cover: string; ref?: Ref<HTMLCanvasElement> }) {
   const canvas = useRef<HTMLCanvasElement | null>(null)
   const { title, body, taught, fact, seals } = content
-  const text = [title, body, taught, fact, ...seals.map((s) => s.label)].join(' ')
+  const text = [title, body, taught, fact, ...seals.slice(0, MAX_SEALS).map((s) => s.label)].join(' ')
 
   useEffect(() => {
     const image = new Image()
