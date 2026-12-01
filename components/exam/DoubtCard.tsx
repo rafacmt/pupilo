@@ -1,5 +1,6 @@
 'use client'
 
+import { useCallback } from 'react'
 import { useText } from '../../lib/i18n'
 import styles from './DoubtCard.module.css'
 import { ExaminerName, type ExaminerTone } from './ExaminerName'
@@ -72,6 +73,7 @@ export function DoubtCard({
   onClose: () => void
 }) {
   const t = useText(TEXT)
+  const top = useCallback((body: HTMLDivElement | null) => body?.scrollTo(0, 0), [])
   return (
     <section
       className={styles.card}
@@ -107,7 +109,7 @@ export function DoubtCard({
       {(!collapsed || noted !== undefined) && (
         <>
           {!collapsed && (
-            <div className={styles.body}>
+            <div className={styles.body} ref={top} key={question}>
               {intro && <p className={styles.intro}>{intro}</p>}
               <h3>{question}</h3>
               <p>{answer ? t.said(answer) : (used ?? t.unanswered)}</p>

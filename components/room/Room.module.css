@@ -154,7 +154,17 @@
   gap: var(--space-4);
   padding: var(--fade) var(--space-1);
   text-align: left;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   mask-image: linear-gradient(to bottom, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
+}
+
+/* iOS Safari stops touch scrolling in a masked scroller, so a touch screen gets the conversation without the fade. */
+@media (pointer: coarse) {
+  .log {
+    mask-image: none;
+  }
 }
 
 .log::-webkit-scrollbar {

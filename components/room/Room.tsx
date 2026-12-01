@@ -388,6 +388,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const misses = pupil?.failed ?? []
   const back = pupil ? returningDoubts(pupil) : null
   const open = doubt !== null && !exam.running ? misses[doubt] : undefined
+  const openQuestion = open?.question
+  // On a phone a doubt card opens folded when it would leave the conversation under a third of the screen.
+  useEffect(() => {
+    if (!openQuestion || !log.current || !matchMedia('(max-width: 899px)').matches) return
+    if (log.current.clientHeight < 0.3 * innerHeight) setFolded(true)
+  }, [openQuestion])
   const findSource = (question: string) => {
     setQuery(question)
     setSearching(true)
