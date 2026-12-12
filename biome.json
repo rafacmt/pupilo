@@ -14,7 +14,12 @@
       "!playwright-report",
       "!storybook-static",
       "!e2e/axe-exceptions.json",
-      "!e2e/aria"
+      "!e2e/aria",
+      "!mobile/node_modules",
+      "!mobile/assets",
+      "!mobile/.expo",
+      "!mobile/ios",
+      "!mobile/android"
     ]
   },
   "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 160 },

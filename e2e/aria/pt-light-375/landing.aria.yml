@@ -145,8 +145,8 @@
       - listitem: Faísca Fotossíntese
       - listitem: Jabuti Leis de Newton
       - listitem: Lume Figuras de linguagem
-  - region "O que dizem alunos e educadores":
-    - heading "O que dizem alunos e educadores" [level=2]
+  - region "O que dizem os alunos":
+    - heading "O que dizem os alunos" [level=2]
     - list:
       - listitem:
         - figure "Caroline Agostini Batata Doce · Macronutrientes":
@@ -157,11 +157,6 @@
         - figure "Pedro Zacheu Abertura · Fotografia esportiva":
           - blockquote: “Foi muito daora ver o Abertura fazer perguntas mais avançadas. Respondendo a elas, fui me aprofundando no assunto.”
           - strong: Pedro Zacheu
-          - text: ""
-      - listitem:
-        - figure "Jucimara Medeiros Professora e ex-diretora":
-          - blockquote: “Acho a ideia do Pupilo ótima. Uma forma divertida de avaliar tem muito potencial.”
-          - strong: Jucimara Medeiros
           - text: ""
   - region "Para professores e escolas":
     - heading "Para professores e escolas" [level=2]

@@ -145,8 +145,8 @@
       - listitem: Faísca Photosynthesis
       - listitem: Jabuti Newton’s laws
       - listitem: Lume Figures of speech
-  - region "What students and educators say":
-    - heading "What students and educators say" [level=2]
+  - region "What students say":
+    - heading "What students say" [level=2]
     - list:
       - listitem:
         - figure "Caroline Agostini Batata Doce · Macronutrients":
@@ -157,11 +157,6 @@
         - figure "Pedro Zacheu Abertura · Sports photography":
           - blockquote: “It was so cool to see Abertura ask more advanced questions. Answering them made me go deeper into the topic.”
           - strong: Pedro Zacheu
-          - text: ""
-      - listitem:
-        - figure "Jucimara Medeiros Teacher and former school principal":
-          - blockquote: “I think Pupilo is a great idea. A fun way to assess learning has a lot of potential.”
-          - strong: Jucimara Medeiros
           - text: ""
   - region "For teachers and schools":
     - heading "For teachers and schools" [level=2]
