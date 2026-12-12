@@ -58,7 +58,7 @@ export const PRICING: { pt: Doc; en: Doc } = {
       {
         title: 'De onde vêm estes preços',
         text: [
-          'Cada aula e cada prova usam um modelo de linguagem, e isso tem custo. A nossa estimativa é de cerca de R$ 0,23 por sessão de uma aula com uma prova. Ela foi calculada a partir do preço público do modelo e de uma contagem aproximada de texto por aula, e ainda não foi medida em uso real.',
+          'Cada aula e cada prova usam um modelo de linguagem, e isso tem custo. A nossa estimativa é de cerca de R$ 0,23 por sessão de uma aula com uma prova. Ela foi calculada a partir do preço público do modelo e conferida numa sessão de teste, com uma aula de 20 turnos e uma prova de seis questões. Ainda não foi medida com uma turma de verdade.',
           'Os preços previstos ficam abaixo dos de plataformas de estudo com inteligência artificial vendidas a escolas e redes, que publicam valores por aluno por ano.',
         ],
       },
@@ -120,7 +120,7 @@ export const PRICING: { pt: Doc; en: Doc } = {
       {
         title: 'Where these prices come from',
         text: [
-          'Every lesson and every exam uses a language model, and that has a cost. Our estimate is about R$ 0.23 per session of one lesson with one exam. It was calculated from the public price of the model and a rough count of text per lesson, and it has not been measured in real use yet.',
+          'Every lesson and every exam uses a language model, and that has a cost. Our estimate is about R$ 0.23 per session of one lesson with one exam. It was calculated from the public price of the model and checked on one test session, a lesson of 20 turns and an exam of six questions. It has not been measured with a real class yet.',
           'The planned prices are below those of study platforms with artificial intelligence sold to schools and networks, which publish prices per student per year.',
         ],
       },
