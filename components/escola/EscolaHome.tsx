@@ -183,7 +183,7 @@ export function EscolaHome() {
         <p>{t.line}</p>
       </section>
       <div className={styles.grid2}>
-        <section className={styles.panel}>
+        <section className={styles.panel} id="demo">
           <h2>{t.demo}</h2>
           <p className={styles.muted}>{t.demoLine}</p>
           <div>
