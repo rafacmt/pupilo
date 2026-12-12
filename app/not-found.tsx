@@ -1,8 +1,8 @@
-import Link from 'next/link'
 import { AppShell } from '../components/shell/AppShell'
 import { Localized } from '../components/shell/Localized'
 import { Page } from '../components/shell/Page'
 import { PupilBook } from '../components/stationery/Stationery'
+import { ButtonLink } from '../components/ui/Button'
 import styles from './notice.module.css'
 
 export const metadata = { title: 'Página não encontrada · Pupilo' }
@@ -22,9 +22,9 @@ export default function NotFound() {
       >
         <div className={styles.inside}>
           <PupilBook className={styles.pupil} />
-          <Link className="primary" href="/app">
+          <ButtonLink variant="primary" href="/app">
             <Localized pt="Ir para a prateleira" en="Go to the shelf" />
-          </Link>
+          </ButtonLink>
         </div>
       </Page>
     </AppShell>

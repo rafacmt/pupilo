@@ -5,6 +5,7 @@ import { post, stream } from '../../lib/api'
 import { stepEvent } from '../../lib/core/events'
 import { linesFor } from '../../lib/core/lines'
 import type { Locale } from '../../lib/core/locale'
+import { type Recorded, recordExam } from '../../lib/escolaSync'
 import { useLocale } from '../../lib/i18n'
 import { PASSED } from '../../lib/levels'
 import { type Attempt, authorOf, type ExamQuestion, localDay, type Message, type PupilRecord } from '../../lib/pupils'
@@ -12,7 +13,7 @@ import { withStep } from '../../lib/trail'
 import { summarise } from '../insights/summary'
 import type { PupilHandle } from '../pupil/Pupil'
 
-type Graded = Omit<ExamQuestion, 'index' | 'learned'>
+type Graded = Omit<ExamQuestion, 'index' | 'learned'> & { receipt?: string }
 /** The question being asked right now: its header and trail while the pupil works, then the options it scans. */
 export type LiveQuestion = { step: number; examiner: string; question: string; trail: string[]; graded?: Graded; scanning?: number }
 
@@ -42,7 +43,12 @@ export const examAnswer = (answer: string, locale: Locale = 'pt') =>
 
 /** Grades one question of the sealed exam through the streamed route, reporting each step. */
 export const askOne = (sealed: string, pupil: PupilRecord, index: number, onTrail: (step: Parameters<typeof withStep>[1]) => void, signal?: AbortSignal) =>
-  stream<Graded>('exam', { sealed, notebook: pupil.notebook, index }, onTrail, signal)
+  stream<Graded>(
+    'exam',
+    { sealed, notebook: pupil.notebook, index, ...(pupil.escola ? { escola: { pupil: pupil.escola.pupil, round: pupil.round ?? 1 } } : {}) },
+    onTrail,
+    signal,
+  )
 
 /** The pupil's last line, by how the exam went. It talks about its answers, never about what was taught being right. */
 const endLine = (failed: number, locale: Locale) =>
@@ -115,6 +121,7 @@ export function useExam(write: (id: string, change: (pupil: PupilRecord) => Pupi
       sealed = key
       save((p) => ({ ...p, sealed: key }))
       const asked: ExamQuestion[] = []
+      const recorded: Recorded[] = []
       for (let index = 0; index < QUESTIONS; index++) {
         let current: LiveQuestion = { step: index + 1, examiner: '', question: '', trail: [] }
         setLive(current)
@@ -142,7 +149,10 @@ export function useExam(write: (id: string, change: (pupil: PupilRecord) => Pupi
           setLive({ ...current, graded, scanning })
           await wait(SCAN_MS, signal)
         }
-        const question: ExamQuestion = { ...graded, index, answer: examAnswer(graded.answer, locale) }
+        const { receipt, ...rest } = graded
+        if (receipt)
+          recorded.push({ no: index + 1, question: graded.question, accepted: graded.right, abstained: !graded.right && !graded.marked.length, receipt })
+        const question: ExamQuestion = { ...rest, index, answer: examAnswer(graded.answer, locale) }
         asked.push(question)
         character.current?.play([graded.right ? 'exam.answer.right' : 'exam.answer.wrong'])
         const score = asked.filter((q) => q.right).length
@@ -181,6 +191,7 @@ export function useExam(write: (id: string, change: (pupil: PupilRecord) => Pupi
         ],
       }))
       character.current?.play([score >= PASSED ? 'exam.passed' : 'exam.failed'])
+      if (pupil.escola && !review && recorded.length === QUESTIONS) void recordExam(pupil.escola.pupil, round, recorded, predicted).catch(() => {})
       return failed.length > 0
     } catch {
       if (signal.aborted) return

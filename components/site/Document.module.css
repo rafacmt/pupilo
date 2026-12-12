@@ -1,0 +1,102 @@
+/* The pricing, terms and privacy pages: one column of text under the brand, with the plans as cards. */
+.page {
+  width: min(72ch, 100% - 2 * var(--page-gutter));
+  margin-inline: auto;
+}
+
+.top,
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+}
+
+.top {
+  justify-content: space-between;
+}
+
+.brand {
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: inherit;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.brand > span {
+  width: var(--space-5);
+}
+
+.text,
+.text section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.text {
+  padding-block: var(--space-5);
+}
+
+.text section {
+  margin-top: var(--space-4);
+}
+
+.text h1 {
+  font-size: var(--text-xl);
+  line-height: var(--leading-tight);
+}
+
+.text h2 {
+  font-size: var(--text-lg);
+  line-height: var(--leading-tight);
+}
+
+.notice,
+.plans > li {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plans > li {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.plans ul {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+
+.price {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.foot {
+  margin-top: var(--space-6);
+  color: var(--muted);
+}
+
+.foot a {
+  min-height: var(--control);
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+}

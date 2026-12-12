@@ -11,6 +11,8 @@ import { FirstRun } from '../onboarding/FirstRun'
 import { PupilAvatar } from '../pupil/Still'
 import { CreatePupil } from '../shelf/CreatePupil'
 import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
+import { Button, ButtonLink } from '../ui/Button'
+import { IconButton } from '../ui/IconButton'
 import styles from './AppShell.module.css'
 import { LanguageToggle, ThemeToggle } from './Corner'
 import { List, ListRow } from './ListRow'
@@ -80,14 +82,14 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
       title={
         <>
           <span className={styles.label}>{pupil.name}</span>
-          <span className={styles.hidden}>, {pupil.topic}</span>
+          <span className="visually-hidden">, {pupil.topic}</span>
         </>
       }
       trailing={
         pupil.doubts.length > 0 && (
           <span className={styles.count}>
             <span aria-hidden="true">{pupil.doubts.length}</span>
-            <span className={styles.hidden}>, {t.doubts(pupil.doubts.length)}</span>
+            <span className="visually-hidden">, {t.doubts(pupil.doubts.length)}</span>
           </span>
         )
       }
@@ -175,9 +177,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/app" className={styles.brand}>
             Pupilo
           </Link>
-          <button type="button" className="icon" onClick={toggle} aria-label={rail ? t.expand : t.collapse} aria-keyshortcuts="Meta+\ Control+\">
+          <IconButton label={rail ? t.expand : t.collapse} onClick={toggle} aria-keyshortcuts="Meta+\ Control+\">
             <Icon name="sidebar" />
-          </button>
+          </IconButton>
         </div>
         <button type="button" className={`${styles.row} ${styles.create}`} onClick={() => setCreating(true)}>
           <span className={styles.cover} aria-hidden="true">
@@ -229,11 +231,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <dialog ref={sheet} className={styles.sheet} aria-labelledby="pupils-title" onClick={(e) => e.target === sheet.current && close()}>
         <div className={styles.sheetHead}>
           <h2 id="pupils-title">{t.pupils}</h2>
-          <button type="button" className="close" aria-label={t.close} onClick={close}>
+          <IconButton shape="close" label={t.close} onClick={close}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
-          </button>
+          </IconButton>
         </div>
         <List>
           {pupils
@@ -243,9 +245,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
         </List>
         <div className={styles.sheetFoot}>
-          <button
-            type="button"
-            className={`primary ${styles.create}`}
+          <Button
+            variant="primary"
+            className={styles.create}
             onClick={() => {
               close()
               setCreating(true)
@@ -253,16 +255,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <Icon name="plus" />
             {t.create}
-          </button>
-          <Link href="/teacher" className="quiet" onClick={close}>
+          </Button>
+          <ButtonLink variant="quiet" href="/teacher" onClick={close}>
             {t.class}
-          </Link>
-          <Link href="/about" className="quiet" onClick={close}>
+          </ButtonLink>
+          <ButtonLink variant="quiet" href="/about" onClick={close}>
             {t.help}
-          </Link>
-          <Link href="/settings/privacy" className="quiet" onClick={close}>
+          </ButtonLink>
+          <ButtonLink variant="quiet" href="/settings/privacy" onClick={close}>
             {t.privacy}
-          </Link>
+          </ButtonLink>
           <span className={styles.corner}>
             <ThemeToggle />
             <LanguageToggle />
