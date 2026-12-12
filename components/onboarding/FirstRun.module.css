@@ -23,7 +23,7 @@
 .back {
   margin-left: calc(-1 * var(--space-2));
   background: none;
-  box-shadow: none;
+  outline-color: transparent;
 }
 
 .progress {
@@ -88,7 +88,7 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
   font-size: var(--text-speech);
   line-height: var(--leading-tight);
 }
@@ -253,7 +253,11 @@
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
+}
+
+.page:focus-visible {
+  outline: 2px solid var(--ink);
 }
 
 .page h1 {
