@@ -15,6 +15,7 @@ export type ClassDigest = {
   subject: string
   students: number
   examined: number
+  hasMisses: boolean
   gaps: { topic: string; question: string; missed: number; answered: number }[]
   /** How many students each reason applies to. Counts only: the e-mail never names a student. */
   flags: Record<Reason, number>
@@ -44,6 +45,7 @@ export function digestOf(overview: ClassOverview, now = Date.now()): ClassDigest
     className: overview.class.name,
     subject: overview.class.subject ?? '',
     students: overview.students.length,
+    hasMisses: overview.gaps.some((g) => g.missed > 0),
     gaps: overview.gaps
       .filter((g) => g.missed > 0 && g.question)
       .sort((a, b) => b.missed / b.answered - a.missed / a.answered)
@@ -64,6 +66,7 @@ const TEXT = {
     gaps: 'Perguntas que a turma mais errou',
     noExam: 'Ainda não há prova feita na turma.',
     noGaps: 'Os pupilos acertaram todas as perguntas das últimas provas.',
+    noQuestionText: 'A turma errou perguntas, mas o texto delas não está disponível.',
     missed: (g: ClassDigest['gaps'][number]) => `${g.missed} de ${g.answered} pupilos não acertaram`,
     help: 'Quantos alunos pedem atenção',
     noHelp: 'Ninguém pede atenção agora.',
@@ -84,6 +87,7 @@ const TEXT = {
     gaps: 'Questions the class missed most',
     noExam: 'No exam has been taken in this class yet.',
     noGaps: 'The pupils got every question of their latest exams right.',
+    noQuestionText: 'The class missed questions, but their text is not available.',
     missed: (g: ClassDigest['gaps'][number]) => `${g.missed} of ${g.answered} pupils missed it`,
     help: 'How many students need a look',
     noHelp: 'Nobody needs a look right now.',
@@ -107,7 +111,7 @@ export function renderDigest(digest: ClassDigest, link: string, locale: Locale =
   const t = TEXT[locale]
   const gapLines = digest.gaps.map((g) => ({ head: g.topic ? `${g.topic}: ${g.question}` : g.question, sub: t.missed(g) }))
   const helpLines = REASONS.filter((r) => digest.flags[r] > 0).map((r) => ({ head: t.count(digest.flags[r]), sub: t.reasons[r] }))
-  const noGaps = digest.examined ? t.noGaps : t.noExam
+  const noGaps = digest.hasMisses ? t.noQuestionText : digest.examined ? t.noGaps : t.noExam
   const section = (title: string, lines: { head: string; sub: string }[], empty: string) =>
     `<h2 style="font-size:16px;margin:28px 0 8px">${escaped(title)}</h2>` +
     (lines.length

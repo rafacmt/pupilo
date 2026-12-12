@@ -59,4 +59,22 @@ describe('renderDigest', () => {
     const unexamined = digestOf({ ...overview, students: [student({ answered: 0, score: 0 })], gaps: [] }, NOW)
     expect(renderDigest(unexamined, 'https://escola.usepupilo.com', 'en').text).toContain('No exam has been taken in this class yet.')
   })
+
+  it.each([
+    ['pt', 'A turma errou perguntas, mas o texto delas não está disponível.'],
+    ['en', 'The class missed questions, but their text is not available.'],
+  ] as const)('reports misses without question text in %s', (locale, message) => {
+    const digest = digestOf(
+      {
+        ...overview,
+        students: [student({ score: 0, answered: 1 })],
+        gaps: [{ assignment_id: 'a1', question: null, missed: 1, answered: 1 }],
+      },
+      NOW,
+    )
+    const { html, text } = renderDigest(digest, 'https://escola.usepupilo.com', locale)
+    expect(digest.gaps).toEqual([])
+    expect(html).toContain(message)
+    expect(text).toContain(message)
+  })
 })
