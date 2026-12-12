@@ -186,26 +186,29 @@
   max-width: 86%;
 }
 
-.pupil {
-  --bubble: var(--pupil-bubble);
-  --ink: var(--on-pupil-bubble);
+.pupil,
+.me {
   position: relative;
-  align-self: flex-start;
-  margin-left: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--bubble);
   color: var(--ink);
+}
+
+.pupil {
+  --bubble: var(--pupil-bubble);
+  --ink: var(--on-pupil-bubble);
+  align-self: flex-start;
+  margin-left: var(--space-2);
   font-size: var(--text-speech);
   line-height: var(--leading);
 }
 
 .me {
+  --bubble: var(--bubble-me);
+  --ink: var(--on-bubble-me);
   align-self: flex-end;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
-  background: var(--bubble-me);
-  color: var(--on-bubble-me);
+  margin-right: var(--space-2);
 }
 
 /* A message reached from a fact in the notebook lights up once. */
@@ -242,14 +245,10 @@
   }
 }
 
-/* Bubbles in a row from the same side are one turn: they sit close, and only the last keeps the tail corner. */
+/* Keep consecutive lines from the same speaker together. */
 .pupil + .pupil,
 .me + .me {
   margin-top: calc(var(--space-1) - var(--space-4));
-}
-
-.me:has(+ .me) {
-  border-bottom-right-radius: var(--radius-lg);
 }
 
 .failed {
