@@ -143,7 +143,7 @@ const en = {
     text: 'Rafael Toledo and Vinicius Ramos, for Hack Brasil 2026, in the “Acesso à educação” (access to education) track. The code is open, under the MIT license.',
     link: 'See the code on GitHub',
   },
-  foot: { label: 'Footer', demo: 'Demo' },
+  foot: { label: 'Footer', demo: 'Demo', pricing: 'Pricing', terms: 'Terms' },
 }
 
 const pt: typeof en = {
@@ -287,7 +287,7 @@ const pt: typeof en = {
     text: 'Rafael Toledo e Vinicius Ramos, para o Hack Brasil 2026, na trilha “Acesso à educação”. O código é aberto, sob a licença MIT.',
     link: 'Ver o código no GitHub',
   },
-  foot: { label: 'Rodapé', demo: 'Demo' },
+  foot: { label: 'Rodapé', demo: 'Demo', pricing: 'Preços', terms: 'Termos' },
 }
 
 export const COPY = { en, pt }
