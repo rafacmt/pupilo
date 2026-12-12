@@ -41,7 +41,7 @@ import { ChatLine } from './ChatLine'
 import { Composer } from './Composer'
 import { Drawing } from './Drawing'
 import { ExamPrompts } from './ExamPrompts'
-import { examLog, type LogItem } from './examLog'
+import { endsTurn, examLog, type LogItem } from './examLog'
 import { LessonActions } from './LessonActions'
 import { Notebook } from './Notebook'
 import styles from './Room.module.css'
@@ -799,7 +799,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 8
         }}
       >
-        <article className={styles.pupil} aria-label={pupil.name}>
+        <article className={styles.pupil} aria-label={pupil.name} data-tail={endsTurn('pupil', log_[0], busy) || undefined}>
           <p>{greeting(pupil, t).join(' ')}</p>
         </article>
         {log_.map((item, n, items) => {
@@ -825,11 +825,21 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               verdict={verdictOf(m.question)}
             />
           ) : m.from === 'result' ? null : (
-            <ChatLine key={i} message={m} at={i} box={box} referenced={referenced} pupilName={pupil.name} setFresh={setFresh} setReading={setReading} />
+            <ChatLine
+              tail={endsTurn(m.from, items[n + 1], busy)}
+              key={i}
+              message={m}
+              at={i}
+              box={box}
+              referenced={referenced}
+              pupilName={pupil.name}
+              setFresh={setFresh}
+              setReading={setReading}
+            />
           )
         })}
         {busy && (
-          <article className={styles.pupil} aria-label={pupil.name}>
+          <article className={styles.pupil} aria-label={pupil.name} data-tail>
             <StepTrail
               steps={[...trail.map((label) => ({ label, state: 'done' as const })), { label: trail.length ? t.thinking : t.reading, state: 'active' }]}
             />

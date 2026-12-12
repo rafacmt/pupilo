@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { ExamQuestion, Message } from '../../lib/pupils'
-import { examLog } from './examLog'
+import { endsTurn, examLog } from './examLog'
 
 const q = (index: number, extra: Partial<ExamQuestion> = {}): Message => ({
   from: 'question',
@@ -28,4 +28,17 @@ it('leaves a visit and a doubt asked again as lines of their own', () => {
   const again = [line('Dúvida anterior · Seu Porquê perguntou de novo'), q(1, { right: false, learned: true })]
   const items = examLog([q(0), q(1), result, visit, ...again], false)
   expect(items.map((i) => (i.kind === 'exam' ? 'exam' : i.message.from))).toEqual(['exam', 'question', 'system', 'question'])
+})
+
+it('ends a turn at a different speaker, note, system message or exam', () => {
+  const items = examLog([{ from: 'pupil', text: 'A' }, { from: 'me', text: 'B' }, { from: 'noted', text: 'C' }, line('D'), q(1), result], false)
+  expect(items.map((next) => endsTurn('pupil', next, false))).toEqual([false, true, true, true, true])
+  expect(items.map((next) => endsTurn('me', next, false))).toEqual([true, false, true, true, true])
+  expect(endsTurn('system', undefined, false)).toBe(false)
+})
+
+it('moves the pupil tail to the pending reply until it finishes', () => {
+  expect(endsTurn('pupil', undefined, true)).toBe(false)
+  expect(endsTurn('me', undefined, true)).toBe(true)
+  expect(endsTurn('pupil', undefined, false)).toBe(true)
 })

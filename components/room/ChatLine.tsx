@@ -28,6 +28,7 @@ const TEXT = {
 export function ChatLine({
   message: m,
   at: i,
+  tail,
   box,
   referenced,
   pupilName,
@@ -36,6 +37,7 @@ export function ChatLine({
 }: {
   message: Extract<Message, { text: string }>
   at: number
+  tail: boolean
   box: Box | undefined
   referenced: Message | null
   pupilName: string
@@ -62,7 +64,12 @@ export function ChatLine({
       </Pill>
     </button>
   ) : (
-    <article id={`message-${i}`} className={styles[m.from]} aria-label={m.from === 'me' ? t.you : m.from === 'pupil' ? pupilName : t.system}>
+    <article
+      data-tail={tail || undefined}
+      id={`message-${i}`}
+      className={styles[m.from]}
+      aria-label={m.from === 'me' ? t.you : m.from === 'pupil' ? pupilName : t.system}
+    >
       {referenced && 'drawing' in referenced && referenced.drawing && (
         <a className={styles.drawingLink} href={`#message-${m.replyToDrawing}`}>
           {referenced.from === 'pupil' ? t.partOfDrawing : t.yourDrawing}
