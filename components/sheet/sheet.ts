@@ -11,12 +11,16 @@ import { summarise } from '../insights/summary'
  * of the topic and of the questions not accepted. Never a criterion.
  */
 export function sheetOf(pupil: PupilRecord) {
-  const results = pupil.chat.flatMap((m, i) => (m.from === 'result' ? [i] : []))
-  const last = results.at(-1) ?? -1
-  const lastExam = pupil.chat.slice((results.at(-2) ?? -1) + 1, last + 1)
-  const questions = lastExam.flatMap((m) =>
-    m.from === 'question' && !m.question.ungraded ? [{ question: m.question.question, right: m.question.right, facts: [...m.question.marked] }] : [],
-  )
+  const results = pupil.chat.flatMap((m, i) => (m.from === 'result' ? [{ index: i, count: m.results.length }] : []))
+  const last = results.at(-1)
+  const questions = last?.count
+    ? pupil.chat
+        .slice((results.at(-2)?.index ?? -1) + 1, last.index)
+        .flatMap((m) =>
+          m.from === 'question' && !m.question.ungraded ? [{ question: m.question.question, right: m.question.right, facts: [...m.question.marked] }] : [],
+        )
+        .slice(-last.count)
+    : []
   return {
     name: pupil.name,
     topic: pupil.topic,
