@@ -81,6 +81,15 @@ export function isArticle(url: string): boolean {
     .some((w) => NAMESPACES.has(w))
 }
 
+/** Whether a URL is an article from the source sites for this language. */
+export function isSourceArticle(url: string, locale: Locale): boolean {
+  try {
+    return !!siteOf(url, locale) && isArticle(url)
+  } catch {
+    return false
+  }
+}
+
 /** What is sent to the search: the question, with the pupil's topic added when the question does not already name it. */
 export function queryFor(question: string, topic: string | undefined, locale: Locale): string {
   const q = question.trim()
@@ -184,7 +193,7 @@ const imageOf = (metadata: Result['metadata']) => {
  */
 export function toSources(results: Result[], question: string, topic: string | undefined, locale: Locale): Source[] {
   return results
-    .filter((r): r is Result & { title: string; url: string } => !!r.title && !!r.url && !!siteOf(r.url, locale) && isArticle(r.url))
+    .filter((r): r is Result & { title: string; url: string } => !!r.title && !!r.url && isSourceArticle(r.url, locale))
     .map((r) => {
       const excerpt = r.markdown ? excerptOf(r.markdown, question, topic, locale) : undefined
       return { r, excerpt, score: relevance({ title: r.title, description: `${r.description ?? ''} ${excerpt ?? ''}` }, question, topic, locale) }

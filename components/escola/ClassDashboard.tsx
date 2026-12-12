@@ -8,6 +8,7 @@ import { Button } from '../ui/Button'
 import { AreaChart, Columns, Donut, Gauge, Legend, type Part, StackedBar } from './charts'
 import styles from './Escola.module.css'
 import { EscolaShell } from './EscolaShell'
+import { GapSources } from './GapSources'
 
 const TEXT = {
   pt: {
@@ -283,6 +284,7 @@ export function ClassDashboard({ id }: { id: string }) {
               <small>{t.worst(worst.missed, worst.answered, worst.untaught)}</small>
             </blockquote>
           )}
+          {students.length > 0 && worst && <GapSources classId={data.class.id} />}
         </section>
         <section className={styles.panel}>
           <h2>{t.knows}</h2>
