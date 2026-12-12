@@ -272,7 +272,9 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
     sections: [
       {
         title: '1. O que o Pupilo não pede',
-        text: ['O Pupilo não tem conta. Ele não pede nome, e-mail, senha, idade nem escola. Ele não usa cookies, não mostra anúncios e não vende dados.'],
+        text: [
+          'Quem estuda não tem conta. O Pupilo não pede nome, e-mail, senha, idade nem escola ao aluno. Só professores e coordenadores do Pupilo Escola criam uma conta, com nome, e-mail e senha. Ele não usa cookies de rastreamento, não mostra anúncios e não vende dados.',
+        ],
       },
       {
         title: '2. O que fica no seu navegador',
@@ -291,7 +293,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '4. Turmas do Pupilo Escola',
         text: [
-          'Se você entra numa turma com um código, o primeiro nome que você digita e o que o seu pupilo fez nas tarefas dessa turma, como os fatos ensinados e o resultado de cada questão da prova, ficam guardados num banco de dados da Supabase, hospedado nos Estados Unidos. O professor dessa turma vê esses dados. A turma não pede e-mail nem senha do aluno.',
+          'Se você entra numa turma com um código, o primeiro nome que você digita e o que o seu pupilo fez nas tarefas dessa turma, como os fatos ensinados e o resultado de cada questão da prova, ficam guardados num banco de dados da Supabase, hospedado nos Estados Unidos. O professor dessa turma vê esses dados; a coordenação da escola vê só os totais da turma. A turma não pede e-mail nem senha do aluno. O resultado de cada questão é gravado pelo servidor, não pelo navegador.',
           'Esses dados servem ao aluno e ao professor dele. Eles não são usados para anúncios nem vendidos.',
         ],
       },
@@ -305,7 +307,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '6. Os seus direitos',
         text: [
-          'Você pode ver tudo o que o pupilo sabe no caderno dele. Para apagar os dados do navegador, use “Apagar” em cada pupilo ou “Apagar tudo”, nos Ajustes. Para levar os dados, use “Exportar”.',
+          'Você pode ver tudo o que o pupilo sabe no caderno dele. Para apagar os dados do navegador, use “Apagar” em cada pupilo ou “Apagar tudo”, nos Ajustes; “Apagar tudo” também apaga do servidor o que você fez nas turmas. Para levar os dados, use “Exportar”.',
           `Para ver, corrigir ou apagar os dados de uma turma, fale com o professor da turma ou escreva para ${CONTACT}.`,
         ],
       },
@@ -326,7 +328,9 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
     sections: [
       {
         title: '1. What Pupilo does not ask for',
-        text: ['Pupilo has no account. It asks for no name, email, password, age or school. It uses no cookies, shows no ads and sells no data.'],
+        text: [
+          'Students have no account. Pupilo asks a student for no name, email, password, age or school. Only Pupilo Escola teachers and coordinators create an account, with a name, an email and a password. It uses no tracking cookies, shows no ads and sells no data.',
+        ],
       },
       {
         title: '2. What stays in your browser',
@@ -345,7 +349,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '4. Pupilo Escola classes',
         text: [
-          'If you join a class with a code, the first name you type and what your pupil did in the assignments of that class, such as the facts taught and the result of each exam question, are kept in a Supabase database, hosted in the United States. The teacher of that class sees this data. The class asks for no student email or password.',
+          'If you join a class with a code, the first name you type and what your pupil did in the assignments of that class, such as the facts taught and the result of each exam question, are kept in a Supabase database, hosted in the United States. The teacher of that class sees this data; the school’s coordination sees only the class’s totals. The class asks for no student email or password. The result of each question is recorded by the server, not by the browser.',
           'This data serves the student and their teacher. It is not used for ads and is not sold.',
         ],
       },
@@ -359,7 +363,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '6. Your rights',
         text: [
-          'You can see everything the pupil knows in its notebook. To erase the data in the browser, use “Delete” on each pupil or “Erase everything”, in Settings. To take the data with you, use “Export”.',
+          'You can see everything the pupil knows in its notebook. To erase the data in the browser, use “Delete” on each pupil or “Erase everything”, in Settings; “Erase everything” also erases from the server what you did in classes. To take the data with you, use “Export”.',
           `To see, correct or erase the data of a class, talk to the class’s teacher or write to ${CONTACT}.`,
         ],
       },

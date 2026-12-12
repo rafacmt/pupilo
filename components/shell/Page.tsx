@@ -4,6 +4,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { useLocale, usePageTitle } from '../../lib/i18n'
 import { Icon } from '../icons'
+import { ButtonLink } from '../ui/Button'
 import styles from './Page.module.css'
 import { type Tab, Tabs } from './Tabs'
 
@@ -50,10 +51,10 @@ export function Page({
             <Icon name="back" />
           </Link>
         ) : up ? (
-          <Link className={`quiet ${styles.up}`} href={up.href}>
+          <ButtonLink variant="quiet" className={styles.up} href={up.href}>
             <Icon name="back" />
             {up.label}
-          </Link>
+          </ButtonLink>
         ) : (
           <Link className={styles.brand} href="/app">
             Pupilo

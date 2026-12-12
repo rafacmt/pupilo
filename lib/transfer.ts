@@ -123,6 +123,7 @@ const pupilFields = z.object({
       tabs: z.enum(TAB_SHAPES.map((t) => t.value)).optional(),
     })
     .optional(),
+  escola: z.undefined().optional(),
 } satisfies Record<keyof PupilRecord, z.ZodType>)
 
 const pupil = pupilFields.refine((p) => {
@@ -146,9 +147,11 @@ const file = z.object({ app: z.literal('pupilo'), version: z.literal(1), pupil }
 
 /**
  * The text of the file that carries one pupil to another browser: the notebook, the conversation and the exams taken.
- * The sealed exams stay out, so the file holds no answer key and no criterion; the next exam is written anew.
+ * The sealed exams stay out, so the file holds no answer key and no criterion; the next exam is written anew. The link
+ * to a Pupilo Escola class stays out too: the copy is the student's own, and only the original reports to the class.
  */
-export const exportPupil = ({ previous, ...record }: PupilRecord): string => JSON.stringify({ app: 'pupilo', version: 1, pupil: { ...record, sealed: null } })
+export const exportPupil = ({ previous, escola, ...record }: PupilRecord): string =>
+  JSON.stringify({ app: 'pupilo', version: 1, pupil: { ...record, sealed: null } })
 
 export const fileName = (record: PupilRecord) => `pupilo-${record.name.replace(/[^\p{L}\p{N}]+/gu, '-')}.json`
 

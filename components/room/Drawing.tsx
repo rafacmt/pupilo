@@ -5,6 +5,7 @@ import { DRAWING_MAX, DRAWING_WIDTH, type Point, paint, paintLive, type Stroke, 
 import { useText } from '../../lib/i18n'
 import { COLORS } from '../../lib/pupils'
 import { type ICONS, Icon } from '../icons'
+import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { Swatch } from '../ui/Swatch'
 import { useDialog } from '../ui/useDialog'
@@ -115,6 +116,7 @@ export function Drawing({
   const [color, setColor] = useState(INK)
   const [picking, setPicking] = useState(false)
   const colors = useRef<HTMLDivElement>(null)
+  const colorButton = useRef<HTMLButtonElement>(null)
   const current = INKS.find((ink) => ink.color === color) ?? INKS[0]
   const [tooBig, setTooBig] = useState(false)
   const drawing = useRef<Stroke | null>(null)
@@ -324,6 +326,7 @@ export function Drawing({
           </fieldset>
           <div className={styles.colors} ref={colors}>
             <button
+              ref={colorButton}
               type="button"
               className={styles.tool}
               aria-label={`${t.color}: ${t.inks[current.name]}`}
@@ -333,7 +336,7 @@ export function Drawing({
             >
               <span className={styles.swatch} style={{ background: swatch(color) }} />
             </button>
-            {/* A pointer click or Enter picks and closes; the arrow keys move through the colours with the palette open. */}
+            {/* A pointer click or Enter picks and closes, Enter giving focus back to the toggle; the arrow keys move through the colours with the palette open. */}
             {picking && (
               <fieldset id="drawing-colors" className={styles.palette} aria-label={t.color}>
                 {INKS.map((ink) => (
@@ -347,7 +350,12 @@ export function Drawing({
                     checked={color === ink.color}
                     onChange={() => setColor(ink.color)}
                     onClick={(e) => e.detail && setPicking(false)}
-                    onKeyDown={(e) => e.key === 'Enter' && setPicking(false)}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return
+                      e.preventDefault()
+                      setPicking(false)
+                      colorButton.current?.focus()
+                    }}
                   />
                 ))}
               </fieldset>
@@ -373,18 +381,18 @@ export function Drawing({
           </p>
         )}
         <div className={styles.actions}>
-          <button type="button" className="quiet" disabled={!hasDrawing} onClick={clear}>
+          <Button variant="quiet" disabled={!hasDrawing} onClick={clear}>
             {t.clear}
-          </button>
+          </Button>
           <button type="button" className="round" aria-label={t.undo} title={t.undo} disabled={!strokes.length} onClick={undo}>
             <Icon name="undo" />
           </button>
           <button type="button" className="round" aria-label={t.redo} title={t.redo} disabled={!undone.length} onClick={redo}>
             <Icon name="redo" />
           </button>
-          <button type="button" className="primary" disabled={!hasDrawing || Boolean(paper && !image)} onClick={done}>
+          <Button variant="primary" disabled={!hasDrawing || Boolean(paper && !image)} onClick={done}>
             {t.attach}
-          </button>
+          </Button>
         </div>
       </div>
     </Dialog>

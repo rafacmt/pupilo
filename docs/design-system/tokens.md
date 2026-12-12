@@ -99,7 +99,7 @@ One family, six sizes, three weights, two line heights. Four sizes form a scale;
 | `--leading-tight`, `--leading` | Headings; running text. |
 | `--tracking`, `--tracking-tight` | All text, set on `body`; every `h1`. Taken from Agenti-quette, a uistash reference, which tracks its 24px titles at -0.03em and its 16px rows at -0.01em. |
 
-The text size on the preferences page, 100% to 140%, sets `--text-scale` on the root (`data-text` 1 to 4 in `tokens.css`), and every size above is its base times that scale. Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
+The text size on the preferences page, 100% to 140%, sets `--text-scale` on the root (`data-text` 1 to 4 in `tokens.css`), and every size above is its base times that scale. The bases are in `rem`, so they also follow the font size set in the browser (WCAG 1.4.4); at the browser's default of 16px they are 13, 16, 18, 20 and 24px, and the display size runs from 32 to 52px. The preference does not change the root font size, so the two multiply once and never compound. Field text is `--text-md`, 16px at the default, so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
 
 ## Space, size and radius
 
@@ -112,7 +112,7 @@ The text size on the preferences page, 100% to 140%, sets `--text-scale` on the 
 | `--space-5` | Dialog and drawer padding; side padding of a button. |
 | `--space-6` | Between notebook sections; between the blocks of a screen. |
 | `--space-7` | Reserved for the top of a screen. |
-| `--control` | Height of every button and field; the minimum touch target. |
+| `--control` | Height of every button and field; the minimum touch target. In `rem`, like the text, so a control grows with the browser's font size: 44px at the default 16px. |
 | `--radius-xs` | The tail corner of the user's bubble; the rounded tail of the pupil's; the lower corners of the shelf. |
 | `--radius-sm` | Reserved for small insets. |
 | `--radius-md` | Fields, the preview stage, notices, shelf slots. |
@@ -120,6 +120,8 @@ The text size on the preferences page, 100% to 140%, sets `--text-scale` on the 
 | `--radius-full` | Buttons, chips, swatches, progress steps. |
 
 The page container, `--page-width` and `--page-gutter`, is described in [patterns/shell-and-pages.md](patterns/shell-and-pages.md#pages-outside-the-classroom).
+
+The space and radius tokens stay in px.
 
 Rules:
 

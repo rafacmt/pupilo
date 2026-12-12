@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { type CSSProperties, useState } from 'react'
 import { returningDoubts } from '../../lib/doubts'
@@ -14,6 +13,7 @@ import { summarise } from '../insights/summary'
 import { Page } from '../shell/Page'
 import { SHELF } from '../stationery/figures'
 import { PupilBook, ShelfBoard, ShelfBook } from '../stationery/Stationery'
+import { ButtonLink } from '../ui/Button'
 import { CoverFlow } from './CoverFlow'
 import { CreatePupil } from './CreatePupil'
 import styles from './Shelf.module.css'
@@ -123,9 +123,9 @@ export function Shelf() {
             <span className={styles.eyebrow}>{t.review}</span>
             <h2>{review.topic}</h2>
             <p>{t.back(review.name, t.doubts(review.doubts))}</p>
-            <Link className="primary" href={`/pupils/${review.id}`}>
+            <ButtonLink variant="primary" href={`/pupils/${review.id}`}>
               {t.reviewWith(review.name)}
-            </Link>
+            </ButtonLink>
           </div>
           <PupilBook className={styles.still} />
         </section>

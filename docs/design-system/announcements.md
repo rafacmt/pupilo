@@ -31,7 +31,7 @@ An element with `aria-live`, or with the role `log`, `status`, `alert`, `timer` 
 | The drawing sheet (`Drawing`) | Its one status line. | The canvas. |
 | The create dialog (`CreatePupil`) and the first run (`FirstRun`) | The pupil's bubble. The topic hint under the topic field. A refused topic and a failed note, each a `Notice`. | The swatches, the chips, the progress bar. |
 | The demo (`Tour`) | The caption, which is also the dialog's description. | The scene, which is `aria-hidden` and `inert`. |
-| Ajustes and Progresso | The result line of an import or an export, and the confirmation of "Apagar tudo". | The medals, badges, bars and tiles. |
+| Ajustes and Progresso | The result line of an import or an export. The confirmation of "Apagar tudo" is not live: focus moves to it and its question describes its buttons. | The medals, badges, bars and tiles. |
 | The class exam (`ClassExam`, `ClassJoin`) | A failed seal and a refused topic, each a `Notice`. The "copy the link by hand" line. | The link field. |
 | The shelf, the landing page, the missing page | None. Nothing on them changes by itself. | |
 
@@ -41,4 +41,3 @@ Read in the code of this repository before the planned migration; each item is a
 
 - The lesson's conversation is a `div` with `aria-live="polite"`, not a `role="log"`, and it holds other live regions: the busy trail inside a `role="status"` with `StepTrail`'s own `aria-live` list, the failed-turn notice with `role="alert"`, `QuestionCard`'s footer with `aria-live` on an examiner's visit, and `ExamCard`'s hidden `aria-live` line on a finished exam.
 - `DoubtCard`'s footer and `ExamCard`'s hidden line declare `aria-live` themselves; under rule 2 the lesson's announcer says those.
-- The confirmation of "Apagar tudo" is a `role="alert"` though it asks a question rather than reports an error.
