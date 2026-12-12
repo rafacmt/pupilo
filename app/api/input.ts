@@ -34,11 +34,40 @@ function overLimit(request: Request): boolean {
 }
 
 const FAILED = 'Não deu certo agora. Tente de novo.'
+const INVALID = 'Pedido inválido.'
+// The largest schema allows 20 prior exam keys of 20,000 code units, at up to 6 JSON bytes per unit.
+const MAX_BODY_BYTES = 2.5 * 1024 * 1024
+const BODY_TOO_LARGE = Symbol()
+
+async function readJson(request: Request): Promise<unknown> {
+  if (Number(request.headers.get('content-length')) > MAX_BODY_BYTES) return BODY_TOO_LARGE
+  if (!request.body) return null
+  const reader = request.body.getReader()
+  const decoder = new TextDecoder()
+  let bytes = 0
+  let json = ''
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) return JSON.parse(json + decoder.decode())
+      bytes += value.byteLength
+      if (bytes > MAX_BODY_BYTES) {
+        void reader.cancel().catch(() => undefined)
+        return BODY_TOO_LARGE
+      }
+      json += decoder.decode(value, { stream: true })
+    }
+  } finally {
+    reader.releaseLock()
+  }
+}
 
 async function accept<T>(request: Request, input: z.ZodType<T>): Promise<{ data: T } | Response> {
   if (overLimit(request)) return Response.json({ error: 'Muitos pedidos. Espere um minuto.' }, { status: 429 })
-  const parsed = input.safeParse(await request.json().catch(() => null))
-  return parsed.success ? { data: parsed.data } : Response.json({ error: 'Pedido inválido.' }, { status: 400 })
+  const body = await readJson(request).catch(() => null)
+  if (body === BODY_TOO_LARGE) return Response.json({ error: INVALID }, { status: 413 })
+  const parsed = input.safeParse(body)
+  return parsed.success ? { data: parsed.data } : Response.json({ error: INVALID }, { status: 400 })
 }
 
 async function inTime<T>(work: Promise<T>, deadline = Date.now() + DEADLINE_MS): Promise<T> {

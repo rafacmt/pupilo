@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { notebook, route, topic } from './input'
+import { notebook, route, streamed, topic } from './input'
 
 const post = (body: unknown, ip = '10.0.0.1') =>
   new Request('http://test/api/x', { method: 'POST', headers: { 'x-forwarded-for': ip }, body: JSON.stringify(body) })
@@ -43,5 +43,52 @@ describe('route', () => {
     for (let i = 0; i < 31; i++) statuses.push((await echo(post({ a: 1 }, '10.0.0.5'))).status)
     expect(statuses.at(-2)).toBe(200)
     expect(statuses.at(-1)).toBe(429)
+  })
+})
+
+describe('JSON body limit', () => {
+  const limit = 2.5 * 1024 * 1024
+  const schema = z.object({ a: z.number() })
+  const streamPost = (body: ReadableStream<Uint8Array>, headers: HeadersInit) => {
+    const init = { method: 'POST', body, headers, duplex: 'half' }
+    return new Request('http://test/api/x', init)
+  }
+
+  it('rejects an oversized declared length without reading the body', async () => {
+    const handle = vi.fn()
+    const pull = vi.fn()
+    const body = new ReadableStream<Uint8Array>({ pull }, { highWaterMark: 0 })
+    const request = streamPost(body, { 'content-length': String(limit + 1) })
+    const response = await route(schema, handle)(request)
+    expect(response.status).toBe(413)
+    expect(await response.json()).toEqual({ error: 'Pedido inválido.' })
+    expect(pull).not.toHaveBeenCalled()
+    expect(handle).not.toHaveBeenCalled()
+  })
+
+  it.each([undefined, '10'])('stops oversized streamed input with Content-Length %s', async (length) => {
+    const handle = vi.fn()
+    const cancel = vi.fn()
+    const chunk = new TextEncoder().encode('é'.repeat(limit / 4 + 1))
+    const pull = vi.fn((controller: ReadableStreamDefaultController<Uint8Array>) => controller.enqueue(chunk))
+    const body = new ReadableStream({ pull, cancel }, { highWaterMark: 0 })
+    const headers = new Headers()
+    if (length) headers.set('content-length', length)
+    const request = streamPost(body, headers)
+    const response = await streamed(schema, handle)(request)
+    expect(response.status).toBe(413)
+    expect(await response.json()).toEqual({ error: 'Pedido inválido.' })
+    expect(pull).toHaveBeenCalledTimes(2)
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(handle).not.toHaveBeenCalled()
+  })
+
+  it('accepts the largest prior-exam list even when all code units are escaped', async () => {
+    const read = route(z.object({ previous: z.array(z.string().max(20_000)).max(20) }), async ({ previous }) => ({ count: previous.length }))
+    const entry = `"${'\\u0061'.repeat(20_000)}"`
+    const body = `{"previous":[${Array.from({ length: 20 }, () => entry).join(',')}]}`
+    const response = await read(new Request('http://test/api/x', { method: 'POST', body }))
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ count: 20 })
   })
 })
