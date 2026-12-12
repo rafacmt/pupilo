@@ -145,6 +145,8 @@
  */
 .log {
   --fade: var(--space-6);
+  --under: var(--space-6);
+  --fade-end: calc(var(--under) + 2 * var(--space-6));
   position: relative;
   flex: 1;
   min-height: 0;
@@ -153,12 +155,29 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--fade) var(--space-1);
+  margin-bottom: calc(-1 * (var(--under) + var(--space-4)));
+  padding: var(--fade) var(--space-1) var(--fade-end);
   text-align: left;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
-  mask-image: linear-gradient(to bottom, transparent, black var(--fade), black calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black var(--fade),
+    black calc(100% - var(--fade-end)),
+    color-mix(in srgb, black 90%, transparent) calc(100% - 0.8 * var(--fade-end)),
+    color-mix(in srgb, black 65%, transparent) calc(100% - 0.6 * var(--fade-end)),
+    color-mix(in srgb, black 35%, transparent) calc(100% - 0.4 * var(--fade-end)),
+    color-mix(in srgb, black 10%, transparent) calc(100% - 0.2 * var(--fade-end)),
+    transparent
+  );
+}
+
+/* What follows the log stacks above the part of it that runs underneath; the dock is already sticky above it. */
+:where(.log ~ :not(.dock, :global(.visually-hidden))) {
+  position: relative;
+  z-index: 1;
 }
 
 /* iOS Safari stops touch scrolling in a masked scroller, so a touch screen gets the conversation without the fade. */
