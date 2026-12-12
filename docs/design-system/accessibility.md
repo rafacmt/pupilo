@@ -59,6 +59,9 @@ Left under 44px, and why:
 
 - The class pages' brand link and breadcrumbs (`Escola`): about 24 and 29px tall. The same empty `::before` would be its third copy across CSS modules, which the contract test on repeated rules forbids; they wait for a shared global class.
 - The receipt line under a taught message (`ChatLine`, "noted"): as tall as its line; its target reaches 44px tall on a touch screen only. It sits 8px into the bubble above it, so a target on every pointer was not added without measuring the overlap.
+- The link from a message to the drawing it answers (`ChatLine`, `.drawingLink`): a line of small text, about 18px tall, under the bubble.
+- The class pages' links to a class (`SchoolDashboard`): a class's name in a table cell and in a card, as tall as their text.
+- "Prateleira" on the broken class-exam page (`ClassJoin`): a raw link with the global `primary` class inside a block, so it stays inline and `min-height` does not apply; `ButtonLink` would make it 44px.
 - The marks under an exam's result: 24px wide and 44px tall. They touch each other, so a wider target would overlap; the list of questions below them is the full-size way to the same pages.
 - The suggested topic chips when creating a pupil: 32px tall, 8px apart in a wrapping row, so a taller target would overlap the next row's. A chip is a shortcut for typing.
 - The nodes of the knowledge map (see Accepted exceptions).
