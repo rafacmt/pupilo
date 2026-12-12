@@ -1,4 +1,4 @@
-# Every crawler may read every page, so it sees each page's noindex and a shared link keeps its preview.
+# Every crawler may read every page.
 # The AI crawlers are named so their rule is explicit. Content-Signal (https://contentsignals.org) says how the
 # content may be used: search and as input to an answer, not for training.
 

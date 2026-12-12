@@ -11,7 +11,7 @@ const TEXT = {
     title: 'Privacidade',
     intro: [
       'O pupilo é uma inteligência artificial. Ele usa um modelo de linguagem para anotar o que você ensina e para responder com base só nisso.',
-      'O Pupilo não tem conta. Você não informa nome, e-mail nem senha.',
+      'Para estudar sozinho, você não precisa de conta e não informa nome, e-mail nem senha.',
     ],
     stays: 'O que fica no seu navegador',
     staysText: [
@@ -27,7 +27,7 @@ const TEXT = {
       'Reescrever o contexto no caderno envia o texto novo, com o assunto, ao servidor e de lá ao modelo da Anthropic, que anota os fatos dele.',
       'Se a mensagem leva um desenho, a imagem vai junto, e o modelo da Anthropic a recebe uma vez, para dizer que parte do desenho o seu texto não explica. Ele devolve só a posição dessa parte, nenhuma palavra; o pupilo mostra o recorte e pergunta o que é. O servidor do Pupilo não grava a imagem.',
       'O servidor do Pupilo não grava as suas mensagens nem os cadernos. Para limitar abusos, ele mantém na memória o endereço IP e a hora dos últimos pedidos; isso não vai para o disco e some quando o servidor reinicia. Quando algo dá errado, ele registra só qual rota falhou e o tipo do erro, nunca o texto. A empresa que hospeda o site pode registrar o endereço, o horário e a rota de cada pedido, como em qualquer site.',
-      'No Pupilo Escola, professores e coordenação usam contas com e-mail; alunos entram com código e primeiro nome, sem e-mail nem senha. O Supabase guarda a turma, o primeiro nome do aluno, as tarefas, os fatos ensinados, as contagens de progresso e os resultados das provas. O professor da turma vê nomes, contagens, resultados e dificuldades da turma, não o texto do caderno nem o gabarito. A coordenação vê apenas dados agregados.',
+      'No Pupilo Escola, professores e coordenação usam contas com e-mail; alunos entram com código e primeiro nome, sem e-mail nem senha. O Supabase, com o banco de dados nos Estados Unidos, guarda a turma, o primeiro nome do aluno, as tarefas, o texto dos fatos ensinados, como foram ensinados (digitados, ditados ou colados), a contagem de dúvidas e os resultados por questão. O professor da turma vê nomes, contagens, resultados e dificuldades da turma, não o texto do caderno nem o gabarito. A coordenação vê dados da turma, como totais, questões das tarefas e dificuldades agregadas, sem lista de alunos nem resultados individuais.',
       'Quando você busca fontes, só o termo que você digitou e o assunto do pupilo vão para o Firecrawl, um serviço de busca. O caderno e a conversa não vão.',
       'Cada fonte achada aparece com a imagem da própria página. Para mostrá-la, o seu navegador pede a imagem direto ao site dela, como a Wikipédia ou a Britannica, sem dizer de que página veio o pedido; esse site vê o seu endereço IP, como em qualquer imagem da web.',
     ],
@@ -40,10 +40,10 @@ const TEXT = {
     families: 'Para famílias e escolas',
     familiesText: [
       'O Pupilo pode ser usado por estudantes menores de idade. Este trecho é para quem cuida deles.',
-      'O Pupilo não tem conta e não pede nome, e-mail nem senha. Também não pergunta idade nem escola.',
+      'Para estudar sozinho, você não informa nome, e-mail nem senha. Para entrar numa turma, basta o código e o primeiro nome. O Pupilo não pergunta a idade do aluno.',
       'O que o estudante escreve ou dita vai para o servidor do Pupilo e, de lá, para um modelo de linguagem da Anthropic, que gera a resposta. O servidor do Pupilo não grava esse texto. A Anthropic guarda o que recebe segundo as regras dela.',
       'Quando o estudante usa o microfone, é o navegador que transforma a fala em texto. No Chrome, por padrão, o áudio vai para um serviço do Google. O Pupilo recebe só o texto.',
-      'Num computador compartilhado, quem abrir o mesmo navegador depois vê os pupilos que ficaram ali. Fora do Pupilo Escola, os cadernos e as provas ficam só neste navegador. No Pupilo Escola, os fatos ensinados e os resultados das provas também são guardados no Supabase.',
+      'Num computador compartilhado, quem abrir o mesmo navegador depois vê os pupilos que ficaram ali. Fora do Pupilo Escola, os cadernos e as provas ficam só neste navegador. No Pupilo Escola, o texto dos fatos ensinados, como foram ensinados, a contagem de dúvidas e os resultados por questão também são guardados no Supabase.',
       'O pupilo é uma inteligência artificial e não corrige o que o estudante ensina. Um fato errado fica no caderno até alguém ler. Vale ler o caderno junto com o estudante.',
       'O Pupilo não tem sequência de dias, ranking, pontos por tempo de uso nem notificações.',
       'Peça ao estudante que não escreva dados pessoais, dele ou de outras pessoas.',
@@ -54,7 +54,7 @@ const TEXT = {
       '“Exportar” baixa um arquivo com um pupilo: o caderno, a conversa e as provas que ele fez. O arquivo não passa pelo servidor do Pupilo e não leva as provas lacradas, então a próxima prova do pupilo importado é escrita de novo. Quem abrir o arquivo lê o caderno e a conversa: envie só para quem você quer que leia. “Importar um pupilo” lê um arquivo desses e guarda o pupilo neste navegador, ao lado dos que já estão aqui.',
     erase: 'Como apagar',
     eraseText:
-      '“Apagar”, no menu “…” de cada pupilo, remove esse pupilo deste navegador. Se você estiver com uma sessão do Pupilo Escola neste site, “Apagar tudo” pede ao Supabase que apague seus dados da turma antes de limpar o navegador. Se o pedido falhar, nada é apagado no navegador. Turmas reais que você criou continuam para seus alunos. Limpar os dados nas configurações do navegador não apaga dados do Supabase.',
+      '“Apagar”, no menu “…” de cada pupilo, remove esse pupilo deste navegador. Se você estiver com uma sessão do Pupilo Escola neste site, “Apagar tudo” pede ao Supabase que apague seus dados da turma antes de limpar o navegador. Se o pedido falhar, nada é apagado no navegador. São apagados seus vínculos como aluno (com os pupilos e resultados dessas turmas), seus vínculos como professor ou coordenador, as turmas de demonstração avulsas que você criou e as escolas de demonstração que você coordena. Turmas reais e a conta de acesso do Supabase continuam. Para pedir ajuda com a exclusão, escreva para tech@usepupilo.com. Limpar os dados nas configurações do navegador não apaga dados do Supabase.',
     ask: 'Um pedido',
     askText: 'Não escreva dados pessoais nas conversas, nem os seus nem os de outras pessoas. Tudo o que você escreve é enviado ao modelo de linguagem.',
   },
@@ -62,7 +62,7 @@ const TEXT = {
     title: 'Privacy',
     intro: [
       'The pupil is an artificial intelligence. It uses a language model to write down what you teach and to answer based only on that.',
-      'Pupilo has no account. You give no name, email or password.',
+      'For solo study, you do not need an account or give a name, email address or password.',
     ],
     stays: 'What stays in your browser',
     staysText: [
@@ -78,7 +78,7 @@ const TEXT = {
       "Rewriting the context in the notebook sends the new text, with the topic, to the server and from there to Anthropic's model, which writes down its facts.",
       "If the message carries a drawing, the image goes with it, and Anthropic's model receives it once, to say which part of the drawing your text doesn't explain. It returns only the position of that part, no words; the pupil shows the crop and asks what it is. Pupilo's server does not store the image.",
       "Pupilo's server does not store your messages or the notebooks. To limit abuse, it keeps the IP address and the time of the latest requests in memory; this does not go to disk and is gone when the server restarts. When something goes wrong, it logs only which route failed and the type of error, never the text. The company that hosts the site may log the address, the time and the route of each request, as on any site.",
-      "In Pupilo Escola, teachers and coordinators use e-mail accounts; students join with a class code and first name, without an e-mail address or password. Supabase stores the class, the student's first name, assignments, taught facts, progress counts and exam results. The class teacher sees names, counts, results and class learning gaps, not the notebook text or answer key. Coordinators see aggregate data only.",
+      "In Pupilo Escola, teachers and coordinators use e-mail accounts; students join with a class code and first name, without an e-mail address or password. Supabase, with the database hosted in the United States, stores the class, the student's first name, assignments, the text of taught facts and how they were taught (typed, spoken or pasted), the open doubt count and each question’s exam verdict. The class teacher sees names, counts, results and class learning gaps, not the notebook text or answer key. Coordinators see class-level data, including totals, assignment questions and aggregate learning gaps, not student lists or individual results.",
       "When you search for sources, only the term you typed and the pupil's topic go to Firecrawl, a search service. The notebook and the conversation do not.",
       "Each source found shows the page's own image. To show it, your browser asks that page's site for the image directly, such as Wikipedia or Britannica, without saying which page the request came from; that site sees your IP address, as with any image on the web.",
     ],
@@ -91,10 +91,10 @@ const TEXT = {
     families: 'For families and schools',
     familiesText: [
       'Pupilo may be used by students who are minors. This part is for the people who look after them.',
-      'Pupilo has no account and asks for no name, email or password. It also does not ask for age or school.',
+      'For solo study, you give no name, email address or password. To join a class, you give its code and your first name. Pupilo does not ask for the student’s age.',
       "What the student writes or dictates goes to Pupilo's server and, from there, to a language model from Anthropic, which writes the reply. Pupilo's server does not store that text. Anthropic keeps what it receives under its own rules.",
       'When the student uses the microphone, the browser turns the speech into text. In Chrome, by default, the audio goes to a Google service. Pupilo receives only the text.',
-      'On a shared computer, whoever opens the same browser later sees the pupils left there. Outside Pupilo Escola, notebooks and exams stay only in this browser. In Pupilo Escola, taught facts and exam results are also stored in Supabase.',
+      'On a shared computer, whoever opens the same browser later sees the pupils left there. Outside Pupilo Escola, notebooks and exams stay only in this browser. In Pupilo Escola, the text of taught facts, how they were taught, the open doubt count and each question’s exam verdict are also stored in Supabase.',
       "The pupil is an artificial intelligence and does not correct what the student teaches. A wrong fact stays in the notebook until someone reads it. It's worth reading the notebook together with the student.",
       'Pupilo has no streaks, rankings, points for time spent or notifications.',
       'Ask the student not to write personal data, their own or anyone else’s.',
@@ -105,7 +105,7 @@ const TEXT = {
       "“Export” downloads a file with one pupil: the notebook, the conversation and the exams it took. The file does not pass through Pupilo's server and does not carry the sealed exams, so the next exam of the imported pupil is written anew. Whoever opens the file can read the notebook and the conversation: send it only to people you want to read it. “Import a pupil” reads one of these files and keeps the pupil in this browser, next to the ones already here.",
     erase: 'How to erase',
     eraseText:
-      '“Delete”, in each pupil’s “…” menu, removes that pupil from this browser. If you have a Pupilo Escola session on this site, “Erase everything” asks Supabase to remove your class data before clearing the browser. If the request fails, nothing is erased from the browser. Real classes you created stay for your students. Clearing site data in the browser settings does not erase data in Supabase.',
+      '“Delete”, in each pupil’s “…” menu, removes that pupil from this browser. If you have a Pupilo Escola session on this site, “Erase everything” asks Supabase to remove your class data before clearing the browser. If the request fails, nothing is erased from the browser. This removes your student memberships (with their class pupils and results), your staff memberships, any standalone demo classes you created and any demo schools you coordinate. Real classes and the Supabase sign-in account remain. For help with erasure, write to tech@usepupilo.com. Clearing site data in the browser settings does not erase data in Supabase.',
     ask: 'One request',
     askText: "Don't write personal data in the conversations, neither yours nor anyone else's. Everything you write is sent to the language model.",
   },

@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 import type { PupilEvent } from '../../lib/core/events'
 import { useLocale, usePageTitle } from '../../lib/i18n'
 import { reducedMotion } from '../../lib/preferences'
@@ -272,20 +272,9 @@ function Lesson({ t }: { t: Copy }) {
   )
 }
 
-const noSubscription = () => () => {}
-
-/**
- * The public page that presents Pupilo before launch, in the language of the `locale` preference. It calls no route.
- * The server and the first render are in English; the page turns to the chosen language as soon as it hydrates.
- */
+/** The public page, in Brazilian Portuguese until the browser's language preference is available. */
 export function Landing() {
-  const hydrated = useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  )
-  const locale = useLocale()
-  const language = hydrated ? locale : 'en'
+  const language = useLocale()
   const t = COPY[language]
   usePageTitle(t.tabTitle)
   const PIECES = pieces(t)
@@ -294,7 +283,7 @@ export function Landing() {
     <div className={styles.site} lang={language === 'pt' ? 'pt-BR' : 'en'} data-pupil="orange" data-site>
       <Reveal />
       <header className={styles.top}>
-        <Link className={styles.brand} href="/">
+        <Link className={styles.brand} href="/" prefetch={false}>
           <PupilFront />
           Pupilo
         </Link>
@@ -307,22 +296,17 @@ export function Landing() {
           </a>
         </nav>
         <LanguageToggle className={styles.language} />
-        <ButtonLink variant="primary" href="/app">
+        <ButtonLink variant="primary" href="/app" prefetch={false}>
           {t.nav.try}
         </ButtonLink>
       </header>
 
       <main>
         <section className={styles.hero}>
-          <p className={styles.soon} style={nth(0)}>
-            {t.soon}
-          </p>
-          <h1 style={nth(1)}>{t.title}</h1>
-          <p className={styles.lead} style={nth(2)}>
-            {t.lead}
-          </p>
-          <div className={styles.actions} style={nth(3)}>
-            <ButtonLink variant="primary" href="/app">
+          <h1>{t.title}</h1>
+          <p className={styles.lead}>{t.lead}</p>
+          <div className={styles.actions}>
+            <ButtonLink variant="primary" href="/app" prefetch={false}>
               {t.nav.try}
             </ButtonLink>
             <a className="quiet" href="#how">
@@ -330,9 +314,7 @@ export function Landing() {
               <Icon name="down" />
             </a>
           </div>
-          <p className="muted small" style={nth(4)}>
-            {t.note}
-          </p>
+          <p className="muted small">{t.note}</p>
           <Lesson t={t} />
         </section>
 
@@ -474,10 +456,33 @@ export function Landing() {
           </div>
         </section>
 
-        <section className={`${styles.launch} ruled`} aria-labelledby="soon-title" data-reveal>
-          <h2 id="soon-title">{t.soon}</h2>
+        <section className={styles.block} aria-labelledby="school-title">
+          <h2 id="school-title" data-reveal>
+            {t.school.title}
+          </h2>
+          <p className={`muted ${styles.howLead}`} data-reveal>
+            {t.school.lead}
+          </p>
+          <ul className={styles.school} data-reveal>
+            {t.school.points.map((point) => (
+              <li key={point.title}>
+                <h3>{point.title}</h3>
+                <p className="muted">{point.text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.schoolDemo} data-reveal>
+            <ButtonLink variant="primary" href="https://escola.usepupilo.com" prefetch={false}>
+              {t.school.demo}
+            </ButtonLink>
+            <span className="muted small">{t.school.fine}</span>
+          </p>
+        </section>
+
+        <section className={`${styles.launch} ruled`} aria-labelledby="launch-title" data-reveal>
+          <h2 id="launch-title">{t.launch.title}</h2>
           <p className={styles.lead}>{t.launch.text}</p>
-          <ButtonLink variant="primary" href="/app">
+          <ButtonLink variant="primary" href="/app" prefetch={false}>
             {t.nav.try}
           </ButtonLink>
           <p className="muted small">
@@ -490,6 +495,9 @@ export function Landing() {
           <p className="muted">
             {t.made.text} <a href={REPOSITORY}>{t.made.link}</a>
           </p>
+          <p className="muted">
+            {t.made.contact} <a href="mailto:tech@usepupilo.com">tech@usepupilo.com</a>
+          </p>
         </section>
       </main>
 
@@ -499,7 +507,9 @@ export function Landing() {
           Pupilo
         </span>
         <nav aria-label={t.foot.label}>
-          <Link href="/app">{t.foot.demo}</Link>
+          <Link href="/app" prefetch={false}>
+            {t.foot.demo}
+          </Link>
           <Link href="/about">{t.nav.how}</Link>
           <Link href="/precos">{t.foot.pricing}</Link>
           <Link href="/termos">{t.foot.terms}</Link>
