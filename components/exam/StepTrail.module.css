@@ -41,7 +41,7 @@ li[data-state="pending"] .mark::before {
 }
 
 li[data-state="active"] .mark::before {
-  background: var(--pupil, var(--ink));
+  background: var(--pupil-mark, var(--ink));
   animation: pulse 1.2s var(--ease-out) infinite;
 }
 

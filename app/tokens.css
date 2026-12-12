@@ -40,8 +40,7 @@
      strokes on screen, a little stronger in dark, where the white sheet is the brightest thing on the page. */
   --drawing-paper: #fff;
   --drawing-rule: light-dark(rgb(29 31 39 / 0.14), rgb(29 31 39 / 0.22));
-  /* Inks of the drawing sheet beside the pupils' colours (red is --pupil-red). Fixed in both themes: the drawing is kept as an image. */
-  --ink-green: #34a853;
+  /* An ink of the drawing sheet beside the pupils' colours. Fixed in both themes: the drawing is kept as an image. */
   --ink-grey: #8c8f96;
 
   --pupil-yellow: #ffc22e;
@@ -51,6 +50,7 @@
   --pupil-blue: #2f5bff;
   --pupil-cyan: #1cb4f5;
   --pupil-red: #dc2f33;
+  --pupil-green: #34a853;
   /* The blank notebook of the first run, before it becomes a pupil. */
   --pupil-blank: light-dark(#cfd2da, #5a5e69);
 
@@ -138,6 +138,9 @@
   --on-pupil-bubble: #1d1f27;
   --primary: var(--pupil);
   --on-primary: var(--on-pupil);
+  /* The pupil's colour on the exam's marks and counters, beside the verdicts' green and red. */
+  --pupil-mark: var(--pupil);
+  --on-pupil-mark: var(--on-pupil);
   --primary-hover-mix: #fff;
 }
 
@@ -145,8 +148,10 @@
 [data-pupil='orange'] { --pupil: var(--pupil-orange); }
 [data-pupil='pink'] { --pupil: var(--pupil-pink); }
 [data-pupil='cyan'] { --pupil: var(--pupil-cyan); }
+[data-pupil='green'] { --pupil: var(--pupil-green); }
 [data-pupil='purple'] { --pupil: var(--pupil-purple); --on-pupil: #fff; }
 [data-pupil='blue'] { --pupil: var(--pupil-blue); --on-pupil: #fff; }
+[data-pupil='red'] { --pupil: var(--pupil-red); --on-pupil: #fff; --pupil-mark: var(--ink); --on-pupil-mark: var(--surface); }
 
 .stage {
   --page: #17171a;

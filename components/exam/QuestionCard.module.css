@@ -17,8 +17,8 @@
 .count {
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);
-  background: var(--pupil, var(--ink));
-  color: var(--on-pupil, var(--surface));
+  background: var(--pupil-mark, var(--ink));
+  color: var(--on-pupil-mark, var(--surface));
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   font-variant-numeric: tabular-nums;

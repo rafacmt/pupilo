@@ -45,13 +45,10 @@ const TOOLS: { tool: Stroke['tool']; icon: SymbolName }[] = [
   { tool: 'circle', icon: 'ring' },
 ]
 
-// The colours round the wheel, the pupils' cover colours with red and green, read from their tokens when a stroke starts,
+// The colours round the wheel, the pupils' cover colours, read from their tokens when a stroke starts,
 // then ink, grey and paper. Four to a row in the palette: two rows of colours, then the three neutrals.
 const INKS: { color: string; name: string }[] = [
-  { color: '--pupil-red', name: 'red' },
-  ...(['orange', 'yellow'] as const).map((name) => ({ color: `--pupil-${name}`, name })),
-  { color: '--ink-green', name: 'green' },
-  ...(['cyan', 'blue', 'purple', 'pink'] as const).map((name) => ({ color: `--pupil-${name}`, name })),
+  ...(['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink'] as const).map((name) => ({ color: `--pupil-${name}`, name })),
   { color: INK, name: 'black' },
   { color: '--ink-grey', name: 'grey' },
   { color: PAPER, name: 'white' },
@@ -64,8 +61,6 @@ const TEXT = {
       black: 'Preto',
       grey: 'Cinza',
       white: 'Branco',
-      red: 'Vermelho',
-      green: 'Verde',
       ...Object.fromEntries(COLORS.map(({ name, label }) => [name, label])),
     } as Record<string, string>,
     title: 'Desenhar',
@@ -87,7 +82,7 @@ const TEXT = {
   },
   en: {
     tools: { pen: 'Pen', eraser: 'Eraser', rect: 'Rectangle', circle: 'Circle' },
-    inks: { black: 'Black', grey: 'Grey', white: 'White', red: 'Red', green: 'Green', ...Object.fromEntries(COLORS.map(({ name, en }) => [name, en])) },
+    inks: { black: 'Black', grey: 'Grey', white: 'White', ...Object.fromEntries(COLORS.map(({ name, en }) => [name, en])) },
     title: 'Draw',
     close: 'Close',
     tool: 'Tool',

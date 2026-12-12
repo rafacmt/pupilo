@@ -13,6 +13,8 @@ export const COLORS = [
   { name: 'purple', label: 'Roxo', en: 'Purple' },
   { name: 'blue', label: 'Azul', en: 'Blue' },
   { name: 'cyan', label: 'Ciano', en: 'Cyan' },
+  { name: 'green', label: 'Verde', en: 'Green' },
+  { name: 'red', label: 'Vermelho', en: 'Red' },
 ] as const
 export type PupilColor = (typeof COLORS)[number]['name']
 

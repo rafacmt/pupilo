@@ -1,6 +1,46 @@
 .ways {
   display: grid;
+  grid-template-rows: 1fr;
+}
+
+.inner {
+  min-height: 0;
+  display: grid;
   gap: var(--space-3);
+}
+
+/* When the user starts typing the cards fade and drop a little while their space closes, the room's gap with it, so
+   the conversation and the field move smoothly; they open the same way back when the field is cleared. */
+@media (prefers-reduced-motion: no-preference) {
+  .ways {
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      translate var(--duration-base) var(--ease-out),
+      grid-template-rows var(--duration-base) var(--ease-out),
+      margin-bottom var(--duration-base) var(--ease-out);
+  }
+
+  .ways[data-back] {
+    @starting-style {
+      opacity: 0;
+      translate: 0 8px;
+      grid-template-rows: 0fr;
+      margin-bottom: calc(-1 * var(--space-4));
+    }
+  }
+}
+
+.ways[data-closing] {
+  opacity: 0;
+  translate: 0 8px;
+  grid-template-rows: 0fr;
+  margin-bottom: calc(-1 * var(--space-4));
+}
+
+.ways[data-closing] .inner,
+.ways[data-back] .inner {
+  overflow: clip;
+  overflow-clip-margin: var(--space-1);
 }
 
 .ways h2 {

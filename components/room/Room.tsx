@@ -1042,17 +1042,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </section>
       )}
       {offerSettings && <SettingsCard dismiss={() => setPreferences({ settingsOffered: true })} />}
-      {ways && (
-        <TeachWays
-          topic={pupil.topic}
-          canListen={voice.canListen}
-          onPick={pick}
-          onSpeak={() => {
-            before.current = ''
-            voice.listen()
-          }}
-        />
-      )}
+      <TeachWays
+        shown={ways}
+        topic={pupil.topic}
+        canListen={voice.canListen}
+        onPick={pick}
+        onSpeak={() => {
+          before.current = ''
+          voice.listen()
+        }}
+      />
       {action && !ways && !offerSettings && !open && !offering && !pupil.invited && !starting && !choosing && settled && introduced && !welcome && (
         <MissionCard label={t.nextStep} line={missionLine(mission, pupil.name, locale)} action={action} />
       )}

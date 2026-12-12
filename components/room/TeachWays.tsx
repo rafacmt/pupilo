@@ -1,7 +1,8 @@
 'use client'
 
-import type { CSSProperties } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import { useText } from '../../lib/i18n'
+import { reducedMotion } from '../../lib/preferences'
 import { Stationery, type StationeryName } from '../stationery/Stationery'
 import styles from './TeachWays.module.css'
 
@@ -37,37 +38,71 @@ const TEXT: { pt: Text; en: Text } = {
 /**
  * Ways of explaining, offered while the notebook is nearly empty: the same moves for every topic, with no content
  * about any of them. A press hands the caller the start of a sentence for the field; nothing is sent. The caller
- * decides when to show it and moves the cursor to the end of the field.
+ * decides when to show it, with `shown`, and moves the cursor to the end of the field. When `shown` turns false the
+ * cards fade and their space closes before they go; when they come back the space grows open again.
  */
-export function TeachWays({ topic, canListen, onPick, onSpeak }: { topic: string; canListen: boolean; onPick: (start: string) => void; onSpeak: () => void }) {
+export function TeachWays({
+  topic,
+  canListen,
+  onPick,
+  onSpeak,
+  shown,
+}: {
+  topic: string
+  canListen: boolean
+  onPick: (start: string) => void
+  onSpeak: () => void
+  shown: boolean
+}) {
   const t = useText(TEXT)
+  const [on, setOn] = useState(shown)
+  const left = useRef(false)
+  useEffect(() => {
+    if (shown) setOn(true)
+    else if (reducedMotion()) setOn(false)
+  }, [shown])
+  if (!shown && !on) return null
+  const leaving = !shown
   return (
-    <section className={styles.ways} aria-labelledby="ways-title">
-      <h2 id="ways-title">{t.title}</h2>
-      <ul>
-        {t.ways.map((way, i) => (
-          <li key={way.label} style={{ '--i': i } as CSSProperties}>
-            <button type="button" onClick={() => onPick(way.start(topic))}>
-              <Stationery name={way.figure} className={styles.figure} />
-              <span>
-                <b>{way.label}</b>
-                <span className="muted small">{way.start(topic).trimEnd()}…</span>
-              </span>
-            </button>
-          </li>
-        ))}
-        {canListen && (
-          <li style={{ '--i': t.ways.length } as CSSProperties}>
-            <button type="button" onClick={onSpeak}>
-              <Stationery name="mic" className={styles.figure} />
-              <span>
-                <b>{t.speak}</b>
-                <span className="muted small">{t.speakLine}</span>
-              </span>
-            </button>
-          </li>
-        )}
-      </ul>
+    <section
+      className={styles.ways}
+      aria-labelledby="ways-title"
+      data-closing={leaving ? '' : undefined}
+      data-back={left.current ? '' : undefined}
+      inert={leaving}
+      onTransitionEnd={(e) => {
+        if (!leaving || e.target !== e.currentTarget || e.propertyName !== 'opacity') return
+        left.current = true
+        setOn(false)
+      }}
+    >
+      <div className={styles.inner}>
+        <h2 id="ways-title">{t.title}</h2>
+        <ul>
+          {t.ways.map((way, i) => (
+            <li key={way.label} style={{ '--i': i } as CSSProperties}>
+              <button type="button" onClick={() => onPick(way.start(topic))}>
+                <Stationery name={way.figure} className={styles.figure} />
+                <span>
+                  <b>{way.label}</b>
+                  <span className="muted small">{way.start(topic).trimEnd()}…</span>
+                </span>
+              </button>
+            </li>
+          ))}
+          {canListen && (
+            <li style={{ '--i': t.ways.length } as CSSProperties}>
+              <button type="button" onClick={onSpeak}>
+                <Stationery name="mic" className={styles.figure} />
+                <span>
+                  <b>{t.speak}</b>
+                  <span className="muted small">{t.speakLine}</span>
+                </span>
+              </button>
+            </li>
+          )}
+        </ul>
+      </div>
     </section>
   )
 }

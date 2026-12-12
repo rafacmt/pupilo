@@ -31,8 +31,9 @@
 
 .sheet footer {
   position: sticky;
-  bottom: calc(-1 * var(--space-5));
-  margin-inline: calc(-1 * var(--space-5));
+  bottom: 0;
+  /* Over the sheet's own bottom padding, so the buttons end the same 24px from the edge as the sides. */
+  margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
   padding: var(--space-3) var(--space-5) var(--space-5);
   background: var(--surface);
   display: flex;
@@ -117,7 +118,6 @@
 }
 
 .swatch[aria-pressed="true"] {
-  border-radius: var(--radius-sm);
   box-shadow: 0 0 0 2px var(--ink);
 }
 
@@ -171,6 +171,7 @@
   font-size: var(--text-sm);
   line-height: var(--leading-tight);
   text-align: center;
+  text-wrap: balance;
 }
 
 .bubble::after {
