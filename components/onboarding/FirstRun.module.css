@@ -8,6 +8,13 @@
   gap: var(--space-5);
 }
 
+/* The pupil's canvas reaches past its drawing, which on a phone would make the page scroll sideways. */
+@media (max-width: 479px) {
+  .run {
+    overflow-x: clip;
+  }
+}
+
 /* Before the notebook becomes a pupil it has no colour of its own, so the controls use ink. */
 .run:not([data-pupil]) {
   --pupil: var(--ink);
