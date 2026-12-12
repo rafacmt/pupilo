@@ -30,7 +30,7 @@ function resolve(svg) {
   out = out.replace(/<path class="iso-line[^"]*" data-tone="(\w+)"(?: data-free="[^"]*")? d="/g, (_, tone) => `<path style="${LINE};stroke:${v(tone)}" d="`)
   out = out.replace(/<g class="iso-dots" data-tone="(\w+)">/g, (_, tone) => `<g style="fill:${v('dot')};opacity:${DOT_OPACITY[tone] ?? 0.32}">`)
   out = out.replace(/<g class="iso-solid"[^>]*>/g, '<g>')
-  out = out.replace(/<g class="face" /g, '<g ')
+  out = out.replace(/<g class="face" /g, '<g data-face ')
   out = out.replace(/<ellipse /g, `<ellipse style="fill:${v('deep')}" `)
   out = out.replace(/<circle class="glint" /g, `<circle style="fill:${v('card')}" `)
   out = out.replace(

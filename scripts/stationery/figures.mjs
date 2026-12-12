@@ -477,16 +477,15 @@ const pressedPlus = (cx, cy, arm, width, c) => {
 }
 
 /**
- * The empty place on the shelf: the same notebook as `shelfBook`, its covers, spine band and tabs all in the blank
+ * The empty place on the shelf: the same notebook as `shelfBook` with no tabs, its covers and spine band in the blank
  * notebook's grey and faint, with a "+" pressed into the cover where a pupil has its face.
  */
 export function shelfGhost() {
   const P = OBLIQUE.P
-  const { back, front, plane, tabs } = pupilParts(P, GHOST, GHOST_PAGES)
-  const grey = tabs.map((tab) => tab.replace(/var\(--section-(facts|guesses|doubts|exam)\)/g, GHOST))
+  const { back, front, plane } = pupilParts(P, GHOST, GHOST_PAGES)
   // The cover face runs from the spine band (6.7) to the elastic (34.5) and over the cover's 58 units of height.
   const plus = `<g transform="${plane}">${pressedPlus((6.7 + 34.5) / 2, 58 / 2, 5, 1.6, GHOST)}</g>`
-  return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), back + grey.join('') + front + plus)
+  return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), back + front + plus)
 }
 
 /**
@@ -514,10 +513,9 @@ export function shelfPiece(part) {
 }
 
 /**
- * The wall shelf in the shelf's view: one floating board of light wood with rounded ends and a soft shadow on the wall
- * under it, and a metal bookend near the right end that the last book leans on. `left`, `middle` and `right` are
- * windows on the same drawing, in the same boxes as `shelfPiece`, so `SHELF` lays out both: the ends are fixed, the
- * middle is plain and stretches.
+ * The wall shelf in the shelf's view: one floating grey board with rounded ends and a soft shadow on the wall under
+ * it. `left`, `middle` and `right` are windows on the same drawing, in the same boxes as `shelfPiece`, so `SHELF`
+ * lays out both: the ends are fixed, the middle is plain and stretches.
  */
 export function wallPiece(part) {
   const P = OBLIQUE.P
@@ -526,9 +524,7 @@ export function wallPiece(part) {
   const plan = { x: 0, y: yb, w: Lx, d: yf - yb, r: 3 }
   const out = [
     `<path class="iso-halo" style="filter:blur(3px)" d="${k.haloOf(plan, -T - 5, 0.1, P)}"/>`,
-    colored('--wood', S(k.slabOf(plan, -T, T, P, 6, 0.6), { tone: 'hi' })),
-    colored('--disabled', S(k.slabOf({ x: Lx - 26, y: yb + 6, w: 12, d: yf - yb - 12, r: 0.5 }, 0, 1.2, P, 2), { tone: 'hi' })),
-    colored('--disabled', S(k.slabOf({ x: Lx - 16, y: yb + 6, w: 2, d: yf - yb - 12, r: 0.5 }, 0, panel - 2, P, 2), { tone: 'hi' })),
+    colored('--shelf-edge', S(k.slabOf(plan, -T, T, P, 6, 0.6), { tone: 'hi' })),
   ]
   const [minX, maxX] = [at([0, yf, 0])[0] - 1, at([Lx, yb, 0])[0] + 1]
   const [minY, maxY] = [at([0, yb - 2, panel])[1] - 1, at([0, yf, -T - B])[1] + 1]

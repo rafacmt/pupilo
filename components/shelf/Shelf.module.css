@@ -37,7 +37,7 @@
   font-weight: var(--weight-semibold);
 }
 
-/* The slot shrinks, down to 80px, so a row of up to seven fits the page with the board's end and its bookend in view after the last slot; a longer row scrolls. */
+/* The slot shrinks, down to 80px, so a row of up to seven fits the page with the board's end in view after the last slot; a longer row scrolls. */
 .shelf {
   container-type: inline-size;
   position: relative;
@@ -145,9 +145,24 @@
   white-space: nowrap;
 }
 
+/* The name and its level ring on one line: the name is cut short, not the ring, whose tooltip shows above the line. */
+.label b {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1);
+  overflow: visible;
+}
+
 .label b > span {
   display: inline-flex;
-  margin-right: var(--space-1);
+  overflow: visible;
+}
+
+.label b > .name {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .label span.topic {
@@ -161,30 +176,11 @@
   font-weight: var(--weight-medium);
 }
 
-.label span.mission {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  margin-top: var(--space-1);
-  color: var(--ink);
-  white-space: normal;
-}
-
 /* "Novo pupilo" has no level mark; an empty strut as tall as the mark puts its text on the names' baseline. */
 .strut {
   display: inline-flex;
   height: 20px;
   vertical-align: middle;
-}
-
-.label .doubt {
-  display: inline-block;
-  max-width: 100%;
-  margin-top: var(--space-2);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--section-doubts);
-  color: var(--on-section);
 }
 
 @media (max-width: 899px) {

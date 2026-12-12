@@ -31,8 +31,6 @@
      strokes on screen, a little stronger in dark, where the white sheet is the brightest thing on the page. */
   --drawing-paper: #fff;
   --drawing-rule: light-dark(rgb(29 31 39 / 0.14), rgb(29 31 39 / 0.22));
-  /* The light wood of the wall shelf. */
-  --wood: light-dark(#f2cbb5, #6a4a3b);
 
   --pupil-yellow: #ffc22e;
   --pupil-orange: #ff6a1f;
