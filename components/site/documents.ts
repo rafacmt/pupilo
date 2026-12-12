@@ -343,7 +343,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
         text: [
           "Each message you send goes to Pupilo's server with the topic and the pupil's notebook, and from there to a language model from Anthropic, which writes the reply. Anthropic keeps what it receives under its own rules.",
           "When you search for sources, the term you typed and the pupil's topic go to Firecrawl, a search service. When you use the microphone, the browser turns speech into text, and Pupilo receives only the text.",
-          'To limit abuse, the server counts each IP address's requests per minute, in memory and in a database (Supabase), which keeps only a SHA-256 digest of the address. The company that hosts the site may log the address, the time and the route of each request.',
+          'To limit abuse, the server counts the requests of each IP address per minute, in memory and in a database (Supabase), which keeps only a SHA-256 digest of the address. The company that hosts the site may log the address, the time and the route of each request.',
         ],
       },
       {
