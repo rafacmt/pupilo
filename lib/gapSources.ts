@@ -71,16 +71,22 @@ export function factsBehind(gap: Gap & { question: string }, pupils: ClassPupil[
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /** A stored search for a class's question, kept as an insight of kind 'gap'. */
-export type CachedSearch = { assignment_id: string | null; created_at: string; payload: { question_no?: unknown; question?: unknown; sources?: unknown } }
+export type CachedSearch = {
+  assignment_id: string | null
+  created_at: string
+  payload: { question_no?: unknown; question?: unknown; topic?: unknown; locale?: unknown; sources?: unknown }
+}
 
 /** The sources found for this question in the last day, newest first, or undefined when it has to be searched again. */
-export function cachedSources(cache: CachedSearch[], gap: Gap & { question: string }, now = Date.now()): Source[] | undefined {
+export function cachedSources(cache: CachedSearch[], gap: Gap & { question: string }, topic: string, locale: Locale, now = Date.now()): Source[] | undefined {
   const hit = cache
     .filter(
       (c) =>
         c.assignment_id === gap.assignment_id &&
         c.payload.question_no === gap.question_no &&
         c.payload.question === gap.question &&
+        c.payload.topic === topic &&
+        c.payload.locale === locale &&
         Array.isArray(c.payload.sources) &&
         now - Date.parse(c.created_at) < DAY_MS,
     )

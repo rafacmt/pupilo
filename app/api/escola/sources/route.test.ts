@@ -65,7 +65,11 @@ it('sends only the question and the topic to the search, and keeps the result fo
   for (const [, init] of fetch.mock.calls.filter(([url]) => new URL(url).origin === 'https://db.test'))
     expect((init.headers as Record<string, string>).authorization).toBe(`Bearer ${TOKEN}`)
   const kept = fetch.mock.calls.find(([url, init]) => url.endsWith('/insights') && init.method === 'POST')
-  expect(JSON.parse(kept?.[1].body as string)).toMatchObject({ class_id: CLASS, kind: 'gap', payload: { question_no: 3 } })
+  expect(JSON.parse(kept?.[1].body as string)).toMatchObject({
+    class_id: CLASS,
+    kind: 'gap',
+    payload: { question_no: 3, topic: 'Fotossíntese', locale: 'pt' },
+  })
 })
 
 it('answers from the class insights when the question was searched in the last day', async () => {
@@ -73,7 +77,13 @@ it('answers from the class insights when the question was searched in the last d
     {
       assignment_id: 'a1',
       created_at: new Date().toISOString(),
-      payload: { question_no: 3, question: OVERVIEW.gaps[0].question, sources: [{ title: 'Guardada', url: PAGE.url, snippet: '' }] },
+      payload: {
+        question_no: 3,
+        question: OVERVIEW.gaps[0].question,
+        topic: 'Fotossíntese',
+        locale: 'pt',
+        sources: [{ title: 'Guardada', url: PAGE.url, snippet: '' }],
+      },
     },
   ])
   vi.stubGlobal('fetch', fetch)

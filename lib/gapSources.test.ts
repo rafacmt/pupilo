@@ -61,12 +61,18 @@ const NOW = Date.parse('2026-12-12T15:00:00Z')
 const cached = (created_at: string, title: string, question = QUESTION.question): CachedSearch => ({
   assignment_id: 'a1',
   created_at,
-  payload: { question_no: 3, question, sources: [{ title, url: `https://pt.wikipedia.org/wiki/${title}`, snippet: '' }] },
+  payload: { question_no: 3, question, topic: 'Fotossíntese', locale: 'pt', sources: [{ title, url: `https://pt.wikipedia.org/wiki/${title}`, snippet: '' }] },
 })
 
 it('reuses the newest search of the last day for the same question', () => {
   const cache = [cached('2026-12-12T10:00:00Z', 'Velha'), cached('2026-12-12T12:00:00Z', 'Nova'), cached('2026-12-11T12:00:00Z', 'Vencida')]
-  expect(cachedSources(cache, QUESTION, NOW)?.[0].title).toBe('Nova')
-  expect(cachedSources([cached('2026-12-11T12:00:00Z', 'Vencida')], QUESTION, NOW)).toBeUndefined()
-  expect(cachedSources([cached('2026-12-12T12:00:00Z', 'Outra', 'Outra pergunta?')], QUESTION, NOW)).toBeUndefined()
+  expect(cachedSources(cache, QUESTION, 'Fotossíntese', 'pt', NOW)?.[0].title).toBe('Nova')
+  expect(cachedSources([cached('2026-12-11T12:00:00Z', 'Vencida')], QUESTION, 'Fotossíntese', 'pt', NOW)).toBeUndefined()
+  expect(cachedSources([cached('2026-12-12T12:00:00Z', 'Outra', 'Outra pergunta?')], QUESTION, 'Fotossíntese', 'pt', NOW)).toBeUndefined()
+})
+
+it('does not reuse sources for a different locale or assignment topic', () => {
+  const cache = [cached('2026-12-12T12:00:00Z', 'Em português')]
+  expect(cachedSources(cache, QUESTION, 'Fotossíntese', 'en', NOW)).toBeUndefined()
+  expect(cachedSources(cache, QUESTION, 'Respiração', 'pt', NOW)).toBeUndefined()
 })
