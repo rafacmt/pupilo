@@ -32,7 +32,7 @@ function reasonsOf(student: ClassOverview['students'][number], now: number): Rea
   return reasons
 }
 
-/** The summary of a class: the three questions it missed most and up to five students who need a look, by counts only. */
+/** The summary of a class: the three questions it missed most, whatever order the gaps come in, and up to five students who need a look, by counts only. */
 export function digestOf(overview: ClassOverview, now = Date.now()): ClassDigest {
   const topics = new Map(overview.assignments.map((a) => [a.id, a.topic]))
   return {
@@ -41,6 +41,7 @@ export function digestOf(overview: ClassOverview, now = Date.now()): ClassDigest
     students: overview.students.length,
     gaps: overview.gaps
       .filter((g) => g.missed > 0 && g.question)
+      .sort((a, b) => b.missed / b.answered - a.missed / a.answered)
       .slice(0, GAPS)
       .map((g) => ({ topic: topics.get(g.assignment_id) ?? '', question: g.question ?? '', missed: g.missed, answered: g.answered })),
     needHelp: overview.students

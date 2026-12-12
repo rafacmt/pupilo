@@ -21,8 +21,8 @@ const overview: ClassOverview = {
     student('Elisa', { facts: 0, pasted: 0, score: 0, last_active: '2026-12-01T12:00:00Z' }),
   ],
   gaps: [
-    { assignment_id: 'a1', question: 'De onde vem a massa da planta?', missed: 2, answered: 3 },
     { assignment_id: 'a1', question: 'O que a folha solta?', missed: 1, answered: 3 },
+    { assignment_id: 'a1', question: 'De onde vem a massa da planta?', missed: 2, answered: 3 },
     { assignment_id: 'a1', question: 'Onde fica a clorofila?', missed: 1, answered: 3 },
     { assignment_id: 'a1', question: 'Por que a folha é verde?', missed: 1, answered: 3 },
     { assignment_id: 'a1', question: 'O que a raiz puxa?', missed: 0, answered: 3 },
