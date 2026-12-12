@@ -68,6 +68,7 @@ Documentation explains. It does not sell.
 - Use the field's real terms (knowledge state, grounding, faithfulness, abstention, ablation, red team) and explain each one in plain words.
 - No slogans, no wordplay, no claims we did not measure. When something was measured, give the number and say how.
 - Do not call the system "agentic" or "multi-agent". It is a fixed sequence of specialised model calls with deterministic checks between them.
+- The README shows the product as it is on `main`. Its screen captures, in `docs/images/`, are taken from that code. Never show a screen from a branch, from an open pull request or from a design that has not shipped. A change that alters a captured screen replaces the capture in the same pull request.
 
 ## Commits
 
