@@ -6,7 +6,7 @@ Every route shares the wrapper in `app/api/input.ts`:
 
 - The body is validated with a zod schema. An invalid body gets `400 {"error": "Pedido inválido."}`.
 - Each address may make 30 requests a minute per server instance. Over that: `429`.
-- Work stops after 55 seconds. Any failure gets one fixed message, `{"error": "Não deu certo agora. Tente de novo."}`, and the log keeps only the error's name.
+- After parsing and validating the body, the wrapper waits up to 55 seconds for the handler. It does not cancel work at the deadline. A handler failure or deadline returns `{"error": "Não deu certo agora. Tente de novo."}` and logs the error's name, not its details.
 - `locale` is `"pt"` (default) or `"en"`, the language the pupil speaks.
 
 Streamed routes answer `application/x-ndjson`: one `{"step": …}` line per finished stage, then `{"done": result}` or `{"error": message}`.
