@@ -1,5 +1,5 @@
 /**
- * The text of the school, pricing, terms of use and privacy pages, in Brazilian Portuguese and in English. The terms and the
+ * The text of the pricing, terms of use and privacy pages, in Brazilian Portuguese and in English. The terms and the
  * privacy policy are drafts that no lawyer has reviewed, and each page says so.
  */
 export type Doc = {
@@ -7,44 +7,11 @@ export type Doc = {
   updated: string
   notice: string
   intro: string[]
-  actions?: { href: string; label: string }[]
   plans?: { name: string; price: string; who: string; items: string[] }[]
   sections: { title: string; text: string[] }[]
 }
 
 const CONTACT = 'tech@usepupilo.com'
-const CLASS_EXAM = 'https://usepupilo.com/teacher'
-
-export const SCHOOL: { pt: Doc; en: Doc } = {
-  pt: {
-    title: 'Pupilo Escola',
-    updated: 'Atualizado em 12 de dezembro de 2026',
-    notice: 'A demonstração está disponível sem cadastro e sem cobrança. Os planos para escolas e redes ainda não foram testados e podem mudar.',
-    intro: [
-      'Professores podem criar uma prova sobre um assunto e compartilhar um link com a turma. Cada estudante ensina um aluno virtual, que depois faz a mesma prova que os pupilos dos colegas.',
-      'O resultado mostra ao estudante o que o pupilo conseguiu responder e quais dúvidas ficaram. A demonstração ainda não tem um painel com os resultados da turma.',
-    ],
-    actions: [
-      { href: CLASS_EXAM, label: 'Criar uma prova para a turma' },
-      { href: '/precos', label: 'Ver os planos previstos' },
-    ],
-    sections: [{ title: 'Para escolas e redes', text: [`Se a sua escola ou rede quiser conversar sobre um piloto, escreva para ${CONTACT}.`] }],
-  },
-  en: {
-    title: 'Pupilo Escola',
-    updated: 'Updated on 12 December 2026',
-    notice: 'You can try the demo without an account or payment. The plans for schools and school networks have not been tested yet and may change.',
-    intro: [
-      'Teachers can create a test on a topic and share a link with the class. Each student teaches a virtual pupil, which then takes the same test as the other pupils.',
-      'The results show each student what their pupil could answer and what to review. The demo does not yet have a dashboard for class results.',
-    ],
-    actions: [
-      { href: CLASS_EXAM, label: 'Create a class test' },
-      { href: '/precos', label: 'See the planned pricing' },
-    ],
-    sections: [{ title: 'For schools and school networks', text: [`If your school or network would like to discuss a pilot, write to ${CONTACT}.`] }],
-  },
-}
 
 export const PRICING: { pt: Doc; en: Doc } = {
   pt: {
@@ -53,7 +20,8 @@ export const PRICING: { pt: Doc; en: Doc } = {
     notice:
       'Hoje o Pupilo é uma demonstração e nada é cobrado. Esta página mostra os planos e os preços previstos para o lançamento. Eles ainda não foram testados com escolas e podem mudar.',
     intro: [
-      'Para o lançamento, estão previstos o Pupilo Casa e o Pupilo Escola. No Casa, o estudante ensina o seu pupilo sem conta e sem pagar. No Escola, a proposta é que o professor acompanhe a turma e que a escola ou a rede de ensino pague, nunca o aluno.',
+      'No Pupilo Casa, o estudante ensina o seu pupilo sem conta e sem pagar. No Pupilo Escola, professores entram com e-mail e senha e acompanham as turmas em painéis. Alunos entram na turma com um código, sem e-mail.',
+      'Nos planos previstos para o lançamento, quem paga é a escola ou a rede de ensino, nunca o aluno.',
     ],
     plans: [
       {
@@ -110,7 +78,8 @@ export const PRICING: { pt: Doc; en: Doc } = {
     notice:
       'Today Pupilo is a demo and nothing is charged. This page shows the plans and the prices planned for launch. They have not been tested with schools yet and may change.',
     intro: [
-      'The plans for launch are Pupilo Casa (home) and Pupilo Escola (school). With Casa, students teach their pupil without an account or payment. With Escola, teachers would follow the class, and the school or network would pay, never the student.',
+      'With Pupilo Casa, students teach their pupil without an account or payment. With Pupilo Escola, teachers sign in with email and a password and use dashboards to follow their classes. Students join with a class code, with no email required.',
+      'Under the planned launch pricing, the school or school network pays, never the student.',
     ],
     plans: [
       {
@@ -303,7 +272,9 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
     sections: [
       {
         title: '1. O que o Pupilo não pede',
-        text: ['O Pupilo não tem conta. Ele não pede nome, e-mail, senha, idade nem escola. Ele não usa cookies, não mostra anúncios e não vende dados.'],
+        text: [
+          'Quem estuda não tem conta. O Pupilo não pede nome, e-mail, senha, idade nem escola ao aluno. Só professores e coordenadores do Pupilo Escola criam uma conta, com nome, e-mail e senha. Ele não usa cookies de rastreamento, não mostra anúncios e não vende dados.',
+        ],
       },
       {
         title: '2. O que fica no seu navegador',
@@ -322,7 +293,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '4. Turmas do Pupilo Escola',
         text: [
-          'Se você entra numa turma com um código, o primeiro nome que você digita e o que o seu pupilo fez nas tarefas dessa turma, como os fatos ensinados e o resultado de cada questão da prova, ficam guardados num banco de dados da Supabase, hospedado nos Estados Unidos. O professor dessa turma vê esses dados. A turma não pede e-mail nem senha do aluno.',
+          'Se você entra numa turma com um código, o primeiro nome que você digita e o que o seu pupilo fez nas tarefas dessa turma, como os fatos ensinados e o resultado de cada questão da prova, ficam guardados num banco de dados da Supabase, hospedado nos Estados Unidos. O professor dessa turma vê esses dados; a coordenação da escola vê só os totais da turma. A turma não pede e-mail nem senha do aluno. O resultado de cada questão é gravado pelo servidor, não pelo navegador.',
           'Esses dados servem ao aluno e ao professor dele. Eles não são usados para anúncios nem vendidos.',
         ],
       },
@@ -336,7 +307,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '6. Os seus direitos',
         text: [
-          'Você pode ver tudo o que o pupilo sabe no caderno dele. Para apagar os dados do navegador, use “Apagar” em cada pupilo ou “Apagar tudo”, nos Ajustes. Para levar os dados, use “Exportar”.',
+          'Você pode ver tudo o que o pupilo sabe no caderno dele. Para apagar os dados do navegador, use “Apagar” em cada pupilo ou “Apagar tudo”, nos Ajustes; “Apagar tudo” também apaga do servidor o que você fez nas turmas. Para levar os dados, use “Exportar”.',
           `Para ver, corrigir ou apagar os dados de uma turma, fale com o professor da turma ou escreva para ${CONTACT}.`,
         ],
       },
@@ -357,7 +328,9 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
     sections: [
       {
         title: '1. What Pupilo does not ask for',
-        text: ['Pupilo has no account. It asks for no name, email, password, age or school. It uses no cookies, shows no ads and sells no data.'],
+        text: [
+          'Students have no account. Pupilo asks a student for no name, email, password, age or school. Only Pupilo Escola teachers and coordinators create an account, with a name, an email and a password. It uses no tracking cookies, shows no ads and sells no data.',
+        ],
       },
       {
         title: '2. What stays in your browser',
@@ -376,7 +349,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '4. Pupilo Escola classes',
         text: [
-          'If you join a class with a code, the first name you type and what your pupil did in the assignments of that class, such as the facts taught and the result of each exam question, are kept in a Supabase database, hosted in the United States. The teacher of that class sees this data. The class asks for no student email or password.',
+          'If you join a class with a code, the first name you type and what your pupil did in the assignments of that class, such as the facts taught and the result of each exam question, are kept in a Supabase database, hosted in the United States. The teacher of that class sees this data; the school’s coordination sees only the class’s totals. The class asks for no student email or password. The result of each question is recorded by the server, not by the browser.',
           'This data serves the student and their teacher. It is not used for ads and is not sold.',
         ],
       },
@@ -390,7 +363,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '6. Your rights',
         text: [
-          'You can see everything the pupil knows in its notebook. To erase the data in the browser, use “Delete” on each pupil or “Erase everything”, in Settings. To take the data with you, use “Export”.',
+          'You can see everything the pupil knows in its notebook. To erase the data in the browser, use “Delete” on each pupil or “Erase everything”, in Settings; “Erase everything” also erases from the server what you did in classes. To take the data with you, use “Export”.',
           `To see, correct or erase the data of a class, talk to the class’s teacher or write to ${CONTACT}.`,
         ],
       },

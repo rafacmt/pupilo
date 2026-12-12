@@ -114,7 +114,6 @@ const en = {
   map: 'A knowledge map, as an example: five numbered facts joined by lines, one guess joined to the two facts it came from, and two open questions with no line.',
   listening: 'Listening…',
   speaking: 'The message field while the microphone listens, as an example.',
-  blank: 'A grey notebook with no face, which becomes an orange pupil with open eyes.',
   medals: {
     label: 'Three medals, as an example: one in each finish.',
     tiers: ['Pencil', 'Pen', 'Ink'],
@@ -259,7 +258,6 @@ const pt: typeof en = {
   map: 'Um mapa do conhecimento, como exemplo: cinco fatos numerados ligados por linhas, um palpite ligado aos dois fatos de onde veio e duas perguntas em aberto, sem linha.',
   listening: 'Ouvindo…',
   speaking: 'O campo de mensagem enquanto o microfone escuta, como exemplo.',
-  blank: 'Um caderno cinza sem rosto, que vira um pupilo laranja de olhos abertos.',
   medals: {
     label: 'Três medalhas, como exemplo: uma de cada acabamento.',
     tiers: ['Lápis', 'Caneta', 'Nanquim'],
