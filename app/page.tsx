@@ -10,7 +10,7 @@ const description =
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: url },
+  alternates: { canonical: url, types: { 'text/markdown': '/llms.txt' } },
   openGraph: { title, description, url, type: 'website', locale: 'pt_BR', siteName: 'Pupilo' },
   twitter: { card: 'summary_large_image', title, description },
 }

@@ -36,6 +36,11 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 - The send quota is per class, per server instance; it is not shared between instances. ([Security](../SECURITY.md#what-pupilo-protects))
 
+## Agent discovery
+
+- Next.js 16.5.1 overwrites `Vary` on App Router pages, so the HTML responses for `/`, `/app`, `/about` and `/teacher` do not include `Accept` in that header. The Markdown responses do carry `Vary: Accept`.
+- Student API requests and MCP tool calls are limited per client address and server instance, not across the deployment. A cold start resets the counter. ([Security](../SECURITY.md#known-limits))
+
 ## The character and the interface
 
 - The drawn pupil has recorded limits, among them that the drawing has no accessible name of its own. ([pupil character](pupil-character.md#limitations))

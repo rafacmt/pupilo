@@ -1,0 +1,9 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.usepupilo/pupilo",
+  "title": "Pupilo",
+  "version": "1.0.0",
+  "description": "Teach a virtual student that knows only what you taught it, then test it with a six-question exam.",
+  "websiteUrl": "https://usepupilo.com/.well-known/agent-skills/pupilo/SKILL.md",
+  "remotes": [{ "type": "streamable-http", "url": "https://usepupilo.com/api/mcp" }]
+}

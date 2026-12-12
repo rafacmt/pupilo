@@ -566,6 +566,7 @@ export function Landing() {
           <Link href="/about">{t.nav.how}</Link>
           <Link href="/precos">{t.foot.pricing}</Link>
           <Link href="/termos">{t.foot.terms}</Link>
+          <a href="/llms.txt">{t.foot.agents}</a>
           <Link href="/privacidade">{t.nav.privacy}</Link>
           <a href={REPOSITORY}>
             GitHub
