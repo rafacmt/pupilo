@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps } from 'react'
 
 /**
  * An error notice: something went wrong and the user can act on it.
@@ -6,10 +6,6 @@ import type { ReactNode } from 'react'
  * Accessibility: `role="alert"` announces it when it appears (4.1.3); the error is said in words, not only by colour (1.4.1).
  * The text arrives translated from the caller and never reveals a correct answer or an exam criterion.
  */
-export function Notice({ className, children }: { className: string; children: ReactNode }) {
-  return (
-    <p className={className} role="alert">
-      {children}
-    </p>
-  )
+export function Notice(props: ComponentProps<'p'>) {
+  return <p {...props} role="alert" />
 }
