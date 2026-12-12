@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { attention, type ClassStudent, firstName, isCode, missRate, normalizeCode } from './escola'
+import { attention, type ClassStudent, cumulative, firstName, howShares, isCode, missRate, normalizeCode, shares, worstFirst } from './escola'
 
 const NOW = Date.parse('2026-12-12T12:00:00Z')
 
@@ -61,7 +61,40 @@ describe('attention', () => {
 
 describe('missRate', () => {
   it('is the share missed, and 0 with no answers', () => {
-    expect(missRate({ assignment_id: 'a', question_no: 1, question: null, missed: 3, answered: 4 })).toBe(0.75)
-    expect(missRate({ assignment_id: 'a', question_no: 1, question: null, missed: 0, answered: 0 })).toBe(0)
+    expect(missRate({ assignment_id: 'a', question_no: 1, question: null, missed: 3, answered: 4, untaught: 0 })).toBe(0.75)
+    expect(missRate({ assignment_id: 'a', question_no: 1, question: null, missed: 0, answered: 0, untaught: 0 })).toBe(0)
+  })
+})
+
+describe('shares', () => {
+  it('splits the answers, and is all zero with none', () => {
+    expect(shares({ knows: 2, wrong: 1, untaught: 1 })).toEqual({ knows: 0.5, wrong: 0.25, untaught: 0.25 })
+    expect(shares({ knows: 0, wrong: 0, untaught: 0 })).toEqual({ knows: 0, wrong: 0, untaught: 0 })
+  })
+})
+
+describe('cumulative', () => {
+  it('runs the total of facts week by week', () => {
+    expect(
+      cumulative([
+        { week: 'a', facts: 2 },
+        { week: 'b', facts: 0 },
+        { week: 'c', facts: 3 },
+      ]),
+    ).toEqual([2, 2, 5])
+  })
+})
+
+describe('worstFirst', () => {
+  it('orders by the share missed, then by question number', () => {
+    const gap = (question_no: number, missed: number) => ({ assignment_id: 'a', question_no, question: null, missed, answered: 4, untaught: 0 })
+    expect(worstFirst([gap(1, 1), gap(2, 3), gap(3, 3)]).map((g) => g.question_no)).toEqual([2, 3, 1])
+  })
+})
+
+describe('howShares', () => {
+  it('is each way of teaching over all facts', () => {
+    expect(howShares({ typed: 2, spoken: 1, pasted: 1, drawn: 0 })).toEqual({ typed: 0.5, spoken: 0.25, pasted: 0.25, drawn: 0 })
+    expect(howShares({ typed: 0, spoken: 0, pasted: 0, drawn: 0 }).typed).toBe(0)
   })
 })
