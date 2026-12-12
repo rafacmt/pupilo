@@ -65,10 +65,13 @@ const GRADE = `Você corrige uma resposta de prova oral. Compare a resposta do a
 export const isMalformed = (question: string) => /[()]/.test(question) || !/^[^?]+\?$/.test(question.trim())
 
 async function crib(questions: Fact[], question: string, locale: Locale = 'pt') {
-  const { resposta } = await ask(cribbed, inLocale(CRIB, locale), `Perguntas da prova:\n${numbered(questions)}\n\nPergunta a responder: ${question}`)
-  // An answer that needs a word the questions do not contain came from the model's own knowledge, not from a hint.
-  if (resposta === null || !resposta.trim() || !onlyTaughtWords(resposta, questions, '', false, locale)) return linesFor(locale).DONT_KNOW
-  return resposta
+  const prompt = `Perguntas da prova:\n${numbered(questions)}\n\nPergunta a responder: ${question}`
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { resposta } = await ask(cribbed, inLocale(CRIB, locale), prompt)
+    if (resposta === null) return linesFor(locale).DONT_KNOW
+    if (resposta.trim() && onlyTaughtWords(resposta, questions, '', false, locale)) return resposta
+  }
+  throw new Error('invalid hint check')
 }
 
 /**

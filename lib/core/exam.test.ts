@@ -52,6 +52,16 @@ describe('generateAnswerKey', () => {
     await expect(generateAnswerKey('Tema')).rejects.toThrow()
   })
 
+  it('rejects the draft when a hint check stays inconclusive after one retry', async () => {
+    const first = 'Por que a Lua brilha?'
+    let attempts = 0
+    model.mockResolvedValueOnce(exam(first)).mockImplementation(async (_, __, prompt) => ({
+      resposta: prompt.endsWith(`Pergunta a responder: ${first}`) ? (attempts++ === 0 ? ' ' : 'reflete a luz do Sol') : null,
+    }))
+    await expect(generateAnswerKey('Lua')).rejects.toThrow('invalid hint check')
+    expect(attempts).toBe(2)
+  })
+
   it('rejects an incomplete hint check at the deadline', async () => {
     vi.useFakeTimers()
     try {
@@ -160,10 +170,18 @@ describe('findHints', () => {
     model.mockResolvedValueOnce({ resposta: 'a Lua brilha' }).mockResolvedValueOnce({ nota: 'certo' })
     expect(await findHints([question])).toHaveLength(1)
   })
-  it('does not flag or fail on an answer that uses words the questions lack', async () => {
-    model.mockResolvedValueOnce({ resposta: 'reflete a luz do Sol' })
+  it('does not flag if the hint checker explicitly abstains on retry', async () => {
+    model.mockResolvedValueOnce({ resposta: 'reflete a luz do Sol' }).mockResolvedValueOnce({ resposta: null })
     expect(await findHints([question])).toHaveLength(0)
-    expect(model).toHaveBeenCalledTimes(1)
+    expect(model).toHaveBeenCalledTimes(2)
+  })
+  it('flags a hint when the retry provides a grounded answer', async () => {
+    const other = { ...question, id: 2, question: 'O que muda quando a Lua reflete a luz do Sol?' }
+    model
+      .mockResolvedValueOnce({ resposta: 'reflete a luz solar' })
+      .mockResolvedValueOnce({ resposta: 'reflete a luz do Sol' })
+      .mockResolvedValueOnce({ nota: 'certo' })
+    expect((await findHints([question, other], [question])).map((r) => r.question.id)).toEqual([question.id])
   })
 })
 
