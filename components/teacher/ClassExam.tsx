@@ -6,6 +6,7 @@ import { useText } from '../../lib/i18n'
 import { authorOf } from '../../lib/pupils'
 import { isObscene } from '../../lib/topic'
 import { Card } from '../shell/Card'
+import { Button } from '../ui/Button'
 import { Field } from '../ui/Field'
 import { classLink } from './link'
 import styles from './Teacher.module.css'
@@ -96,9 +97,9 @@ export function ClassExam() {
           }}
         >
           <Field label={t.topic} hideLabel value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} placeholder={t.placeholder} />
-          <button type="submit" className="primary" disabled={!topic.trim() || isObscene(topic) || state === 'busy'}>
+          <Button variant="primary" type="submit" disabled={!topic.trim() || isObscene(topic) || state === 'busy'}>
             {state === 'busy' ? t.busy : state === 'failed' ? t.retry : t.create}
-          </button>
+          </Button>
         </form>
         {isObscene(topic) && (
           <p className="small" role="alert">
@@ -149,9 +150,9 @@ function CopyLink({ link }: { link: string }) {
     <>
       <Field label={t.link} hideLabel ref={input} className={styles.link} value={link} readOnly onFocus={(e) => e.target.select()} />
       <div>
-        <button type="button" className="quiet" disabled={state === 'copying'} onClick={copy}>
+        <Button variant="quiet" disabled={state === 'copying'} onClick={copy}>
           {state === 'copied' ? t.copied : t.copy}
-        </button>
+        </Button>
         {state === 'manual' && <p role="status">{t.manual}</p>}
       </div>
     </>

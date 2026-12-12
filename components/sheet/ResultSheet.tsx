@@ -7,6 +7,7 @@ import { originLabel } from '../../lib/origin'
 import { localDay } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { QUESTIONS } from '../room/useExam'
+import { Button } from '../ui/Button'
 import { Field } from '../ui/Field'
 import styles from './ResultSheet.module.css'
 import { sheetOf } from './sheet'
@@ -107,9 +108,9 @@ export function ResultSheet({ id }: { id: string }) {
           <Field label={t.yourName} hint={t.onlyHere} value={person} onChange={(e) => setPerson(e.target.value)} maxLength={40} autoComplete="off" />
         </div>
         <div>
-          <button type="button" className="primary" onClick={() => print()}>
+          <Button variant="primary" onClick={() => print()}>
             {t.print}
-          </button>
+          </Button>
         </div>
       </div>
 
