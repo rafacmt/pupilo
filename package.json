@@ -15,6 +15,10 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
+    "e2e": "playwright test",
+    "e2e:update": "playwright test --update-snapshots",
+    "storybook:build": "storybook build -o storybook-static",
+    "test:stories": "vitest run -c .storybook/vitest.config.ts",
     "chat": "tsx --env-file=.env.local scripts/chat.ts",
     "eval:hints": "tsx --env-file=.env.local scripts/eval-hints.ts",
     "eval:leakage": "tsx --env-file=.env.local scripts/eval-leakage.ts",
@@ -43,13 +47,23 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "^1.66.0",
+    "@storybook/addon-a11y": "^11.0.5",
+    "@storybook/addon-docs": "^11.0.5",
+    "@storybook/addon-mcp": "^11.0.5",
+    "@storybook/addon-vitest": "^11.0.5",
+    "@storybook/nextjs-vite": "^11.0.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
+    "@vitest/browser-playwright": "^5.1.2",
+    "storybook": "^11.0.5",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
+    "vite": "^8.4.2",
     "vitest": "^5.1.2"
   }
 }
