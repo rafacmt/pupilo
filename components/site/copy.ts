@@ -137,14 +137,18 @@ const en = {
     ],
   },
   testimonials: {
-    title: 'What students say',
+    title: 'What students and educators say',
     caroline: {
-      topic: 'Macronutrients',
+      detail: 'Macronutrients',
       quote: 'Batata Doce started asking follow-up questions right away. The exam was a great way to see what it had learned.',
     },
     pedro: {
-      topic: 'Sports photography',
+      detail: 'Sports photography',
       quote: 'It was so cool to see Abertura ask more advanced questions. Answering them made me go deeper into the topic.',
+    },
+    jucimara: {
+      detail: 'Teacher and former school principal',
+      quote: 'I think Pupilo is a great idea. A fun way to assess learning has a lot of potential.',
     },
   },
   school: {
@@ -315,14 +319,18 @@ const pt: typeof en = {
     ],
   },
   testimonials: {
-    title: 'O que os alunos dizem',
+    title: 'O que dizem alunos e educadores',
     caroline: {
-      topic: 'Macronutrientes',
+      detail: 'Macronutrientes',
       quote: 'O Batata Doce logo fez perguntas para ir mais a fundo. Achei a prova uma forma bacana de avaliar o que ele aprendeu.',
     },
     pedro: {
-      topic: 'Fotografia esportiva',
+      detail: 'Fotografia esportiva',
       quote: 'Foi muito daora ver o Abertura fazer perguntas mais avançadas. Respondendo a elas, fui me aprofundando no assunto.',
+    },
+    jucimara: {
+      detail: 'Professora e ex-diretora',
+      quote: 'Acho a ideia do Pupilo ótima. Uma forma divertida de avaliar tem muito potencial.',
     },
   },
   school: {

@@ -821,7 +821,7 @@
 
 .testimonials {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-5);
 }
 
@@ -1112,6 +1112,16 @@
   .measured > span,
   .prop {
     display: none;
+  }
+}
+
+@media (max-width: 1279px) {
+  .testimonials {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .testimonials > li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 
