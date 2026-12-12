@@ -11,7 +11,8 @@ vi.mock('react', async (importOriginal) => ({
   useState: vi.fn(),
 }))
 vi.mock('../../lib/api', () => ({ post: vi.fn() }))
-vi.mock('../../lib/i18n', () => ({ useText: (text: { en: unknown }) => text.en }))
+let locale: 'en' | 'pt' = 'en'
+vi.mock('../../lib/i18n', () => ({ useText: (text: { en: unknown; pt: unknown }) => text[locale] }))
 
 it('ignores a late read of a URL that has since changed', async () => {
   const state: unknown[] = []
@@ -54,4 +55,18 @@ it('ignores a late read of a URL that has since changed', async () => {
   const markup = renderToStaticMarkup(render())
   expect(markup).toContain('Current page')
   expect(markup).not.toContain('Old page')
+})
+
+it.each([
+  ['en', 'The full link goes to Firecrawl, including any query parameters.'],
+  ['pt', 'O link completo vai para o Firecrawl, inclusive o que vem depois de “?”.'],
+] as const)('shows the %s Firecrawl disclosure and ties it to the link field before any request', (language, disclosure) => {
+  locale = language
+  vi.mocked(useState).mockImplementation((initial?: unknown) => [initial, vi.fn()])
+  vi.mocked(useRef).mockReturnValue({ current: null })
+
+  const markup = renderToStaticMarkup(FromMaterial({ onReady: vi.fn() }))
+  const describedBy = markup.match(/<input[^>]*aria-describedby="([^"]+)"/)?.[1]
+  expect(describedBy).toBeTruthy()
+  expect(markup).toContain(`id="${describedBy}" class="muted small">${disclosure}`)
 })

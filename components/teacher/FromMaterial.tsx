@@ -20,6 +20,7 @@ const TEXT = {
     title: 'Do seu material',
     intro: 'Cole o link de uma página ou de um PDF que você usa na aula. As perguntas saem só dele.',
     link: 'Link do material',
+    sharing: 'O link completo vai para o Firecrawl, inclusive o que vem depois de “?”. Não cole links com dados de alunos ou códigos de acesso.',
     placeholder: 'https://… ou um PDF',
     read: 'Ler o material',
     reading: 'Lendo…',
@@ -44,6 +45,7 @@ const TEXT = {
     title: 'From your material',
     intro: 'Paste the link to a page or a PDF you use in class. The questions come only from it.',
     link: 'Material link',
+    sharing: "The full link goes to Firecrawl, including any query parameters. Don't paste links with student data or access tokens.",
     placeholder: 'https://… or a PDF',
     read: 'Read the material',
     reading: 'Reading…',
@@ -131,7 +133,7 @@ export function FromMaterial({ onReady }: { onReady: (exam: MaterialExam) => voi
   return (
     <Card title={t.title} line={t.intro}>
       <form
-        className={styles.row}
+        className={`${styles.row} ${styles.materialRow}`}
         onSubmit={(e) => {
           e.preventDefault()
           if (url.trim()) readLink()
@@ -140,6 +142,7 @@ export function FromMaterial({ onReady }: { onReady: (exam: MaterialExam) => voi
         <Field
           label={t.link}
           hideLabel
+          hint={t.sharing}
           type="url"
           inputMode="url"
           value={url}
