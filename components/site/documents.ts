@@ -20,7 +20,8 @@ export const PRICING: { pt: Doc; en: Doc } = {
     notice:
       'Hoje o Pupilo é uma demonstração e nada é cobrado. Esta página mostra os planos e os preços previstos para o lançamento. Eles ainda não foram testados com escolas e podem mudar.',
     intro: [
-      'O Pupilo tem dois planos. No Pupilo Casa, quem estuda ensina o seu pupilo sem conta e sem pagar. No Pupilo Escola, o professor acompanha a turma, e quem paga é a escola ou a rede de ensino, nunca o aluno.',
+      'No Pupilo Casa, o estudante ensina o seu pupilo sem conta e sem pagar. No Pupilo Escola, professores entram com e-mail e senha e acompanham as turmas em painéis. Alunos entram na turma com um código, sem e-mail.',
+      'Nos planos previstos para o lançamento, quem paga é a escola ou a rede de ensino, nunca o aluno.',
     ],
     plans: [
       {
@@ -59,7 +60,6 @@ export const PRICING: { pt: Doc; en: Doc } = {
         title: 'De onde vêm estes preços',
         text: [
           'Cada aula e cada prova usam um modelo de linguagem, e isso tem custo. A nossa estimativa é de cerca de R$ 0,23 por sessão de uma aula com uma prova. Ela foi calculada a partir do preço público do modelo e conferida numa sessão de teste, com uma aula de 20 turnos e uma prova de seis questões. Ainda não foi medida com uma turma de verdade.',
-          'Os preços previstos ficam abaixo dos de plataformas de estudo com inteligência artificial vendidas a escolas e redes, que publicam valores por aluno por ano.',
         ],
       },
       {
@@ -78,7 +78,8 @@ export const PRICING: { pt: Doc; en: Doc } = {
     notice:
       'Today Pupilo is a demo and nothing is charged. This page shows the plans and the prices planned for launch. They have not been tested with schools yet and may change.',
     intro: [
-      'Pupilo has two plans. In Pupilo Casa (home), the person studying teaches their pupil with no account and no payment. In Pupilo Escola (school), the teacher follows the class, and the school or the school network pays, never the student.',
+      'With Pupilo Casa, students teach their pupil without an account or payment. With Pupilo Escola, teachers sign in with email and a password and use dashboards to follow their classes. Students join with a class code, with no email required.',
+      'Under the planned launch pricing, the school or school network pays, never the student.',
     ],
     plans: [
       {
@@ -121,7 +122,6 @@ export const PRICING: { pt: Doc; en: Doc } = {
         title: 'Where these prices come from',
         text: [
           'Every lesson and every exam uses a language model, and that has a cost. Our estimate is about R$ 0.23 per session of one lesson with one exam. It was calculated from the public price of the model and checked on one test session, a lesson of 20 turns and an exam of six questions. It has not been measured with a real class yet.',
-          'The planned prices are below those of study platforms with artificial intelligence sold to schools and networks, which publish prices per student per year.',
         ],
       },
       {

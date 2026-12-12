@@ -161,6 +161,10 @@
   background: var(--subtle);
 }
 
+.demoLabel {
+  grid-column: 1 / -1;
+}
+
 .prop {
   position: absolute;
   left: var(--space-5);
@@ -768,6 +772,10 @@
 .who {
   display: grid;
   gap: var(--space-4);
+}
+
+.who > a {
+  justify-self: start;
 }
 
 .bookcase {

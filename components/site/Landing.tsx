@@ -261,6 +261,7 @@ function Lesson({ t }: { t: Copy }) {
   const hidden = (beat: number) => (step !== null && step < beat) || undefined
   return (
     <div ref={stage} className={`${styles.stage} paper`} style={nth(5)}>
+      <p className={`muted small ${styles.demoLabel}`}>{t.lesson.label}</p>
       <Stationery name="cards" size={72} className={styles.prop} />
       <Stationery name="pencil" size={72} className={styles.prop} />
       <Piece label={t.lesson.label}>
@@ -451,6 +452,9 @@ export function Landing() {
             <h2 id="who-title">{t.who.title}</h2>
             <p className={styles.lead}>{t.who.lead}</p>
             <p className="muted">{t.who.belief}</p>
+            <ButtonLink variant="quiet" href="https://escola.usepupilo.com/" prefetch={false}>
+              {t.who.school}
+            </ButtonLink>
             <p className="muted small">{t.who.shelf}</p>
           </div>
           <div className={styles.bookcase} style={{ '--book': SHELF.book, '--below': SHELF.below } as CSSProperties} data-reveal>
