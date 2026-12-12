@@ -202,13 +202,37 @@
 }
 
 .bubble {
+  position: relative;
   justify-self: end;
   max-width: 22em;
+  margin-right: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
-  border-bottom-right-radius: var(--radius-xs);
   background: var(--bubble-me);
   color: var(--on-bubble-me);
+}
+
+/* The lesson's tail: a curve in the bubble's colour, cut by a second curve in the colour of the well behind it. */
+.bubble::before,
+.bubble::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: var(--radius-lg);
+}
+
+.bubble::before {
+  right: -7px;
+  width: 20px;
+  background: var(--bubble-me);
+  border-bottom-left-radius: 16px 14px;
+}
+
+.bubble::after {
+  right: -26px;
+  width: 26px;
+  background: var(--subtle);
+  border-bottom-left-radius: 10px;
 }
 
 .noted {

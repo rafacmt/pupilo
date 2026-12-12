@@ -68,28 +68,74 @@
   flex-direction: column;
   justify-content: flex-end;
   gap: var(--space-4);
+  padding-inline: var(--space-2);
   overflow: hidden;
 }
 
 .me,
 .pupil {
+  position: relative;
   max-width: 86%;
   margin: 0;
   padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--bubble);
   line-height: var(--leading);
 }
 
 .me {
+  --bubble: var(--pupil-tint);
   align-self: flex-end;
-  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
-  background: var(--pupil-tint);
 }
 
 .pupil {
+  --bubble: light-dark(var(--surface), color-mix(in oklch, var(--surface) 88%, var(--ink)));
   align-self: flex-start;
-  border-radius: var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-lg);
-  background: light-dark(var(--surface), color-mix(in oklch, var(--surface) 88%, var(--ink)));
   font-size: var(--text-speech);
+}
+
+/* The lesson's tail on the last bubble of a run, after Samuel Kraft's: a curve in the bubble's colour, cut by a
+   second curve in the colour of the lesson card behind it. */
+.me:not(:has(+ .me))::before,
+.pupil:not(:has(+ .pupil))::before,
+.me:not(:has(+ .me))::after,
+.pupil:not(:has(+ .pupil))::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: var(--radius-lg);
+}
+
+.me:not(:has(+ .me))::before,
+.pupil:not(:has(+ .pupil))::before {
+  width: 20px;
+  background: var(--bubble);
+}
+
+.me:not(:has(+ .me))::after,
+.pupil:not(:has(+ .pupil))::after {
+  width: 26px;
+  background: var(--subtle);
+}
+
+.me:not(:has(+ .me))::before {
+  right: -7px;
+  border-bottom-left-radius: 16px 14px;
+}
+
+.me:not(:has(+ .me))::after {
+  right: -26px;
+  border-bottom-left-radius: 10px;
+}
+
+.pupil:not(:has(+ .pupil))::before {
+  left: -7px;
+  border-bottom-right-radius: 16px 14px;
+}
+
+.pupil:not(:has(+ .pupil))::after {
+  left: -26px;
+  border-bottom-right-radius: 10px;
 }
 
 .noted {
