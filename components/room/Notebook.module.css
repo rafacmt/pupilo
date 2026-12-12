@@ -3,10 +3,11 @@
  * divider, no card around it. From 1280px it sits beside the conversation, which is centred at a readable width in
  * what is left; from 900px to 1280px it opens over the lesson; below 900px it is a bottom sheet.
  */
+/* Above the lesson's flying pupil (Room's .flight, z-index 2), which shares the page's stacking context. */
 .panel {
   --width: 400px;
   position: fixed;
-  z-index: 1;
+  z-index: 3;
   top: 0;
   right: 0;
   bottom: 0;
@@ -27,7 +28,7 @@
 @media (max-width: 1279px) {
   .backdrop {
     position: fixed;
-    z-index: 1;
+    z-index: 3;
     inset: 0;
     display: block;
     background: var(--scrim);

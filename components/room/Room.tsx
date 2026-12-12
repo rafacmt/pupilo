@@ -349,41 +349,45 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   const pinned = useRef(true)
 
-  // The pupil sits big at the top of the conversation, over a spacer that keeps its place, and is the bar's small pupil
-  // too: it lives in the bar's slot, and the log's scroll carries it from the spacer onto the slot. `--collapse` goes
-  // from 0, on the spacer, to 1, in the slot, over the distance between them, so its top rides with the conversation
-  // while it shrinks and moves across. A conversation that fits leaves it big.
+  // The pupil sits big at the top of the conversation, over a spacer that keeps its place and scrolls with the messages,
+  // and is the bar's small pupil too: it lives in the bar's slot, laid out at the spacer's size. It has two places, never
+  // one in between and never cut: on the spacer, or docked in the slot. Once its top nears the bar it stops there and
+  // the scroll shrinks it from its top centre, as a large title shrinks; at about twice the slot's height it flies into
+  // the slot with a light bounce, and scrolling back up brings it out shrunk and grows it.
   const spacer = useRef<HTMLDivElement>(null)
   const flight = useRef<HTMLDivElement>(null)
-  const range = useRef(1)
-  // Where the pupil's top and the log's top are on screen with the log at the top, and the pupil's height, for reduced motion.
-  const edges = useRef({ pupil: 0, log: 0, height: 0 })
+  // Where the pupil's top and the log's top are on screen with the log at the top, and the scroll its shrink takes.
+  const edges = useRef({ pupil: 0, log: 0, range: 0 })
+  const docked = useRef(false)
+  const flying = useRef(0)
   const frame = useRef(0)
   const follow = () => {
     frame.current = 0
     const f = flight.current
     const box = log.current
     if (!f || !box) return
-    const c = Math.min(1, Math.max(0, box.scrollTop / range.current))
-    f.toggleAttribute('data-docked', c > 0.5)
-    if (!reducedMotion()) return f.style.setProperty('--collapse', `${c}`)
-    // With reduced motion it does not travel: it scrolls with the conversation, cut at its top, and is in the bar once gone.
-    const { pupil: top, log: edge, height } = edges.current
-    const gone = top - box.scrollTop + height <= edge
-    f.style.setProperty('--collapse', gone ? '1' : '0')
-    f.style.setProperty('--lift', gone ? '0px' : `${box.scrollTop}px`)
-    f.style.setProperty('--cut', gone ? '0px' : `${Math.max(0, edge - (top - box.scrollTop))}px`)
+    const { pupil: top, log: edge, range } = edges.current
+    // How far the scroll has gone since its top came within 6px of the bar's bottom edge. It docks at the end of the
+    // shrink, or at once with reduced motion, and comes back 12px of scroll before that, so a scroll resting there does
+    // not flicker it. A fling past the whole range docks it in the same frame.
+    const still = reducedMotion()
+    const past = box.scrollTop - (top - edge - 6)
+    const end = still ? 0 : range
+    const dock = docked.current ? past > end - 12 : past > end
+    if (dock !== docked.current && f.dataset.ready !== undefined && !still) {
+      f.dataset.flying = ''
+      clearTimeout(flying.current)
+      flying.current = window.setTimeout(() => delete f.dataset.flying, 450)
+    }
+    docked.current = dock
+    f.toggleAttribute('data-docked', dock)
+    f.style.setProperty('--collapse', dock ? '1' : '0')
+    f.style.setProperty('--lift', dock ? '0px' : `${box.scrollTop - Math.max(0, past)}px`)
+    f.style.setProperty('--shrink', still ? '0' : `${Math.min(1, Math.max(0, past) / Math.max(1, range))}`)
   }
-  // A jump to the newest message moves the log at once, so the pupil glides to where that leaves it instead of leaping.
   const toEnd = () => {
     const box = log.current
-    if (!box || box.scrollTop >= box.scrollHeight - box.clientHeight - 1) return
-    const f = flight.current
-    if (f) {
-      f.dataset.glide = ''
-      setTimeout(() => delete f.dataset.glide, 300)
-    }
-    box.scrollTo(0, box.scrollHeight)
+    if (box && box.scrollTop < box.scrollHeight - box.clientHeight - 1) box.scrollTo(0, box.scrollHeight)
   }
   const measure = () => {
     const s = spacer.current
@@ -391,18 +395,31 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     const box = log.current
     const slot = f?.parentElement
     if (!s || !f || !box || !slot) return
+    // As big as the welcome's pupil, its size or the room the log leaves it over the greeting, whichever is less.
+    const style = getComputedStyle(box)
+    const natural = Math.min(380, Math.max(220, innerHeight * 0.44))
+    const greeting = s.nextElementSibling?.getBoundingClientRect().height ?? 0
+    const room = box.clientHeight - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom) - greeting - Number.parseFloat(style.rowGap)
+    const size = `${Math.round(Math.max(96, Math.min(natural, room)))}px`
+    if (s.style.height !== size) s.style.height = size
+    // Eases to a new size only once it has one, so a page does not open with the pupil growing.
+    requestAnimationFrame(() => {
+      s.dataset.sized = ''
+    })
     const a = s.getBoundingClientRect()
     const b = slot.getBoundingClientRect()
     const top = a.top + box.scrollTop - b.top
-    range.current = Math.max(1, top)
-    edges.current = { pupil: b.top + top, log: box.getBoundingClientRect().top, height: a.height }
+    // It shrinks to 80px high, about twice the slot, over as much scroll as it loses in height.
+    const small = Math.min(1, 80 / a.height)
+    edges.current = { pupil: b.top + top, log: box.getBoundingClientRect().top, range: a.height * (1 - small) }
+    f.style.setProperty('--small', `${small}`)
     f.style.setProperty('--w', `${a.width}px`)
     f.style.setProperty('--h', `${a.height}px`)
     f.style.setProperty('--dx', `${a.left - b.left}px`)
     f.style.setProperty('--dy', `${top}px`)
     f.style.setProperty('--to', `${b.width / a.width}`)
-    f.dataset.ready = ''
     follow()
+    f.dataset.ready = ''
   }
   // Measures again after every render, since anything above the log can move it.
   useLayoutEffect(() => {

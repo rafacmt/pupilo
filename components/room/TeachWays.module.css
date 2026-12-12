@@ -121,17 +121,36 @@
   }
 }
 
-/* On a phone the cards are two short rows wide, icon beside the label, so the field stays on screen. */
+/* On a phone the cards are one row of equal cards that scrolls sideways, edge to edge of the screen, with the next card
+   showing at the right edge; the heading lines up with the first card. */
 @media (max-width: 599px) {
+  .ways h2 {
+    text-align: left;
+  }
+
   .ways ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    margin-inline: calc(-1 * var(--page-gutter));
+    padding-inline: var(--page-gutter);
+    scroll-padding-inline: var(--page-gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .ways ul::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ways li {
+    flex: 0 0 152px;
+    height: 112px;
+    scroll-snap-align: start;
   }
 
   .ways button {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    align-content: center;
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-3);
   }
 
   .figure {
