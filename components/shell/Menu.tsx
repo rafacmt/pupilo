@@ -11,7 +11,8 @@ export type MenuItem = { label: string; icon?: keyof typeof ICONS; danger?: bool
 /**
  * The "…" menu of one object. `label` names it for a screen reader ("Mais opções de Fubá"). `items` are actions or
  * links; `null` draws a divider between groups. It stays within the viewport and scrolls on short screens. Arrow keys, Home and End move
- * between items. Escape or a click outside closes it and focus goes back to the trigger.
+ * between items. Escape or a click outside closes it and focus goes back to the trigger; Tab closes it too and moves on
+ * from the trigger, as APG "Menu Button" asks.
  */
 export function Menu({ label, items }: { label: string; items: (MenuItem | null)[] }) {
   const id = useId()
@@ -46,7 +47,10 @@ export function Menu({ label, items }: { label: string; items: (MenuItem | null)
     }
   }, [open])
 
+  const close = () => menu.current?.hidePopover()
+
   const keys = (event: KeyboardEvent) => {
+    if (event.key === 'Tab') return close()
     const all = [...(menu.current?.querySelectorAll<HTMLElement>('[role=menuitem]') ?? [])]
     const i = all.indexOf(document.activeElement as HTMLElement)
     const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[event.key]
@@ -54,8 +58,6 @@ export function Menu({ label, items }: { label: string; items: (MenuItem | null)
     event.preventDefault()
     all[(to + all.length) % all.length]?.focus()
   }
-
-  const close = () => menu.current?.hidePopover()
 
   return (
     <>
