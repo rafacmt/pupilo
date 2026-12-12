@@ -8,7 +8,7 @@ A learning app in which the user teaches a virtual student, the pupil. The pupil
 
 The full argument is in [README.md](README.md). The character is specified in [docs/pupil-character.md](docs/pupil-character.md).
 
-Reviewing the repository? [README › For agents](README.md#for-agents) maps each live address to the code that serves it and gives three `curl` calls that teach a pupil and test it.
+Reviewing the repository? [README › For agents](README.md#for-agents) maps each live address to the code that serves it and gives three `curl` calls that teach a pupil and test it; [ROADMAP.md](ROADMAP.md) separates what is built from what is planned.
 
 ## The rule the product stands on
 

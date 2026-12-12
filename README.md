@@ -215,6 +215,7 @@ Pupilo has no account, sign-up or login. An agent, like a person, opens <https:/
 - [docs/api.md](docs/api.md) gives each route's body, answer and a `curl` example.
 - [SECURITY.md](SECURITY.md) describes what is protected and how.
 - [AGENTS.md](AGENTS.md) holds the rules for changing the code.
+- [ROADMAP.md](ROADMAP.md) separates what is built from what is planned.
 
 Where to look:
 
