@@ -8,7 +8,7 @@ import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { Icon } from '../icons'
 import { FirstRun } from '../onboarding/FirstRun'
-import { PupilAvatar } from '../pupil/Still'
+import { PupilStill } from '../pupil/Still'
 import { CreatePupil } from '../shelf/CreatePupil'
 import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
 import styles from './AppShell.module.css'
@@ -74,7 +74,7 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
       current={path === href}
       leading={
         <span className={styles.cover} data-pupil={pupil.color} aria-hidden="true">
-          <PupilAvatar pupil={pupil} />
+          <PupilStill pupil={pupil} />
         </span>
       }
       title={

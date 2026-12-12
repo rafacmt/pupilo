@@ -37,7 +37,6 @@ import { summarise } from '../insights/summary'
 import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
-import { PupilAvatar } from '../pupil/Still'
 import { Pill } from '../shell/Pill'
 import { Drawing, DrawingImage } from './Drawing'
 import { examLog, type LogItem } from './examLog'
@@ -789,12 +788,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       input.current?.setSelectionRange(start.length, start.length)
     })
   }
-  const face = (
-    <span className={styles.face} aria-hidden="true">
-      <PupilAvatar pupil={pupil} />
-    </span>
-  )
-
   return (
     <div
       className={styles.room}
@@ -908,7 +901,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         }}
       >
         <article className={styles.pupil} aria-label={pupil.name} data-tail={!speaks(log_[0], 'pupil') || undefined}>
-          {!speaks(log_[0], 'pupil') && face}
           <p>{greeting(pupil, t).join(' ')}</p>
         </article>
         {log_.map((item, n, items) => {
@@ -949,7 +941,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 requestAnimationFrame(() => document.getElementById(`fact-${named[0]}`)?.scrollIntoView({ block: 'center' }))
               }}
             >
-              <Pill tone="pupil" dot="var(--pupil)">
+              <Pill tone="ink" dot={/(fato|fact) \d/.test(m.text) ? 'var(--section-facts)' : 'var(--section-guesses)'}>
                 {m.text}
               </Pill>
             </button>
@@ -961,7 +953,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               aria-label={m.from === 'me' ? t.you : m.from === 'pupil' ? pupil.name : t.system}
               data-tail={last || undefined}
             >
-              {m.from === 'pupil' && last && face}
               {referenced && 'drawing' in referenced && referenced.drawing && (
                 <a className={styles.drawingLink} href={`#message-${m.replyToDrawing}`}>
                   {referenced.from === 'pupil' ? t.partOfDrawing : t.yourDrawing}
@@ -989,7 +980,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         })}
         {busy && (
           <div className={styles.pupil} role="status" aria-label={pupil.name} data-tail>
-            {face}
             <StepTrail
               steps={[...trail.map((label) => ({ label, state: 'done' as const })), { label: trail.length ? t.thinking : t.reading, state: 'active' }]}
             />

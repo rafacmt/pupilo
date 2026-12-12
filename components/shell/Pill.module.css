@@ -14,8 +14,7 @@
   white-space: nowrap;
 }
 
-.pill[data-tone="pupil"] {
-  background: var(--pupil-tint, var(--subtle));
+.pill[data-tone="ink"] {
   color: var(--ink);
 }
 

@@ -310,7 +310,7 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
           {bubble && (
             <div className={styles.say}>
               {step === 'noted' && (
-                <Pill tone="pupil" dot="var(--pupil)">
+                <Pill tone="ink" dot="var(--section-facts)">
                   {notedTag(facts, locale)}
                 </Pill>
               )}

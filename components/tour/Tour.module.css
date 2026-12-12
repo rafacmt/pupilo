@@ -144,6 +144,11 @@
   margin-top: calc(-1 * var(--space-2));
 }
 
+/* The lesson card is already grey, so the noted line's grey would vanish on it: it takes the surface instead. */
+.noted > span {
+  background: var(--surface);
+}
+
 .result {
   display: flex;
   align-items: center;

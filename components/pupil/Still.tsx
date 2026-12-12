@@ -16,11 +16,12 @@ import { stillOf } from './stills'
  * style only.
  */
 export function useStill(pupil: PupilRecord, seals: Seal[] = []): string {
-  const [{ pupilStyle }] = usePreferences()
+  const [{ pupilStyle, theme }] = usePreferences()
   const worn = wornBy(pupil, useBadges())
   const sections = sectionsOf(pupil)
   const [still, setStill] = useState('')
-  const key = JSON.stringify([pupilStyle, pupil.color, sections, seals, worn])
+  // The drawn still bakes in the colours of the theme it was drawn in. ponytail: a system theme change while the page is open keeps the old colours until reload.
+  const key = JSON.stringify([pupilStyle, theme, pupil.color, sections, seals, worn])
   // biome-ignore lint/correctness/useExhaustiveDependencies: the still changes only with what `key` holds
   useEffect(() => {
     let live = true
@@ -34,14 +35,20 @@ export function useStill(pupil: PupilRecord, seals: Seal[] = []): string {
   return still
 }
 
-function Still3D({ pupil, className }: { pupil: PupilRecord; className?: string }) {
+/** `pupil` in perspective, as the lesson's bar shows it, but as a still image: lists draw many and run no animation. */
+export function PupilStill({ pupil, className }: { pupil: PupilRecord; className?: string }) {
+  const [{ pupilStyle }] = usePreferences()
   const still = useStill(pupil)
-  // biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise
-  return <span className={`${styles.avatar} ${className ?? ''}`}>{still && <img src={still} alt="" />}</span>
+  return (
+    <span className={`${styles.avatar} ${className ?? ''}`} data-style={pupilStyle}>
+      {/* biome-ignore lint/performance/noImgElement: a generated data URL, not an asset next/image could optimise */}
+      {still && <img src={still} alt="" />}
+    </span>
+  )
 }
 
 /** A pupil's small picture in lists and bars: the stationery front in the drawn style, Vini's notebook in 3D. */
 export function PupilAvatar({ pupil, className }: { pupil: PupilRecord; className?: string }) {
   const [{ pupilStyle }] = usePreferences()
-  return pupilStyle === 'drawn' ? <PupilFront sections={sectionsOf(pupil)} className={className} /> : <Still3D pupil={pupil} className={className} />
+  return pupilStyle === 'drawn' ? <PupilFront sections={sectionsOf(pupil)} className={className} /> : <PupilStill pupil={pupil} className={className} />
 }

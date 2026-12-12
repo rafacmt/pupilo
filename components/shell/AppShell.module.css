@@ -216,6 +216,11 @@
   margin: 0 -2px;
 }
 
+/* A pupil in the list is its perspective still, in the lesson bar's 32 by 44 proportion. */
+.cover[data-pupil] {
+  aspect-ratio: 32 / 44;
+}
+
 /* In a place row the pupil takes the 32px box of the other icons. */
 .row > .cover,
 .row > .stack {

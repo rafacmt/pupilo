@@ -219,7 +219,7 @@ export function Tour({ onClose, onStart }: { onClose: () => void; onStart: () =>
               {(step === 1 || step === 2 || (step === 0 && t >= 4000)) && <p className={`${styles.me} ${step === 0 ? styles.in : ''}`}>{text.you}</p>}
               {(step === 2 || (step === 1 && t >= 300)) && (
                 <span className={`${styles.noted} ${step === 1 ? styles.in : ''}`}>
-                  <Pill tone="pupil" dot="var(--pupil)">
+                  <Pill tone="ink" dot="var(--section-facts)">
                     {text.noted([1, 2])}
                   </Pill>
                 </span>
@@ -230,7 +230,7 @@ export function Tour({ onClose, onStart }: { onClose: () => void; onStart: () =>
               {step === 4 && t >= 5200 && <p className={`${styles.me} ${styles.in}`}>{text.doubt.explain}</p>}
               {step === 4 && t >= 5800 && (
                 <span className={`${styles.noted} ${styles.in}`}>
-                  <Pill tone="pupil" dot="var(--pupil)">
+                  <Pill tone="ink" dot="var(--section-facts)">
                     {text.noted([3])}
                   </Pill>
                 </span>
