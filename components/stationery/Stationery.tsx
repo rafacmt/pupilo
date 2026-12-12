@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { faceMarkup } from '../pupil/drawing'
+import { faceMarkup, type Motion } from '../pupil/drawing'
 import { EXPRESSIONS, type Expression, NEUTRAL } from '../pupil/reactions'
 import { FIGURES, SEAT, SHELF } from './figures'
 import styles from './Stationery.module.css'
@@ -28,9 +28,12 @@ export function Stationery({ name, size, className, seated }: { name: Stationery
   )
 }
 
-/** A generated figure with the live pupil's face, in `expression`, drawn into its `data-face` group. */
-const withFace = (svg: string, expression: Expression) =>
-  svg.replace(/(<g data-face[^>]*>).*?(<\/g>)/, `$1${faceMarkup({ ...NEUTRAL, ...EXPRESSIONS[expression] })}$2`)
+/** A generated figure with the live pupil's face, in `expression` and looking as `motion` says, drawn into its `data-face` group. */
+const withFace = (svg: string, expression: Expression, motion?: Motion) =>
+  svg.replace(/(<g data-face[^>]*>).*?(<\/g>)/, `$1${faceMarkup({ ...NEUTRAL, ...EXPRESSIONS[expression] }, 0, undefined, motion)}$2`)
+
+/** The front avatar looks to its right, toward the conversation beside it. */
+const TOWARD_CHAT: Motion = { look: { x: 0.7, y: 0.1 }, talk: 0, t: 0 }
 
 /** A pupil drawn as an isometric notebook in the colour of the nearest `data-pupil` scope, with the live pupil's face in `face`. */
 export function PupilBook({ className, face = 'attentive' }: { className?: string; face?: Expression }) {
@@ -44,13 +47,13 @@ export function PupilBook({ className, face = 'attentive' }: { className?: strin
   )
 }
 
-/** The pupil from the front, cover, pages, tabs and face, in the colour of the nearest `data-pupil` scope; `ghost` is the dashed outline with a plus, for a new pupil. */
+/** The pupil from the front, cover, pages, tabs and face looking right, in the colour of the nearest `data-pupil` scope; `ghost` is the dashed outline with a plus, for a new pupil. */
 export function PupilFront({ ghost, className }: { ghost?: boolean; className?: string }) {
   return (
     <span
       className={`${styles.figure} ${className ?? ''}`}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts and the face drawing, no user text
-      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.frontGhost : withFace(FIGURES.front, 'attentive') }}
+      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.frontGhost : withFace(FIGURES.front, 'attentive', TOWARD_CHAT) }}
     />
   )
 }

@@ -881,7 +881,7 @@
   }
 
   .site :global(a.quiet):hover {
-    background: var(--shelf);
+    background: color-mix(in oklch, var(--subtle) 97%, var(--hover-mix));
   }
 
   .books > span:not(.board):hover {

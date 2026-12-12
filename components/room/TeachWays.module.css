@@ -63,7 +63,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .ways button:hover {
-    background: var(--subtle);
+    background: color-mix(in oklch, var(--surface) 97%, var(--hover-mix));
   }
 }
 

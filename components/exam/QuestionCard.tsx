@@ -89,7 +89,7 @@ export function QuestionBody({
   )
 }
 
-/** The exam's verdict on one answer, always in words: "Certo" in the pupil's colour, "Errado" in a dashed outline. */
+/** The exam's verdict on one answer, always in words: "Certo" in green, "Errado" in red. */
 export function VerdictPill({ verdict }: { verdict: Verdict }) {
   const t = useText(TEXT)
   return (

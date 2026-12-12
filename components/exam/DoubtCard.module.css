@@ -179,7 +179,7 @@
 }
 
 .actions button:focus-visible {
-  background: color-mix(in oklch, var(--subtle) 92%, var(--ink));
+  background: var(--hover-wash);
 }
 
 .actions kbd {
@@ -201,12 +201,12 @@
 
 @media (hover: hover) and (pointer: fine) {
   .tools button:hover {
-    background: var(--border);
+    background: var(--hover-wash);
     color: var(--ink);
   }
 
   .actions button:hover {
-    background: color-mix(in oklch, var(--subtle) 92%, var(--ink));
+    background: var(--hover-wash);
   }
 }
 

@@ -66,7 +66,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .chip:hover {
-    background: var(--subtle);
+    background: color-mix(in oklch, var(--surface) 97%, var(--hover-mix));
   }
 }
 

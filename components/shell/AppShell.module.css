@@ -156,7 +156,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .row:hover {
-    background: var(--hover);
+    background: var(--hover-wash);
     color: var(--ink);
   }
 }
@@ -417,13 +417,45 @@
   }
 }
 
-/* The rail: the same rows with only their icons, each keeping its name for a screen reader. */
+/* The rail: the same rows with only their icons, each keeping its name for a screen reader. The icons sit 16px from the
+   edge in both widths, so they stay put while the column narrows; the rest fades and is clipped by the menu. */
 @media (min-width: 900px) {
   .menu {
     overflow: hidden;
+    padding-inline: var(--space-2);
+  }
+
+  .brand {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    padding-inline: var(--space-2);
+    white-space: nowrap;
+  }
+
+  .group,
+  .help {
+    padding-inline: var(--space-2);
+  }
+
+  .row {
+    overflow: hidden;
+    padding-inline: var(--space-2) var(--space-3);
+  }
+
+  .pupils li {
+    overflow: hidden;
+  }
+
+  .pupils li > :first-child {
+    min-width: 48px;
+    padding-left: var(--space-2);
   }
 
   .label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
     white-space: nowrap;
   }
 
@@ -431,45 +463,93 @@
     grid-template-columns: 64px minmax(0, 1fr);
   }
 
-  .shell[data-rail] .menu {
-    padding-inline: var(--space-2);
-  }
-
+  /* The toggle's centre on the rail's, the 32px of the icons below it. */
   .shell[data-rail] .top {
-    justify-content: center;
+    padding-right: 2px;
   }
 
-  .shell[data-rail] :is(.brand, .group, .help) {
-    display: none;
+  .shell[data-rail] .brand {
+    padding-inline: 0;
+  }
+
+  .shell[data-rail] .row,
+  .shell[data-rail] .pupils li {
+    padding-right: 0;
+  }
+
+  /* A label stays in the accessibility tree as the row's name; what can take focus leaves it with `visibility`. */
+  .shell[data-rail] :is(.label, .count) {
+    opacity: 0;
+  }
+
+  .shell[data-rail] :is(.brand, .group) {
+    opacity: 0;
+    visibility: hidden;
   }
 
   .shell[data-rail] .foot {
     flex-direction: column;
+    animation-name: foot-rail;
   }
 
-  .shell[data-rail] .row,
-  .shell[data-rail] .pupils li > :first-child {
-    gap: 0;
-    padding-inline: var(--space-2);
-  }
-
-  .shell[data-rail] .pupils li {
-    gap: 0;
-    padding-inline: 0;
-  }
-
-  .shell[data-rail] :is(.label, .count) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  .shell[data-rail] .foot .help {
+    display: none;
   }
 }
 
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
   .shell {
     transition: grid-template-columns var(--duration-base) var(--ease-out);
+  }
+
+  .top,
+  .row,
+  .pupils li {
+    transition:
+      padding var(--duration-base) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out);
+  }
+
+  .label,
+  .count {
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .brand,
+  .group {
+    transition:
+      padding var(--duration-base) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out),
+      visibility 0s;
+  }
+
+  .shell[data-rail] :is(.brand, .group) {
+    transition:
+      padding var(--duration-base) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out),
+      visibility 0s var(--duration-fast);
+  }
+
+  /* The footer is a row when open and a column on the rail, which cannot move between them: it fades out at once and
+     back in once the width has settled. */
+  .foot {
+    animation: foot-open calc(2 * var(--duration-base)) var(--ease-out);
+  }
+}
+
+@keyframes foot-open {
+  from,
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes foot-rail {
+  from,
+  50% {
+    opacity: 0;
   }
 }
 

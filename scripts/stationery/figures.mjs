@@ -400,31 +400,35 @@ export function icon(name, width = 72, height = width, token) {
 
 /**
  * The pupil seen from the front, for places too small for the isometric notebook: cover, pages, tabs and face, in the
- * live notebook's proportions. The cover is the live front cover's 42 by 58 units scaled to fit the box, with its spine
- * band and elastic where the live one has them; the face is in a `data-face` group in the cover's units, which the app
- * redraws with the live pupil's face.
+ * live notebook's proportions as the shelf shows them. The cover is the live front cover's 42 units of width scaled to fit
+ * the box, and 0.78 as wide as it is tall, as the cover reads on the shelf, with its spine band and elastic where the
+ * live one has them; the face is in a `data-face` group in the cover's units, at the same scale and as far down the
+ * cover as on the live one, which the app redraws with the live pupil's face.
  */
 export function pupilFront(c = 'var(--pupil, var(--stationery-hi))', ghost = false) {
   const edge = 'stroke:none'
   const shade = (n) => `color-mix(in oklch, ${c} ${100 - n}%, var(--stationery-deep))`
   const s = 35.4 / 58
-  const [x0, y0, w, h] = [2, 3, 42 * s, 58 * s]
+  const [x0, y0, w] = [2, 3, 42 * s]
+  const h = w / 0.78
   const at = (x) => (x0 + x * s).toFixed(2)
+  // The face's middle, 28 of the cover's 58 units down, keeps its place on the shorter cover.
+  const faceY = y0 + 28 * (h / 58 - s)
   const tabs = ['--section-facts', '--section-guesses', '--section-doubts', '--section-exam']
     .map(
       (t, i) =>
-        `<rect x="${(x0 + w - 0.6).toFixed(2)}" y="${8 + i * 6.5}" width="3.4" height="4.6" rx="0.8" style="fill:${ghost ? shade(8) : `var(${t})`};${edge}"/>`,
+        `<rect x="${(x0 + w - 0.6).toFixed(2)}" y="${(y0 + (5 + i * 6.5) * (h / 35.4)).toFixed(2)}" width="3.4" height="4.6" rx="0.8" style="fill:${ghost ? shade(8) : `var(${t})`};${edge}"/>`,
     )
     .join('')
   const face = ghost
     ? [pressedPlus(Number(at((6.7 + 34.45) / 2)), y0 + h / 2, 4, 1.4, c)]
     : [
-        `<g class="face" transform="translate(${x0} ${y0}) scale(${s.toFixed(4)})"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`,
+        `<g class="face" transform="translate(${x0} ${faceY.toFixed(2)}) scale(${s.toFixed(4)})"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`,
       ]
   return [
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40">',
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 36">',
     tabs,
-    `<rect x="${x0 + 2.4}" y="2.2" width="${(w - 1.6).toFixed(2)}" height="36" rx="2" style="fill:${ghost ? GHOST_PAGES : 'var(--stationery-card)'};${edge}"/>`,
+    `<rect x="${x0 + 2.4}" y="${y0 - 0.8}" width="${(w - 1.6).toFixed(2)}" height="${(h + 0.6).toFixed(2)}" rx="2" style="fill:${ghost ? GHOST_PAGES : 'var(--stationery-card)'};${edge}"/>`,
     `<rect x="${x0}" y="${y0}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="2.4" style="fill:${c};${edge}"/>`,
     `<rect x="${x0 + 0.6}" y="${y0 + 0.6}" width="${(6.7 * s - 0.6).toFixed(2)}" height="${(h - 1.2).toFixed(2)}" rx="1.2" style="fill:${shade(14)};stroke:none"/>`,
     `<path d="M${at(34.45)} ${y0 + 0.4}v${(h - 0.8).toFixed(2)}" style="fill:none;stroke:${shade(26)};stroke-width:1.4"/>`,

@@ -216,34 +216,33 @@
   content: "";
   position: absolute;
   bottom: 0;
-  width: var(--space-3);
-  height: 18px;
+  width: var(--space-4);
+  height: 20px;
   background: var(--bubble);
   mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M0 0C0 8 3 14 11 17.4c.5.2.4.6-.1.6C6 18 2.6 17 0 15.4Z'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M0 0H6C6 8 8 13 13 16.5 15 18 16 19.5 14 20 8.5 20.6 3.5 19 0 16.5Z'/%3E%3C/svg%3E")
     no-repeat center / 100% 100%;
 }
 
 .me[data-tail]::before {
-  right: calc(1px - var(--space-3));
+  right: -10px;
 }
 
 .pupil[data-tail]::before {
-  left: calc(1px - var(--space-3));
+  left: -10px;
   scale: -1 1;
 }
 
+/* The avatar is as tall as its figure, so its bottom edge meets the bubble's bottom, where the tail is. */
 .face {
   position: absolute;
   bottom: 0;
   left: calc(-1 * (var(--space-6) + var(--space-2)));
   width: var(--space-6);
-  height: var(--space-6);
 }
 
 .face > * {
   width: 100%;
-  height: 100%;
 }
 
 /* The right margin leaves room for the tail inside the conversation, which would otherwise cut it. */
@@ -735,20 +734,24 @@
 
 @media (hover: hover) and (pointer: fine) {
   .mute:hover,
+  .dismiss:hover {
+    background: var(--hover-wash);
+  }
+
   .pill:hover:not(:disabled) {
-    background: color-mix(in oklch, var(--subtle) 92%, var(--ink));
+    background: color-mix(in oklch, var(--surface) 97%, var(--hover-mix));
   }
 
   .noted:hover > * {
-    background: color-mix(in oklch, var(--pupil-tint, var(--subtle)) 88%, var(--ink));
+    background: color-mix(in oklch, var(--pupil-tint, var(--subtle)) 97%, var(--hover-mix));
   }
 
+  /* Dark in light mode and a raised grey in dark mode, so 3% of white in both. */
   .attached button:hover {
-    background: light-dark(color-mix(in oklch, var(--ink) 80%, var(--surface)), color-mix(in oklch, var(--surface) 85%, var(--ink)));
+    background: color-mix(in oklch, light-dark(var(--ink), var(--surface)) 97%, white);
   }
 
   .dismiss:hover {
-    background: var(--hover);
     color: var(--ink);
   }
 

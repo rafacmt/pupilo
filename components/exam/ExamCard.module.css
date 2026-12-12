@@ -68,7 +68,15 @@
   box-shadow: none;
 }
 
-.steps [data-state="wrong"] i,
+.steps [data-state="right"] i {
+  background: var(--success);
+}
+
+.steps [data-state="wrong"] i {
+  background: var(--danger);
+  box-shadow: none;
+}
+
 .steps [data-state="none"] i {
   background: none;
   box-shadow: none;
@@ -195,7 +203,14 @@
   background: var(--pupil, var(--ink));
 }
 
-.sum .marks [data-state="wrong"] i,
+.sum .marks [data-state="right"] i {
+  background: var(--success);
+}
+
+.sum .marks [data-state="wrong"] i {
+  background: var(--danger);
+}
+
 .sum .marks [data-state="none"] i {
   background: none;
   outline: 1.5px dashed var(--disabled);
@@ -272,7 +287,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .steps button:not(:disabled):hover {
-    background: var(--hover);
+    background: var(--hover-wash);
   }
 }
 

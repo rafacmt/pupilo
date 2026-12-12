@@ -123,7 +123,6 @@ const TEXT = {
     stopListening: 'Parar de ouvir',
     speak: 'Falar',
     closedHint: 'O caderno e as fontes abrem depois que você enviar.',
-    hint: 'Ele só aprende o que você explicar.',
     closedBookToggle: 'Sem consulta',
   },
   en: {
@@ -196,7 +195,6 @@ const TEXT = {
     stopListening: 'Stop listening',
     speak: 'Speak',
     closedHint: 'The notebook and the sources open after you send.',
-    hint: 'It only learns what you explain.',
     closedBookToggle: 'Closed book',
   },
 }
@@ -1253,7 +1251,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           )}
         </form>
         <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined} aria-live="polite">
-          {preparing ? t.preparing : (voice.stopped ?? (closedBook ? t.closedHint : t.hint))}{' '}
+          {preparing ? t.preparing : (voice.stopped ?? (closedBook ? t.closedHint : null))}{' '}
           <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
             {t.closedBookToggle}
           </button>

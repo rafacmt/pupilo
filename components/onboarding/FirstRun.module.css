@@ -184,7 +184,7 @@
 @media (hover: hover) and (pointer: fine) {
   .options button:hover:not([aria-pressed="true"]),
   .areas button:hover:not([aria-pressed="true"]) {
-    background: var(--subtle);
+    background: color-mix(in oklch, var(--surface) 97%, var(--hover-mix));
   }
 }
 

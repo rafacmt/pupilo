@@ -131,7 +131,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .row:has(> a.main:hover, > button.main:hover) {
-    background: var(--hover);
+    background: var(--hover-wash);
   }
 }
 

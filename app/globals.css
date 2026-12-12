@@ -91,6 +91,15 @@ a.ghost {
   text-decoration: none;
 }
 
+/* A link drawn as a button keeps the button's text colour, not the browser's blue and underline. */
+a:where(.primary, .quiet, .round) {
+  text-decoration: none;
+}
+
+a:where(.quiet, .round) {
+  color: var(--ink);
+}
+
 /* A 44 circle around a 20 icon with no fill: close, "…", mute. It needs an aria-label. */
 .icon {
   width: var(--control);
@@ -188,23 +197,23 @@ a.ghost {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  /* Hover: the fill moves a step toward the text colour, light on a dark button and dark on a light one. */
+  /* Hover: 3% of white over a dark or saturated fill, 3% of black over a white or grey one (`--hover-mix` in tokens.css). */
   .primary:hover:not(:disabled):not(:active) {
-    background: color-mix(in oklch, var(--primary) 88%, var(--on-primary));
+    background: color-mix(in oklch, var(--primary) 97%, var(--primary-hover-mix));
   }
 
-  .quiet:hover:not(:disabled):not(:active),
+  .quiet:hover:not(:disabled):not(:active) {
+    background: color-mix(in oklch, var(--subtle) 97%, var(--hover-mix));
+  }
+
   .round:hover:not(:disabled):not(:active) {
-    background: color-mix(in oklch, var(--subtle) 92%, var(--ink));
+    background: color-mix(in oklch, var(--surface) 97%, var(--hover-mix));
   }
 
-  .close:hover {
-    background: var(--subtle);
-  }
-
+  .close:hover,
   .ghost:hover,
   .icon:hover {
-    background: var(--hover);
+    background: var(--hover-wash);
   }
 
   .icon:hover {

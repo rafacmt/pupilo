@@ -10,6 +10,14 @@
   --border: light-dark(rgb(29 31 39 / 0.08), rgb(255 255 255 / 0.1));
   /* The fill of a menu row under the mouse, on any background. */
   --hover: light-dark(rgb(29 31 39 / 0.05), rgb(255 255 255 / 0.07));
+  /*
+   * Hover adds 3% of white over a dark or saturated fill and 3% of black over a white or grey one. `--hover-mix` is the
+   * colour for the page's neutral fills, `--hover-wash` that 3% over a control with no fill of its own, and
+   * `--primary-hover-mix` the colour for the primary fill.
+   */
+  --hover-mix: light-dark(#000, #fff);
+  --hover-wash: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.03));
+  --primary-hover-mix: light-dark(#fff, #000);
   /* Room background while an exam runs inside the conversation. */
   --page-dim: light-dark(#eef0f3, #0e0e10);
   --scrim: light-dark(rgb(29 31 39 / 0.32), rgb(0 0 0 / 0.6));
@@ -22,6 +30,7 @@
   --on-bubble-me: #fff;
 
   --success: light-dark(#1f6e43, #9ed48a);
+  --success-soft: light-dark(#def2e5, #16301f);
   --danger: light-dark(#a83818, #f29c7e);
   --danger-soft: light-dark(#fde6dc, #3a1d14);
 
@@ -121,6 +130,7 @@
   --on-pupil-bubble: #1d1f27;
   --primary: var(--pupil);
   --on-primary: var(--on-pupil);
+  --primary-hover-mix: #fff;
 }
 
 [data-pupil='yellow'] { --pupil: var(--pupil-yellow); }
@@ -139,9 +149,14 @@
   --disabled: #6f7480;
   --border: rgb(255 255 255 / 0.1);
   --hover: rgb(255 255 255 / 0.08);
+  --hover-mix: #fff;
+  --hover-wash: rgb(255 255 255 / 0.03);
+  --primary-hover-mix: #000;
   --primary: #fff;
   --on-primary: #1d1f27;
   --bubble-me: color-mix(in oklch, #26262b 80%, #fff);
   --success: #9ed48a;
+  --success-soft: #16301f;
   --danger: #f29c7e;
+  --danger-soft: #3a1d14;
 }

@@ -132,14 +132,13 @@ li[data-marked] .box svg {
 }
 
 .verdict[data-verdict="right"] {
-  background: var(--pupil, var(--ink));
-  color: var(--on-pupil, var(--surface));
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .verdict[data-verdict="wrong"] {
-  color: var(--ink);
-  outline: 1.5px dashed var(--disabled);
-  outline-offset: -1.5px;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .verdict[data-verdict="learned"],
