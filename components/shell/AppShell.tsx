@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
@@ -97,6 +97,71 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
   )
 }
 
+type Tip = { text: string; key?: string; x: number; y: number }
+
+/**
+ * The name of a rail item, in a bubble to its right, on hover or keyboard focus: the row's label, or a button's own name,
+ * with its shortcut. It waits 400ms, then follows from item to item at once while it shows. Fixed to the window, so the
+ * rail's clipping does not cut it.
+ */
+function RailTip({ menu, on }: { menu: RefObject<HTMLElement | null>; on: boolean }) {
+  const [tip, setTip] = useState<Tip | null>(null)
+  useEffect(() => {
+    const nav = menu.current
+    if (!on || !nav) return setTip(null)
+    let timer = 0
+    let shown = false
+    const hide = () => {
+      clearTimeout(timer)
+      shown = false
+      setTip(null)
+    }
+    const show = (target: EventTarget | null) => {
+      const item = target instanceof Element ? target.closest<HTMLElement>('a, button') : null
+      if (!item || !nav.contains(item)) return hide()
+      const text = item.querySelector(`.${styles.label}`)?.textContent || item.getAttribute('aria-label')
+      if (!text) return hide()
+      const key = item.hasAttribute('aria-keyshortcuts') ? (/Mac|iP/.test(navigator.platform) ? '⌘\\' : 'Ctrl+\\') : undefined
+      const place = () => {
+        const box = item.getBoundingClientRect()
+        shown = true
+        setTip({ text, key, x: box.right + 8, y: box.top + box.height / 2 })
+      }
+      clearTimeout(timer)
+      if (shown) place()
+      else timer = window.setTimeout(place, 400)
+    }
+    const over = (e: PointerEvent) => e.pointerType !== 'touch' && show(e.target)
+    const out = (e: PointerEvent) => !nav.contains(e.relatedTarget as Node) && hide()
+    const focus = (e: FocusEvent) => (e.target as Element).matches(':focus-visible') && show(e.target)
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && hide()
+    nav.addEventListener('pointerover', over)
+    nav.addEventListener('pointerout', out)
+    nav.addEventListener('focusin', focus)
+    nav.addEventListener('focusout', hide)
+    nav.addEventListener('click', hide)
+    nav.addEventListener('scroll', hide, true)
+    addEventListener('keydown', key)
+    return () => {
+      clearTimeout(timer)
+      nav.removeEventListener('pointerover', over)
+      nav.removeEventListener('pointerout', out)
+      nav.removeEventListener('focusin', focus)
+      nav.removeEventListener('focusout', hide)
+      nav.removeEventListener('click', hide)
+      nav.removeEventListener('scroll', hide, true)
+      removeEventListener('keydown', key)
+    }
+  }, [menu, on])
+  if (!tip) return null
+  return (
+    <span className={styles.tip} style={{ left: tip.x, top: tip.y }} aria-hidden="true">
+      {tip.text}
+      {tip.key && <kbd>{tip.key}</kbd>}
+    </span>
+  )
+}
+
 /**
  * The frame of every page but the first run and the landing at /, laid out like a chat app's sidebar from 900px up: "Novo
  * pupilo" and the few places at the top, the pupils as the long list, and Ajustes and the help at the bottom. Below
@@ -116,6 +181,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const section = path.split('/')[1]
   const entered = useRef(section)
   const [preferences, setPreferences] = usePreferences()
+  const menu = useRef<HTMLElement>(null)
   const rail = preferences.sidebar === 'rail'
   const toggle = () => {
     setPreferences({ sidebar: rail ? 'open' : 'rail' })
@@ -172,7 +238,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#content" className={`quiet ${styles.skip}`}>
         {t.skip}
       </a>
-      <nav className={styles.menu} aria-label={t.main} data-app-menu>
+      <nav ref={menu} className={styles.menu} aria-label={t.main} data-app-menu>
         <div className={styles.top}>
           <Link href="/app" className={styles.brand}>
             Pupilo
@@ -271,6 +337,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </div>
       </dialog>
+      <RailTip menu={menu} on={rail} />
       <div className={styles.content}>{children}</div>
       {creating && (
         <CreatePupil

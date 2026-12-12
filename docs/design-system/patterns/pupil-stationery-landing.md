@@ -46,3 +46,5 @@ The leather option adds a stitched seam around the cover. In the accessories pre
 - **Language.** The first render uses Brazilian Portuguese. The page follows the existing language preference when JavaScript runs.
 
 The shelf uses the same face renderer as the live pupil. A question mark moves inside the thought cloud while the surrounding puffs animate independently.
+
+The shelf search, filter and close controls, the sidebar toggle and both theme symbols use Google Material Symbols Rounded at weight 400. The Apache 2.0 license is in [material-symbols-LICENSE.txt](../../material-symbols-LICENSE.txt).

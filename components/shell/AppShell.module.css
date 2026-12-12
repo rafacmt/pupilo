@@ -25,7 +25,7 @@
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: var(--space-4) var(--space-3);
+  padding: var(--bar-top) var(--space-3) var(--space-4);
   background: var(--subtle);
 }
 
@@ -41,7 +41,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-4);
+  min-height: var(--bar-height);
+  margin-bottom: var(--bar-gap);
 }
 
 .brand {
@@ -59,7 +60,7 @@
   color: var(--ink);
 }
 
-.places {
+.menu .places {
   margin-top: var(--space-1);
 }
 
@@ -135,7 +136,7 @@
 
 .row {
   width: 100%;
-  min-height: 40px;
+  min-height: var(--control);
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -156,7 +157,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .row:hover {
-    background: var(--hover);
+    background: var(--hover-wash);
     color: var(--ink);
   }
 }
@@ -206,12 +207,24 @@
   margin: 0 -2px;
 }
 
+/* A pupil in the list is its perspective still, in the lesson bar's 32 by 44 proportion. */
+.cover[data-pupil],
+.stack[data-pupil] {
+  aspect-ratio: 32 / 44;
+}
+
+/* In the phone bar the pupil keeps the 32px height of the other icons. */
+.row > .stack[data-pupil] {
+  width: 24px;
+  margin-inline: var(--space-1);
+}
+
 /* In a place row the pupil takes the 32px box of the other icons. */
 .row > .cover,
 .row > .stack {
   width: 32px;
   margin: 0;
-  padding-inline: 4px;
+  padding-inline: var(--space-1);
 }
 
 .cover.new {
@@ -234,7 +247,7 @@
 .content {
   isolation: isolate;
   min-width: 0;
-  padding: var(--space-6) var(--page-gutter) var(--space-7);
+  padding: var(--bar-top) var(--page-gutter) var(--space-7);
 }
 
 @media (max-width: 899px) {
@@ -412,13 +425,50 @@
   }
 }
 
-/* The rail: the same rows with only their icons, each keeping its name for a screen reader. */
+/* The rail: the same rows with only their icons, each keeping its name for a screen reader. The icons sit 16px from the
+   edge in both widths, so they stay put while the column narrows; the rest fades and is clipped by the menu. */
 @media (min-width: 900px) {
   .menu {
     overflow: hidden;
+    padding-inline: var(--space-2);
+  }
+
+  /* The hidden labels would otherwise size the column, and a current row's background would run past the rail. */
+  .menu ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .brand {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    padding-inline: var(--space-2);
+    white-space: nowrap;
+  }
+
+  .group,
+  .help {
+    padding-inline: var(--space-2);
+  }
+
+  .row {
+    overflow: hidden;
+    padding-inline: var(--space-2) var(--space-3);
+  }
+
+  .pupils li {
+    overflow: hidden;
+  }
+
+  .pupils li > :first-child {
+    min-width: 48px;
+    padding-left: var(--space-2);
   }
 
   .label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
     white-space: nowrap;
   }
 
@@ -426,45 +476,133 @@
     grid-template-columns: 64px minmax(0, 1fr);
   }
 
-  .shell[data-rail] .menu {
-    padding-inline: var(--space-2);
-  }
-
+  /* The toggle's centre on the rail's, the 32px of the icons below it. */
   .shell[data-rail] .top {
-    justify-content: center;
+    padding-right: calc(var(--space-1) / 2);
   }
 
-  .shell[data-rail] :is(.brand, .group, .help) {
-    display: none;
+  .shell[data-rail] .brand {
+    padding-inline: 0;
+  }
+
+  .shell[data-rail] .row,
+  .shell[data-rail] .pupils li {
+    padding-right: 0;
+  }
+
+  /* A label stays in the accessibility tree as the row's name; what can take focus leaves it with `visibility`. */
+  .shell[data-rail] :is(.label, .count) {
+    opacity: 0;
+  }
+
+  .shell[data-rail] :is(.brand, .group) {
+    opacity: 0;
+    visibility: hidden;
   }
 
   .shell[data-rail] .foot {
     flex-direction: column;
+    animation-name: foot-rail;
   }
 
-  .shell[data-rail] .row,
-  .shell[data-rail] .pupils li > :first-child {
-    gap: 0;
-    padding-inline: var(--space-2);
-  }
-
-  .shell[data-rail] .pupils li {
-    gap: 0;
-    padding-inline: 0;
-  }
-
-  .shell[data-rail] :is(.label, .count) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  .shell[data-rail] .foot .help {
+    display: none;
   }
 }
 
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
   .shell {
     transition: grid-template-columns var(--duration-base) var(--ease-out);
+  }
+
+  .top,
+  .row,
+  .pupils li {
+    transition:
+      padding var(--duration-base) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out),
+      color var(--duration-fast) var(--ease-out),
+      scale var(--duration-fast) var(--ease-out);
+  }
+
+  .label,
+  .count {
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .brand,
+  .group {
+    transition:
+      padding var(--duration-base) var(--ease-out),
+      opacity var(--duration-base) var(--ease-out),
+      visibility 0s;
+  }
+
+  .shell[data-rail] :is(.brand, .group) {
+    transition:
+      padding var(--duration-base) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out),
+      visibility 0s var(--duration-fast);
+  }
+
+  /* The footer is a row when open and a column on the rail, which cannot move between them: it fades out at once and
+     back in once the width has settled. */
+  .foot {
+    animation: foot-open calc(2 * var(--duration-base)) var(--ease-out);
+  }
+}
+
+@keyframes foot-open {
+  from,
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes foot-rail {
+  from,
+  50% {
+    opacity: 0;
+  }
+}
+
+/* The rail's tip: frosted glass beside the item, never taking the pointer. */
+.tip {
+  position: fixed;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 240px;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklch, var(--surface) 72%, transparent);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(24px) saturate(180%);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
+.tip kbd {
+  color: var(--muted);
+  font: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tip {
+    animation: tip-in var(--duration-base) cubic-bezier(0.34, 1.32, 0.64, 1);
+  }
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: -4px -50%;
   }
 }
 
@@ -481,14 +619,4 @@
   .content {
     padding: 0;
   }
-}
-
-.cover[data-pupil],
-.stack[data-pupil] {
-  aspect-ratio: 32 / 44;
-}
-
-.row > .stack[data-pupil] {
-  width: 24px;
-  margin-inline: var(--space-1);
 }
