@@ -67,6 +67,7 @@ describe('MCP server', () => {
   it.each([{ turn: 100_001 }, { message: 'Primeira linha\nSegunda linha' }])('rejects invalid teaching arguments: %j', async (args) => {
     const reply = await call('teach', { ...lesson, ...args })
     expect(reply.isError).toBe(true)
+    expect(JSON.parse(reply.content[0].text)).toEqual({ error: 'Pedido inválido.' })
     expect(teach).not.toHaveBeenCalled()
   })
 

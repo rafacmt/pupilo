@@ -1,4 +1,5 @@
 import { createMcpHandler } from 'mcp-handler'
+import type { z } from 'zod'
 import { answerKey, answerKeyInput } from '../answer-key/action'
 import { exam, examArgs, examInput } from '../exam/action'
 import { FAILED, INVALID, inTime, logged, overLimit, RATE_LIMITED } from '../input'
@@ -16,6 +17,18 @@ const sealArgs = answerKeyInput.omit({ previous: true })
 
 const result = (value: unknown, isError = false) => ({ content: [{ type: 'text' as const, text: JSON.stringify(value) }], isError })
 const failure = (error: string) => result({ error }, true)
+
+function toolInput<T>(schema: z.ZodType<T>) {
+  const standard = schema['~standard']
+  return {
+    '~standard': {
+      version: standard.version,
+      vendor: standard.vendor,
+      jsonSchema: standard.jsonSchema,
+      validate: (value: unknown) => ({ value }),
+    },
+  }
+}
 
 async function call(request: Request, work: () => Promise<ReturnType<typeof result>>) {
   if (overLimit(request)) return failure(RATE_LIMITED)
@@ -46,7 +59,9 @@ async function bounded(request: Request): Promise<Request | Response> {
   } finally {
     reader.releaseLock()
   }
-  return new Request(request, { body: body.subarray(0, length) })
+  const headers = new Headers(request.headers)
+  headers.delete('content-length')
+  return new Request(request.url, { method: request.method, headers, body: body.subarray(0, length), signal: request.signal })
 }
 
 const tools = (request: Request) =>
@@ -58,18 +73,26 @@ const tools = (request: Request) =>
           title: 'Teach the pupil',
           description:
             "Teach a pupil one fact in your own words. The pupil knows only what was taught: pass its notebook (start with []) and keep the notebook it returns for the next call. Returns the new notebook and the pupil's reply lines.",
-          inputSchema: teachArgs,
+          inputSchema: toolInput(teachArgs),
         },
-        (args) => call(request, async () => result(await turn(turnInput.parse(args)))),
+        (args) =>
+          call(request, async () => {
+            const input = teachArgs.safeParse(args)
+            return input.success ? result(await turn(turnInput.parse(input.data))) : failure(INVALID)
+          }),
       )
       server.registerTool(
         'seal_exam',
         {
           title: 'Seal an exam',
           description: 'Write an exam of six questions for a topic and seal it. Returns { sealed }, an encrypted string only the server can open.',
-          inputSchema: sealArgs,
+          inputSchema: toolInput(sealArgs),
         },
-        (args) => call(request, async () => result(await answerKey(answerKeyInput.parse(args)))),
+        (args) =>
+          call(request, async () => {
+            const input = sealArgs.safeParse(args)
+            return input.success ? result(await answerKey(answerKeyInput.parse(input.data))) : failure(INVALID)
+          }),
       )
       server.registerTool(
         'ask_exam_question',
@@ -77,11 +100,13 @@ const tools = (request: Request) =>
           title: 'Ask the pupil one exam question',
           description:
             'Ask the pupil question `index` (0 to 5) of a sealed exam. It answers only from its notebook. Returns the question, its answer and whether it was right; never a criterion or a right answer.',
-          inputSchema: examArgs,
+          inputSchema: toolInput(examArgs),
         },
         (args) =>
           call(request, async () => {
-            const input = examInput.safeParse(args)
+            const parsed = examArgs.safeParse(args)
+            if (!parsed.success) return failure(INVALID)
+            const input = examInput.safeParse(parsed.data)
             return input.success ? result(await exam(input.data)) : failure(INVALID)
           }),
       )
