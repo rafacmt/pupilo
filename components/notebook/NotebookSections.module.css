@@ -25,6 +25,28 @@
   font-size: var(--text-xs);
 }
 
+.words {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.words li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  line-height: var(--leading);
+}
+
+.words small {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
 .part {
   display: grid;
   gap: var(--space-2);

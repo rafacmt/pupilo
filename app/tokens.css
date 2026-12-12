@@ -33,6 +33,8 @@
   --success-soft: light-dark(#def2e5, #16301f);
   --danger: light-dark(#a83818, #f29c7e);
   --danger-soft: light-dark(#fde6dc, #3a1d14);
+  /* The text on a --success or --danger fill, black or white by contrast in each theme (tokens.test.ts). */
+  --on-verdict: light-dark(#fff, #1d1f27);
 
   --shelf: light-dark(#e4e5e9, #2c2c32);
   --shelf-edge: light-dark(#d3d5db, #3a3a41);
@@ -59,6 +61,8 @@
   --section-guesses: #a892f5;
   --section-doubts: #ffcc40;
   --section-exam: #5fd3a0;
+  --section-words: #f59ac0;
+  --section-map: #ffa36b;
 
   /* A dot beside an examiner's name, in the order of EXAMINERS. Muted on purpose: the pupil stays the only saturated colour. */
   --examiner-1: #4f8f8b;
