@@ -398,27 +398,36 @@ export function icon(name, width = 72, height = width, token) {
   return k.figureSvg({ width, height, label: '', body: [halo + builders[name](P)], className: 'icon-fig' })
 }
 
-/** The pupil seen from the front, for places too small for the isometric notebook: cover, pages, tabs and face. */
+/**
+ * The pupil seen from the front, for places too small for the isometric notebook: cover, pages, tabs and face, in the
+ * live notebook's proportions. The cover is the live front cover's 42 by 58 units scaled to fit the box, with its spine
+ * band and elastic where the live one has them; the face is in a `data-face` group in the cover's units, which the app
+ * redraws with the live pupil's face.
+ */
 export function pupilFront(c = 'var(--pupil, var(--stationery-hi))', ghost = false) {
   const edge = 'stroke:none'
   const shade = (n) => `color-mix(in oklch, ${c} ${100 - n}%, var(--stationery-deep))`
+  const s = 35.4 / 58
+  const [x0, y0, w, h] = [2, 3, 42 * s, 58 * s]
+  const at = (x) => (x0 + x * s).toFixed(2)
   const tabs = ['--section-facts', '--section-guesses', '--section-doubts', '--section-exam']
-    .map((t, i) => `<rect x="25" y="${8 + i * 6.5}" width="4.5" height="4.6" rx="0.8" style="fill:${ghost ? shade(8) : `var(${t})`};${edge}"/>`)
+    .map(
+      (t, i) =>
+        `<rect x="${(x0 + w - 0.6).toFixed(2)}" y="${8 + i * 6.5}" width="3.4" height="4.6" rx="0.8" style="fill:${ghost ? shade(8) : `var(${t})`};${edge}"/>`,
+    )
     .join('')
   const face = ghost
-    ? [pressedPlus((5.8 + 20.4) / 2, (3 + 38.4) / 2, 4, 1.4, c)]
+    ? [pressedPlus(Number(at((6.7 + 34.45) / 2)), y0 + h / 2, 4, 1.4, c)]
     : [
-        '<ellipse cx="10.4" cy="17.2" rx="2.6" ry="3.5"/><ellipse cx="18.2" cy="17.2" rx="2.6" ry="3.5"/>',
-        '<circle class="glint" cx="11.2" cy="15.9" r="0.9"/><circle class="glint" cx="19" cy="15.9" r="0.9"/>',
-        `<path d="M12 24q2.3 2.1 4.6 0" style="fill:none;stroke:var(--stationery-deep);stroke-width:1.2;stroke-linecap:round"/>`,
+        `<g class="face" transform="translate(${x0} ${y0}) scale(${s.toFixed(4)})"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`,
       ]
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 40">',
     tabs,
-    `<rect x="4.6" y="2.2" width="23" height="36" rx="2" style="fill:${ghost ? GHOST_PAGES : 'var(--stationery-card)'};${edge}"/>`,
-    `<rect x="2" y="3" width="23.4" height="35.4" rx="2.4" style="fill:${c};${edge}"/>`,
-    `<rect x="2.6" y="3.6" width="3.2" height="34.2" rx="1.2" style="fill:${shade(14)};stroke:none"/>`,
-    `<path d="M20.4 3.4v34.6" style="fill:none;stroke:${shade(26)};stroke-width:1.4"/>`,
+    `<rect x="${x0 + 2.4}" y="2.2" width="${(w - 1.6).toFixed(2)}" height="36" rx="2" style="fill:${ghost ? GHOST_PAGES : 'var(--stationery-card)'};${edge}"/>`,
+    `<rect x="${x0}" y="${y0}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="2.4" style="fill:${c};${edge}"/>`,
+    `<rect x="${x0 + 0.6}" y="${y0 + 0.6}" width="${(6.7 * s - 0.6).toFixed(2)}" height="${(h - 1.2).toFixed(2)}" rx="1.2" style="fill:${shade(14)};stroke:none"/>`,
+    `<path d="M${at(34.45)} ${y0 + 0.4}v${(h - 0.8).toFixed(2)}" style="fill:none;stroke:${shade(26)};stroke-width:1.4"/>`,
     ...face,
     '</svg>',
   ].join('')

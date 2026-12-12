@@ -70,6 +70,13 @@
   border-radius: var(--radius-full);
   background: none;
   color: var(--muted);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
+}
+
+.tools button:active {
+  scale: 0.96;
 }
 
 .tools svg {
@@ -80,6 +87,26 @@
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* What the card folds away: it closes by shrinking its row to nothing, so folding and opening slide instead of jumping. */
+.fold {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  transition: grid-template-rows var(--duration-base) var(--ease-out);
+}
+
+.fold[data-open] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.inner {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 /* Only the question scrolls when the card is too tall; the actions under it always show whole. */
@@ -157,7 +184,7 @@
 }
 
 .actions button:focus-visible {
-  background: var(--hover);
+  background: color-mix(in oklch, var(--subtle) 92%, var(--ink));
 }
 
 .actions kbd {
@@ -180,14 +207,19 @@
 @media (hover: hover) and (pointer: fine) {
   .tools button:hover {
     background: var(--border);
+    color: var(--ink);
   }
 
   .actions button:hover {
-    background: var(--hover);
+    background: color-mix(in oklch, var(--subtle) 92%, var(--ink));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .fold {
+    transition: none;
+  }
+
   .actions button {
     transition-property: background-color;
   }

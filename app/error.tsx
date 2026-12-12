@@ -14,7 +14,7 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
   usePageTitle(t.title)
   return (
     <main className={styles.notice}>
-      <PupilBook className={styles.pupil} />
+      <PupilBook className={styles.pupil} face="sad" />
       <h1>{t.title}</h1>
       <p>{t.line}</p>
       <button type="button" className="primary" onClick={reset}>

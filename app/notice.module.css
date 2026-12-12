@@ -1,4 +1,4 @@
-/* The error and missing-page screens: the blank pupil, a title, one line and one action, in the middle of the page. */
+/* The error and missing-page screens: the blank pupil, sad on the error screen, a title, one line and one action, in the middle of the page. */
 .notice {
   min-height: 100dvh;
   display: grid;

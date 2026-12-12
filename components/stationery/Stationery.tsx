@@ -1,4 +1,6 @@
 import type { CSSProperties } from 'react'
+import { faceMarkup } from '../pupil/drawing'
+import { EXPRESSIONS, type Expression, NEUTRAL } from '../pupil/reactions'
 import { FIGURES, SEAT, SHELF } from './figures'
 import styles from './Stationery.module.css'
 
@@ -26,13 +28,18 @@ export function Stationery({ name, size, className, seated }: { name: Stationery
   )
 }
 
-/** A pupil drawn as an isometric notebook in the colour of the nearest `data-pupil` scope. */
-export function PupilBook({ className }: { className?: string }) {
+/** A generated figure with the live pupil's face, in `expression`, drawn into its `data-face` group. */
+const withFace = (svg: string, expression: Expression) =>
+  svg.replace(/(<g data-face[^>]*>).*?(<\/g>)/, `$1${faceMarkup({ ...NEUTRAL, ...EXPRESSIONS[expression] })}$2`)
+
+/** A pupil drawn as an isometric notebook in the colour of the nearest `data-pupil` scope, with the live pupil's face in `face`. */
+export function PupilBook({ className, face = 'attentive' }: { className?: string; face?: Expression }) {
+  const html = withFace(FIGURES.pupil, face)
   return (
     <span
       className={`${styles.figure} ${className ?? ''}`}
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
-      dangerouslySetInnerHTML={{ __html: FIGURES.pupil }}
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts and the face drawing, no user text
+      dangerouslySetInnerHTML={{ __html: html }}
     />
   )
 }
@@ -42,8 +49,8 @@ export function PupilFront({ ghost, className }: { ghost?: boolean; className?: 
   return (
     <span
       className={`${styles.figure} ${className ?? ''}`}
-      // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
-      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.frontGhost : FIGURES.front }}
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts and the face drawing, no user text
+      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.frontGhost : withFace(FIGURES.front, 'attentive') }}
     />
   )
 }

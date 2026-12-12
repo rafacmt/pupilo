@@ -185,36 +185,67 @@
   max-width: 86%;
 }
 
-/* The pupil's lines are flat bubbles, the create dialog's fill with no outline or shadow, beside its small avatar; the first line of a turn has the avatar and a rounded tail toward it. */
-.pupil {
-  --bubble: var(--pupil-bubble);
-  --ink: var(--on-pupil-bubble);
+/*
+ * Both sides' lines are the same flat, round bubble, with no outline or shadow. In a run of lines from one side every
+ * bubble is round but the last, which has a curved tail at its bottom corner pointing to whoever speaks; beside the
+ * pupil's last line sits its small avatar.
+ */
+.pupil,
+.me {
   position: relative;
-  align-self: flex-start;
-  margin-left: calc(var(--space-6) + var(--space-2));
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--bubble);
   color: var(--ink);
+}
+
+.pupil {
+  --bubble: var(--pupil-bubble);
+  --ink: var(--on-pupil-bubble);
+  align-self: flex-start;
+  margin-left: calc(var(--space-6) + var(--space-2));
   font-size: var(--text-speech);
   line-height: var(--leading);
 }
 
-.pupil:has(> .face)::before {
+.pupil[data-tail] {
+  border-bottom-left-radius: var(--radius-xs);
+}
+
+.me[data-tail] {
+  border-bottom-right-radius: var(--radius-xs);
+}
+
+/*
+ * The tail, as in a phone's messages app: the bubble's side runs down and sweeps out to a point at the bottom, and
+ * the bottom edge curves back up into the bubble. It is the bubble's fill under a mask of that curve, drawn for the
+ * right side and mirrored for the pupil's.
+ */
+.pupil[data-tail]::before,
+.me[data-tail]::before {
   content: "";
   position: absolute;
-  top: var(--space-3);
-  left: calc(-1 * var(--space-1));
-  width: var(--space-4);
-  height: var(--space-4);
-  border-radius: var(--radius-xs);
+  bottom: 0;
+  width: var(--space-3);
+  height: 18px;
   background: var(--bubble);
-  rotate: 45deg;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18'%3E%3Cpath d='M0 0C0 8 3 14 11 17.4c.5.2.4.6-.1.6C6 18 2.6 17 0 15.4Z'/%3E%3C/svg%3E")
+    no-repeat center / 100% 100%;
+}
+
+.me[data-tail]::before {
+  right: calc(1px - var(--space-3));
+}
+
+.pupil[data-tail]::before {
+  left: calc(1px - var(--space-3));
+  scale: -1 1;
 }
 
 .face {
   position: absolute;
-  top: 0;
+  bottom: 0;
   left: calc(-1 * (var(--space-6) + var(--space-2)));
   width: var(--space-6);
   height: var(--space-6);
@@ -225,12 +256,12 @@
   height: 100%;
 }
 
+/* The right margin leaves room for the tail inside the conversation, which would otherwise cut it. */
 .me {
+  --bubble: var(--bubble-me);
+  --ink: var(--on-bubble-me);
   align-self: flex-end;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xs) var(--radius-lg);
-  background: var(--bubble-me);
-  color: var(--on-bubble-me);
+  margin-right: var(--space-2);
 }
 
 /* A message reached from a fact in the notebook lights up once. */
@@ -252,6 +283,7 @@
   position: relative;
   align-self: flex-end;
   max-width: 100%;
+  margin-right: var(--space-2);
   margin-top: calc(-1 * var(--space-2));
   padding: 0;
   border: 0;
@@ -507,6 +539,14 @@
   text-underline-offset: 2px;
 }
 
+/* With a mouse the line under the field stays short, as in a chat app; a touch screen keeps the full 44px target. */
+@media (hover: hover) and (pointer: fine) {
+  .toggle {
+    min-height: 0;
+    padding-block: var(--space-1);
+  }
+}
+
 .toggle[aria-pressed="true"] {
   color: var(--ink);
   font-weight: var(--weight-medium);
@@ -685,5 +725,64 @@
     color: var(--surface);
     font-size: var(--text-xs);
     line-height: 1;
+  }
+}
+
+/* Hover and press for the lesson's own clickable things, as the shared buttons have: a fill a step toward ink, a link's underline thickening. */
+.mute,
+.pill,
+.noted,
+.attached button,
+.dismiss {
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    scale var(--duration-fast) var(--ease-out);
+}
+
+.noted > * {
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.mute:active,
+.pill:active:not(:disabled),
+.noted:active,
+.attached button:active,
+.dismiss:active {
+  scale: 0.96;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .mute:hover,
+  .pill:hover:not(:disabled) {
+    background: color-mix(in oklch, var(--subtle) 92%, var(--ink));
+  }
+
+  .noted:hover > * {
+    background: color-mix(in oklch, var(--pupil-tint, var(--subtle)) 88%, var(--ink));
+  }
+
+  .attached button:hover {
+    background: light-dark(color-mix(in oklch, var(--ink) 80%, var(--surface)), color-mix(in oklch, var(--surface) 85%, var(--ink)));
+  }
+
+  .dismiss:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+
+  .drawingLink:hover,
+  .toggle:hover,
+  .repeat button:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mute,
+  .pill,
+  .noted,
+  .attached button,
+  .dismiss {
+    transition: none;
   }
 }

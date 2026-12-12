@@ -202,6 +202,9 @@ const TEXT = {
 }
 type Text = (typeof TEXT)['pt']
 
+/** Whether this item of the conversation is a message from `from`, so two in a row read as one run of bubbles. */
+const speaks = (item: LogItem | undefined, from: 'pupil' | 'me') => item?.kind === 'message' && item.message.from === from
+
 const noted = (reply: TurnReply, t: Text): Message[] =>
   reply.added.length
     ? [
@@ -906,8 +909,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 8
         }}
       >
-        <article className={styles.pupil} aria-label={pupil.name}>
-          {face}
+        <article className={styles.pupil} aria-label={pupil.name} data-tail={!speaks(log_[0], 'pupil') || undefined}>
+          {!speaks(log_[0], 'pupil') && face}
           <p>{greeting(pupil, t).join(' ')}</p>
         </article>
         {log_.map((item, n, items) => {
@@ -919,7 +922,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           const i = item.at
           const box = regions.get(i)
           const referenced = m.from === 'me' && m.replyToDrawing !== undefined ? pupil.chat[m.replyToDrawing] : null
-          const previous = items[n - 1]
+          const last = (m.from === 'pupil' || m.from === 'me') && !speaks(items[n + 1], m.from) && !(m.from === 'pupil' && busy && n === items.length - 1)
           return m.from === 'question' ? (
             <QuestionCard
               key={i}
@@ -953,8 +956,14 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               </Pill>
             </button>
           ) : (
-            <article key={i} id={`message-${i}`} className={styles[m.from]} aria-label={m.from === 'me' ? t.you : m.from === 'pupil' ? pupil.name : t.system}>
-              {m.from === 'pupil' && !(previous?.kind === 'message' && previous.message.from === 'pupil') && face}
+            <article
+              key={i}
+              id={`message-${i}`}
+              className={styles[m.from]}
+              aria-label={m.from === 'me' ? t.you : m.from === 'pupil' ? pupil.name : t.system}
+              data-tail={last || undefined}
+            >
+              {m.from === 'pupil' && last && face}
               {referenced && 'drawing' in referenced && referenced.drawing && (
                 <a className={styles.drawingLink} href={`#message-${m.replyToDrawing}`}>
                   {referenced.from === 'pupil' ? t.partOfDrawing : t.yourDrawing}
@@ -981,7 +990,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           )
         })}
         {busy && (
-          <div className={styles.pupil} role="status" aria-label={pupil.name}>
+          <div className={styles.pupil} role="status" aria-label={pupil.name} data-tail>
+            {face}
             <StepTrail
               steps={[...trail.map((label) => ({ label, state: 'done' as const })), { label: trail.length ? t.thinking : t.reading, state: 'active' }]}
             />

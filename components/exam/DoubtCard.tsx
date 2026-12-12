@@ -106,9 +106,9 @@ export function DoubtCard({
         </span>
       </header>
 
-      {(!collapsed || noted !== undefined) && (
-        <>
-          {!collapsed && (
+      <div className={styles.fold} data-open={!collapsed || noted !== undefined || undefined} inert={collapsed && noted === undefined}>
+        <div className={styles.inner}>
+          {(!collapsed || noted === undefined) && (
             <div className={styles.body} ref={top} key={question}>
               {intro && <p className={styles.intro}>{intro}</p>}
               <h3>{question}</h3>
@@ -140,8 +140,8 @@ export function DoubtCard({
               </ol>
             )}
           </footer>
-        </>
-      )}
+        </div>
+      </div>
     </section>
   )
 }
