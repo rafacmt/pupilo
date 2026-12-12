@@ -7,6 +7,7 @@ import { useLocale, useText } from '../../lib/i18n'
 import { COLORS, newPupil, type PupilColor, type PupilRecord, suggestedTopics } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
 import { isObscene } from '../../lib/topic'
+import { Icon } from '../icons'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import styles from './CreatePupil.module.css'
@@ -164,9 +165,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
             <p className="muted small">{t.step(step, STEPS)}</p>
           </div>
           <button type="button" className="close" aria-label={t.close} onClick={() => dialog.current?.close()}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <Icon name="close" />
           </button>
         </header>
         <div className={styles.progress} role="progressbar" aria-valuemin={1} aria-valuemax={STEPS} aria-valuenow={step} aria-label={t.step(step, STEPS)}>

@@ -2,6 +2,7 @@
 
 import { type KeyboardEvent, useEffect, useState } from 'react'
 import { useText } from '../../lib/i18n'
+import { Icon } from '../icons'
 import { Stationery } from '../stationery/Stationery'
 import styles from './ExamCard.module.css'
 import { ExaminerName, type ExaminerTone } from './ExaminerName'
@@ -181,9 +182,7 @@ export function ExamCard({
             </div>
             <button type="button" className={`quiet ${styles.all}`} aria-expanded={all} onClick={() => setAll(!all)}>
               {t.all}
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d={all ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
-              </svg>
+              <Icon name={all ? 'chevronUp' : 'chevronDown'} />
             </button>
           </div>
           {result.said && <p className={styles.said}>{result.said}</p>}

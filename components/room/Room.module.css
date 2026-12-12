@@ -30,11 +30,6 @@
 .mute svg {
   width: 18px;
   height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 @media (pointer: coarse) {
@@ -72,11 +67,6 @@
 .pill svg {
   width: 20px;
   height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .pill[aria-expanded="true"] {
@@ -448,10 +438,6 @@
 .attached svg {
   width: 12px;
   height: 12px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
 }
 
 /* At rest the microphone is a quiet icon on the composer's surface, as in a chat app; it fills with the pupil's colour only while it listens. */
@@ -613,10 +599,6 @@
 .dismiss svg {
   width: 18px;
   height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
 }
 
 .choices {

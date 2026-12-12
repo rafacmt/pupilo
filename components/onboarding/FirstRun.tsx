@@ -12,6 +12,7 @@ import { reducedMotion } from '../../lib/preferences'
 import { AREAS, type Area, COLORS, KNOWN, type Known, newPupil, type PupilColor, type PupilRecord, suggestedTopics, TOPICS } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { isObscene } from '../../lib/topic'
+import { Icon } from '../icons'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { WAKE_SECONDS } from '../pupil/reactions'
@@ -117,8 +118,6 @@ const TEXT = {
 
 /** Whether a topic gets the hand-written exam in its first round, by the rule the answer-key route uses. */
 const teamWrites = (topic: string) => TOPICS.some((t) => t.toLowerCase() === topic.toLowerCase().replace(/[?.!\s]+$/, ''))
-
-const MIC = 'M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3'
 
 /**
  * The first run, shown in place of the empty shelf: a welcome that says what the user will do, the pupil's name and
@@ -279,9 +278,7 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
       {step !== 'welcome' && (
         <div className={styles.top}>
           <button type="button" className={`round ${styles.back}`} aria-label={t.back} disabled={noting} onClick={() => go(STEPS[at - 1])}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M15 6l-6 6 6 6" />
-            </svg>
+            <Icon name="back" />
           </button>
           <div
             className={styles.progress}
@@ -462,9 +459,7 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
                 }}
                 aria-pressed={voice.listening}
               >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  {voice.listening ? <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" /> : <path d={MIC} />}
-                </svg>
+                <Icon name={voice.listening ? 'stop' : 'spoken'} />
                 {voice.listening ? (voice.hearing ? t.stopListening : t.micOn) : t.talk}
               </button>
             )}

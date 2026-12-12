@@ -1,3 +1,4 @@
+import { Icon } from '../icons'
 import styles from './StepTrail.module.css'
 
 export type Step = { label: string; state: 'done' | 'active' | 'pending' }
@@ -9,11 +10,7 @@ export function StepTrail({ steps }: { steps: Step[] }) {
       {steps.map((step) => (
         <li key={step.label} data-state={step.state} aria-current={step.state === 'active' ? 'step' : undefined}>
           <span className={styles.mark} aria-hidden="true">
-            {step.state === 'done' && (
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 12.5l4.5 4.5L19 7.5" />
-              </svg>
-            )}
+            {step.state === 'done' && <Icon name="check" />}
           </span>
           {step.label}
         </li>

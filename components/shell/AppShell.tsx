@@ -230,9 +230,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className={styles.sheetHead}>
           <h2 id="pupils-title">{t.pupils}</h2>
           <button type="button" className="close" aria-label={t.close} onClick={close}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <Icon name="close" />
           </button>
         </div>
         <List>

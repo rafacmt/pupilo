@@ -6,7 +6,8 @@ import { useText } from '../../lib/i18n'
 import { COLORS } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
 import { useDialog } from '../dialog/useDialog'
-import { type ICONS, Icon } from '../icons'
+import { Icon } from '../icons'
+import type { SymbolName } from '../symbols'
 import styles from './Drawing.module.css'
 
 // The drawing is kept as an image and shown in either theme, so its paper and ink stay fixed instead of following the page tokens.
@@ -15,7 +16,7 @@ const LINE = 0.008
 // How far each new point moves toward the pointer: lower is smoother and lags more.
 const SMOOTHING = 0.5
 
-const TOOLS: { tool: Stroke['tool']; icon: keyof typeof ICONS }[] = [
+const TOOLS: { tool: Stroke['tool']; icon: SymbolName }[] = [
   { tool: 'pen', icon: 'pencil' },
   { tool: 'rect', icon: 'square' },
   { tool: 'circle', icon: 'ring' },
@@ -302,9 +303,7 @@ export function Drawing({
         <header ref={head} className={styles.head}>
           <h2 id="drawing-title">{t.title}</h2>
           <button type="button" className="close" aria-label={t.close} onClick={dismiss}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <Icon name="close" />
           </button>
         </header>
         <div className={styles.tools}>

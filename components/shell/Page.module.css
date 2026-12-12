@@ -171,11 +171,6 @@
   .up svg {
     width: 18px;
     height: 18px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
   /* The way back already names the page above; the sub-page's own heading names this one. */

@@ -78,11 +78,6 @@
 .box svg {
   width: 14px;
   height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
   opacity: 0;
   scale: 0.9;
   transition:

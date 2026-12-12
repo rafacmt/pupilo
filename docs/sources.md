@@ -238,3 +238,9 @@ Flows: [onboarding](https://mobbin.com/flows/b0b4f93f-5637-46ec-9d77-49ecda6b991
 Taken: one question per screen asked by the character, with "start from scratch" as the recommended option; a verdict band at the bottom after each answer; a missed item returning with a "previous mistake" tag; a closing screen with three numbers and a line that varies with the result; feedback attached to the message it refers to; a "time to review" card at the top of the practice area.
 
 Left out: showing the correct answer after a mistake, which is the opposite of Pupilo's rule; hearts, gems, leagues and streaks, because an error is material to work with, not something to punish, and nothing here rewards time of use. What the pupil earns is tied to what it holds and to its exams. Nothing is taken away for a mistake, and an achievement stays once it is earned.
+
+## Assets
+
+### Material Symbols (Google), Rounded, weight 400
+
+The interface's icons. Taken from the npm package `@material-symbols/svg-400` 0.50.0 (marella/material-symbols, which republishes Google's SVGs), licensed Apache-2.0, as a development dependency: `scripts/symbols.mjs` copies the path of each icon in use into `components/symbols.ts`, so the app sends no request to Google's font service. Chosen for its round corners, which match the drawn pupil.

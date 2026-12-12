@@ -1080,9 +1080,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               save({ ...pupil, invited: false })
             }}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <Icon name="close" />
           </button>
           <div className={styles.choices}>
             <button
@@ -1172,9 +1170,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 <img src={drawingQuestion.drawing} alt={t.replyingToPart} />
               </a>
               <button type="button" aria-label={t.stopReplyingToPart} onClick={() => save({ ...pupil, drawingQuestion: undefined })}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
+                <Icon name="close" />
               </button>
             </div>
           )}
@@ -1182,9 +1178,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             <div className={styles.attached}>
               <DrawingImage src={drawing} alt={t.attached} />
               <button type="button" aria-label={t.removeDrawing} onClick={() => setDrawing(null)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
+                <Icon name="close" />
               </button>
             </div>
           )}
@@ -1233,9 +1227,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           )}
           {speaking && draft.trim() && !voice.listening && (
             <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running} aria-label={t.send}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 19V5M6 11l6-6 6 6" />
-              </svg>
+              <Icon name="send" />
             </button>
           )}
           {voice.canListen && (speaking || voice.listening || !draft.trim()) ? (
@@ -1252,19 +1244,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               aria-pressed={voice.listening}
               aria-label={voice.listening ? t.stopListening : t.speak}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                {voice.listening ? (
-                  <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
-                ) : (
-                  <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
-                )}
-              </svg>
+              <Icon name={voice.listening ? 'stop' : 'spoken'} />
             </button>
           ) : (
             <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label={t.send}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 19V5M6 11l6-6 6 6" />
-              </svg>
+              <Icon name="send" />
             </button>
           )}
         </form>

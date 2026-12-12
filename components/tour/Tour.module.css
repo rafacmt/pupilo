@@ -159,11 +159,6 @@
   width: var(--space-4);
   height: var(--space-4);
   rotate: 180deg;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .side {
@@ -241,9 +236,6 @@
 .n svg {
   width: var(--space-3);
   height: var(--space-3);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
 }
 
 .foot {

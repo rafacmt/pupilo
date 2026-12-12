@@ -5,6 +5,7 @@ import { post } from '../../lib/api'
 import { useLocale, useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
 import { marked, type Source, siteName, siteNames } from '../../lib/sources'
+import { Icon } from '../icons'
 import { Stationery } from '../stationery/Stationery'
 import styles from './SourceSearch.module.css'
 
@@ -97,9 +98,7 @@ export function SourceSearch({
             <p className="muted small">{t.line(pupil.name)}</p>
           </div>
           <button type="button" className="close" aria-label={t.close} onClick={() => dialog.current?.close()}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <Icon name="close" />
           </button>
         </header>
         <form className={styles.query} onSubmit={search}>
@@ -160,9 +159,7 @@ export function SourceSearch({
                           aria-label={kept ? t.kept : t.keepLabel(s.title)}
                           onClick={() => save(kept ? saved.filter((k) => k.url !== s.url) : [...saved, s])}
                         >
-                          <svg viewBox="0 0 16 16" aria-hidden="true">
-                            <path d={kept ? 'M3.5 8.5l3 3 6-7' : 'M8 3.5v9M3.5 8h9'} />
-                          </svg>
+                          <Icon name={kept ? 'check' : 'plus'} />
                           {kept ? t.kept : t.keep}
                         </button>
                       </div>

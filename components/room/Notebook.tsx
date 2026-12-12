@@ -7,6 +7,7 @@ import { contextOf } from '../../lib/firstRun'
 import { useLocale, useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
 import { DiplomaPage } from '../diploma/DiplomaPage'
+import { Icon } from '../icons'
 import { notebookSections } from '../notebook/NotebookSections'
 import { Stationery } from '../stationery/Stationery'
 import styles from './Notebook.module.css'
@@ -223,9 +224,7 @@ export function Notebook({
             <p className="muted small">{t.counts(facts, guesses)}</p>
           </div>
           <button type="button" className="close" aria-label={t.close} onClick={close}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <Icon name="close" />
           </button>
         </header>
 

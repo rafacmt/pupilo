@@ -229,14 +229,14 @@ Notes that are easy to get wrong:
 - A swatch is 36px and its touch area is extended to 44px. Suggested topic chips are 32px tall and offer a shortcut for typing. Accessory choices are at least 44px wide and tall, including the sticker buttons.
 - Notebook entries are 12px apart and have no dividers.
 - An empty section says what will appear there.
-- Icons are one set: 20px, 2px stroke, round caps. No text glyph is used as an icon.
+- Icons are one set, Google's Material Symbols in the Rounded style at weight 400, outlined (fill 0), filled in the text colour on the symbols' 960 grid, at 20px unless a component says otherwise. `npm run symbols` copies the paths of the icons in use from `@material-symbols/svg-400` (Apache-2.0) into `components/symbols.ts`, which `Icon` (`components/icons.tsx`) draws; a new icon is a new line in `scripts/symbols.mjs`, never a path drawn by hand. The pupil's drawings (the stationery figures, the medals and their glyphs, the level ring and the thought bubble's signs) are illustrations, not icons, and stay drawn. No text glyph is used as an icon.
 
 ## Ways to teach
 
 `TeachWays` (`components/room/`) is the lesson's empty state: under the pupil and above the field, the line "Como você quer me ensinar?" and five or six cards, each a way of explaining. They are the same for every topic and carry no content about any of them: "Diga o que é", "Dê um exemplo", "Conte por que acontece", "Compare com outra coisa", "Conte o passo a passo" and, where the browser can listen, "Ensine falando". A press gives the room the start of a sentence for the field ("Um exemplo é ", "Isso acontece porque ", "{topic} quer dizer ", which reads right for a singular or a plural topic) and sends nothing; "Ensine falando" starts dictation. The room shows the cards while the notebook has fewer than 3 taught facts and the field is empty, once the greeting has played, with no doubt, exam or exam choice on screen; in their place the next-step card does not show. A pick puts the start in the field, focused, with the caret at the end. In the first visit the pupil above them shrinks, so the field stays on screen at 375px.
 
 - A card is a button: `--surface` with the outline, `--radius-md`, no primary fill, so the send button stays the only primary. From 600px up there are three columns, each card with its icon above the label and the sentence start under it in `--muted`. Under 600px there are two columns of short cards, 53px tall, with the icon beside the label and no second line, so the field stays on screen.
-- The six icons are in `components/icons.tsx`, in the stroke of the icon set, and each carries the pupil's face: two dots and a smile. They are drawn at 32px with a 1.75 stroke, 24px with a 2 stroke on a phone.
+- Each card's picture is a stationery figure (`Stationery`: the card box, the eraser, the pencil, the ruler, the staircase and the desk microphone), an illustration rather than an icon of the set.
 - The cards rise once, 8px, 40ms apart. Under reduced motion they are simply there.
 
 Checked headless on a stand-in page, not in the lesson, at 1100, 375 and 360px: no horizontal overflow, the field inside the screen with six cards (at 360 by 640 too), and a press putting the sentence start in the field.
@@ -475,7 +475,7 @@ The prototype defines the structure of the screens, and that structure does not 
 | `--pupil` and `--on-pupil` set inline from a table in the script | `data-pupil="blue"`; the values are in the token file. |
 | Section colours taken from `PupilNotebook.SECTIONS` | `--section-*` tokens. |
 | Swatch with a white border and a ring at rest | No ring at rest; touch area extended to 44px. |
-| `×` and `+` typed as text | Icons from the one stroke set. |
+| `×` and `+` typed as text | Icons from the one icon set. |
 | Hover styles on every device | Only where a mouse exists. |
 | Reduced motion removes every transition | Movement and scale are removed; colour changes stay. "Reduzir" on the preferences page sets `data-motion="reduce"` on the root, which stops every CSS animation and transition, and the 3D pupil, the room's greeting and the notebook's scroll check it beside the system setting (`reducedMotion` in `lib/preferences.ts`). The 3D pupil pauses rendering offscreen. With reduced motion it draws a static frame when its appearance changes. |
 | The composer is a one-line input | It grows upward with the text. |
