@@ -76,4 +76,9 @@ curl -sN https://usepupilo.com/api/exam -H 'content-type: application/json' -d '
 
 ## Accounts
 
-Teacher accounts (sign-up and login for Pupilo Escola) are described in docs/api.md once they ship.
+The student side above needs no account. The school side, Pupilo Escola, is at <https://escola.usepupilo.com>: a teacher sees each class's panel and students join a class by code.
+
+An agent should not sign up by e-mail, because a real teacher account confirms its e-mail first. Use the demo instead:
+
+- In the browser: open <https://escola.usepupilo.com> and press the button with `data-testid="demo-teacher"`. It signs in anonymously and creates a demo school.
+- By HTTP: start an anonymous Supabase session, then call `seed_demo`, `school_overview`, `class_overview` or, as a student, `join_class`. The other calls are `create_school`, `join_school`, `my_schools`, `delete_class` and `delete_my_data`. Each one is in <https://usepupilo.com/openapi.json> under the "Pupilo Escola" tag. The steps, with curl, are in [docs/escola.md, "Use it over HTTP, as an agent"](https://github.com/rafacmt/pupilo/blob/main/docs/escola.md#use-it-over-http-as-an-agent).
