@@ -4,7 +4,7 @@ import { Landing } from '../components/site/Landing'
 
 const title = 'Pupilo: a student that only knows what you taught it'
 const description =
-  'You teach a virtual student in your own words. Everything it knows is a notebook you can open and read, and three specialists test what it learned. Coming soon.'
+  'You teach a virtual student in your own words. Everything it knows is a notebook you can open and read, and three specialists test what it learned.'
 
 export const metadata: Metadata = {
   title: `${COPY.en.tabTitle} · Pupilo`,
