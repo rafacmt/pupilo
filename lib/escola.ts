@@ -1,3 +1,5 @@
+import type { Fact } from './core/notebook'
+
 /** Pupilo Escola: the class, its students and their results, as the teacher's panel reads them. Pure code. */
 
 export type ClassStudent = {
@@ -50,6 +52,25 @@ export function normalizeCode(typed: string): string {
 /** Whether a typed code has the shape `PUP-` and 6 characters. The server is the one that says whether a class has it. */
 export function isCode(code: string): boolean {
   return /^PUP-[A-Z0-9]{6}$/.test(code)
+}
+
+/** A student's personal code as typed (`ALU-` and 8 characters, from the teacher's list), or null when it is not one. */
+export function studentCode(typed: string): string | null {
+  const bare = typed.toUpperCase().replace(/[^A-Z0-9]/g, '')
+  return /^ALU[A-Z0-9]{8}$/.test(bare) ? `ALU-${bare.slice(3)}` : null
+}
+
+/**
+ * A class pupil's taught facts as the class keeps them, back as notebook facts, for a student on a new device.
+ * Anything that is not a numbered fact with text is dropped; at most 40 facts, as in the notebook.
+ */
+export function restoredFacts(saved: unknown): Fact[] {
+  if (!Array.isArray(saved)) return []
+  const hows = ['typed', 'spoken', 'pasted'] as const
+  return saved
+    .filter((f): f is { n: number; text: string; how?: unknown } => Number.isInteger(f?.n) && f.n > 0 && typeof f?.text === 'string' && f.text.trim() !== '')
+    .slice(0, 40)
+    .map((f) => ({ n: f.n, text: f.text, how: hows.find((h) => h === f.how) ?? 'typed' }))
 }
 
 /** The student's first name as sent to `join_class`: trimmed, 1 to 40 characters. */

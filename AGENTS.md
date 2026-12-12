@@ -121,3 +121,4 @@ A commit is ready only when all of this is true:
 | `npm run eval:tone` | Twenty pairs of a right and a wrong fact: eight where neither contradicts the notebook, twelve where the wrong one clashes with a taught fact only through knowledge of the topic (75 requests in the last run of these twenty). |
 | `npm run eval:drawing` | The look step on ten drawings (10 requests in the last run). |
 | `npm run eval:hints [-- --prepared]` | Hint check on four exams with planted hints and the three prepared ones (about 55 requests, an estimate; 19 with `--prepared` in the last run). |
+| `npm run benchmark [-- --max-calls N]` | Fifteen sessions of scripted students on the three prepared exams: lesson, exam and grade, with the model spend of each (406 requests in the last run; it starts no new session once N model call attempts begin, 600 by default). |

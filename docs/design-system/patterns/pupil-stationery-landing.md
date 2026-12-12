@@ -10,7 +10,7 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 - Every colour comes from a token. A face turned from the light is its colour mixed toward ink, never toward white; there are no gradients. In the dark theme, ink is light, so the faces, the shadow and a pupil's eyes mix toward the page instead and stay darker than the top; paper parts turn light. `stillOf` resolves these colours in the current theme before writing them into an image.
 - The pupil's front cover has a cloth spine band down its left edge (`pupilParts` in `scripts/stationery/figures.mjs`), so the notebook reads as a book on the shelf, in the menu and in the lesson.
 - The pupil is drawn in the stationery's soft style by default; "Estilo do pupilo" in "Ajustes › Aparência" switches every pupil on screen to Vini's 3D notebook instead. The shelf boards and the menu's figures stay stationery in both.
-- `PupilBook` and `PupilFront`, the pupil seen from the front, take the colour of the nearest `data-pupil` scope. `<PupilFront ghost />` is the empty place for a new pupil: the same front in `--pupil-blank` mixed 55% into `--page`, opaque, its tabs and pages grey too, with a "+" pressed in place of the face, like the shelf's empty place.
+- `PupilBook` and `PupilFront` take the colour of the nearest `data-pupil` scope. `PupilGhost` shows a blank isometric notebook with a plus sign. Tabs on the shelf and front avatar have eight lengths derived from the same section counts as the live notebook.
 - An object is the same for every topic and carries no meaning about it. Nothing about an object says whether something taught is right.
 - No object is drawn under 40px: below that the small parts blur. `PupilFront` has no small parts and is the one exception: 24px in the menu.
 - The pupil's faces and the items it wears are drawn in `components/pupil/drawing.ts`, on the cover's plane, in the cover's units; the held calculator is a stationery object from `pupilLive`. Heart and star eyes, the tear, the note, the Z's and the worn items are the only marks on a cover not derived from its colour, since none is pressed into it.
@@ -18,8 +18,8 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 
 | Place | Objects |
 | --- | --- |
-| Menu | Prateleira the card box, Progresso a report card standing in a blue folder on a small easel, with a star sticker, Turma a slate standing on two legs, in a wooden frame with chalk writing (both standing, as Vini asked, so they read at 32px), Ajustes the eraser, Como funciona an open guidebook with a question mark and a ribbon, at 40px and `seated`: each drawing moved down by its gap from `SEAT`, so they stand on one line. "Novo pupilo" is `<PupilFront ghost />`. |
-| "Pupilos" in the menu | Each pupil from the front, `PupilFront`, in its colour. |
+| Menu | A bookcase for the shelf, a report for progress, a slate for the class, a gear for settings and an open book for help. The new pupil uses `PupilGhost`. |
+| "Pupilos" in the menu | A perspective still of each pupil with its current tabs and accessories. |
 | The lesson's ways to teach | "Diga o que é" the card box, "Dê um exemplo" the eraser, "Conte por que acontece" the pencil, "Compare com outra coisa" the ruler, "Conte o passo a passo" a staircase of three blocks (`steps`) and "Ensine falando" a desk microphone (`mic`): six cards, six objects. |
 | Exam result | The star beside the score, and the card box before each question in the lists that offer a source. |
 | "Em números" | Facts and doubts solved the card box, topics and corrected facts the pencil, exams the ruler, open doubts the eraser. "Perguntas respondidas" keeps its bar and number, with the ruler beside the number. |
@@ -28,10 +28,26 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 
 - **Blank notebook.** Before it wakes it stands still: no breathing and no lean toward the pointer, so its first movement is the waking.
 
+The eyes have independent lids and brows. A wink closes only the touched eye. Frames and patches follow the gaze, and the mouth follows it more slowly.
+
+The orthographic camera shares its projection with the stationery generator. The spine holds a hinged cover and the tabs extend with section counts.
+
+The default live notebook uses one shared WebGL renderer with an SVG face and a drawn fallback. The sticker art is [Twemoji 15.1.0](https://github.com/jdecked/twemoji), by Twitter, Inc and other contributors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Run `npm run stickers` to refresh the shapes. The white outline and shadow are applied at render time.
+
+Drag the lesson notebook horizontally to turn it or vertically to tilt it. A quick throw coasts and can make the pupil dizzy. Double-click to reset. Reduced motion keeps direct manipulation and skips the throw.
+
+The leather option adds a stitched seam around the cover. In the accessories preview the cover swings about its spine in 600 ms and opens instantly with reduced motion.
 ## The landing page
 
 - **Links.** The three links to the study demo and the link to the school demo are `ButtonLink` in the primary variant and do not prefetch. "See how it works" stays a plain `<a class="quiet">`: it jumps to `#how` on the same page, and `ButtonLink` is a `next/link` for going to another page.
 - **The pupil's drawing has no accessible name** (WCAG 1.1.1, as [pupil-character.md](../../pupil-character.md) requires). `DrawnPupil`, the `Pupil3D` canvas, the stationery SVGs and `PupilAvatar`'s still (`alt=""`) are hidden from assistive technology. On the landing, the blank notebook in "It starts blank" is said by the moment's own title and text beside it, not by a label on the drawing.
 - **Example pieces.** Each piece of the interface drawn as an example is a `<figure>` whose name says it is an example, holding only text, lists and marks: no element is focusable and none has a control's role, so nothing is read as a real control (WCAG 4.1.2). Its text stays readable. The knowledge map is one `role="img"` with a description.
+- **Testimonials.** Each card pairs a short quote with a caption naming the student, the pupil and the topic. The pupil drawing uses the student's chosen colour. The portrait sits beside the pupil and uses empty alternative text because the student's name is already in the caption. The cards stack on narrow screens.
 - **Motion.** The heading, explanation and controls in the hero paint without an entrance animation. The lesson stage's entrance, the reveals and the hero lesson's lines play only under `prefers-reduced-motion: no-preference`; `Lesson` and `Reveal` also stop when `reducedMotion()` is true at mount, so "Reduzir" leaves the page complete and still. The microphone's ring plays three times, under five seconds. The hero lesson replays every 10.2 s while it is in view and has no pause control (WCAG 2.2.2): an open question for the owner.
 - **Language.** The first render uses Brazilian Portuguese. The page follows the existing language preference when JavaScript runs.
+
+The shelf uses the same face renderer as the live pupil. A question mark moves inside the thought cloud while the surrounding puffs animate independently.
+
+The shelf search, filter and close controls, the sidebar toggle and both theme symbols use Google Material Symbols Rounded at weight 400. The Apache 2.0 license is in [material-symbols-LICENSE.txt](../../material-symbols-LICENSE.txt).
+
+Changing theme or contrast repaints the cover, hat and elastic in place. The pupil keeps its orientation.

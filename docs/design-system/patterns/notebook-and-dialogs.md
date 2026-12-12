@@ -40,3 +40,5 @@ The map:
 - The map ignores function words in the selected language and matches shared terms using that language's word roots. The “Tudo ligado” achievement counts the same connections.
 - When the map has more than two lines per entry, the lines between facts rest at 20% opacity, and selecting a node draws its own lines in ink.
 - A node in `fresh` enters with opacity and a 0.9 scale over `--duration-base`, and its lines fade in after it. Under reduced motion nothing animates.
+
+The isometric accessories dialog shows the current choices on a live notebook. Open the cover to see the pupil’s name inside. Saving applies the choices and cancelling discards them.

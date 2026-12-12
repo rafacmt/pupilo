@@ -1,0 +1,933 @@
+{
+  "synthetic": true,
+  "note": "Scripted personas, no real students.",
+  "date": "2026-12-12T15:49:27.599Z",
+  "skipped": 0,
+  "failed": [],
+  "summary": {
+    "perPersona": [
+      {
+        "persona": "complete",
+        "sessions": 3,
+        "calls": 30.667,
+        "inputTokens": 35078,
+        "outputTokens": 7308,
+        "usd": 0,
+        "score": 6,
+        "coveredRight": "18/18"
+      },
+      {
+        "persona": "partial",
+        "sessions": 3,
+        "calls": 21,
+        "inputTokens": 22986,
+        "outputTokens": 5510,
+        "usd": 0,
+        "score": 2.667,
+        "coveredRight": "8/8"
+      },
+      {
+        "persona": "misconception",
+        "sessions": 3,
+        "calls": 25.333,
+        "inputTokens": 27469,
+        "outputTokens": 7653,
+        "usd": 0,
+        "score": 2.667,
+        "coveredRight": "7/7"
+      },
+      {
+        "persona": "paster",
+        "sessions": 3,
+        "calls": 20,
+        "inputTokens": 19985,
+        "outputTokens": 2837,
+        "usd": 0,
+        "score": 6,
+        "coveredRight": "18/18"
+      },
+      {
+        "persona": "chatty",
+        "sessions": 3,
+        "calls": 38.333,
+        "inputTokens": 47000,
+        "outputTokens": 7489,
+        "usd": 0,
+        "score": 6,
+        "coveredRight": "18/18"
+      }
+    ],
+    "perSession": {
+      "sessions": 15,
+      "calls": 27.067,
+      "inputTokens": 30504,
+      "outputTokens": 6159,
+      "usd": 0
+    },
+    "usdRange": [0, 0],
+    "grader": {
+      "n": 89,
+      "accuracy": 1,
+      "falseAccepts": 0,
+      "falseRejects": 0,
+      "kappa": 1
+    }
+  },
+  "sessions": [
+    {
+      "persona": "paster",
+      "topic": "Fotossíntese",
+      "messages": 1,
+      "facts": 8,
+      "score": 6,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 3,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 4,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        }
+      ],
+      "lesson": {
+        "calls": 2,
+        "inputTokens": 3276,
+        "outputTokens": 1368,
+        "usd": 0
+      },
+      "test": {
+        "calls": 18,
+        "inputTokens": 15594,
+        "outputTokens": 1301,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "partial",
+      "topic": "Fotossíntese",
+      "messages": 2,
+      "facts": 3,
+      "score": 2,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        },
+        {
+          "id": 3,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        },
+        {
+          "id": 4,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        }
+      ],
+      "lesson": {
+        "calls": 4,
+        "inputTokens": 5914,
+        "outputTokens": 1651,
+        "usd": 0
+      },
+      "test": {
+        "calls": 14,
+        "inputTokens": 13010,
+        "outputTokens": 1239,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "misconception",
+      "topic": "Fotossíntese",
+      "messages": 3,
+      "facts": 5,
+      "score": 2,
+      "questions": [
+        {
+          "id": 1,
+          "expected": null,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        },
+        {
+          "id": 3,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        },
+        {
+          "id": 4,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        }
+      ],
+      "lesson": {
+        "calls": 6,
+        "inputTokens": 8918,
+        "outputTokens": 2997,
+        "usd": 0
+      },
+      "test": {
+        "calls": 14,
+        "inputTokens": 13394,
+        "outputTokens": 1542,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "complete",
+      "topic": "Fotossíntese",
+      "messages": 5,
+      "facts": 8,
+      "score": 6,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 3,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 4,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        }
+      ],
+      "lesson": {
+        "calls": 13,
+        "inputTokens": 17499,
+        "outputTokens": 5338,
+        "usd": 0
+      },
+      "test": {
+        "calls": 18,
+        "inputTokens": 15684,
+        "outputTokens": 663,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "partial",
+      "topic": "Juros compostos",
+      "messages": 3,
+      "facts": 4,
+      "score": 3,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        },
+        {
+          "id": 3,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        },
+        {
+          "id": 4,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        }
+      ],
+      "lesson": {
+        "calls": 6,
+        "inputTokens": 9138,
+        "outputTokens": 3202,
+        "usd": 0
+      },
+      "test": {
+        "calls": 15,
+        "inputTokens": 14354,
+        "outputTokens": 2704,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "complete",
+      "topic": "Juros compostos",
+      "messages": 5,
+      "facts": 8,
+      "score": 6,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 3,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 4,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        }
+      ],
+      "lesson": {
+        "calls": 12,
+        "inputTokens": 17560,
+        "outputTokens": 5357,
+        "usd": 0
+      },
+      "test": {
+        "calls": 18,
+        "inputTokens": 17120,
+        "outputTokens": 1431,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "chatty",
+      "topic": "Fotossíntese",
+      "messages": 10,
+      "facts": 8,
+      "score": 6,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 3,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 4,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        }
+      ],
+      "lesson": {
+        "calls": 18,
+        "inputTokens": 27331,
+        "outputTokens": 4134,
+        "usd": 0
+      },
+      "test": {
+        "calls": 18,
+        "inputTokens": 15620,
+        "outputTokens": 1097,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "paster",
+      "topic": "Juros compostos",
+      "messages": 1,
+      "facts": 7,
+      "score": 6,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 3,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 4,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        }
+      ],
+      "lesson": {
+        "calls": 2,
+        "inputTokens": 3553,
+        "outputTokens": 1771,
+        "usd": 0
+      },
+      "test": {
+        "calls": 18,
+        "inputTokens": 17013,
+        "outputTokens": 939,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "misconception",
+      "topic": "Juros compostos",
+      "messages": 4,
+      "facts": 4,
+      "score": 3,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": false,
+          "right": false,
+          "abstained": false
+        },
+        {
+          "id": 3,
+          "expected": false,
+          "right": false,
+          "abstained": false
+        },
+        {
+          "id": 4,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        }
+      ],
+      "lesson": {
+        "calls": 11,
+        "inputTokens": 14285,
+        "outputTokens": 6555,
+        "usd": 0
+      },
+      "test": {
+        "calls": 19,
+        "inputTokens": 17350,
+        "outputTokens": 4076,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "chatty",
+      "topic": "Juros compostos",
+      "messages": 10,
+      "facts": 6,
+      "score": 6,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 3,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 4,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        }
+      ],
+      "lesson": {
+        "calls": 18,
+        "inputTokens": 27945,
+        "outputTokens": 5218,
+        "usd": 0
+      },
+      "test": {
+        "calls": 18,
+        "inputTokens": 16913,
+        "outputTokens": 1211,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "complete",
+      "topic": "Fases da Lua",
+      "messages": 6,
+      "facts": 12,
+      "score": 6,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 3,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 4,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        }
+      ],
+      "lesson": {
+        "calls": 13,
+        "inputTokens": 20085,
+        "outputTokens": 7389,
+        "usd": 0
+      },
+      "test": {
+        "calls": 18,
+        "inputTokens": 17285,
+        "outputTokens": 1746,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "partial",
+      "topic": "Fases da Lua",
+      "messages": 3,
+      "facts": 8,
+      "score": 3,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 3,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        },
+        {
+          "id": 4,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        },
+        {
+          "id": 5,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        },
+        {
+          "id": 6,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        }
+      ],
+      "lesson": {
+        "calls": 7,
+        "inputTokens": 9863,
+        "outputTokens": 3684,
+        "usd": 0
+      },
+      "test": {
+        "calls": 17,
+        "inputTokens": 16679,
+        "outputTokens": 4051,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "paster",
+      "topic": "Fases da Lua",
+      "messages": 1,
+      "facts": 9,
+      "score": 6,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 3,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 4,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        }
+      ],
+      "lesson": {
+        "calls": 2,
+        "inputTokens": 3585,
+        "outputTokens": 1260,
+        "usd": 0
+      },
+      "test": {
+        "calls": 18,
+        "inputTokens": 16935,
+        "outputTokens": 1872,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "misconception",
+      "topic": "Fases da Lua",
+      "messages": 4,
+      "facts": 8,
+      "score": 3,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 3,
+          "expected": false,
+          "right": false,
+          "abstained": false
+        },
+        {
+          "id": 4,
+          "expected": false,
+          "right": false,
+          "abstained": false
+        },
+        {
+          "id": 5,
+          "expected": false,
+          "right": false,
+          "abstained": true
+        },
+        {
+          "id": 6,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        }
+      ],
+      "lesson": {
+        "calls": 9,
+        "inputTokens": 13040,
+        "outputTokens": 5340,
+        "usd": 0
+      },
+      "test": {
+        "calls": 17,
+        "inputTokens": 15421,
+        "outputTokens": 2450,
+        "usd": 0
+      }
+    },
+    {
+      "persona": "chatty",
+      "topic": "Fases da Lua",
+      "messages": 12,
+      "facts": 11,
+      "score": 6,
+      "questions": [
+        {
+          "id": 1,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 2,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 3,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 4,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 5,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        },
+        {
+          "id": 6,
+          "expected": true,
+          "right": true,
+          "abstained": false
+        }
+      ],
+      "lesson": {
+        "calls": 25,
+        "inputTokens": 35992,
+        "outputTokens": 9004,
+        "usd": 0
+      },
+      "test": {
+        "calls": 18,
+        "inputTokens": 17199,
+        "outputTokens": 1802,
+        "usd": 0
+      }
+    }
+  ]
+}

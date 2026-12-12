@@ -134,7 +134,7 @@ The runs used `claude-haiku-5-5`, between 28 and 30 November 2026. Each is one s
   Nothing rewards a streak of days or whether a fact is true.
 - **Your data:** solo study needs no account. Your pupils, notebooks and history are stored in your browser. Pupilo Escola also stores class membership, tasks, taught fact text and input method, open doubt counts and per-question exam verdicts in Supabase. The teacher sees names, progress, results and class gaps, not raw notebooks or exam keys. Each lesson message and the notebook are sent to Anthropic's model to write the reply, and a source search sends the question to Firecrawl. A teacher's material link goes to Firecrawl, and the text it reads goes to Anthropic's model to write the exam. You can export or import a pupil as a file. With a Pupilo Escola session on this site, “Erase everything” first removes your student memberships (with their class pupils and results), your staff memberships, standalone demo classes you created and demo schools you coordinate from Supabase; real classes and the sign-in account remain.
 - **Interface:**
-  - two pupil styles (3D and drawn), light and dark themes, and text size from 100% to 140%;
+  - two pupil styles (isometric 3D and 3D), light and dark themes, and text size from 100% to 140%;
   - reduced motion;
   - installable on a home screen.
 

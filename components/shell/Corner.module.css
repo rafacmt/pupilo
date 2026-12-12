@@ -19,6 +19,7 @@
 }
 
 .band {
+  stroke-linecap: butt;
   stroke: #fff;
   stroke-width: 0.7;
 }
