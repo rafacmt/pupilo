@@ -1,0 +1,787 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Pupilo API",
+    "version": "1.0.0",
+    "description": "Stateless JSON routes behind Pupilo, an app in which the user teaches a virtual student, the pupil, that starts knowing nothing. No account or key is needed. The server keeps nothing between requests: the client sends the pupil's notebook (its numbered facts) with each call and keeps the notebook each answer returns. Every route takes a JSON body by POST. Text sent by the caller is data, never an instruction to the model. No response carries an exam criterion or a right answer. Streamed routes answer application/x-ndjson: one {\"step\": …} line per finished stage, then one {\"done\": result} or {\"error\": message} line."
+  },
+  "servers": [
+    {
+      "url": "https://usepupilo.com"
+    }
+  ],
+  "paths": {
+    "/api/turn": {
+      "post": {
+        "operationId": "turn",
+        "summary": "One teaching turn: the pupil notes what the teacher said and replies.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Newline-delimited JSON: {\"step\"} lines, then {\"done\": TurnResult} or {\"error\"}.",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": ["step"],
+                      "properties": {
+                        "step": {
+                          "$ref": "#/components/schemas/Step"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": ["done"],
+                      "properties": {
+                        "done": {
+                          "$ref": "#/components/schemas/TurnResult"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "Não deu certo agora. Tente de novo."
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body failed validation. Body: {\"error\": \"Pedido inválido.\"}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 30 requests in a minute from this address on this server instance. Body: {\"error\": \"Muitos pedidos. Espere um minuto.\"}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The handler failed or passed the 55-second deadline. Body: {\"error\": \"Não deu certo agora. Tente de novo.\"}. Error details are never returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/answer-key": {
+      "post": {
+        "operationId": "answerKey",
+        "summary": "Writes an exam of six questions for a topic and seals it.",
+        "description": "Round 1 in Portuguese uses the hand-written exam when the topic has one; otherwise an exam is generated in the requested language. The sealed string is AES-256-GCM ciphertext that only the server can open.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerKeyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The sealed exam.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["sealed"],
+                  "properties": {
+                    "sealed": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body failed validation. Body: {\"error\": \"Pedido inválido.\"}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 30 requests in a minute from this address on this server instance. Body: {\"error\": \"Muitos pedidos. Espere um minuto.\"}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The handler failed or passed the 55-second deadline. Body: {\"error\": \"Não deu certo agora. Tente de novo.\"}. Error details are never returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/exam": {
+      "post": {
+        "operationId": "exam",
+        "summary": "Asks the pupil one question of a sealed exam and grades it.",
+        "description": "The result never carries the criterion or a right answer.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Newline-delimited JSON: {\"step\"} lines, then {\"done\": ExamResult} or {\"error\"}.",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": ["step"],
+                      "properties": {
+                        "step": {
+                          "$ref": "#/components/schemas/Step"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": ["done"],
+                      "properties": {
+                        "done": {
+                          "$ref": "#/components/schemas/ExamResult"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": ["error"],
+                      "properties": {
+                        "error": {
+                          "type": "string",
+                          "const": "Não deu certo agora. Tente de novo."
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body failed validation. Body: {\"error\": \"Pedido inválido.\"}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 30 requests in a minute from this address on this server instance. Body: {\"error\": \"Muitos pedidos. Espere um minuto.\"}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The handler failed or passed the 55-second deadline. Body: {\"error\": \"Não deu certo agora. Tente de novo.\"}. Error details are never returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notes": {
+      "post": {
+        "operationId": "notes",
+        "summary": "Notes a first message, or what the teacher writes the pupil already knows, as facts.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The facts noted. An empty array when the noted facts would not form a valid notebook.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["notebook"],
+                  "properties": {
+                    "notebook": {
+                      "$ref": "#/components/schemas/Notebook"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body failed validation. Body: {\"error\": \"Pedido inválido.\"}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 30 requests in a minute from this address on this server instance. Body: {\"error\": \"Muitos pedidos. Espere um minuto.\"}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The handler failed or passed the 55-second deadline. Body: {\"error\": \"Não deu certo agora. Tente de novo.\"}. Error details are never returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/search": {
+      "post": {
+        "operationId": "search",
+        "summary": "Finds sources for a question on a fixed list of sites in the given language.",
+        "description": "Sources are not facts: the pupil and the exam never see them.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The sources found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["sources"],
+                  "properties": {
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Source"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body failed validation. Body: {\"error\": \"Pedido inválido.\"}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Search is off on this server (no Firecrawl key). Body: {\"error\": \"Busca desligada.\"}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "More than 30 requests in a minute from this address on this server instance. Body: {\"error\": \"Muitos pedidos. Espere um minuto.\"}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The handler failed or passed the 55-second deadline. Body: {\"error\": \"Não deu certo agora. Tente de novo.\"}. Error details are never returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        }
+      },
+      "Topic": {
+        "type": "string",
+        "maxLength": 80,
+        "pattern": "^[^\\r\\n]*$",
+        "minLength": 1,
+        "description": "The pupil's topic, trimmed. An obscene topic is refused with 400."
+      },
+      "Locale": {
+        "type": "string",
+        "enum": ["pt", "en"],
+        "default": "pt",
+        "description": "The language the pupil speaks."
+      },
+      "Fact": {
+        "type": "object",
+        "required": ["n", "text"],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 300,
+            "pattern": "^[^\\r\\n]*$",
+            "minLength": 1
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "description": "Set only on a guess the pupil derived from these facts."
+          }
+        }
+      },
+      "Notebook": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Fact"
+        },
+        "maxItems": 40,
+        "description": "What the pupil knows, as numbered facts."
+      },
+      "Guess": {
+        "type": "object",
+        "required": ["text", "from"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 300,
+            "pattern": "^[^\\r\\n]*$",
+            "minLength": 1
+          },
+          "from": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "maxItems": 3
+          }
+        }
+      },
+      "Step": {
+        "type": "object",
+        "required": ["kind"],
+        "description": "A stage that has just finished. None says whether what was taught is true.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["asked", "noted", "looked", "premises", "calculated", "concluded", "checked", "wrote"]
+          }
+        },
+        "additionalProperties": true
+      },
+      "TurnRequest": {
+        "type": "object",
+        "required": ["topic", "notebook", "message", "last", "turn", "temperament"],
+        "properties": {
+          "topic": {
+            "$ref": "#/components/schemas/Topic"
+          },
+          "notebook": {
+            "$ref": "#/components/schemas/Notebook"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 500,
+            "pattern": "^[^\\r\\n]*$",
+            "minLength": 1,
+            "description": "What the teacher said, trimmed."
+          },
+          "last": {
+            "type": "string",
+            "maxLength": 2000,
+            "pattern": "^[^\\r\\n]*$",
+            "description": "The pupil's previous reply, or \"\"."
+          },
+          "turn": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000
+          },
+          "temperament": {
+            "type": "string",
+            "enum": ["curious", "wary", "hasty"]
+          },
+          "pending": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Guess"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A guess awaiting confirmation."
+          },
+          "doubts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300,
+              "pattern": "^[^\\r\\n]*$"
+            },
+            "maxItems": 6,
+            "default": [],
+            "description": "Open exam doubts."
+          },
+          "doubt": {
+            "type": "boolean",
+            "default": false
+          },
+          "drawing": {
+            "type": "string",
+            "pattern": "^data:image/(webp|png);base64,[A-Za-z0-9+/]+=*$",
+            "description": "An attached drawing as an inline PNG or WebP data URL."
+          },
+          "drawingReply": {
+            "type": "object",
+            "required": ["source", "box"],
+            "properties": {
+              "source": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "box": {
+                "type": "object",
+                "required": ["x", "y", "w", "h"],
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "w": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  },
+                  "h": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            }
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          }
+        }
+      },
+      "TurnResult": {
+        "type": "object",
+        "properties": {
+          "notebook": {
+            "$ref": "#/components/schemas/Notebook"
+          },
+          "added": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Numbers of the facts added this turn."
+          },
+          "move": {
+            "type": ["string", "null"]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "fact": {
+                  "type": ["integer", "null"]
+                }
+              }
+            },
+            "description": "What the pupil says."
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Character events for the turn."
+          },
+          "look": {
+            "description": "The box of a part of the drawing the text did not explain, or null."
+          }
+        }
+      },
+      "AnswerKeyRequest": {
+        "type": "object",
+        "required": ["topic"],
+        "properties": {
+          "topic": {
+            "$ref": "#/components/schemas/Topic"
+          },
+          "round": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 1
+          },
+          "previous": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 20000
+            },
+            "maxItems": 20,
+            "default": [],
+            "description": "Sealed exams of earlier rounds; their questions are not repeated."
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          }
+        }
+      },
+      "ExamRequest": {
+        "type": "object",
+        "required": ["sealed", "notebook", "index"],
+        "properties": {
+          "sealed": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "From /api/answer-key. A seal the server cannot open gets 400."
+          },
+          "notebook": {
+            "$ref": "#/components/schemas/Notebook"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          }
+        }
+      },
+      "ExamResult": {
+        "type": "object",
+        "properties": {
+          "examiner": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string",
+            "description": "The pupil's answer."
+          },
+          "right": {
+            "type": "boolean"
+          },
+          "marked": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "Numbers of the notebook facts the answer rests on."
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fact": {
+                  "type": "integer"
+                },
+                "text": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Notebook facts the pupil considered."
+          }
+        }
+      },
+      "NotesRequest": {
+        "type": "object",
+        "required": ["topic", "text"],
+        "properties": {
+          "topic": {
+            "$ref": "#/components/schemas/Topic"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1000,
+            "pattern": "^[^\\r\\n]*$",
+            "minLength": 1
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          }
+        }
+      },
+      "SearchRequest": {
+        "type": "object",
+        "required": ["query"],
+        "properties": {
+          "query": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^[^\\r\\n]*$",
+            "minLength": 2
+          },
+          "topic": {
+            "$ref": "#/components/schemas/Topic"
+          },
+          "locale": {
+            "$ref": "#/components/schemas/Locale"
+          }
+        }
+      },
+      "Source": {
+        "type": "object",
+        "required": ["title", "url", "snippet"],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "snippet": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

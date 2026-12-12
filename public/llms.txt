@@ -13,7 +13,7 @@ No account, sign-up or login is needed. Open `/app` and start: three example pup
 
 ## API
 
-The routes are stateless JSON over POST; the browser sends the notebook with each request. Schemas and examples: [docs/api.md](https://github.com/rafacmt/pupilo/blob/main/docs/api.md).
+The routes are stateless JSON over POST; the browser sends the notebook with each request. Schemas and examples: [docs/api.md](https://github.com/rafacmt/pupilo/blob/main/docs/api.md), the [OpenAPI document](/openapi.json) and the [Agent Skill](/.well-known/agent-skills/pupilo/SKILL.md).
 
 - `/api/turn`: one teaching turn.
 - `/api/answer-key`: writes and seals an exam for a topic.

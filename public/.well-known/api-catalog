@@ -1,0 +1,10 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://usepupilo.com/api",
+      "service-desc": [{ "href": "https://usepupilo.com/openapi.json", "type": "application/openapi+json" }],
+      "service-doc": [{ "href": "https://github.com/rafacmt/pupilo/blob/main/docs/api.md", "type": "text/html" }],
+      "describedby": [{ "href": "https://usepupilo.com/llms.txt", "type": "text/markdown" }]
+    }
+  ]
+}

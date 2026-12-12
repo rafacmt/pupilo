@@ -1,9 +1,0 @@
-import type { MetadataRoute } from 'next'
-
-/**
- * Every crawler may read every page, so it sees each page's noindex and a shared link gets its preview. A page blocked
- * here could not show its noindex, and its address could still be listed.
- */
-export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: '*', allow: '/' }, sitemap: 'https://usepupilo.com/sitemap.xml' }
-}
