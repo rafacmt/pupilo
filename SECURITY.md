@@ -17,6 +17,7 @@ Personal pupils, notebooks and exams are stored in the browser's `localStorage` 
 | API keys | A key is committed or reaches the browser | Local keys live in `.env.local`, which git ignores, and are read by server code only. In production, requests that need the model fail without `ANTHROPIC_API_KEY`; they never fall back to the local CLI. |
 | The page | Framing, injected scripts, sniffed content types | The Content-Security-Policy in `next.config.ts` blocks off-origin script loads but allows inline scripts for preferences and Next.js. The headers also block framing and content sniffing, restrict referrers and enable HSTS. |
 | Web search | Server-side request forgery | The server calls only `api.firecrawl.dev`. Result pages come from a fixed list of sites (`lib/sources.ts`); their images are loaded by the browser, with no referrer, never by the server. |
+| Class summary e-mail | The route mails a class's data to any address, or is used to send spam | `app/api/digest` verifies that the caller's Supabase session belongs to the class owner. It sends the recipient address and the server-written summary to Resend: class numbers and question text, with no student name, answer or criterion. Three sends per class every ten minutes, per instance. The recipient address is typed by the teacher and is not verified. |
 
 ## Known limits
 

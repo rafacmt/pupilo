@@ -28,6 +28,10 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 - The API sends exam keys sealed, but the three prepared exams and their grading criteria are public in the repository. ([Security](../SECURITY.md#what-pupilo-protects), [prepared exams](../data/exams))
 
+## Class summary e-mail
+
+- The send quota is per class, per server instance; it is not shared between instances. The recipient address is not verified. ([Security](../SECURITY.md#what-pupilo-protects))
+
 ## The character and the interface
 
 - The drawn pupil has recorded limits, among them that the drawing has no accessible name of its own. ([pupil character](pupil-character.md#limitations))

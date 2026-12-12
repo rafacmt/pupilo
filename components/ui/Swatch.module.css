@@ -40,9 +40,19 @@
 }
 
 .swatch[data-variant="ink"]:has(:checked),
-.swatch:has(:focus-visible) {
+.swatch[data-variant="cover"]:has(:focus-visible) {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+
+.swatch[data-variant="ink"]:has(:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-1));
+  border-radius: inherit;
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  pointer-events: none;
 }
 
 /* Chosen and focused: the chosen ring and the focus ring meet, as one 4px ring. */
