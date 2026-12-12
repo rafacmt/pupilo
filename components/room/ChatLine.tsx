@@ -5,6 +5,7 @@ import { useText } from '../../lib/i18n'
 import type { Message } from '../../lib/pupils'
 import { Pill } from '../shell/Pill'
 import { DrawingImage } from './Drawing'
+import { isExamNotice } from './examLog'
 import styles from './Room.module.css'
 
 const TEXT = {
@@ -67,7 +68,7 @@ export function ChatLine({
     <article
       data-tail={tail || undefined}
       id={`message-${i}`}
-      className={styles[m.from]}
+      className={isExamNotice(m) ? styles.status : styles[m.from]}
       aria-label={m.from === 'me' ? t.you : m.from === 'pupil' ? pupilName : t.system}
     >
       {referenced && 'drawing' in referenced && referenced.drawing && (

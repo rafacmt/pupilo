@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { ExamQuestion, Message } from '../../lib/pupils'
-import { endsTurn, examLog } from './examLog'
+import { endsTurn, examLog, isExamNotice } from './examLog'
 
 const q = (index: number, extra: Partial<ExamQuestion> = {}): Message => ({
   from: 'question',
@@ -41,4 +41,16 @@ it('moves the pupil tail to the pending reply until it finishes', () => {
   expect(endsTurn('pupil', undefined, true)).toBe(false)
   expect(endsTurn('me', undefined, true)).toBe(true)
   expect(endsTurn('pupil', undefined, false)).toBe(true)
+})
+
+it.each(['A prova começou.', 'The exam has started.', 'Repetição da rodada 2', 'Review of round 1', 'A prova parou no meio.', 'The exam stopped halfway.'])(
+  'recognizes only system notices for %s',
+  (text) => {
+    expect(isExamNotice({ from: 'system', text })).toBe(true)
+    expect(isExamNotice({ from: 'me', text })).toBe(false)
+  },
+)
+
+it('leaves other system messages plain', () => {
+  expect(isExamNotice({ from: 'system', text: 'Uma visita' })).toBe(false)
 })

@@ -696,6 +696,7 @@
   display: none;
 }
 
+.status,
 .system {
   align-self: center;
   max-width: 100%;
