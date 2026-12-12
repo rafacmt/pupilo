@@ -24,7 +24,7 @@ const LIMIT_PER_MINUTE = 30
 const seen = new Map<string, number[]>()
 
 /** A small per-instance limit, so one client cannot spend the model budget in a loop. */
-function overLimit(request: Request): boolean {
+export function overLimit(request: Request): boolean {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'local'
   const now = Date.now()
   const recent = (seen.get(ip) ?? []).filter((t) => now - t < 60_000)
@@ -33,15 +33,17 @@ function overLimit(request: Request): boolean {
   return recent.length > LIMIT_PER_MINUTE
 }
 
-const FAILED = 'Não deu certo agora. Tente de novo.'
+export const FAILED = 'Não deu certo agora. Tente de novo.'
+export const RATE_LIMITED = 'Muitos pedidos. Espere um minuto.'
+export const INVALID = 'Pedido inválido.'
 
 async function accept<T>(request: Request, input: z.ZodType<T>): Promise<{ data: T } | Response> {
-  if (overLimit(request)) return Response.json({ error: 'Muitos pedidos. Espere um minuto.' }, { status: 429 })
+  if (overLimit(request)) return Response.json({ error: RATE_LIMITED }, { status: 429 })
   const parsed = input.safeParse(await request.json().catch(() => null))
-  return parsed.success ? { data: parsed.data } : Response.json({ error: 'Pedido inválido.' }, { status: 400 })
+  return parsed.success ? { data: parsed.data } : Response.json({ error: INVALID }, { status: 400 })
 }
 
-async function inTime<T>(work: Promise<T>): Promise<T> {
+export async function inTime<T>(work: Promise<T>): Promise<T> {
   let timer: NodeJS.Timeout | undefined
   const late = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error('deadline')), DEADLINE_MS)
@@ -53,7 +55,7 @@ async function inTime<T>(work: Promise<T>): Promise<T> {
   }
 }
 
-const logged = (request: Request, error: unknown) => console.error(new URL(request.url).pathname, error instanceof Error ? error.name : typeof error)
+export const logged = (request: Request, error: unknown) => console.error(new URL(request.url).pathname, error instanceof Error ? error.name : typeof error)
 
 /**
  * Wraps a stateless JSON route: validates the body, limits the rate and the time, and answers any failure

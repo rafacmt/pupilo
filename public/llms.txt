@@ -24,7 +24,7 @@ The routes are stateless JSON over POST; the browser sends the notebook with eac
 
 ## MCP
 
-A remote MCP server at `https://usepupilo.com/api/mcp` (Streamable HTTP, no authentication) has three tools: `teach`, `seal_exam` and `ask_exam_question`. They call the routes above, with the same validation and rate limit. Server card: [/.well-known/mcp/server-card.json](/.well-known/mcp/server-card.json).
+A remote MCP server at `https://usepupilo.com/api/mcp` (Streamable HTTP, no authentication) has three tools: `teach`, `seal_exam` and `ask_exam_question`. They share the student routes' logic, input rules and per-instance rate limiter. Server card: [/.well-known/mcp/server-card.json](/.well-known/mcp/server-card.json).
 
 ## Source
 
