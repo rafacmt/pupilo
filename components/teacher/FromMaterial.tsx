@@ -141,7 +141,6 @@ export function FromMaterial({ onReady }: { onReady: (exam: MaterialExam) => voi
       >
         <Field
           label={t.link}
-          hideLabel
           hint={t.sharing}
           type="url"
           inputMode="url"
@@ -172,7 +171,7 @@ export function FromMaterial({ onReady }: { onReady: (exam: MaterialExam) => voi
               if (topic.trim() && !isObscene(topic)) create()
             }}
           >
-            <Field label={t.topic} hideLabel value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} />
+            <Field label={t.topic} value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} />
             <Button type="submit" variant="primary" disabled={!topic.trim() || isObscene(topic) || busy}>
               {state === 'creating' ? t.creating : t.create}
             </Button>

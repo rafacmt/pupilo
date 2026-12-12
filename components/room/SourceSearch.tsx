@@ -108,7 +108,7 @@ export function SourceSearch({
           </IconButton>
         </header>
         <form className={styles.query} onSubmit={search}>
-          <Field label={t.query} hideLabel value={query} onChange={(e) => setQuery(e.target.value)} maxLength={120} aria-describedby="source-minimum" />
+          <Field label={t.query} value={query} onChange={(e) => setQuery(e.target.value)} maxLength={120} aria-describedby="source-minimum" />
           <Button variant="primary" type="submit" disabled={!canSearch}>
             {t.search}
           </Button>

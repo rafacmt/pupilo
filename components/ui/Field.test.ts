@@ -8,7 +8,7 @@ const render = (props: Parameters<typeof Field>[0]) => renderToStaticMarkup(crea
 describe('Field', () => {
   it('ties the label to the control', () => {
     const html = render({ label: 'Nome', id: 'name' })
-    expect(html).toContain('<label for="name"')
+    expect(html).toContain('<label for="name">Nome</label>')
     expect(html).toContain('<input id="name"')
     expect(html).not.toContain('aria-invalid')
     expect(html).not.toContain('aria-describedby')

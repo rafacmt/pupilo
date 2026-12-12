@@ -8,6 +8,8 @@
   --surface: light-dark(#fff, #1f1f23);
   --subtle: light-dark(#f1f2f4, #2a2a2f);
   --border: light-dark(rgb(29 31 39 / 0.08), rgb(255 255 255 / 0.1));
+  /* The edge of a text field: 3:1 on --page, --surface and --subtle (WCAG 1.4.11). */
+  --field-border: light-dark(#838895, #6f7480);
   /* The fill of a menu row under the mouse, on any background. */
   --hover: light-dark(rgb(29 31 39 / 0.05), rgb(255 255 255 / 0.07));
   --hover-wash: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.03));

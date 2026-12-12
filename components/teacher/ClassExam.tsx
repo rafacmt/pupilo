@@ -110,7 +110,7 @@ export function ClassExam() {
             if (topic.trim() && !isObscene(topic)) create()
           }}
         >
-          <Field label={t.topic} hideLabel value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} placeholder={t.placeholder} />
+          <Field label={t.topic} value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} placeholder={t.placeholder} />
           <Button variant="primary" type="submit" disabled={!topic.trim() || isObscene(topic) || state === 'busy'}>
             {state === 'busy' ? t.busy : state === 'failed' ? t.retry : t.create}
           </Button>
@@ -166,7 +166,9 @@ function CopyLink({ link }: { link: string }) {
 
   return (
     <>
-      <Field label={t.link} hideLabel ref={input} className={styles.link} value={link} readOnly onFocus={(e) => e.target.select()} />
+      <div className={styles.row}>
+        <Field label={t.link} ref={input} className={styles.link} value={link} readOnly onFocus={(e) => e.target.select()} />
+      </div>
       <div>
         <Button variant="quiet" disabled={state === 'copying'} onClick={copy}>
           {state === 'copied' ? t.copied : t.copy}
