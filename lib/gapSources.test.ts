@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { FACT_TEXT_LIMIT, NOTEBOOK_LIMIT } from './core/notebook'
 import { type CachedSearch, type ClassPupil, cachedSources, factsBehind, gapsToLookUp } from './gapSources'
 
 const gap = (question_no: number, missed: number, answered = 8, question: string | null = `Pergunta ${question_no}?`) => ({
@@ -54,6 +55,12 @@ it('ignores facts that only name the topic, and malformed entries', () => {
 it('skips null and non-object notebook entries without losing valid facts', () => {
   const text = 'A planta solta oxigênio.'
   const missed = { ...pupil(false, []), facts: [null, 'not a fact', { text }] }
+  expect(factsBehind(QUESTION, [missed], 'Fotossíntese')).toEqual([{ text, pupils: 1 }])
+})
+
+it('processes at most the notebook limit and skips oversized facts', () => {
+  const text = 'A planta solta oxigênio. '.padEnd(FACT_TEXT_LIMIT, 'a')
+  const missed = pupil(false, [`${text}a`, ...Array<string>(NOTEBOOK_LIMIT - 2).fill('A raiz puxa água.'), text, 'A planta solta gás.'])
   expect(factsBehind(QUESTION, [missed], 'Fotossíntese')).toEqual([{ text, pupils: 1 }])
 })
 

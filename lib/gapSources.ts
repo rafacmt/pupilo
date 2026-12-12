@@ -1,4 +1,5 @@
 import type { Locale } from './core/locale'
+import { FACT_TEXT_LIMIT, NOTEBOOK_LIMIT } from './core/notebook'
 import { contentWords, rootOf } from './core/vocabulary'
 import type { Source } from './sources'
 
@@ -50,8 +51,9 @@ export function factsBehind(gap: Gap & { question: string }, pupils: ClassPupil[
     const latest = Math.max(0, ...pupil.attempts.map((a) => a.round))
     if (!pupil.attempts.some((a) => a.round === latest && a.question_no === gap.question_no && !a.accepted)) continue
     const seen = new Set<string>()
-    for (const fact of pupil.facts) {
-      if (!fact || typeof fact !== 'object' || !('text' in fact) || typeof fact.text !== 'string' || !fact.text.trim()) continue
+    for (const fact of pupil.facts.slice(0, NOTEBOOK_LIMIT)) {
+      if (!fact || typeof fact !== 'object' || !('text' in fact) || typeof fact.text !== 'string') continue
+      if (fact.text.length > FACT_TEXT_LIMIT || !fact.text.trim()) continue
       const factKeys = keys(fact.text, locale)
       const shared = asked.filter((k) => factKeys.has(k)).length
       const id = normal(fact.text)
