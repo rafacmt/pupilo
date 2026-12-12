@@ -39,7 +39,7 @@ import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { Pill } from '../shell/Pill'
 import { Drawing, DrawingImage } from './Drawing'
-import { examLog, type LogItem } from './examLog'
+import { examLine, examLog, type LogItem } from './examLog'
 import { Notebook } from './Notebook'
 import { PupilMenu } from './PupilMenu'
 import styles from './Room.module.css'
@@ -55,6 +55,14 @@ const TEXT = {
   pt: {
     you: 'Você',
     system: 'Sistema',
+    examStatus: {
+      started: (name: string) => `O teste começou. Os especialistas estão perguntando para ${name}.`,
+      answering: (name: string) => `${name} está respondendo as perguntas do teste.`,
+      checking: () => 'Verificando o resultado do teste…',
+      done: () => 'Teste concluído. Resultado a seguir.',
+      stopped: () => 'O teste parou porque os especialistas não responderam. O que já foi respondido ficou salvo.',
+    },
+    retryExam: 'Tentar de novo',
     noted: 'Anotado no caderno',
     guess: 'palpite',
     fact: 'fato',
@@ -72,6 +80,8 @@ const TEXT = {
     teach: 'Ensinar',
     answer: 'Responder',
     test: 'Testar',
+    archived: (name: string) => `${name} está arquivado. Desarquive para voltar a ensinar, testar e responder dúvidas.`,
+    unarchive: 'Desarquivar',
     seeDoubt: 'Ver dúvida',
     said: (n: number) => `Você disse ${n}.`,
     round: (round: number, review?: boolean) => (review ? `Repetição da rodada ${round}` : `Rodada ${round}`),
@@ -124,6 +134,14 @@ const TEXT = {
   en: {
     you: 'You',
     system: 'System',
+    examStatus: {
+      started: (name: string) => `The test has started. The experts are asking ${name}.`,
+      answering: (name: string) => `${name} is answering the test's questions.`,
+      checking: () => 'Checking the test result…',
+      done: () => 'Test finished. Result below.',
+      stopped: () => "The test stopped because the examiners didn't answer. What was already answered is saved.",
+    },
+    retryExam: 'Try Again',
     noted: 'Noted in the notebook',
     guess: 'guess',
     fact: 'fact',
@@ -141,6 +159,8 @@ const TEXT = {
     teach: 'Teach',
     answer: 'Answer',
     test: 'Test',
+    archived: (name: string) => `${name} is archived. Unarchive to teach, test and answer doubts again.`,
+    unarchive: 'Unarchive',
     seeDoubt: 'See question',
     said: (n: number) => `You said ${n}.`,
     round: (round: number, review?: boolean) => (review ? `Review of round ${round}` : `Round ${round}`),
@@ -220,7 +240,15 @@ const markedRows = (q: Pick<ExamQuestion, 'alternatives' | 'marked'>) =>
 const verdictOf = (q: ExamQuestion): Verdict => (q.ungraded ? 'none' : q.right ? 'right' : q.learned ? 'learned' : 'wrong')
 
 /** The notebook sections an address can open, by the word in `?caderno=`. */
-const SECTIONS: Record<string, string> = { fatos: 'facts', palpites: 'facts', fontes: 'facts', provas: 'exams', diploma: 'exams', mapa: 'map' }
+const SECTIONS: Record<string, string> = {
+  fatos: 'facts',
+  palpites: 'facts',
+  fontes: 'facts',
+  vocabulario: 'words',
+  provas: 'exams',
+  diploma: 'exams',
+  mapa: 'map',
+}
 
 /** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
 /** Every this many lesson turns the pupil shows it is tired, as Vini set it. */
@@ -287,7 +315,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const introduced = shown === INTRO.length
   const save = (next: PupilRecord) => update((all) => all.map((p) => (p.id === next.id ? next : p)))
   const messages = pupil?.chat.length
-  const offering = Boolean(search && pupil?.known === 'starting' && !pupil.offered && !pupil.sources?.length)
+  const offering = Boolean(search && pupil?.known === 'starting' && !pupil.offered && !pupil.sources?.length && !pupil.archived)
 
   useEffect(() => {
     if (!hasPupil) return
@@ -458,6 +486,18 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const seenLevel = useRef<{ id: string; level: number } | null>(null)
   const [moment, setMoment] = useState<Progress[]>([])
   const settled = !busy && !exam.running
+
+  // ⌘⇧Space, or Ctrl+Shift+Space, starts and stops the microphone as its button does, from anywhere in the lesson.
+  useEffect(() => {
+    const byKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || !e.shiftKey || !(e.metaKey || e.ctrlKey) || !voice.canListen || !settled) return
+      e.preventDefault()
+      if (!voice.listening) before.current = draft.trim()
+      voice.listen()
+    }
+    addEventListener('keydown', byKey)
+    return () => removeEventListener('keydown', byKey)
+  })
   // biome-ignore lint/correctness/useExhaustiveDependencies: `pupil` is read from `pupils`, which is a dependency
   useEffect(() => {
     if (!pupils) return
@@ -484,7 +524,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   const misses = pupil?.failed ?? []
   const back = pupil ? returningDoubts(pupil) : null
-  const open = doubt !== null && !exam.running ? misses[doubt] : undefined
+  const open = doubt !== null && !exam.running && !pupil?.archived ? misses[doubt] : undefined
   const openQuestion = open?.question
   // On a phone a doubt card opens folded when it would leave the conversation under a third of the screen.
   useEffect(() => {
@@ -813,6 +853,29 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     return `${t.round(round.round, round.review)} · ${pupil.topic}`
   }
   const running = exam.running ? log_.at(-1) : undefined
+  /** How the exam that the system line at `at` opened went: the first result or exam line after it says. */
+  const examStatus = (at: number): keyof typeof t.examStatus => {
+    const next = pupil.chat.slice(at + 1).find((m) => m.from === 'result' || examLine(m))
+    if (next?.from === 'result') return 'done'
+    if (next || !running || running.kind !== 'exam') return 'stopped'
+    if (running.questions.length === QUESTIONS) return 'checking'
+    return running.questions.length || exam.live?.question ? 'answering' : 'started'
+  }
+  const lastOpening = pupil.chat.findLastIndex((m) => examLine(m) === 'started')
+  const statusLine = (at: number, docked = false) => {
+    const status = examStatus(at)
+    return (
+      <article key={at} id={docked ? undefined : `message-${at}`} className={styles.status} aria-label={t.system} aria-live={docked ? 'polite' : undefined}>
+        <p>{t.examStatus[status](pupil.name)}</p>
+        {status === 'stopped' && at === lastOpening && !busy && !pupil.archived && (
+          <button type="button" className="quiet" onClick={() => testPupil(pupil)}>
+            {t.retryExam}
+          </button>
+        )}
+      </article>
+    )
+  }
+
   const preparing = running?.kind === 'exam' && !running.questions.length && !exam.live?.question && !exam.live?.graded
   const examCard = (item: Extract<LogItem, { kind: 'exam' }>, latest: boolean, docked = false) => {
     const pages: ExamPage[] = item.questions.map((q) => ({
@@ -852,7 +915,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             said: item.result.said,
           }
         }
-        doubts={latest ? pupil.doubts.filter((d) => item.questions.some((q) => q.question === d)) : []}
+        doubts={latest && !pupil.archived ? pupil.doubts.filter((d) => item.questions.some((q) => q.question === d)) : []}
         onExplain={(question) => {
           const at = misses.findIndex((q) => q.question === question)
           if (at < 0) return
@@ -863,7 +926,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     )
   }
   const speaking = preferences.teach === 'speaking' && voice.canListen
-  const calm = introduced && !open && !exam.running && !busy && !starting && !choosing
+  const calm = introduced && !open && !exam.running && !busy && !starting && !choosing && !pupil.archived
   const offerSettings = calm && !preferences.settingsOffered && taught(pupil.notebook).length > 0
   const ways = !offerSettings && taught(pupil.notebook).length < 3 && !draft && calm
   const live = (className: string) => (
@@ -916,7 +979,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 if (isReview(pupil)) setChoosing(true)
                 else setStarting({})
               }}
-              disabled={busy || exam.running || Boolean(starting)}
+              disabled={busy || exam.running || Boolean(starting) || pupil.archived}
             >
               {t.test}
             </button>
@@ -1029,7 +1092,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               answer={m.question.answer}
               verdict={verdictOf(m.question)}
             />
-          ) : m.from === 'result' ? null : m.from === 'noted' ? (
+          ) : m.from === 'result' || examLine(m) === 'stopped' ? null : examLine(m) ? (
+            statusLine(i)
+          ) : m.from === 'noted' ? (
             <button
               key={i}
               id={`message-${i}`}
@@ -1101,6 +1166,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
         )}
       </div>
+      {running?.kind === 'exam' &&
+        statusLine(
+          pupil.chat.findLastIndex((m) => examLine(m) === 'started'),
+          true,
+        )}
       {running?.kind === 'exam' && examCard(running, true, true)}
 
       {open && doubt !== null && !explaining && (
@@ -1155,10 +1225,19 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           voice.listen()
         }}
       />
-      {action && !ways && !offerSettings && !open && !offering && !pupil.invited && !starting && !choosing && settled && introduced && !welcome && (
-        <MissionCard label={t.nextStep} line={missionLine(mission, pupil.name, locale)} action={action} />
-      )}
-      {!open && (pupil.invited || choosing) && !exam.running && !starting && (
+      {action &&
+        !ways &&
+        !offerSettings &&
+        !open &&
+        !offering &&
+        !pupil.invited &&
+        !pupil.archived &&
+        !starting &&
+        !choosing &&
+        settled &&
+        introduced &&
+        !welcome && <MissionCard label={t.nextStep} line={missionLine(mission, pupil.name, locale)} action={action} />}
+      {!open && !pupil.archived && (pupil.invited || choosing) && !exam.running && !starting && (
         <section ref={examPrompt} tabIndex={-1} className={`${styles.invite} ${styles.next}`} aria-label={t.nextExam}>
           <p>{t.newQuestions(pupil.name)}</p>
           <button
@@ -1193,6 +1272,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               <span className={styles.repeat}>
                 <button
                   type="button"
+                  className="quiet"
                   onClick={() => {
                     setChoosing(false)
                     setStarting({ invited: false })
@@ -1241,7 +1321,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         </section>
       )}
       <div className={styles.dock}>
+        {pupil.archived && (
+          <div className={styles.archived}>
+            <p>{t.archived(pupil.name)}</p>
+            <button type="button" className="quiet" onClick={() => save({ ...pupil, archived: undefined })}>
+              {t.unarchive}
+            </button>
+          </div>
+        )}
         <form
+          hidden={pupil.archived}
           id="composer"
           className={styles.composer}
           onSubmit={send}
@@ -1331,6 +1420,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               }}
               aria-pressed={voice.listening}
               aria-label={voice.listening ? t.stopListening : t.speak}
+              aria-keyshortcuts="Meta+Shift+Space Control+Shift+Space"
             >
               <Icon name={voice.listening ? 'stop' : 'spoken'} />
             </button>
@@ -1340,7 +1430,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             </button>
           )}
         </form>
-        <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined} aria-live="polite">
+        <p className={`muted small ${styles.hint}`} data-hidden={!introduced || pupil.archived || undefined} aria-live="polite">
           {preparing ? t.preparing : voice.stopped}
         </p>
       </div>

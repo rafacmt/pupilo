@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { ExamQuestion, Message } from '../../lib/pupils'
-import { examLog } from './examLog'
+import { examLine, examLog } from './examLog'
 
 const q = (index: number, extra: Partial<ExamQuestion> = {}): Message => ({
   from: 'question',
@@ -28,4 +28,12 @@ it('leaves a visit and a doubt asked again as lines of their own', () => {
   const again = [line('Dúvida anterior · Seu Porquê perguntou de novo'), q(1, { right: false, learned: true })]
   const items = examLog([q(0), q(1), result, visit, ...again], false)
   expect(items.map((i) => (i.kind === 'exam' ? 'exam' : i.message.from))).toEqual(['exam', 'question', 'system', 'question'])
+})
+
+it('knows the lines that open and stop an exam, in either language, and no other', () => {
+  expect(examLine(line('A prova começou. Os especialistas perguntam e Lua responde só com o que está no caderno.'))).toBe('started')
+  expect(examLine(line('Review of round 2 · the same 6 questions'))).toBe('started')
+  expect(examLine(line('A prova parou no meio. As respostas que já saíram continuam salvas.'))).toBe('stopped')
+  expect(examLine(line('Dúvida anterior · Seu Porquê perguntou de novo'))).toBeUndefined()
+  expect(examLine({ from: 'pupil', text: 'A prova começou.' })).toBeUndefined()
 })

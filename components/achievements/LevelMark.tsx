@@ -10,12 +10,13 @@ const TEXT = {
 
 /**
  * A pupil's level as a ring of four parts, one drawn in the pupil's colour, shaded toward ink, per level reached. `label`
- * is its name; `showLabel` writes it beside the ring, and without it the ring names the level in a tooltip on hover or focus.
+ * is its name; `showLabel` writes it beside the ring, and without it the ring names the level in a tooltip on hover or focus,
+ * above the ring or, with `below`, under it.
  */
-export function LevelMark({ level, label, showLabel }: { level: (typeof STEPS)[number]; label: string; showLabel?: boolean }) {
+export function LevelMark({ level, label, showLabel, below }: { level: (typeof STEPS)[number]; label: string; showLabel?: boolean; below?: boolean }) {
   const t = useText(TEXT)
   return (
-    <span className={styles.mark} tabIndex={showLabel ? undefined : 0}>
+    <span className={styles.mark} tabIndex={showLabel ? undefined : 0} data-below={below || undefined}>
       <svg viewBox="0 0 20 20" aria-hidden="true">
         {STEPS.map((step) => (
           <circle

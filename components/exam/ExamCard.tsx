@@ -119,99 +119,109 @@ export function ExamCard({
                     aria-current={showing === i ? 'step' : undefined}
                     aria-label={t.mark(i + 1, p?.verdict)}
                   >
-                    <i />
+                    <i aria-hidden="true">{i + 1}</i>
                   </button>
                 </li>
               )
             })}
           </ol>
-          {page.examiner ? <ExaminerName name={page.examiner} tone={page.tone} suffix={t.asks} /> : <i className={styles.bone} aria-hidden="true" />}
           {result && (
             <button type="button" className={`quiet ${styles.back}`} onClick={() => go(pages.length)}>
               {t.result}
             </button>
           )}
+          <div className={styles.who}>
+            {page.examiner ? <ExaminerName name={page.examiner} tone={page.tone} suffix={t.asks} /> : <i className={styles.bone} aria-hidden="true" />}
+          </div>
         </header>
       )}
       <p className={styles.hidden} aria-live="polite">
         {page?.question ? t.showing(showing + 1, total) : result ? t.resultOf(result.results.filter(Boolean).length, total) : ''}
       </p>
 
-      {page &&
-        (page.working ? (
-          <div className={styles.working}>
-            {page.question ? (
-              <h3>{page.question}</h3>
-            ) : (
-              <div className={styles.bones} aria-hidden="true">
-                <i className={styles.bone} />
-                <i className={styles.bone} />
-              </div>
-            )}
-            <StepTrail
-              steps={[...page.working.map((label) => ({ label, state: 'done' as const })), { label: page.question ? t.searching : t.reading, state: 'active' }]}
+      {/* Each page, and the result, comes in with a short fade when it is shown. */}
+      <div key={page ? showing : 'result'} className={styles.enter}>
+        {page &&
+          (page.working ? (
+            <div className={styles.working}>
+              {page.question ? (
+                <h3>{page.question}</h3>
+              ) : (
+                <div className={styles.bones} aria-hidden="true">
+                  <i className={styles.bone} />
+                  <i className={styles.bone} />
+                </div>
+              )}
+              <StepTrail
+                steps={[
+                  ...page.working.map((label) => ({ label, state: 'done' as const })),
+                  { label: page.question ? t.searching : t.reading, state: 'active' },
+                ]}
+              />
+            </div>
+          ) : (
+            <QuestionBody
+              question={page.question}
+              alternatives={page.alternatives}
+              scanning={page.scanning}
+              marked={page.marked}
+              answer={page.answer}
+              verdict={page.verdict}
             />
-          </div>
-        ) : (
-          <QuestionBody
-            question={page.question}
-            alternatives={page.alternatives}
-            scanning={page.scanning}
-            marked={page.marked}
-            answer={page.answer}
-            verdict={page.verdict}
-          />
-        ))}
+          ))}
 
-      {!page && result && (
-        <div className={styles.result}>
-          <div className={styles.summary}>
-            <Stationery name="star" size={40} className={styles.stamp} />
-            <div className={styles.sum}>
-              <b>{t.score(result.results.filter(Boolean).length, result.results.length)}</b>
-              {result.line && <p className="muted small">{result.line}</p>}
-              <ol className={styles.marks} aria-label={t.questions}>
-                {pages.map((p, i) => (
-                  <li key={p.question}>
-                    <button type="button" data-state={p.verdict} onClick={() => go(i)} aria-label={t.mark(i + 1, p.verdict ?? 'wrong')}>
-                      <i />
+        {!page && result && (
+          <div className={styles.result}>
+            <div className={styles.summary}>
+              <Stationery name="star" size={40} className={styles.stamp} />
+              <div className={styles.sum}>
+                <b>{t.score(result.results.filter(Boolean).length, result.results.length)}</b>
+                {result.line && <p className="muted small">{result.line}</p>}
+                <ol className={styles.marks} aria-label={t.questions}>
+                  {pages.map((p, i) => (
+                    <li key={p.question}>
+                      <button type="button" data-state={p.verdict} onClick={() => go(i)} aria-label={t.mark(i + 1, p.verdict ?? 'wrong')}>
+                        <i />
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <button type="button" className={`quiet ${styles.all}`} aria-expanded={all} onClick={() => setAll(!all)}>
+                {t.all}
+                <Icon name={all ? 'chevronUp' : 'chevronDown'} />
+              </button>
+            </div>
+            {result.said && <p className={styles.said}>{result.said}</p>}
+            {doubts.length > 0 && (
+              <ul className={styles.doubts} aria-label={t.doubts}>
+                {doubts.map((question) => (
+                  <li key={question}>
+                    <span>{question}</span>
+                    <button type="button" className={styles.explain} onClick={() => onExplain(question)}>
+                      {t.explain}
                     </button>
                   </li>
                 ))}
-              </ol>
+              </ul>
+            )}
+            <div className={styles.reveal} data-open={all || undefined}>
+              <div>
+                <ol className={styles.list} inert={!all}>
+                  {pages.map((p, i) => (
+                    <li key={p.question}>
+                      <button type="button" className={styles.row} onClick={() => go(i)}>
+                        <span>{p.question}</span>
+                        {p.verdict && <VerdictPill verdict={p.verdict} />}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
-            <button type="button" className={`quiet ${styles.all}`} aria-expanded={all} onClick={() => setAll(!all)}>
-              {t.all}
-              <Icon name={all ? 'chevronUp' : 'chevronDown'} />
-            </button>
           </div>
-          {result.said && <p className={styles.said}>{result.said}</p>}
-          {doubts.length > 0 && (
-            <ul className={styles.doubts} aria-label={t.doubts}>
-              {doubts.map((question) => (
-                <li key={question}>
-                  <span>{question}</span>
-                  <button type="button" className="quiet" onClick={() => onExplain(question)}>
-                    {t.explain}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {all && (
-            <ol className={styles.list}>
-              {pages.map((p, i) => (
-                <li key={p.question}>
-                  <button type="button" className={styles.row} onClick={() => go(i)}>
-                    <span>{p.question}</span>
-                    {p.verdict && <VerdictPill verdict={p.verdict} />}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </section>
   )
 }

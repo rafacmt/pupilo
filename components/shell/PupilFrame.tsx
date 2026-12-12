@@ -79,11 +79,11 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
             </span>
           )}
           <div id={lesson ? 'lesson-who' : undefined} className={styles.who}>
-            <h1 tabIndex={-1}>{pupil.name}</h1>
-            <Pill>
-              <LevelMark level={level} label={locale === 'pt' ? LEVELS[level - 1].name : LEVELS[level - 1].en.name} showLabel />
-            </Pill>
-            {isExample(pupil) && <Pill>{t.example}</Pill>}
+            <div className={styles.name}>
+              <h1 tabIndex={-1}>{pupil.name}</h1>
+              <LevelMark level={level} label={locale === 'pt' ? LEVELS[level - 1].name : LEVELS[level - 1].en.name} below />
+              {isExample(pupil) && <Pill>{t.example}</Pill>}
+            </div>
             <span className={`muted ${styles.topic}`}>{pupil.topic}</span>
           </div>
           {lesson ? (

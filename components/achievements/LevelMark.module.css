@@ -50,6 +50,12 @@
     translate var(--duration-fast) var(--ease-out);
 }
 
+.mark[data-below] .tip {
+  top: calc(100% + var(--space-1));
+  bottom: auto;
+  translate: 0 -2px;
+}
+
 .mark:hover .tip,
 .mark:focus-visible .tip {
   opacity: 1;

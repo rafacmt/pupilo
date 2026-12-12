@@ -1,4 +1,4 @@
-/* One line at every width: the pupil, its name, level and topic, then the actions at the right. */
+/* The pupil, its name and level with the topic under them, then the actions at the right. */
 /* As tall as a page's header from 900px up, so the name sits on the sidebar's top row; 28px below, where the pupil and
    the buttons reach past it into the page's top padding. */
 .bar {
@@ -41,9 +41,16 @@
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  white-space: nowrap;
+}
+
+.name {
+  max-width: 100%;
+  display: flex;
   align-items: center;
   gap: var(--space-2);
-  white-space: nowrap;
 }
 
 .who h1 {
@@ -61,7 +68,7 @@
 }
 
 .topic {
-  min-width: 0;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--text-xs);
@@ -80,7 +87,8 @@
     gap: var(--space-2);
   }
 
-  .who > :not(h1) {
+  .topic,
+  .name > :not(h1) {
     display: none;
   }
 

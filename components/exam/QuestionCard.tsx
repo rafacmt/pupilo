@@ -50,7 +50,7 @@ export function QuestionBody({
   verdict?: Verdict
 }) {
   const t = useText(TEXT)
-  const rows = [...alternatives.map((a) => ({ key: a.fact, text: a.text, number: a.fact as number | null })), { key: 0, text: t.unknown, number: null }]
+  const rows = [...alternatives.map((a) => ({ key: a.fact, text: a.text, unknown: false })), { key: 0, text: t.unknown, unknown: true }]
   return (
     <>
       <h3 className={styles.question}>{question}</h3>
@@ -58,12 +58,7 @@ export function QuestionBody({
       {alternatives.length > 0 ? (
         <ol className={styles.rows}>
           {rows.map((row, i) => (
-            <li
-              key={row.key}
-              data-scanning={scanning === i || undefined}
-              data-marked={marked.includes(i) || undefined}
-              data-unknown={row.number === null || undefined}
-            >
+            <li key={row.key} data-scanning={scanning === i || undefined} data-marked={marked.includes(i) || undefined} data-unknown={row.unknown || undefined}>
               <span className={styles.box} aria-hidden="true">
                 <Icon name="check" />
               </span>
@@ -71,7 +66,6 @@ export function QuestionBody({
                 {row.text}
                 {marked.includes(i) && <span className={styles.hidden}>{t.marked}</span>}
               </span>
-              {row.number !== null && <span className={styles.number}>{row.number}</span>}
             </li>
           ))}
         </ol>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import { useText } from '../../lib/i18n'
 import { Icon } from '../icons'
 import styles from './DoubtCard.module.css'
@@ -75,19 +75,25 @@ export function DoubtCard({
 }) {
   const t = useText(TEXT)
   const top = useCallback((body: HTMLDivElement | null) => body?.scrollTo(0, 0), [])
+  // While the card is open its numbers pick an action from anywhere on the page, the message field included while it
+  // is empty; once the field has text, or a dialog is open, a digit is typed as usual.
+  useEffect(() => {
+    if (collapsed || noted !== undefined) return
+    const pick = (event: KeyboardEvent) => {
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return
+      const field = event.target as HTMLElement
+      if (field.isContentEditable || ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && field.value)) return
+      if (document.querySelector('dialog[open]')) return
+      const action = actions[Number(event.key) - 1]
+      if (!action) return
+      event.preventDefault()
+      action.onSelect()
+    }
+    addEventListener('keydown', pick)
+    return () => removeEventListener('keydown', pick)
+  }, [collapsed, noted, actions])
   return (
-    <section
-      className={styles.card}
-      aria-label={t.label(step, total)}
-      onKeyDown={(event) => {
-        if (collapsed || noted !== undefined || event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-        const action = actions[Number(event.key) - 1]
-        if (action) {
-          event.preventDefault()
-          action.onSelect()
-        }
-      }}
-    >
+    <section className={styles.card} aria-label={t.label(step, total)}>
       <header className={styles.head}>
         <span className={styles.count}>
           {step}/{total}
