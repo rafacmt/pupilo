@@ -302,7 +302,13 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   useEffect(() => {
     const box = log.current
     if (!box) return
-    const keep = new ResizeObserver(() => pinned.current && box.scrollTo(0, box.scrollHeight))
+    const keep = new ResizeObserver(() => {
+      if (pinned.current && box.scrollTop < box.scrollHeight - box.clientHeight - 1) box.scrollTo(0, box.scrollHeight)
+      if (logHeight.current !== box.clientHeight) {
+        logHeight.current = box.clientHeight
+        lowest.current = box.scrollTop
+      }
+    })
     keep.observe(box)
     for (const line of box.children) keep.observe(line)
     return () => keep.disconnect()
