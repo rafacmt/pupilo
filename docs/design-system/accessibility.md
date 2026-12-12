@@ -11,7 +11,7 @@ Who announces what to a screen reader, screen by screen, is in [announcements.md
 - Focus is always visible and always the same: a 2px ink ring.
 - Nothing is conveyed by colour alone. A selected swatch changes shape and has `aria-pressed`, a verdict has its word, a section has its name.
 - The character's drawing has no accessible name. The pupil's state is described in text next to it, as the character document requires.
-- An error is announced with `role="alert"`. The conversation is a polite live region.
+- An error is announced with `role="alert"`. The conversation is a polite live region. Which element announces what on each screen, and the rule that no live region sits inside another, are in [announcements.md](announcements.md).
 
 ## Contrast
 
