@@ -81,7 +81,7 @@ export function QuestionBody({
       )}
 
       {(answer || verdict) && (
-        <footer className={styles.foot} aria-live="polite">
+        <footer className={styles.foot}>
           <span>{answer}</span>
           {verdict && <VerdictPill verdict={verdict} />}
         </footer>

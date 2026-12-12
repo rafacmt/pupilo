@@ -32,6 +32,8 @@ Notes:
 - The footer of a card is one step darker than the card (`--subtle`), with no line between them.
 - `DoubtCard` shows a number beside each action. It does not listen for keys.
 
+Announcements: none of these components is a live region, and none holds one: no `aria-live`, no `role="status"`, `"alert"` or `"log"` (rule 2 of [announcements.md](../announcements.md), WCAG 4.1.3). Inside the lesson's conversation they are read by being added to it. What the running exam and the doubt card say outside the conversation is the lesson's announcer's to say ([lesson.md](lesson.md)). `components/exam/live.test.ts` renders each card in its states and fails on a live region.
+
 Motion: the scanning highlight and the check change over `--duration-fast`. The dot of the active step fades in a 1.2 second loop. With `prefers-reduced-motion` the loop stops and the check appears without scaling.
 
 ## The demo

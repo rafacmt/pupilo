@@ -117,7 +117,7 @@ export function DoubtCard({
             </div>
           )}
 
-          <footer className={styles.foot} aria-live="polite">
+          <footer className={styles.foot}>
             {noted !== undefined ? (
               <div className={styles.noted}>
                 <span>{t.noted(noted)}</span>

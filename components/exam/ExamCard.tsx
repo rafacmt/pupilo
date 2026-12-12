@@ -28,8 +28,6 @@ const TEXT = {
     mark: (i: number, verdict?: Verdict) => `Pergunta ${i}${verdict === 'right' ? ', certo' : verdict ? ', errado' : ''}`,
     asks: 'pergunta',
     result: 'Resultado',
-    showing: (i: number, total: number) => `Pergunta ${i} de ${total}`,
-    resultOf: (score: number, total: number) => `Resultado: ${score} de ${total}`,
     searching: 'Procurando no caderno',
     reading: 'Lendo a pergunta',
     score: (score: number, total: number) => `${score} de ${total}`,
@@ -43,8 +41,6 @@ const TEXT = {
     mark: (i: number, verdict?: Verdict) => `Question ${i}${verdict === 'right' ? ', right' : verdict ? ', wrong' : ''}`,
     asks: 'asks',
     result: 'Result',
-    showing: (i: number, total: number) => `Question ${i} of ${total}`,
-    resultOf: (score: number, total: number) => `Result: ${score} of ${total}`,
     searching: 'Looking in the notebook',
     reading: 'Reading the question',
     score: (score: number, total: number) => `${score} of ${total}`,
@@ -132,9 +128,6 @@ export function ExamCard({
           )}
         </header>
       )}
-      <p className="visually-hidden" aria-live="polite">
-        {page?.question ? t.showing(showing + 1, total) : result ? t.resultOf(result.results.filter(Boolean).length, total) : ''}
-      </p>
 
       {page &&
         (page.working ? (
