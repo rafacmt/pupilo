@@ -15,6 +15,7 @@ import { type Fact, taught } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { returningDoubts, returningLine, usedFacts } from '../../lib/doubts'
 import { crop, type Stroke, WHAT_IS_THIS } from '../../lib/drawing'
+import { syncPupil } from '../../lib/escolaSync'
 import { withContext } from '../../lib/firstRun'
 import { useLocale } from '../../lib/i18n'
 import { type Mission, missionLine, missionOf } from '../../lib/levels'
@@ -36,6 +37,7 @@ import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { PupilAvatar } from '../pupil/Still'
+import { examAnnouncement } from './announce'
 import { ChatLine } from './ChatLine'
 import { Composer } from './Composer'
 import { Drawing } from './Drawing'
@@ -172,6 +174,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [onStage, setOnStage] = useState(false)
+  // Where the chat stood when an exam started in this visit, so the announcer finds that exam and says its result once it ends.
+  const [examined, setExamined] = useState<number | null>(null)
   const [failed, setFailed] = useState<'turn' | 'retry' | null>(null)
   /** The notebook panel: closed, or open at a section, moving focus to it only when the user opened it. */
   const [reading, setReading] = useState<false | { section: string; focus: boolean }>(false)
@@ -213,6 +217,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const input = useRef<HTMLInputElement>(null)
   const [shown, setShown] = useState(0)
   const pupil = pupils?.find((p) => p.id === id)
+  const escolaPupil = pupil?.escola?.pupil
+  const escolaFacts = pupil ? JSON.stringify(taught(pupil.notebook)) : ''
+  const escolaDoubts = pupil?.doubts?.length ?? 0
+  // A pupil started from a class task sends its taught facts to the class a moment after they settle.
+  useEffect(() => {
+    if (!escolaPupil) return
+    const timer = setTimeout(() => void syncPupil(escolaPupil, JSON.parse(escolaFacts), escolaDoubts).catch(() => {}), 1500)
+    return () => clearTimeout(timer)
+  }, [escolaPupil, escolaFacts, escolaDoubts])
   const hasPupil = Boolean(pupil)
   const welcome = pupil?.chat.length === 0
   const introduced = shown === INTRO.length
@@ -563,6 +576,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   async function testPupil(next: PupilRecord, predicted?: number) {
     setDoubt(null)
     setOnStage(true)
+    setExamined(next.chat.length)
     const missed = await exam.run({ ...next, drawingQuestion: undefined }, predicted)
     if (missed === undefined) return
     setTimeout(() => setOnStage(false), RESULT_HOLD_MS)
@@ -777,7 +791,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       <div
         className={styles.log}
         ref={log}
-        aria-live="polite"
+        role="log"
         hidden={welcome && !failed}
         onScroll={(e) => {
           const box = e.currentTarget
@@ -827,14 +841,14 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           )
         })}
         {busy && (
-          <div className={styles.pupil} role="status" aria-label={pupil.name}>
+          <article className={styles.pupil} aria-label={pupil.name}>
             <StepTrail
               steps={[...trail.map((label) => ({ label, state: 'done' as const })), { label: trail.length ? t.thinking : t.reading, state: 'active' }]}
             />
-          </div>
+          </article>
         )}
         {failed && (
-          <div className={styles.failed} role="alert" aria-label={t.system}>
+          <article className={styles.failed} aria-label={t.system}>
             <p>
               {t.notSent} {failed === 'turn' ? t.backInField : t.tryAgain}
             </p>
@@ -843,9 +857,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 {t.sendAgain}
               </button>
             )}
-          </div>
+          </article>
         )}
       </div>
+      <p className="visually-hidden" role="status">
+        {examAnnouncement(
+          log_.findLast((item) => item.kind === 'exam' && examined !== null && item.at >= examined),
+          exam.live,
+          locale,
+        )}
+      </p>
       {running?.kind === 'exam' && examCard(running, true, true)}
 
       {open && doubt !== null && !explaining && (

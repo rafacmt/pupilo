@@ -3,9 +3,10 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ROOT, read, rules } from './css'
 
-// Test 2. Contrast computed from app/tokens.css, in four scopes: the light theme, the dark theme (the second value of
-// each light-dark()), the .stage scope (its fixed values over the root) and each pupil colour scope ([data-pupil='…'],
-// in both themes). The colours are worked out here, color-mix(in oklch, …) included, so the test needs no browser.
+// Test 2. Contrast computed from app/tokens.css, in five scopes: the light theme, the dark theme (the second value of
+// each light-dark()), high contrast (:root[data-contrast="high"] over the root, in both themes), the .stage scope (its
+// fixed values over the root) and each pupil colour scope ([data-pupil='…'], in both themes). The colours are worked
+// out here, color-mix(in oklch, …) included, so the test needs no browser.
 //
 // Which pairs, and why:
 // - Text, 4.5:1 (WCAG 1.4.3): --ink and --muted on every background text sits on (--page, --surface, --subtle,
@@ -164,6 +165,13 @@ const PUPIL: Pair[] = [
 const scopes: { name: string; vars: Vars; dark: boolean; pairs: Pair[] }[] = [
   { name: 'light', vars: root, dark: false, pairs: THEMED },
   { name: 'dark', vars: root, dark: true, pairs: THEMED },
+  // "Contraste: Alto" on the preferences page.
+  ...[false, true].map((dark) => ({
+    name: `high ${dark ? 'dark' : 'light'}`,
+    vars: new Map([...root, ...block(':root[data-contrast="high"]')]),
+    dark,
+    pairs: THEMED,
+  })),
   // .stage sets its own fixed colours, the same in both themes.
   { name: 'stage', vars: new Map([...root, ...block('.stage')]), dark: true, pairs: COMMON },
   ...PUPILS.flatMap((pupil) =>

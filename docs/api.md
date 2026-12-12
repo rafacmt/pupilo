@@ -89,3 +89,9 @@ Writes and seals an exam of six questions whose questions and criteria come from
 Body: `{ url, topic, locale }`. The link is read again, from Firecrawl's cache when `/api/material` just read it, so the material never passes through the browser. Answer: `{ topic, sealed, questions }`, where `questions` is the text of the six questions, for the teacher, and the criteria stay inside `sealed`. The problems are those of `/api/material`.
 
 The scrape and exam generation share the route's 55-second deadline. Exam generation uses the time remaining after the scrape, up to 40 seconds.
+
+## `POST /api/digest`
+
+Sends a teacher the summary of one of their Pupilo Escola classes by e-mail, with Resend, from `turma@usepupilo.com`. The route checks that the Supabase session is non-anonymous and belongs to the class owner, reads `class_overview` using that session, and sends only to the account's confirmed e-mail. Coordinator access to the overview alone does not authorize a send. The subject strips line breaks and control characters from the class name. The e-mail holds class numbers only: the three questions the class missed most, with how many pupils missed each, and how many students each reason for a look applies to (more than half of the answers across the latest assignment rounds missed, 3 or more open doubts, more than half the facts pasted, a week with no lesson, nothing taught). It names no student and never carries a criterion or a right answer; the details stay in the signed-in panel. Three sends per class every ten minutes, counted after the class is read, per server instance. Answers `404` until `RESEND_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set.
+
+Body: `{ classId, token, locale }`: the class's id, the Supabase access token, and the e-mail language. Any `to` field is ignored. Answer: `{ "sent": true }`, or `{ "sent": false, "wait": true }` over the limit.

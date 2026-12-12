@@ -12,6 +12,7 @@ import { Icon } from '../icons'
 import { DrawnPupil, type PupilHandle } from '../pupil/Drawn'
 import { Pill } from '../shell/Pill'
 import { PupilFront, Stationery } from '../stationery/Stationery'
+import { Button } from '../ui/Button'
 import { pupilLines, TOUR } from './script'
 import styles from './Tour.module.css'
 
@@ -161,13 +162,13 @@ export function Tour({ onClose, onStart }: { onClose: () => void; onStart: () =>
         </span>
         <span className={styles.tools}>
           {!still && (
-            <button type="button" className="quiet" data-hold onClick={() => setHeld(!paused)}>
+            <Button variant="quiet" data-hold onClick={() => setHeld(!paused)}>
               {paused ? text.play : text.pause}
-            </button>
+            </Button>
           )}
-          <button type="button" className="quiet" onClick={onClose}>
+          <Button variant="quiet" onClick={onClose}>
             {text.skip}
-          </button>
+          </Button>
         </span>
       </header>
 
@@ -286,9 +287,9 @@ export function Tour({ onClose, onStart }: { onClose: () => void; onStart: () =>
           {text.captions[step]}
         </p>
         <div className={styles.controls}>
-          <button type="button" className="quiet" onClick={() => go(step - 1)} disabled={step === 0}>
+          <Button variant="quiet" onClick={() => go(step - 1)} disabled={step === 0}>
             {text.previous}
-          </button>
+          </Button>
           <ol className={styles.dots}>
             {SCENES.map((scene, i) => (
               <li key={scene.length + text.steps[i]}>
@@ -304,13 +305,13 @@ export function Tour({ onClose, onStart }: { onClose: () => void; onStart: () =>
             ))}
           </ol>
           {step < LAST ? (
-            <button type="button" className="quiet" onClick={() => go(step + 1)}>
+            <Button variant="quiet" onClick={() => go(step + 1)}>
               {text.next}
-            </button>
+            </Button>
           ) : (
-            <button type="button" className="primary" onClick={onStart}>
+            <Button variant="primary" onClick={onStart}>
               {text.start}
-            </button>
+            </Button>
           )}
         </div>
         <p className={`muted small ${styles.example}`}>{text.example}</p>
@@ -327,9 +328,9 @@ export function WatchTour() {
   const text = TOUR[useLocale()]
   return (
     <>
-      <button type="button" className="primary" onClick={() => setOpen(true)}>
+      <Button variant="primary" onClick={() => setOpen(true)}>
         {text.watch}
-      </button>
+      </Button>
       {open && <Tour onClose={() => setOpen(false)} onStart={() => router.push('/app')} />}
     </>
   )

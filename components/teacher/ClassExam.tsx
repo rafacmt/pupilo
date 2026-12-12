@@ -2,11 +2,15 @@
 
 import { useRef, useState } from 'react'
 import { post } from '../../lib/api'
+import { bnccFor } from '../../lib/bncc'
 import { useText } from '../../lib/i18n'
 import { authorOf } from '../../lib/pupils'
 import { isObscene } from '../../lib/topic'
+import { BnccList } from '../bncc/BnccList'
 import { Card } from '../shell/Card'
+import { Button } from '../ui/Button'
 import { Field } from '../ui/Field'
+import { Notice } from '../ui/Notice'
 import { FromMaterial } from './FromMaterial'
 import { classLink } from './link'
 import styles from './Teacher.module.css'
@@ -36,6 +40,8 @@ const TEXT = {
     team: 'Estas perguntas foram escritas pela equipe do Pupilo.',
     model: 'Estas perguntas foram escritas por IA. Ninguém revisou.',
     material: 'Estas perguntas foram escritas por IA a partir do seu material. Ninguém revisou.',
+    bncc: 'Códigos da BNCC deste assunto',
+    bnccNote: 'Achados pelas palavras do assunto, em Ciências do 6º ao 9º ano e Ciências da Natureza do Ensino Médio. Confira antes de usar no seu plano.',
   },
   en: {
     intro: 'A link that gives the same 6 questions to everyone who opens it.',
@@ -61,6 +67,9 @@ const TEXT = {
     team: 'These questions were written by the Pupilo team.',
     model: 'These questions were written by AI. No one reviewed them.',
     material: 'These questions were written by AI from your material. No one reviewed them.',
+    bncc: 'BNCC codes for this topic',
+    bnccNote:
+      "Found by the topic's words, in Brazil's Ciências for 6th to 9th grade and Natural Sciences for high school. Check them before using them in your plan.",
   },
 }
 
@@ -75,6 +84,7 @@ export function ClassExam() {
   const [fromMaterial, setFromMaterial] = useState(false)
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
   const t = useText(TEXT)
+  const codes = link ? bnccFor(made) : []
 
   async function create() {
     setState('busy')
@@ -101,20 +111,12 @@ export function ClassExam() {
           }}
         >
           <Field label={t.topic} hideLabel value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} placeholder={t.placeholder} />
-          <button type="submit" className="primary" disabled={!topic.trim() || isObscene(topic) || state === 'busy'}>
+          <Button variant="primary" type="submit" disabled={!topic.trim() || isObscene(topic) || state === 'busy'}>
             {state === 'busy' ? t.busy : state === 'failed' ? t.retry : t.create}
-          </button>
+          </Button>
         </form>
-        {isObscene(topic) && (
-          <p className="small" role="alert">
-            {t.refused}
-          </p>
-        )}
-        {state === 'failed' && (
-          <p className="small" role="alert">
-            {t.failed}
-          </p>
-        )}
+        {isObscene(topic) && <Notice className="small">{t.refused}</Notice>}
+        {state === 'failed' && <Notice className="small">{t.failed}</Notice>}
       </Card>
       <FromMaterial
         onReady={(exam) => {
@@ -134,6 +136,11 @@ export function ClassExam() {
             <li>{t.nothing}</li>
             <li>{fromMaterial ? t.material : authorOf(made, 1) === 'team' ? t.team : t.model}</li>
           </ul>
+        </Card>
+      )}
+      {codes.length > 0 && (
+        <Card title={t.bncc} line={t.bnccNote}>
+          <BnccList codes={codes} />
         </Card>
       )}
     </>
@@ -161,9 +168,9 @@ function CopyLink({ link }: { link: string }) {
     <>
       <Field label={t.link} hideLabel ref={input} className={styles.link} value={link} readOnly onFocus={(e) => e.target.select()} />
       <div>
-        <button type="button" className="quiet" disabled={state === 'copying'} onClick={copy}>
+        <Button variant="quiet" disabled={state === 'copying'} onClick={copy}>
           {state === 'copied' ? t.copied : t.copy}
-        </button>
+        </Button>
         {state === 'manual' && <p role="status">{t.manual}</p>}
       </div>
     </>

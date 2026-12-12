@@ -198,6 +198,8 @@ export type PupilRecord = {
   from?: string
   /** Set when a teacher's class link created the pupil: its round-1 exam is the class's. */
   author?: 'teacher'
+  /** Set when a Pupilo Escola task created the pupil: its row in the class's `pupils`, kept up to date. */
+  escola?: { pupil: string }
   /** The user's first message to the pupil and the facts noted from it, kept so the user can rewrite it. */
   context?: { text: string; facts: number[] }
   /** What the user wrote in the first run when it could not be noted. The lesson puts it back in the field until a message is sent. */

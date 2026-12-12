@@ -4,7 +4,7 @@ import { AREAS, type Area } from './pupils'
 export const PREFERENCES_KEY = 'pupilo.preferences'
 
 /**
- * Settings kept in this browser. They change how the screens look (theme and text size) and move, which topics are suggested, and
+ * Settings kept in this browser. They change how the screens look (theme, contrast and text size) and move, which topics are suggested, and
  * whether teaching starts from the microphone. The routes receive the selected language.
  */
 /** The text sizes of the preferences page, in percent of the browser's own size. A preference keeps the position in this list. */
@@ -14,6 +14,8 @@ export type Theme = 'system' | 'light' | 'dark'
 
 export type Preferences = {
   theme: Theme
+  /** "Contraste": "high" darkens the light theme's --disabled so the marks it draws reach 3:1. */
+  contrast: 'normal' | 'high'
   motion: 'system' | 'reduce'
   text: number
   areas: Area[]
@@ -34,6 +36,7 @@ export type Preferences = {
 
 export const DEFAULTS: Preferences = {
   theme: 'system',
+  contrast: 'normal',
   motion: 'system',
   text: 0,
   areas: [],
@@ -53,6 +56,7 @@ export function parsePreferences(raw: string | null, language = 'pt-BR'): Prefer
     const areas: unknown[] = Array.isArray(stored.areas) ? stored.areas : []
     return {
       theme: stored.theme === 'light' || stored.theme === 'dark' ? stored.theme : 'system',
+      contrast: stored.contrast === 'high' ? 'high' : 'normal',
       motion: stored.motion === 'reduce' ? 'reduce' : 'system',
       // "larger" was the one larger size before there were five.
       text: stored.text === 'larger' ? 2 : Number.isInteger(stored.text) && stored.text in TEXT_SIZES ? stored.text : 0,
@@ -71,7 +75,7 @@ export function parsePreferences(raw: string | null, language = 'pt-BR'): Prefer
 }
 
 /** Run in the page head before the first paint, so a stored choice never flashes the default. */
-export const APPLY_BEFORE_PAINT = `try{var p=JSON.parse(localStorage.getItem('${PREFERENCES_KEY}')||'{}'),d=document.documentElement;if(p.theme==='light'||p.theme==='dark')d.dataset.theme=p.theme;if(p.motion==='reduce')d.dataset.motion='reduce';var t=p.text==='larger'?2:p.text;if([1,2,3,4].indexOf(t)>=0)d.dataset.text=t;d.lang=(p.locale==='pt'||p.locale==='en'?p.locale:/^pt/i.test(navigator.language)?'pt':'en')==='pt'?'pt-BR':'en'}catch(e){}`
+export const APPLY_BEFORE_PAINT = `try{var p=JSON.parse(localStorage.getItem('${PREFERENCES_KEY}')||'{}'),d=document.documentElement;if(p.theme==='light'||p.theme==='dark')d.dataset.theme=p.theme;if(p.contrast==='high')d.dataset.contrast='high';if(p.motion==='reduce')d.dataset.motion='reduce';var t=p.text==='larger'?2:p.text;if([1,2,3,4].indexOf(t)>=0)d.dataset.text=t;d.lang=(p.locale==='pt'||p.locale==='en'?p.locale:/^pt/i.test(navigator.language)?'pt':'en')==='pt'?'pt-BR':'en'}catch(e){}`
 
 /** The language applied to the page, or Portuguese when rendering without a document. */
 export const documentLocale = () => localeOf(typeof document === 'undefined' ? 'pt' : document.documentElement.lang || 'pt')

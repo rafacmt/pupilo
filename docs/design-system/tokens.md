@@ -10,7 +10,7 @@ How each token is used. The values live only in [`app/tokens.css`](../../app/tok
 | --- | --- |
 | `--ink` | Main text, headings, the focus ring. |
 | `--muted` | Support text, labels, placeholders. There is no lighter text level. |
-| `--disabled` | Text and icons of a disabled control. |
+| `--disabled` | Text and icons of a disabled control. In the light theme it is under 3:1 on `--page`, `--surface` and `--subtle` (2.54, 2.65 and 2.36:1); "Contraste: Alto" on the preferences page (`data-contrast="high"` on the root) darkens it to #838895, which reaches 3.40, 3.55 and 3.17:1 (WCAG 1.4.11). The dark value reaches 3:1 in both modes. |
 | `--page` | Screen background. |
 | `--surface` | Dialogs, the drawer, fields, round and pill buttons. |
 | `--subtle` | The quiet button, the preview stage, hover fills, disabled fills, the sidebar. |
@@ -78,7 +78,7 @@ While an exam runs, the classroom uses `--page-dim` for the room and the compose
 
 ### The dark theme
 
-The whole application also has a dark theme, from Vini's #7: each colour token is `light-dark(light, dark)` in `tokens.css`, and `globals.css` sets `color-scheme` to follow the device, or holds light or dark when the user picks "Claro" or "Escuro" on the preferences page (`data-theme` on the root). The pupil colours, the section colours and the examiner dots keep one value. The stationery, the medals and the pupil read the tokens, so they follow, with their shading turned toward the page (see the stationery rules in [patterns/pupil-stationery-landing.md](patterns/pupil-stationery-landing.md)); the drawing sheet keeps white paper and black ink, since a drawing is kept as an image. Contrast in the dark theme was not measured.
+The whole application also has a dark theme, from Vini's #7: each colour token is `light-dark(light, dark)` in `tokens.css`, and `globals.css` sets `color-scheme` to follow the device, or holds light or dark when the user picks "Claro" or "Escuro" on the preferences page (`data-theme` on the root). "Contraste: Alto" adds `data-contrast="high"` on the root, which overrides only `--disabled`, and only its light value. The pupil colours, the section colours and the examiner dots keep one value. The stationery, the medals and the pupil read the tokens, so they follow, with their shading turned toward the page (see the stationery rules in [patterns/pupil-stationery-landing.md](patterns/pupil-stationery-landing.md)); the drawing sheet keeps white paper and black ink, since a drawing is kept as an image. Contrast in the dark theme was not measured.
 
 Contrast ratios computed from the token values are in [accessibility.md](accessibility.md#contrast).
 
@@ -99,7 +99,7 @@ One family, six sizes, three weights, two line heights. Four sizes form a scale;
 | `--leading-tight`, `--leading` | Headings; running text. |
 | `--tracking`, `--tracking-tight` | All text, set on `body`; every `h1`. Taken from Agenti-quette, a uistash reference, which tracks its 24px titles at -0.03em and its 16px rows at -0.01em. |
 
-The text size on the preferences page, 100% to 140%, sets `--text-scale` on the root (`data-text` 1 to 4 in `tokens.css`), and every size above is its base times that scale. Field text is 16px so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
+The text size on the preferences page, 100% to 140%, sets `--text-scale` on the root (`data-text` 1 to 4 in `tokens.css`), and every size above is its base times that scale. The bases are in `rem`, so they also follow the font size set in the browser (WCAG 1.4.4); at the browser's default of 16px they are 13, 16, 18, 20 and 24px, and the display size runs from 32 to 52px. The preference does not change the root font size, so the two multiply once and never compound. Field text is `--text-md`, 16px at the default, so that phones do not zoom on focus. Weight never changes on hover or selection, because that would shift the layout. Numbers that change, such as the score and the notebook counter, use tabular figures.
 
 ## Space, size and radius
 
@@ -112,7 +112,7 @@ The text size on the preferences page, 100% to 140%, sets `--text-scale` on the 
 | `--space-5` | Dialog and drawer padding; side padding of a button. |
 | `--space-6` | Between notebook sections; between the blocks of a screen. |
 | `--space-7` | Reserved for the top of a screen. |
-| `--control` | Height of every button and field; the minimum touch target. |
+| `--control` | Height of every button and field; the minimum touch target. In `rem`, like the text, so a control grows with the browser's font size: 44px at the default 16px. |
 | `--radius-xs` | The tail corner of the user's bubble; the rounded tail of the pupil's; the lower corners of the shelf. |
 | `--radius-sm` | Reserved for small insets. |
 | `--radius-md` | Fields, the preview stage, notices, shelf slots. |
@@ -120,6 +120,8 @@ The text size on the preferences page, 100% to 140%, sets `--text-scale` on the 
 | `--radius-full` | Buttons, chips, swatches, progress steps. |
 
 The page container, `--page-width` and `--page-gutter`, is described in [patterns/shell-and-pages.md](patterns/shell-and-pages.md#pages-outside-the-classroom).
+
+The space and radius tokens stay in px.
 
 Rules:
 

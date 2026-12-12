@@ -2,14 +2,16 @@
 
 > A study app where you learn a topic by teaching it to a virtual student, the pupil, that knows only what you taught it. Examiners then test the pupil, and its score shows what you explained well and what you left out.
 
-No account, sign-up or login is needed. Open `/app` and start: three example pupils are already on the shelf, and "Novo pupilo" creates your own. Everything is kept in the browser's localStorage. The interface is in Brazilian Portuguese and English; the flag in the sidebar's corner switches it.
+No account, sign-up or login is needed for solo study. Open `/app` and start: three example pupils are already on the shelf, and "Novo pupilo" creates your own. Solo-study data is kept in the browser's localStorage; Pupilo Escola also keeps class data on a server. The interface is in Brazilian Portuguese and English; the flag in the sidebar's corner switches it.
 
 ## Use the app
 
 - [Shelf](/app): the pupils. Click one to open its lesson, or "Novo pupilo" to create one from a topic.
 - [A lesson](/pupils/exemplo-fotossintese): type a fact in the field at the bottom and send it. The pupil notes it in its notebook and asks back. "Testar" in the pupil's bar starts an exam of six questions.
 - [Class exam](/teacher): a teacher picks a topic and gets a link; each student who opens it teaches a pupil that then takes that exam.
+- [Pupilo Escola](https://escola.usepupilo.com): teachers and coordinators sign in with e-mail, or open a demo school with "Entrar como professor demo". A student joins at [/class](/class) with a class code and a first name, without e-mail or password. Over HTTP: [docs/escola.md](https://github.com/rafacmt/pupilo/blob/main/docs/escola.md).
 - [How it works](/about): the help page and a scripted demo.
+- [Pricing](/precos), [terms of use](/termos) and [privacy policy](/privacidade): the planned plans and prices, and two drafts that no lawyer has reviewed. Nothing is charged today.
 
 ## API
 

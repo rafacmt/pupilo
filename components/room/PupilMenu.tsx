@@ -8,7 +8,9 @@ import type { PupilRecord } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName } from '../../lib/transfer'
 import { Menu, type MenuItem } from '../shell/Menu'
+import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
+import { Field } from '../ui/Field'
 import styles from './PupilMenu.module.css'
 
 const TEXT = {
@@ -166,14 +168,14 @@ export function PupilMenu({
         >
           <h2 id="rename-title">{t.rename}</h2>
           <p className="muted small">{t.renameLine}</p>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} aria-label={t.newName} />
+          <Field label={t.newName} hideLabel value={name} onChange={(e) => setName(e.target.value)} maxLength={16} />
           <div className={styles.actions}>
-            <button type="button" className="quiet" onClick={() => renaming.current?.close()}>
+            <Button variant="quiet" onClick={() => renaming.current?.close()}>
               {t.cancel}
-            </button>
-            <button type="submit" className="primary" disabled={!next || next === pupil.name}>
+            </Button>
+            <Button variant="primary" type="submit" disabled={!next || next === pupil.name}>
               {t.save}
-            </button>
+            </Button>
           </div>
         </form>
       </Dialog>
@@ -211,12 +213,12 @@ export function PupilMenu({
               }),
             )}
           <div className={styles.actions}>
-            <button type="button" className="quiet" onClick={() => dressing.current?.close()}>
+            <Button variant="quiet" onClick={() => dressing.current?.close()}>
               {t.cancel}
-            </button>
-            <button type="submit" className="primary">
+            </Button>
+            <Button variant="primary" type="submit">
               {t.save}
-            </button>
+            </Button>
           </div>
         </form>
       </Dialog>
@@ -224,9 +226,9 @@ export function PupilMenu({
         <h2 id="remove-title">{t.eraseTitle(pupil.name)}</h2>
         <p className="muted">{t.eraseLine(pupil.name)}</p>
         <div className={styles.actions}>
-          <button type="button" className="quiet" onClick={() => removing.current?.close()}>
+          <Button variant="quiet" onClick={() => removing.current?.close()}>
             {t.cancel}
-          </button>
+          </Button>
           <button
             type="button"
             className={styles.danger}
