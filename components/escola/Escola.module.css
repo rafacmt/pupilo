@@ -1,0 +1,73 @@
+.stack {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.code {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.code output {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12ch, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.numbers div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.numbers dt {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.numbers dd {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+.bar {
+  height: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--border);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.form input {
+  min-height: var(--control);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}

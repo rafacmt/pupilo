@@ -51,3 +51,11 @@ Everything below is plain HTTPS. `KEY` is the public publishable key, `sb_publis
 5. Read the class's assignments: `GET $BASE/rest/v1/assignments?select=id,topic,due_at,kind`.
 
 The same flow in the browser starts at `/escola`.
+
+## Screens
+
+- `/escola` (and the top of `/teacher`, "Turma" in the menu): `components/escola/DemoTeacher`. The button "Entrar como professor demo" opens an anonymous session, calls `seed_demo()` and shows the class code on screen (`data-testid="join-code"`), with a link to the panel. A teacher who already has classes in this browser sees them listed.
+- `/escola/turmas/[id]`: `components/escola/ClassPanel`, the panel from `class_overview`: the code, four numbers (students, facts taught, open doubts, exams taken), "A turma trava aqui" with the three most missed questions, and each student with the latest score and what needs attention (`attention` in `lib/escola.ts`: more than half the facts pasted, 7 days without a lesson, or a prediction 3 above the result).
+- `/class` with no link: `components/escola/CodeJoin`. The student types the code and a first name, joins on an anonymous session, sees the class's tasks and starts one, which creates the pupil in this browser and its row in `pupils`.
+
+The browser client is `lib/supabase.ts`, which reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; without them the screens say the online class is off. The session is stored under `pupilo.escola.auth`, so "Apagar tudo" ends it.
