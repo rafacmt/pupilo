@@ -21,6 +21,10 @@ Each line points to the pattern file that describes the component in full. Hooks
 | `Flag`, `ThemeToggle`, `LanguageToggle` | `components/shell/Corner.tsx` | The theme and language buttons in the menu's corner. [shell](patterns/shell-and-pages.md) |
 | `Localized` | `components/shell/Localized.tsx` | A piece of text in both languages, picked by the preference. |
 | `Room` | `components/room/Room.tsx` | The lesson: conversation, composer, exam and doubt flow. [lesson](patterns/lesson.md) |
+| `Composer` | `components/room/Composer.tsx` | The lesson's field and the hint line under it. [lesson](patterns/lesson.md) |
+| `ChatLine` | `components/room/ChatLine.tsx` | One line of the conversation: a message or a note chip. [lesson](patterns/lesson.md) |
+| `ExamPrompts` | `components/room/ExamPrompts.tsx` | The next-round card and the guess card before an exam. [lesson](patterns/lesson.md) |
+| `LessonActions` | `components/room/LessonActions.tsx` | The voice, "Testar", notebook and menu buttons in the pupil's bar. [lesson](patterns/lesson.md) |
 | `TeachWays` | `components/room/TeachWays.tsx` | The lesson's empty state, the ways of explaining. [lesson](patterns/lesson.md) |
 | `Notebook` | `components/room/Notebook.tsx` | The notebook panel beside or over the lesson. [notebook](patterns/notebook-and-dialogs.md) |
 | `SourceSearch` | `components/room/SourceSearch.tsx` | The source search dialog. [notebook](patterns/notebook-and-dialogs.md) |
