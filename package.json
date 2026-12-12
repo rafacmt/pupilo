@@ -23,6 +23,7 @@
     "eval:conversation": "tsx --env-file=.env.local scripts/eval-conversation.ts",
     "eval:tone": "tsx --env-file=.env.local scripts/eval-tone.ts",
     "eval:drawing": "tsx --env-file=.env.local scripts/eval-drawing.ts",
+    "benchmark": "tsx --env-file=.env.local scripts/benchmark.ts",
     "stationery": "node scripts/stationery.mjs",
     "medals": "node scripts/medals.mjs",
     "stickers": "node scripts/stickers.mjs",
