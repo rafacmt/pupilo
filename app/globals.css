@@ -117,19 +117,24 @@ a:where(.quiet, .round) {
     background-color var(--duration-fast) var(--ease-out);
 }
 
+/* A filled button keeps its fill in `--fill` and the colour its hover mixes in, white or black, in `--hover-mix`, so a
+   module that colours one sets only those two and its hover and press follow. */
 .primary {
-  background: var(--primary);
+  --fill: var(--primary);
+  --hover-mix: var(--primary-hover-mix);
+  background: var(--fill);
   color: var(--on-primary);
 }
 
 .primary:disabled {
-  background: var(--subtle);
+  --fill: var(--subtle);
   color: var(--disabled);
   cursor: default;
 }
 
 .quiet {
-  background: var(--subtle);
+  --fill: var(--subtle);
+  background: var(--fill);
 }
 
 .round {
@@ -141,7 +146,8 @@ a:where(.quiet, .round) {
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--surface);
+  --fill: var(--surface);
+  background: var(--fill);
   box-shadow: 0 0 0 1px var(--border);
   transition:
     scale var(--duration-fast) var(--ease-out),
@@ -181,13 +187,10 @@ a:where(.quiet, .round) {
   scale: 0.96;
 }
 
-.primary:active:not(:disabled) {
-  background: color-mix(in oklch, var(--primary) 78%, var(--on-primary));
-}
-
+.primary:active:not(:disabled),
 .quiet:active:not(:disabled),
 .round:active:not(:disabled) {
-  background: color-mix(in oklch, var(--subtle) 84%, var(--ink));
+  background: color-mix(in oklch, var(--fill) 84%, currentColor);
 }
 
 .ghost:active:not(:disabled),
@@ -198,16 +201,10 @@ a:where(.quiet, .round) {
 
 @media (hover: hover) and (pointer: fine) {
   /* Hover: 3% of white over a dark or saturated fill, 3% of black over a white or grey one (`--hover-mix` in tokens.css). */
-  .primary:hover:not(:disabled):not(:active) {
-    background: color-mix(in oklch, var(--primary) 97%, var(--primary-hover-mix));
-  }
-
-  .quiet:hover:not(:disabled):not(:active) {
-    background: color-mix(in oklch, var(--subtle) 97%, var(--hover-mix));
-  }
-
+  .primary:hover:not(:disabled):not(:active),
+  .quiet:hover:not(:disabled):not(:active),
   .round:hover:not(:disabled):not(:active) {
-    background: color-mix(in oklch, var(--surface) 97%, var(--hover-mix));
+    background: color-mix(in oklch, var(--fill) 97%, var(--hover-mix));
   }
 
   .close:hover,

@@ -213,7 +213,8 @@
 }
 
 .speak[data-listening] {
-  background: var(--primary);
+  --fill: var(--primary);
+  --hover-mix: var(--primary-hover-mix);
   color: var(--on-primary);
 }
 

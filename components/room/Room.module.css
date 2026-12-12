@@ -455,7 +455,8 @@
 }
 
 .send {
-  background: var(--primary);
+  --fill: var(--primary);
+  --hover-mix: var(--primary-hover-mix);
   color: var(--on-primary);
   box-shadow: none;
 }
@@ -475,7 +476,7 @@
 }
 
 .send:disabled {
-  background: var(--subtle);
+  --fill: var(--subtle);
   color: var(--disabled);
 }
 
