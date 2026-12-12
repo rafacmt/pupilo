@@ -36,13 +36,12 @@ import { summarise } from '../insights/summary'
 import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
-import { PupilAvatar } from '../pupil/Still'
 import { examAnnouncement } from './announce'
 import { ChatLine } from './ChatLine'
 import { Composer } from './Composer'
 import { Drawing } from './Drawing'
 import { ExamPrompts } from './ExamPrompts'
-import { examLog, type LogItem } from './examLog'
+import { endsTurn, examLog, type LogItem } from './examLog'
 import { LessonActions } from './LessonActions'
 import { Notebook } from './Notebook'
 import styles from './Room.module.css'
@@ -722,12 +721,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     })
   }
   const closedBook = headOnly && Boolean(draft.trim())
-  const face = (
-    <span className={styles.face} aria-hidden="true">
-      <PupilAvatar pupil={pupil} />
-    </span>
-  )
-
   return (
     <div
       className={styles.room}
@@ -806,8 +799,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 8
         }}
       >
-        <article className={styles.pupil} aria-label={pupil.name}>
-          {face}
+        <article className={styles.pupil} aria-label={pupil.name} data-tail={endsTurn('pupil', log_[0], busy) || undefined}>
           <p>{greeting(pupil, t).join(' ')}</p>
         </article>
         {log_.map((item, n, items) => {
@@ -819,7 +811,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           const i = item.at
           const box = regions.get(i)
           const referenced = m.from === 'me' && m.replyToDrawing !== undefined ? pupil.chat[m.replyToDrawing] : null
-          const previous = items[n - 1]
           return m.from === 'question' ? (
             <QuestionCard
               key={i}
@@ -835,13 +826,12 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             />
           ) : m.from === 'result' ? null : (
             <ChatLine
+              tail={endsTurn(m.from, items[n + 1], busy)}
               key={i}
               message={m}
               at={i}
               box={box}
               referenced={referenced}
-              previous={previous}
-              face={face}
               pupilName={pupil.name}
               setFresh={setFresh}
               setReading={setReading}
@@ -849,7 +839,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           )
         })}
         {busy && (
-          <article className={styles.pupil} aria-label={pupil.name}>
+          <article className={styles.pupil} aria-label={pupil.name} data-tail>
             <StepTrail
               steps={[...trail.map((label) => ({ label, state: 'done' as const })), { label: trail.length ? t.thinking : t.reading, state: 'active' }]}
             />
