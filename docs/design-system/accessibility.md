@@ -49,12 +49,13 @@ Every control has a target of at least 44 by 44px (`--control`). Where the drawi
 | --- | --- | --- |
 | A row of the sidebar (`AppShell`) | 40px tall | 44px, into half of the 4px gap above and below |
 | The theme and language buttons (`Corner`) | 44px | 44px; they were 36px |
+| "+ Guardar" in the source search (`SourceSearch`) | 32px tall | 44px, into the 8px gaps above and below |
+| An ink swatch of the drawing sheet's palette (`Drawing`) | 36px | 44px: its invisible radio is 44px, into half of the 8px gap around it |
+| The colour button of the drawing sheet | A 28px disc in a 44px button | 44px, unchanged |
+| The voice button beside "Testar" (`LessonActions`) | 28px | 44px, into the 8px gap beside it; before, only on a touch screen |
 
 Left under 44px, and why:
 
-- "+ Guardar" in the source search: 32px tall.
-- The ink swatches of the drawing sheet's palette: 36px.
-- The voice button beside "Testar": 28px; its target reaches 44px on a touch screen only.
 - The exam's "back to the end" button: 32px tall.
 - The class pages' breadcrumbs (`Escola`): about 29px tall.
 - The marks under an exam's result: 24px wide and 44px tall. They touch each other, so a wider target would overlap; the list of questions below them is the full-size way to the same pages.
@@ -67,7 +68,7 @@ Left under 44px, and why:
 
 Besides the two contrast exceptions above, the design accepts these on purpose:
 
-- The colour swatch is 36px and the suggested topic chips are 32px tall; the swatch's touch area is extended to 44px, and a chip is a shortcut for typing ([components.md](components.md#controls)).
+- The colour swatch is 36px and the suggested topic chips are 32px tall; both swatches' touch areas are extended to 44px, and a chip is a shortcut for typing ([components.md](components.md#controls)).
 - The nodes of the knowledge map are under the 44px target: the notebook list is the full-size way to read the same entries ([patterns/notebook-and-dialogs.md](patterns/notebook-and-dialogs.md#the-knowledge-map-and-the-origin-mark)).
 - The drawing canvas takes pointer input only (WCAG 2.1.1): a drawing has no keyboard equivalent, and the message's text explains without one. Every other control of the drawing sheet works from the keyboard ([patterns/notebook-and-dialogs.md](patterns/notebook-and-dialogs.md#drawing)).
 
