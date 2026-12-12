@@ -14,7 +14,7 @@
   height: 14px;
   border-radius: 3px;
   stroke: none;
-  outline: 1px solid var(--border);
+  outline: var(--ring);
   outline-offset: -1px;
 }
 
