@@ -18,6 +18,9 @@ import { WAKE_SECONDS } from '../pupil/reactions'
 import { useVoice } from '../room/useVoice'
 import create from '../shelf/CreatePupil.module.css'
 import { Pill } from '../shell/Pill'
+import { Button } from '../ui/Button'
+import { Field } from '../ui/Field'
+import { Notice } from '../ui/Notice'
 import { Swatch } from '../ui/Swatch'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './FirstRun.module.css'
@@ -336,11 +339,17 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
 
         {step === 'name' && (
           <div className={styles.fields}>
-            <label className={create.field}>
-              <span>{t.pupilName}</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} autoComplete="off" placeholder={t.namePlaceholder} />
-            </label>
-            <fieldset className={create.field}>
+            <div className={styles.field}>
+              <Field
+                label={t.pupilName}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={16}
+                autoComplete="off"
+                placeholder={t.namePlaceholder}
+              />
+            </div>
+            <fieldset className={styles.field}>
               <legend>{t.color}</legend>
               <div className={create.swatches}>
                 {COLORS.map((c) => (
@@ -364,7 +373,7 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
 
         {step === 'topic' && (
           <div className={styles.fields}>
-            <div className={create.field}>
+            <div className={styles.field}>
               <label htmlFor="topic">{t.topic}</label>
               <fieldset className={styles.areas}>
                 <legend className="visually-hidden">{t.areas}</legend>
@@ -398,9 +407,7 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
                 placeholder={t.topicPlaceholder}
               />
               {refused ? (
-                <p className="small" role="alert">
-                  {t.refused}
-                </p>
+                <Notice className="small">{t.refused}</Notice>
               ) : (
                 <p className="muted small" aria-live="polite">
                   {subject && !topics.includes(topic) ? examLine(subject) : t.topicHint}
@@ -408,7 +415,7 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
               )}
             </div>
             {subject && !refused && (
-              <fieldset className={create.field}>
+              <fieldset className={styles.field}>
                 <legend>
                   {t.known(subject)} <span className="muted">{t.optional}</span>
                 </legend>
@@ -427,7 +434,10 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
         {step === 'fact' && !noting && (
           <div className={styles.fields}>
             <div className={styles.say}>
-              <textarea
+              <Field
+                multiline
+                hideLabel
+                label={t.firstFact(pupilName)}
                 value={draft}
                 onChange={(e) => {
                   setDraft(e.target.value)
@@ -445,7 +455,6 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
                 }}
                 rows={3}
                 maxLength={500}
-                aria-label={t.firstFact(pupilName)}
                 aria-describedby="say-hint"
               />
             </div>
@@ -453,9 +462,9 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
               {t.factHint}
             </p>
             {voice.canListen && (
-              <button
-                type="button"
-                className={`quiet ${styles.speak}`}
+              <Button
+                variant="quiet"
+                className={styles.speak}
                 data-listening={voice.hearing || undefined}
                 onClick={() => {
                   if (!voice.listening) before.current = draft.trim()
@@ -467,14 +476,14 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
                   {voice.listening ? <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" /> : <path d={MIC} />}
                 </svg>
                 {voice.listening ? (voice.hearing ? t.stopListening : t.micOn) : t.talk}
-              </button>
+              </Button>
             )}
             {failed && (
               <div className={styles.failed} role="alert">
                 <p>{t.failed}</p>
-                <button type="button" className="quiet" onClick={later}>
+                <Button variant="quiet" onClick={later}>
                   {t.later}
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -517,9 +526,9 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
       </div>
 
       <footer className={styles.foot}>
-        <button type="submit" className="primary" disabled={!ready}>
+        <Button type="submit" variant="primary" disabled={!ready}>
           {action}
-        </button>
+        </Button>
         {step === 'welcome' && (
           <>
             <p className="muted small">{t.footnote}</p>

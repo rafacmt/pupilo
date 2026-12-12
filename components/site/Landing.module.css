@@ -934,11 +934,10 @@
 }
 
 /*
- * Motion. Everything here is an entrance that plays once: the hero on load, the rest when Reveal marks a block as
- * seen. Without Reveal, or with reduced motion, none of it applies and the page is complete as drawn above.
+ * The demo enters on load. Below the hero, Reveal plays each entrance once as its block comes into view.
  */
 @media (prefers-reduced-motion: no-preference) {
-  .hero > * {
+  .hero > .stage {
     animation: rise var(--enter) var(--ease-out) backwards;
     animation-delay: calc(var(--i) * var(--stagger));
   }

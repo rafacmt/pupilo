@@ -7,6 +7,7 @@ export const metadata = {
   metadataBase: new URL('https://usepupilo.com'),
   title: 'Pupilo',
   description: 'Um aluno que só sabe o que você ensinou.',
+  icons: { icon: '/icons/192.png' },
   appleWebApp: { capable: true, title: 'Pupilo', statusBarStyle: 'default' as const },
 }
 
