@@ -18,10 +18,11 @@ import { crop, type Stroke, WHAT_IS_THIS } from '../../lib/drawing'
 import { syncPupil } from '../../lib/escolaSync'
 import { withContext } from '../../lib/firstRun'
 import { useLocale } from '../../lib/i18n'
-import { type Mission, missionLine, missionOf } from '../../lib/levels'
+import { levelOf, type Mission, missionLine, missionOf } from '../../lib/levels'
 import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, headOnlyOf, lastPupilTurn, localDay, type Message, type PupilRecord, sectionsOf, taughtAt, withDay } from '../../lib/pupils'
+import { muteSounds, play } from '../../lib/sounds'
 import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
@@ -313,17 +314,26 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     return () => keep.disconnect()
   }, [hasPupil, messages])
 
-  // An achievement is shown once, after the pupil's reply has finished and never during an exam.
+  // An achievement is shown once, after the pupil's reply has finished and never during an exam. The diploma, this
+  // pupil reaching the top level here, has its own sound in place of the achievement's.
   const seen = useRef<Progress[] | null>(null)
+  const seenLevel = useRef<{ id: string; level: number } | null>(null)
   const [moment, setMoment] = useState<Progress[]>([])
   const settled = !busy && !exam.running
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `pupil` is read from `pupils`, which is a dependency
   useEffect(() => {
     if (!pupils) return
     const now = progressOf(pupils, locale)
+    const level = pupil ? { id: pupil.id, level: levelOf(pupil) } : null
     if (!seen.current) seen.current = now
+    if (seenLevel.current?.id !== level?.id) seenLevel.current = level
     if (!settled) return
     const fresh = newlyEarned(seen.current, now)
+    const diploma = level?.level === 4 && (seenLevel.current?.level ?? 4) < 4
     seen.current = now
+    seenLevel.current = level
+    if (diploma) play('diploma')
+    else if (fresh.length) play('earned')
     if (fresh.length) setMoment(fresh)
   }, [pupils, settled, locale])
   const nextMoment = useCallback(() => setMoment((shown) => shown.slice(1)), [])
@@ -387,10 +397,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     had.current = badges
     if (!pupil || !before) return
     const { lines, wearing } = award(pupil, before, locale)
-    if (lines.length) save({ ...pupil, wearing, chat: [...pupil.chat, ...lines.map((text) => ({ from: 'system' as const, text }))] })
+    if (!lines.length) return
+    save({ ...pupil, wearing, chat: [...pupil.chat, ...lines.map((text) => ({ from: 'system' as const, text }))] })
+    play('earned')
   }, [badges, settled])
 
   useEffect(() => character.current?.talk(voice.speaking), [voice.speaking])
+  useEffect(() => {
+    muteSounds(voice.muted)
+    return () => muteSounds(false)
+  }, [voice.muted])
   useIdle(character, !pupil || busy || exam.running || Boolean(failed))
 
   const unsent = pupil?.unsent
@@ -501,6 +517,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           save({ ...asked, notebook: marked(pupil.notebook, step.notebook, step.added, how) })
           setFresh(step.added)
           character.current?.play(['fact.added', 'turn.waiting'])
+          play('noted')
         }
         const event = stepEvent(step)
         if (event) character.current?.play([event])

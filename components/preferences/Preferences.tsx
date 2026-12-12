@@ -51,6 +51,9 @@ const TEXT = {
     teachLine: 'Falando deixa o microfone em destaque. Dá para digitar do mesmo jeito.',
     speaking: 'Falando',
     writing: 'Escrevendo',
+    sounds: 'Som',
+    soundsLine:
+      'Um som curto quando o pupilo anota um fato, quando responde na prova, numa medalha ou insígnia e no diploma. Fica em silêncio com o pupilo sem som na aula e com o movimento reduzido.',
   },
   en: {
     appearance: 'Appearance',
@@ -89,6 +92,9 @@ const TEXT = {
     teachLine: 'Speaking puts the microphone up front. You can still type.',
     speaking: 'Speaking',
     writing: 'Writing',
+    sounds: 'Sound',
+    soundsLine:
+      'A short sound when the pupil notes a fact, when it answers in an exam, for a medal or badge and for the diploma. Silent while the pupil is muted in the lesson and with reduced motion.',
   },
 }
 
@@ -293,7 +299,7 @@ export function DevTools() {
   )
 }
 
-/** The pupil's voice and, where the browser can listen, whether the user teaches by speaking or writing. */
+/** The pupil's voice, the sounds and, where the browser can listen, whether the user teaches by speaking or writing. */
 export function VoiceSettings() {
   const [preferences, set] = usePreferences()
   const voice = useVoice(() => {})
@@ -303,6 +309,7 @@ export function VoiceSettings() {
     <Section title={t.voiceTitle}>
       <div className={styles.list}>
         <Toggle title={t.voice} line={voice.canSpeak ? t.voiceLine : t.noVoice} on={voice.on} toggle={voice.toggleOn} />
+        <Toggle title={t.sounds} line={t.soundsLine} on={preferences.sounds} toggle={() => set({ sounds: !preferences.sounds })} />
         {voice.canListen && (
           <Setting
             name="teach"

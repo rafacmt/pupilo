@@ -12,7 +12,7 @@ it('gives the defaults for nothing stored, broken JSON or unknown values', () =>
 it('keeps the stored choices', () => {
   expect(
     parsePreferences(
-      '{"theme":"dark","contrast":"high","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"turningShelf":true,"pupilStyle":"drawn","sidebar":"rail","locale":"en"}',
+      '{"theme":"dark","contrast":"high","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"sounds":false,"turningShelf":true,"pupilStyle":"drawn","sidebar":"rail","locale":"en"}',
     ),
   ).toEqual({
     theme: 'dark',
@@ -23,6 +23,7 @@ it('keeps the stored choices', () => {
     teach: 'speaking',
     settingsOffered: true,
     drawing: true,
+    sounds: false,
     turningShelf: true,
     pupilStyle: 'drawn',
     sidebar: 'rail',
