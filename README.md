@@ -184,7 +184,7 @@ npm run dev                  # http://localhost:3000
 
 | Variable | What it is for |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | The model calls. Leave it empty to use the Claude Code CLI signed in on your machine, for local use only. |
+| `ANTHROPIC_API_KEY` | The model calls. Leave it empty to use the Claude Code CLI signed in on your machine, for local use only; a production build refuses to run without it. |
 | `ANSWER_KEY_SECRET` | Seals the exam answer keys. Generate one with `openssl rand -hex 32`. |
 | `FIRECRAWL_API_KEY` | The source search. Leave it empty to turn the search off. |
 
