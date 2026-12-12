@@ -43,6 +43,11 @@
   gap: var(--space-3);
 }
 
+/* A failed search's notice sits outside the live region, where the empty region would add a gap. */
+.failed + .results {
+  display: none;
+}
+
 .count {
   display: flex;
   justify-content: space-between;

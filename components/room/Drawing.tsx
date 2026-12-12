@@ -336,7 +336,7 @@ export function Drawing({
             >
               <span className={styles.swatch} style={{ background: swatch(color) }} />
             </button>
-            {/* A pointer click or Enter picks and closes; the arrow keys move through the colours with the palette open. */}
+            {/* A pointer click or Enter picks and closes, Enter giving focus back to the toggle; the arrow keys move through the colours with the palette open. */}
             {picking && (
               <fieldset id="drawing-colors" className={styles.palette} aria-label={t.color}>
                 {INKS.map((ink) => (

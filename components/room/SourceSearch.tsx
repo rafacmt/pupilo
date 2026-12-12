@@ -7,6 +7,7 @@ import type { PupilRecord } from '../../lib/pupils'
 import { marked, type Source, siteName, siteNames } from '../../lib/sources'
 import { Stationery } from '../stationery/Stationery'
 import { Button } from '../ui/Button'
+import { Dialog } from '../ui/Dialog'
 import { Field } from '../ui/Field'
 import { Notice } from '../ui/Notice'
 import styles from './SourceSearch.module.css'
@@ -92,7 +93,7 @@ export function SourceSearch({
   }
 
   return (
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby="search-title" onClose={close}>
+    <Dialog ref={dialog} className={styles.dialog} labelledBy="search-title" onClose={close}>
       <div className={styles.sheet}>
         <header>
           <div>
@@ -114,6 +115,7 @@ export function SourceSearch({
             {t.minimum}
           </p>
         </form>
+        {found === 'failed' && <Notice className={styles.failed}>{t.failed}</Notice>}
         <div className={styles.results} aria-live="polite" aria-busy={found === 'searching'}>
           {found === 'searching' && (
             <>
@@ -130,7 +132,6 @@ export function SourceSearch({
               ))}
             </>
           )}
-          {found === 'failed' && <Notice className={styles.failed}>{t.failed}</Notice>}
           {Array.isArray(found) && !found.length && (
             <div className={styles.state}>
               <Stationery name="cards" size={64} />
@@ -188,7 +189,7 @@ export function SourceSearch({
           )}
         </div>
       </div>
-    </dialog>
+    </Dialog>
   )
 }
 
