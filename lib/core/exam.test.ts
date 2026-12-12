@@ -160,6 +160,11 @@ describe('findHints', () => {
     model.mockResolvedValueOnce({ resposta: 'a Lua brilha' }).mockResolvedValueOnce({ nota: 'certo' })
     expect(await findHints([question])).toHaveLength(1)
   })
+  it('does not flag or fail on an answer that uses words the questions lack', async () => {
+    model.mockResolvedValueOnce({ resposta: 'reflete a luz do Sol' })
+    expect(await findHints([question])).toHaveLength(0)
+    expect(model).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('doubt', () => {

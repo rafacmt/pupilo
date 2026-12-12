@@ -66,8 +66,8 @@ export const isMalformed = (question: string) => /[()]/.test(question) || !/^[^?
 
 async function crib(questions: Fact[], question: string, locale: Locale = 'pt') {
   const { resposta } = await ask(cribbed, inLocale(CRIB, locale), `Perguntas da prova:\n${numbered(questions)}\n\nPergunta a responder: ${question}`)
-  if (resposta === null) return linesFor(locale).DONT_KNOW
-  if (!resposta.trim() || !onlyTaughtWords(resposta, questions, '', false, locale)) throw new Error('invalid hint check')
+  // An answer that needs a word the questions do not contain came from the model's own knowledge, not from a hint.
+  if (resposta === null || !resposta.trim() || !onlyTaughtWords(resposta, questions, '', false, locale)) return linesFor(locale).DONT_KNOW
   return resposta
 }
 
