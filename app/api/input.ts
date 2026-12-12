@@ -21,11 +21,11 @@ export const guess = z.object({ text: line(300).min(1), from })
 export const locale = z.enum(['pt', 'en']).default('pt')
 
 const DEADLINE_MS = 55_000
-const LIMIT_PER_MINUTE = 30
+const LIMIT_PER_MINUTE = 120
 const seen = new Map<string, number[]>()
 
 /**
- * Limits each client to 30 requests a minute, so one client cannot spend the model budget in a loop: first in this
+ * Limits each client to 120 requests a minute, so one client cannot spend the model budget in a loop: first in this
  * instance's memory, which costs nothing, then in the database, which every instance shares (`sharedAllows`).
  */
 async function overLimit(request: Request): Promise<boolean> {
