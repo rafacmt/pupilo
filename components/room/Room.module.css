@@ -95,9 +95,46 @@
   background: var(--page-dim);
 }
 
-.small {
-  width: 32px;
-  height: 44px;
+/* The place the pupil keeps at the top of the conversation, in the bar slot's shape so one scale lands it on the slot. */
+.spacer {
+  flex: none;
+  align-self: center;
+  height: clamp(96px, 15vh, 160px);
+  aspect-ratio: 32 / 44;
+}
+
+/* The one live pupil after the welcome: laid out at the spacer's size in the bar's slot and carried from the spacer onto
+   the slot by --collapse (Room's follow). It lets the wheel and a touch through to the conversation under it. */
+.flight {
+  --collapse: 0;
+  --lift: 0px;
+  --cut: 0px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: var(--w);
+  height: var(--h);
+  transform-origin: 0 0;
+  transform: translate(calc(var(--dx) * (1 - var(--collapse))), calc(var(--dy) * (1 - var(--collapse)) - var(--lift)))
+    scale(calc(1 + (var(--to) - 1) * var(--collapse)));
+  clip-path: inset(var(--cut) 0 0 0);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flight[data-glide] {
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+}
+
+.flight:not([data-ready]) {
+  visibility: hidden;
+}
+
+.fill {
+  width: 100%;
+  height: 100%;
 }
 
 @media (max-width: 899px) {
@@ -501,17 +538,8 @@
   height: clamp(220px, 44vh, 380px);
 }
 
-.room[data-ways] .view {
-  height: clamp(96px, 15vh, 160px);
-}
-
 .room[data-welcome][data-offer] .view {
   height: clamp(160px, 30vh, 300px);
-}
-
-.room[data-exam]:not([data-welcome]) .view,
-.room[data-doubt]:not([data-welcome]) .view {
-  height: clamp(110px, 18vh, 170px);
 }
 
 .hello {
@@ -663,26 +691,6 @@
   color: var(--muted);
   font-size: var(--text-xs);
   text-align: center;
-}
-
-@media (max-width: 480px) {
-  .room:not([data-welcome]) .view {
-    width: 120px;
-    height: 120px;
-  }
-
-  .room[data-compact]:not([data-welcome]) .hero {
-    grid-template-columns: auto minmax(0, 1fr);
-    justify-items: start;
-    align-items: center;
-    column-gap: var(--space-3);
-  }
-
-  .room[data-compact]:not([data-welcome]) .view {
-    grid-row: span 2;
-    width: 96px;
-    height: 96px;
-  }
 }
 
 /* With "Falando" the microphone's icon is 24px in its 56px button. */

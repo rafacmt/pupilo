@@ -1,6 +1,6 @@
 'use client'
 
-import { type FormEvent, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { type FormEvent, useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { newlyEarned, type Progress, progressOf, sealsOf, titleOf } from '../../lib/achievements'
 import { post, stream } from '../../lib/api'
@@ -260,7 +260,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [drawingOpen, setDrawingOpen] = useState(false)
   const [sketch, setSketch] = useState<{ strokes: Stroke[]; base?: string | null }>({ strokes: [] })
   const [choosing, setChoosing] = useState(false)
-  const [writing, setWriting] = useState(false)
   const [slots, setSlots] = useState<{ pupil: HTMLElement | null; actions: HTMLElement | null }>({ pupil: null, actions: null })
   // What the exam about to start changes on the pupil, merged onto the pupil as it is when the exam starts.
   const [starting, setStarting] = useState<Partial<PupilRecord> | null>(null)
@@ -324,9 +323,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }, [introduced, welcome])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls to the newest message whenever one is added, the pupil starts thinking, or the field or the source offer below the conversation appears
-  useEffect(() => {
-    log.current?.scrollTo(0, log.current.scrollHeight)
-  }, [messages, busy, offering, introduced])
+  useEffect(() => toEnd(), [messages, busy, offering, introduced])
 
   // On a phone the lesson hides the menu bar, as a chat app does, and leaves the field at the bottom; the pupil's bar leads back to the shelf.
   useEffect(() => {
@@ -348,6 +345,76 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   const pinned = useRef(true)
 
+  // The pupil sits big at the top of the conversation, over a spacer that keeps its place, and is the bar's small pupil
+  // too: it lives in the bar's slot, and the log's scroll carries it from the spacer onto the slot. `--collapse` goes
+  // from 0, on the spacer, to 1, in the slot, over the distance between them, so its top rides with the conversation
+  // while it shrinks and moves across. A conversation that fits leaves it big.
+  const spacer = useRef<HTMLDivElement>(null)
+  const flight = useRef<HTMLDivElement>(null)
+  const range = useRef(1)
+  // Where the pupil's top and the log's top are on screen with the log at the top, and the pupil's height, for reduced motion.
+  const edges = useRef({ pupil: 0, log: 0, height: 0 })
+  const frame = useRef(0)
+  const follow = () => {
+    frame.current = 0
+    const f = flight.current
+    const box = log.current
+    if (!f || !box) return
+    const c = Math.min(1, Math.max(0, box.scrollTop / range.current))
+    if (!reducedMotion()) return f.style.setProperty('--collapse', `${c}`)
+    // With reduced motion it does not travel: it scrolls with the conversation, cut at its top, and is in the bar once gone.
+    const { pupil: top, log: edge, height } = edges.current
+    const gone = top - box.scrollTop + height <= edge
+    f.style.setProperty('--collapse', gone ? '1' : '0')
+    f.style.setProperty('--lift', gone ? '0px' : `${box.scrollTop}px`)
+    f.style.setProperty('--cut', gone ? '0px' : `${Math.max(0, edge - (top - box.scrollTop))}px`)
+  }
+  // A jump to the newest message moves the log at once, so the pupil glides to where that leaves it instead of leaping.
+  const toEnd = () => {
+    const box = log.current
+    if (!box || box.scrollTop >= box.scrollHeight - box.clientHeight - 1) return
+    const f = flight.current
+    if (f) {
+      f.dataset.glide = ''
+      setTimeout(() => delete f.dataset.glide, 300)
+    }
+    box.scrollTo(0, box.scrollHeight)
+  }
+  const measure = () => {
+    const s = spacer.current
+    const f = flight.current
+    const box = log.current
+    const slot = f?.parentElement
+    if (!s || !f || !box || !slot) return
+    const a = s.getBoundingClientRect()
+    const b = slot.getBoundingClientRect()
+    const top = a.top + box.scrollTop - b.top
+    range.current = Math.max(1, top)
+    edges.current = { pupil: b.top + top, log: box.getBoundingClientRect().top, height: a.height }
+    f.style.setProperty('--w', `${a.width}px`)
+    f.style.setProperty('--h', `${a.height}px`)
+    f.style.setProperty('--dx', `${a.left - b.left}px`)
+    f.style.setProperty('--dy', `${top}px`)
+    f.style.setProperty('--to', `${b.width / a.width}`)
+    f.dataset.ready = ''
+    follow()
+  }
+  // Measures again after every render, since anything above the log can move it.
+  useLayoutEffect(() => {
+    const s = spacer.current
+    if (!s) return
+    measure()
+    const room = s.closest<HTMLElement>(`.${styles.room}`)
+    const observer = new ResizeObserver(() => measure())
+    observer.observe(s)
+    if (room) observer.observe(room)
+    room?.addEventListener('scroll', measure)
+    return () => {
+      observer.disconnect()
+      room?.removeEventListener('scroll', measure)
+    }
+  })
+
   // The furthest down the log has been since the doubt card last folded: scrolling 24px back up from it folds the card.
 
   const lowest = useRef(0)
@@ -357,7 +424,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   useEffect(() => {
     const box = log.current
     if (!box) return
-    const keep = new ResizeObserver(() => pinned.current && box.scrollTo(0, box.scrollHeight))
+    const keep = new ResizeObserver(() => pinned.current && toEnd())
     keep.observe(box)
     for (const line of box.children) keep.observe(line)
     return () => keep.disconnect()
@@ -777,7 +844,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const calm = introduced && !open && !exam.running && !busy && !starting && !choosing
   const offerSettings = calm && !preferences.settingsOffered && taught(pupil.notebook).length > 0
   const ways = !offerSettings && taught(pupil.notebook).length < 3 && !draft && calm
-  const big = welcome || ways
   const live = (className: string) => (
     <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} seals={sealsOf(pupil)} worn={wornBy(pupil, badges)} className={className} />
   )
@@ -796,7 +862,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       data-ways={ways || undefined}
       data-exam={exam.running || undefined}
       data-doubt={open ? true : undefined}
-      data-compact={writing || pupil.chat.length > 3 || undefined}
     >
       {slots.actions &&
         createPortal(
@@ -867,7 +932,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>,
           slots.pupil,
         )}
-      {big ? (
+      {welcome ? (
         <div className={styles.hero}>
           {live(styles.view)}
           {welcome && (
@@ -883,7 +948,13 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       ) : onStage ? (
         <div className={styles.stage}>{live(styles.onStage)}</div>
       ) : (
-        slots.pupil && createPortal(live(styles.small), slots.pupil)
+        slots.pupil &&
+        createPortal(
+          <div ref={flight} className={styles.flight}>
+            {live(styles.fill)}
+          </div>,
+          slots.pupil,
+        )
       )}
       <div
         className={styles.log}
@@ -891,6 +962,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         aria-live="polite"
         hidden={welcome && !failed}
         onScroll={(e) => {
+          if (!frame.current) frame.current = requestAnimationFrame(follow)
           const box = e.currentTarget
           pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 8
           lowest.current = Math.max(lowest.current, box.scrollTop)
@@ -900,6 +972,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           }
         }}
       >
+        {!onStage && <div ref={spacer} className={styles.spacer} />}
         <article className={styles.pupil} aria-label={pupil.name} data-tail={!speaks(log_[0], 'pupil') || undefined}>
           <p>{greeting(pupil, t).join(' ')}</p>
         </article>
@@ -1171,8 +1244,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           )}
           <input
             ref={input}
-            onFocus={() => setWriting(true)}
-            onBlur={() => setWriting(false)}
             value={draft}
             onChange={(e) => {
               setDraft(e.target.value)
