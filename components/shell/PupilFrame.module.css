@@ -1,5 +1,6 @@
 /* One line at every width: the pupil, its name, level and topic, then the actions at the right. */
-/* 28px tall, so the name's centre line is a page title's; the pupil and the buttons reach past it into the page's top padding. */
+/* As tall as a page's header from 900px up, so the name sits on the sidebar's top row; 28px below, where the pupil and
+   the buttons reach past it into the page's top padding. */
 .bar {
   height: 28px;
   display: flex;
@@ -13,6 +14,10 @@
 }
 
 @media (min-width: 900px) {
+  .bar {
+    height: var(--bar-height);
+  }
+
   .back {
     display: none;
   }

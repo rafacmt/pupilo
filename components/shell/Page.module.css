@@ -85,6 +85,28 @@
   margin-top: calc(var(--space-5) - var(--space-6));
 }
 
+/* From 900px up the title's row is the sidebar's top row: as tall, so the title shares its centre line, with a page's
+   line under it and its action beside it at the top. With no line, the first block under the header starts level with
+   the sidebar's first row. */
+@media (min-width: 900px) {
+  .head {
+    align-items: flex-start;
+    margin-bottom: calc(var(--bar-gap) - var(--space-6));
+  }
+
+  .head h1 {
+    min-height: var(--bar-height);
+  }
+
+  .head p {
+    margin-top: 0;
+  }
+
+  .head + nav {
+    margin-top: 0;
+  }
+}
+
 .body {
   min-width: 0;
   display: grid;
@@ -93,7 +115,7 @@
 
 /* A page that fills the screen, the lesson, runs down to just above the window's bottom edge, as a chat app's field does. */
 .page[data-fill] {
-  height: calc(100dvh - var(--space-6) - var(--space-2));
+  height: calc(100dvh - var(--bar-top) - var(--space-2));
   margin-bottom: calc(var(--space-2) - var(--space-7));
   display: flex;
   flex-direction: column;

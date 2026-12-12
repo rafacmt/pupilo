@@ -91,6 +91,11 @@
   /* Every page in the menu is one container: this wide at most, this far from the menu and the window's edge. */
   --page-width: 1040px;
   --page-gutter: 24px;
+  /* From 900px up the sidebar's top row and a page's header share one line: this far from the top, this tall, and this
+     far above the first row under them. */
+  --bar-top: var(--space-4);
+  --bar-height: var(--control);
+  --bar-gap: var(--space-4);
 
   --radius-xs: 4px;
   --radius-sm: 8px;
