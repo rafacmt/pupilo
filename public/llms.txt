@@ -4,6 +4,12 @@
 
 No account, sign-up or login is needed for solo study. Open `/app` and start: three example pupils are already on the shelf, and "Novo pupilo" creates your own. Solo-study data is kept in the browser's localStorage; Pupilo Escola also keeps class data on a server. The interface is in Brazilian Portuguese and English; the flag in the sidebar's corner switches it.
 
+## Test it as an agent
+
+1. Student side, by MCP: connect a client to `https://usepupilo.com/api/mcp`, call `teach` with a topic, a fact and `notebook: []`, keep the notebook it returns, then call `seal_exam` for the topic and `ask_exam_question` with the sealed exam, the notebook and `index` 0 to 5. The same three steps over HTTP are `/api/turn`, `/api/answer-key` and `/api/exam`, with `curl` examples in [README › For agents](https://github.com/rafacmt/pupilo/blob/main/README.md#for-agents).
+2. Student side, in a browser: open [/app](/app), open an example pupil or press "Novo pupilo", type a fact, then press "Testar".
+3. School side: open [escola.usepupilo.com](https://escola.usepupilo.com) and press "Entrar como professor demo". It opens a demo school of fictional students with no e-mail.
+
 ## Use the app
 
 - [Shelf](/app): the pupils. Click one to open its lesson, or "Novo pupilo" to create one from a topic.

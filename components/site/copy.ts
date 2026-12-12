@@ -160,7 +160,7 @@ const en = {
     link: 'See the code on GitHub',
     contact: 'Contact:',
   },
-  foot: { label: 'Footer', demo: 'Demo', pricing: 'Pricing', terms: 'Terms' },
+  foot: { label: 'Footer', demo: 'Demo', pricing: 'Pricing', terms: 'Terms', agents: 'For agents and developers' },
 }
 
 const pt: typeof en = {
@@ -321,7 +321,7 @@ const pt: typeof en = {
     link: 'Ver o código no GitHub',
     contact: 'Contato:',
   },
-  foot: { label: 'Rodapé', demo: 'Demo', pricing: 'Preços', terms: 'Termos' },
+  foot: { label: 'Rodapé', demo: 'Demo', pricing: 'Preços', terms: 'Termos', agents: 'Para agentes e desenvolvedores' },
 }
 
 export const COPY = { en, pt }
