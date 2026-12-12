@@ -8,7 +8,7 @@ import { BlockList, isIP } from 'node:net'
 export type Material = { url: string; title: string; markdown: string; words: number; pdf: boolean }
 
 /** Why a link could not be read. Each one has its own message in the interface; none carries a detail from Firecrawl. */
-export type Problem = 'url' | 'unreachable' | 'short' | 'refused' | 'slow' | 'busy'
+export type Problem = 'url' | 'unreachable' | 'short' | 'large' | 'refused' | 'slow' | 'busy'
 
 export class MaterialError extends Error {
   constructor(readonly problem: Problem) {
@@ -21,6 +21,7 @@ export class MaterialError extends Error {
 export const MATERIAL_LIMIT = 24_000
 const MIN_WORDS = 80
 const PDF_MAX_PAGES = 12
+const MAX_RESPONSE_BYTES = 256 * 1024
 const CACHE_MS = 2 * 24 * 60 * 60 * 1000
 
 const BLOCKED_HOSTS = /(^|\.)(localhost|local|internal|intranet|home|lan|corp)$/i
@@ -108,6 +109,29 @@ type Scraped = {
 
 const timedOut = (error: unknown, signal: AbortSignal) => signal.aborted || (error instanceof Error && error.name === 'TimeoutError')
 
+async function readScraped(response: Response): Promise<Scraped> {
+  if (!response.body) return {}
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let bytes = 0
+  let json = ''
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      bytes += value.byteLength
+      if (bytes > MAX_RESPONSE_BYTES) {
+        void reader.cancel().catch(() => undefined)
+        throw new MaterialError('large')
+      }
+      json += decoder.decode(value, { stream: true })
+    }
+    return (JSON.parse(json + decoder.decode()) as Scraped | null) ?? {}
+  } finally {
+    reader.releaseLock()
+  }
+}
+
 /**
  * Reads a teacher's link with Firecrawl's scrape: the main content as markdown, a PDF through its PDF parser, a copy
  * up to two days old from Firecrawl's cache when there is one, and Firecrawl's check for instructions hidden in the
@@ -135,13 +159,19 @@ export async function readMaterial(link: string, key: string, deadline = Infinit
   }).catch((error: unknown) => {
     throw new MaterialError(timedOut(error, signal) ? 'slow' : 'busy')
   })
-  const body = (await response.json().catch((error: unknown) => {
+  const problem = response.status === 402 || response.status === 429 ? 'busy' : response.status === 408 ? 'slow' : null
+  if (problem) {
+    void response.body?.cancel().catch(() => undefined)
+    throw new MaterialError(problem)
+  }
+  const body = await readScraped(response).catch((error: unknown): Scraped => {
+    if (error instanceof MaterialError) throw error
     if (timedOut(error, signal)) throw new MaterialError('slow')
     return {}
-  })) as Scraped
+  })
   if (response.status === 403 && body.code === 'SCRAPE_PROMPT_INJECTION_DETECTED') throw new MaterialError('refused')
-  if (response.status === 408 || body.code === 'SCRAPE_TIMEOUT') throw new MaterialError('slow')
-  if (response.status === 402 || response.status === 429 || response.status >= 500) throw new MaterialError('busy')
+  if (body.code === 'SCRAPE_TIMEOUT') throw new MaterialError('slow')
+  if (response.status >= 500) throw new MaterialError('busy')
   if (!response.ok || body.success === false) throw new MaterialError('unreachable')
   if (body.data?.warning) throw new MaterialError('refused')
   const metadata = body.data?.metadata

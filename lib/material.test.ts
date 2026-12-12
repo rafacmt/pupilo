@@ -135,9 +135,29 @@ describe('readMaterial', () => {
   })
 
   it('reports a timeout reading the response body as slow', async () => {
-    const response = new Response()
-    vi.spyOn(response, 'json').mockRejectedValue(new DOMException('time elapsed', 'TimeoutError'))
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response))
+    const body = new ReadableStream({
+      start(controller) {
+        controller.error(new DOMException('time elapsed', 'TimeoutError'))
+      },
+    })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body)))
     expect(await problemOf(readMaterial(link, 'fc-test'))).toBe('slow')
+  })
+
+  it('cancels an oversized Firecrawl stream before reading its remaining chunks', async () => {
+    const cancel = vi.fn()
+    let chunks = 0
+    const body = new ReadableStream({
+      pull(controller) {
+        if (chunks === 8) return controller.close()
+        chunks++
+        controller.enqueue(new Uint8Array(64 * 1024))
+      },
+      cancel,
+    })
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body)))
+    expect(await problemOf(readMaterial(link, 'fc-test'))).toBe('large')
+    expect(cancel).toHaveBeenCalledOnce()
+    expect(chunks).toBeLessThan(8)
   })
 })
