@@ -40,6 +40,7 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 - The knowledge map was not checked with a screen reader or on a touch device. ([design system](design-system/patterns/notebook-and-dialogs.md#the-knowledge-map-and-the-origin-mark))
 - The screens were measured in one headless browser, Chromium, at two widths. The exam while it runs, a real touch device, Safari, Firefox and a screen reader were not checked, and there is no automated visual regression check. ([design system](design-system/history.md#what-was-checked))
 - Pupilo Escola stores the taught facts as the student's browser sends them (`sync_pupil`), so the student can change what their own row says they taught. An exam receipt binds round 1 to the class's sealed exam and each question's text; later rounds are exams the student asked for and are bound only to themselves. ([escola](escola.md))
+- Teacher and coordinator passwords are not checked against lists of leaked passwords: Supabase offers that check only on its Pro plan, and the project is on the free plan. What stands in its place: the sign-up form asks for at least 8 characters, an account cannot sign in until its e-mail is confirmed, students have no password at all, and the demo needs no account. ([escola](escola.md))
 
 ## The business and the legal text
 
