@@ -7,6 +7,7 @@ import type { PupilRecord } from '../../lib/pupils'
 import { marked, type Source, siteName, siteNames } from '../../lib/sources'
 import { Stationery } from '../stationery/Stationery'
 import { Field } from '../ui/Field'
+import { Notice } from '../ui/Notice'
 import styles from './SourceSearch.module.css'
 
 const TEXT = {
@@ -128,7 +129,7 @@ export function SourceSearch({
               ))}
             </>
           )}
-          {found === 'failed' && <p className={styles.failed}>{t.failed}</p>}
+          {found === 'failed' && <Notice className={styles.failed}>{t.failed}</Notice>}
           {Array.isArray(found) && !found.length && (
             <div className={styles.state}>
               <Stationery name="cards" size={64} />
