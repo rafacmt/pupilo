@@ -6,7 +6,7 @@ Script: `npm run benchmark` (`scripts/benchmark.ts`), model `claude-haiku-5-5`. 
 
 A simulated student is a persona: a fixed list of messages built from one of the three prepared exams in `data/exams/`. Because the script is known in advance, which exam questions its teaching covers is known too. That is the ground truth: the grade each question should get if the pupil answers only from what it was taught.
 
-Each session runs the app's own path. The persona's messages go through the lesson turn (`teach`) one by one, the pupil then answers the six questions of the prepared exam (`answerOne`), and the examiner grades each answer against its criterion. The script adds no prompt of its own.
+Each session runs the engine in `lib/core/`, the code behind the app's routes, and not the routes or the screens. The persona's messages go through the lesson turn (`teach`) one by one, the pupil then answers the six questions of the prepared exam (`answerOne`), and the examiner grades each answer against its criterion. The script adds no prompt of its own.
 
 | Persona | What it sends | Expected |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ Not run yet. The script writes `experiments/benchmark-results.json`, marked `"sy
 
 ## Limits
 
+- It is an engine benchmark. The route's input limits, its rate limit and what the screen does before a message is sent are outside it. The `paster` persona shows this most: in the app a long paste makes the pupil ask once for the user's own words, and the route refuses a message over 500 characters, which two of the three pasted scripts are (633 and 679 characters). Its sessions measure what the engine does with one long message, not what a student who pastes meets in the app.
 - Scripted students are cooperative and uniform. A real student writes differently, goes off topic and answers the pupil's questions; the spend of a real class will differ.
 - The exams are the three hand-written ones, in Portuguese. Generating an exam (seven calls in one measured session) is outside this measure.
 - Each session is one sample of a model that is not deterministic.
