@@ -15,6 +15,8 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
+    "e2e": "playwright test",
+    "e2e:update": "playwright test --update-snapshots",
     "chat": "tsx --env-file=.env.local scripts/chat.ts",
     "eval:hints": "tsx --env-file=.env.local scripts/eval-hints.ts",
     "eval:leakage": "tsx --env-file=.env.local scripts/eval-leakage.ts",
@@ -36,7 +38,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

@@ -1,0 +1,39 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - link "Progresso":
+    - /url: /progress
+  - heading "Progresso" [level=1]
+  - heading "Insígnias" [level=2]
+  - paragraph: /0 pontos · 0 de \d+ insígnias\. Cada uma libera um acessório, que você põe num pupilo em “…” › Acessórios\./
+  - list "Para conquistar":
+    - listitem: "Primeiras linhas Ensinar 5 fatos a um pupilo. Libera: Fita marca-página. Bronze"
+    - listitem: "/Caderno recheado Ensinar \\d+ fatos ao mesmo pupilo\\. Libera: Óculos de grau\\. Prata/"
+    - listitem: "/Enciclopédia viva Ensinar \\d+ fatos ao mesmo pupilo\\. Libera: Adesivos de espaço\\. Ouro/"
+    - listitem: "Frio na barriga Fazer uma prova com um pupilo. Libera: Marcadores em outros formatos. Bronze"
+    - listitem: "Casca grossa Fazer 5 provas com o mesmo pupilo. Libera: Tapa-olho de pirata. Prata"
+    - listitem: "/Lenda da sala Fazer \\d+ provas com o mesmo pupilo\\. Libera: Óculos Juliet\\. Ouro/"
+    - listitem: "Passou de ano Acertar 5 de 6 em uma prova. Libera: Adesivos na contracapa. Bronze"
+    - listitem: "Mão quente Passar em 3 provas com o mesmo pupilo. Libera: Gorrinho de Natal. Prata"
+    - listitem: "Orgulho do mestre Passar em 6 provas com o mesmo pupilo. Libera: Capa de couro. Ouro"
+    - listitem: "Agora vai Acertar em uma prova uma pergunta que o pupilo tinha errado. Libera: Óculos de coração. Bronze"
+    - listitem: "Desata-nós Resolver 3 dúvidas do mesmo pupilo. Libera: Óculos gatinho. Prata"
+    - listitem: "Sem pontas soltas Resolver 6 dúvidas do mesmo pupilo. Libera: Óculos de sol. Ouro"
+    - listitem: "Papo reto Ensinar 5 fatos falando com um pupilo. Libera: Dentes de vampiro."
+    - listitem: "Ligou os pontos Um pupilo guardar 3 conclusões que tirou sozinho. Libera: Adesivos de bichos."
+    - listitem: "Pensando melhor Trocar 3 fatos que você tinha ensinado a um pupilo. Libera: Adesivos de comida."

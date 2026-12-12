@@ -1,0 +1,36 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - link "Ajustes":
+    - /url: /settings
+  - heading "Ajustes" [level=1]
+  - heading "Voz e microfone" [level=2]
+  - group "Voz do pupilo":
+    - text: ""
+    - paragraph: Lê em voz alta o que o pupilo diz na aula, com uma voz instalada neste aparelho.
+    - radio "Ligada"
+    - text: Ligada
+    - radio "Desligada" [checked]
+    - text: Desligada
+  - group "Como você prefere ensinar?":
+    - text: ""
+    - paragraph: Falando deixa o microfone em destaque. Dá para digitar do mesmo jeito.
+    - radio "Falando"
+    - text: Falando
+    - radio "Escrevendo" [checked]
+    - text: Escrevendo

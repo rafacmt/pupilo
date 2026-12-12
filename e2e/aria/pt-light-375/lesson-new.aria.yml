@@ -1,0 +1,33 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- main:
+  - link "Ir para a prateleira":
+    - /url: /app
+  - heading "Centavo" [level=1]
+  - button "Testar"
+  - button "Caderno, 3 anotações"
+  - button "Mais opções de Centavo"
+  - article "Centavo":
+    - paragraph: Oi! Eu sou Centavo. Quero virar especialista em Juros compostos. Tudo o que eu sei veio de você. Me ensina mais?
+  - article "Você":
+    - paragraph: Juros são o que você paga por usar o dinheiro de outra pessoa. Nos juros compostos, os juros de um mês entram na conta do mês seguinte.
+  - 'button "Sistema: Anotado no caderno · fato 1, fato 2"'
+  - article "Centavo":
+    - paragraph: Anotei. Agora eu sei 2 coisas.
+  - article "Você":
+    - paragraph: por isso chamam de juros sobre juros
+  - 'button "Sistema: Anotado no caderno · fato 3"'
+  - article "Centavo":
+    - paragraph: Tá no caderno.
+  - article "Centavo":
+    - paragraph: E se os juros dobrassem, a conta do mês seguinte ficaria maior?
+  - paragraph: Próximo passo Ensine até Centavo ter 5 fatos.
+  - button "Ensinar"
+  - textbox "Sua mensagem":
+    - /placeholder: Ensine algo para Centavo…
+  - button "Desenhar"
+  - button "Falar"
+  - paragraph:
+    - text: Ele só aprende o que você explicar.
+    - button "Sem consulta"

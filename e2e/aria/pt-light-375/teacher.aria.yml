@@ -1,0 +1,27 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - link "Pupilo":
+    - /url: /app
+  - heading "Turma" [level=1]
+  - paragraph: Uma prova para a turma inteira, por link, sem conta.
+  - paragraph: Um link que dá as mesmas 6 perguntas a todos que abrirem.
+  - heading "Assunto" [level=2]
+  - textbox "Assunto":
+    - /placeholder: Um assunto que caiba em uma aula
+  - button "Criar a prova" [disabled]

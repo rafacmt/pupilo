@@ -1,0 +1,51 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - link "Pupilo":
+    - /url: /app
+  - heading "Prateleira" [level=1]
+  - region "Hora de revisar":
+    - text: ""
+    - heading "Fases da Lua" [level=2]
+    - paragraph: Minguante voltou da prova com 3 dúvidas.
+    - link "Revisar com Minguante":
+      - /url: /pupils/exemplo-lua
+  - button "Abrir Clorofila, Fotossíntese, 1 dúvida aberta"
+  - button "Abrir Minguante, Fases da Lua, 3 dúvidas abertas"
+  - button "Abrir Centavo, Juros compostos"
+  - button "Criar um pupilo"
+  - text: "Nível 3 de 4: Veterano Clorofila Exemplo · Fotossíntese Explique uma dúvida que voltou da prova. 1 dúvida Nível 2 de 4: Aprendiz Minguante Exemplo · Fases da Lua Explique uma dúvida que voltou da prova. 3 dúvidas Nível 1 de 4: Calouro Centavo Exemplo · Juros compostos Ensine até Centavo ter 5 fatos. Novo pupilo"
+  - dialog "Novo pupilo":
+    - heading "Novo pupilo" [level=2]
+    - paragraph: Passo 1 de 3
+    - button "Fechar"
+    - progressbar "Passo 1 de 3"
+    - paragraph: Oi! Eu ainda não tenho nome. Como você quer me chamar?
+    - text: Nome do pupilo
+    - textbox "Nome do pupilo":
+      - /placeholder: Um nome curto
+    - group "Cor":
+      - text: ""
+      - button "Laranja" [pressed]
+      - button "Amarelo"
+      - button "Rosa"
+      - button "Roxo"
+      - button "Azul"
+      - button "Ciano"
+    - button "Cancelar"
+    - button "Continuar" [disabled]

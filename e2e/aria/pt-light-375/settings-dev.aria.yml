@@ -1,0 +1,29 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - link "Ajustes":
+    - /url: /settings
+  - heading "Ajustes" [level=1]
+  - heading "Em teste" [level=2]
+  - group "Prateleira giratória":
+    - text: ""
+    - paragraph: Em teste. Mostra os pupilos numa fileira que gira.
+    - radio "Ligada"
+    - text: Ligada
+    - radio "Desligada" [checked]
+    - text: Desligada

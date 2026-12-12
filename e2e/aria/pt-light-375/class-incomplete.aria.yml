@@ -1,0 +1,8 @@
+- main:
+  - link "Pupilo":
+    - /url: /app
+  - heading "Este link de prova está incompleto." [level=1]
+  - paragraph: Peça o link de novo e cole inteiro.
+  - link "Ir para a prateleira":
+    - /url: /app
+- alert
