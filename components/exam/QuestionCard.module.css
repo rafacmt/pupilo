@@ -154,15 +154,6 @@ li[data-marked] .box svg {
   color: var(--ink);
 }
 
-.hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .box svg {
     scale: 1;

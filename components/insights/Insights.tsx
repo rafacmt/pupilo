@@ -316,7 +316,7 @@ function Counts({ summary, locale }: { summary: Summary; locale: Locale }) {
             ))}
           </div>
           <p className="muted small">{t.weeks}</p>
-          <ul className={styles.hidden}>
+          <ul className="visually-hidden">
             {inStrip.length ? inStrip.map((d) => <li key={d.day}>{t.lessonOn(dayName(d.day, locale))}</li>) : <li>{t.noLesson}</li>}
           </ul>
           {days.undated && <p className="muted small">{t.undated}</p>}
