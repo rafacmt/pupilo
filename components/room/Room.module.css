@@ -539,13 +539,19 @@
 }
 
 .room[data-welcome] .hero {
-  flex: 1;
+  flex: 1 1 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, auto) auto;
   align-content: center;
 }
 
+/* Its size, or the space the greeting, the teaching cards and the field leave it, whichever is less: the pupil scales
+   down to fit whole rather than being cut. */
 .room[data-welcome] .view {
   width: 300px;
+  max-width: 100%;
   height: clamp(220px, 44vh, 380px);
+  max-height: 100%;
 }
 
 .room[data-welcome][data-offer] .view {

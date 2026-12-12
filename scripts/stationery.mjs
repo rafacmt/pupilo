@@ -96,6 +96,7 @@ const LIVE = {
   plane: live.plane,
   calculator: inner(live.calculator),
   calculatorFoot: live.calculatorFoot,
+  projection: live.projection,
 }
 writeFileSync(
   target,

@@ -233,7 +233,7 @@ export function pupilLive() {
   // Each tab at TAB_STEPS lengths, from the shortest a tab shows at (0.42 of its reach) to full, for the live pupil to pick by its section's count.
   const steps = TAB_REACHES.map((reach) => pupilParts(P, '--pupil', '--card', reach).tabs)
   const tabs = steps[0].map((_, i) => steps.map((step) => svg(step[i])))
-  return { back: svg(halo + back), tabs, front: svg(front), plane, calculator: svg(calculator), calculatorFoot: foot }
+  return { back: svg(halo + back), tabs, front: svg(front), plane, calculator: svg(calculator), calculatorFoot: foot, projection: P }
 }
 
 /** A calculator held up in front of the notebook, low and to one side: a paper body with a screen and nine keys on its face. `foot` is the point it pops up from. */

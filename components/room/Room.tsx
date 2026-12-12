@@ -985,7 +985,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           }
         }}
       >
-        {!onStage && <div ref={spacer} className={styles.spacer} />}
+        {!onStage && !welcome && <div ref={spacer} className={styles.spacer} />}
         <article className={styles.pupil} aria-label={pupil.name} data-tail={!speaks(log_[0], 'pupil') || undefined}>
           <p>{greeting(pupil, t).join(' ')}</p>
         </article>

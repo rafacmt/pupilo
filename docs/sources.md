@@ -244,3 +244,7 @@ Left out: showing the correct answer after a mistake, which is the opposite of P
 ### Material Symbols (Google), Rounded, weight 400
 
 The interface's icons. Taken from the npm package `@material-symbols/svg-400` 0.50.0 (marella/material-symbols, which republishes Google's SVGs), licensed Apache-2.0, as a development dependency: `scripts/symbols.mjs` copies the path of each icon in use into `components/symbols.ts`, so the app sends no request to Google's font service. Chosen for its round corners, which match the drawn pupil.
+
+### Twemoji 15.1.0 (Twitter, Inc and other contributors)
+
+The drawings of the stickers a pupil can wear on its cover. Graphics licensed CC-BY 4.0. `scripts/stickers.mjs` fetches the SVG of each sticker emoji in `lib/badges.ts` from jsDelivr (`jdecked/twemoji`) and writes its shapes, nothing else, into `components/pupil/iso/twemoji.ts`. A colour emoji font is a bitmap, and these vectors stay sharp on the cover at any size.
