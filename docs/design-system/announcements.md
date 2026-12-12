@@ -39,5 +39,5 @@ An element with `aria-live`, or with the role `log`, `status`, `alert`, `timer` 
 
 Read in the code of this repository before the planned migration; each item is a task, not an exception.
 
-- The lesson's conversation is a `div` with `aria-live="polite"`, not a `role="log"`, and it holds other live regions: the busy trail inside a `role="status"` with `StepTrail`'s own `aria-live` list, the failed-turn notice with `role="alert"`, `QuestionCard`'s footer with `aria-live` on an examiner's visit, and `ExamCard`'s hidden `aria-live` line on a finished exam.
+- The failed-turn notice is still a line at the end of the log, with no role of its own, so the log reads it politely as it is added. It is not yet a `Notice` after the log: moving it changes where it is drawn.
 - The announcer says nothing for the doubt card. What it shows after a fact is taught or a question is asked again also reaches the log (the note chip, the question card and the pupil's reply), and the log reads it there.

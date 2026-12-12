@@ -791,7 +791,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       <div
         className={styles.log}
         ref={log}
-        aria-live="polite"
+        role="log"
         hidden={welcome && !failed}
         onScroll={(e) => {
           const box = e.currentTarget
@@ -841,14 +841,14 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           )
         })}
         {busy && (
-          <div className={styles.pupil} role="status" aria-label={pupil.name}>
+          <article className={styles.pupil} aria-label={pupil.name}>
             <StepTrail
               steps={[...trail.map((label) => ({ label, state: 'done' as const })), { label: trail.length ? t.thinking : t.reading, state: 'active' }]}
             />
-          </div>
+          </article>
         )}
         {failed && (
-          <div className={styles.failed} role="alert" aria-label={t.system}>
+          <article className={styles.failed} aria-label={t.system}>
             <p>
               {t.notSent} {failed === 'turn' ? t.backInField : t.tryAgain}
             </p>
@@ -857,7 +857,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
                 {t.sendAgain}
               </button>
             )}
-          </div>
+          </article>
         )}
       </div>
       <p className="visually-hidden" role="status">
