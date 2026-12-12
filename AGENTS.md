@@ -110,6 +110,10 @@ A commit is ready only when all of this is true:
 | `npm run lint` | Biome lint and format check. `npm run format` applies the fixes. |
 | `npm test` | Unit tests (Vitest). They never call a model. |
 | `npm run build` | Production build. |
+| `npm run e2e` | Browser tests (Playwright, headless Chromium, `npx playwright install chromium` once) against the production build, which `npm run build` makes first, served on port 3210. Every screen and modal of `e2e/screens.spec.ts` in Portuguese and English, light and dark, 375 and 1280 px wide, with reduced motion: its accessibility tree must match `e2e/aria/`, and its axe violations (WCAG 2.2 AA) must match `e2e/axe-exceptions.json`, so a new violation fails and so does a fixed one still listed. Every `/api/` request is faked in the test or fails it, and so does any request that leaves the test server, so no model or backend is called. With `PUPILO_BASELINE=<folder outside the repository>` it also compares each screen's image with that folder. |
+| `npm run e2e:update` | The same run, rewriting `e2e/aria/` and `e2e/axe-exceptions.json` from what it finds; with `PUPILO_BASELINE`, it writes the images there. |
+| `npm run storybook:build` | Builds the Storybook into `storybook-static/` from the stories in `.storybook/` and `components/`. |
+| `npm run test:stories` | Renders every story in headless Chromium and fails on any axe violation. Separate from `npm test`, which runs no browser. |
 | `npm run stationery` | Regenerates `components/stationery/figures.ts` from `scripts/stationery/`. Calls no model. |
 | `npm run medals` | Regenerates `components/achievements/medals.ts` from `scripts/medals.mjs`. Calls no model. |
 | `npm run bncc` | Rebuilds `data/bncc/ciencias.json` from the homologated MEC BNCC with two Firecrawl agent jobs (up to 3,000 Firecrawl credits). Needs `FIRECRAWL_API_KEY`. Verify the extracted text against the PDF before committing. |
