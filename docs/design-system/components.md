@@ -65,6 +65,8 @@ Each line points to the pattern file that describes the component in full. Hooks
 | `Landing`, `LivePupil`, `Reveal` | `components/site/Landing.tsx`, `components/site/LivePupil.tsx`, `components/site/Reveal.tsx` | The public page at `/`. [pupil](patterns/pupil-stationery-landing.md) |
 | `Button`, `ButtonLink` | `components/ui/Button.tsx` | A pill button with a visible label, and the same look on a link to another page: primary, quiet or ghost, rendering the global class of that name. [primitives](primitives.md) |
 | `useDialog` | `components/dialog/useDialog.ts` | Opens and closes a native `<dialog>`; used by `Drawing`. [notebook](patterns/notebook-and-dialogs.md) |
+| `Field` | `components/ui/Field.tsx` | A primitive: a real `<label>` tied to an input or a textarea, with an optional hint and error; the label can be hidden from the screen only. Used by `ResultSheet`, `DiplomaPage`, `ClassExam`, `ClassJoin` and `SourceSearch`. [primitives](primitives.md) |
+| `Notice` | `components/ui/Notice.tsx` | A primitive: an error notice with `role="alert"`, in the screen's own notice class. Used by `SourceSearch` when a search fails. [primitives](primitives.md) |
 
 ## Controls
 
@@ -75,10 +77,10 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 | Button | One height, pill shape; a label too long for a narrow screen wraps onto balanced lines with 8px above and below. | Primary, quiet (subtle fill), ghost (no fill until hovered, for actions in a row, a footer or a menu). Hover (quiet and ghost), pressed, focus, disabled. |
 | Round button | A 44px circle with one icon and an accessible name. | Default (`round`: white, outlined), `icon` (no fill, muted, `--hover` on hover: close, mute), send (primary). Hover, pressed, focus, disabled. |
 | Pill button | An icon, a label and a counter, such as "Caderno 4". | Hover, pressed, focus. |
-| Field | A single-line input with a label above it. | Empty, filled, focus. |
+| Field | `Field`: a `<label>` tied to an input, or a textarea with `multiline`; a hint and an error tied by `aria-describedby`, the error also setting `aria-invalid`. Where the design shows no label (the class exam's topic and link, the class join's name, the source search), the label is hidden from the screen only. | Empty, filled, focus, error. |
 | Chip | A suggestion that fills a field. | Hover, pressed, focus. |
 | Colour swatch | Picks the cover colour. A button with `aria-pressed`, named by its colour. | Default (round), selected (rounded square with an ink ring), focus. |
-| Notice | Something went wrong and the user can act on it. | Error. |
+| Notice | Something went wrong and the user can act on it. `Notice`, announced with `role="alert"`. | Error. |
 
 Notes that are easy to get wrong:
 
