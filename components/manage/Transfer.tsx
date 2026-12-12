@@ -6,6 +6,7 @@ import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName, readPupilFile } from '../../lib/transfer'
 import { PupilAvatar } from '../pupil/Still'
 import { List, ListRow } from '../shell/ListRow'
+import { Button } from '../ui/Button'
 import styles from './ManagePage.module.css'
 
 const TEXT = {
@@ -80,17 +81,17 @@ export function Transfer() {
             title={p.name}
             line={p.topic}
             trailing={
-              <button type="button" className="quiet" onClick={() => download(p.id)} aria-label={t.exportOne(p.name)}>
+              <Button variant="quiet" onClick={() => download(p.id)} aria-label={t.exportOne(p.name)}>
                 {t.export}
-              </button>
+              </Button>
             }
           />
         ))}
       </List>
       <div>
-        <button type="button" className="quiet" onClick={() => picker.current?.click()}>
+        <Button variant="quiet" onClick={() => picker.current?.click()}>
           {t.import}
-        </button>
+        </Button>
         <input ref={picker} type="file" accept="application/json,.json" hidden onChange={read} />
       </div>
       {said && (
