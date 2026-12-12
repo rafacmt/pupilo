@@ -47,7 +47,7 @@ Rules:
 - The pupil colour fills the main button and the send button of its scope.
 - The tint is used in two places: the classroom background, as a gradient from the tint at the top to the page at 62% of the height, and the chip that says a fact was noted.
 - The pupil colour is never a text colour. It signals one status only: an accepted answer among the six marks of an exam result.
-- `--on-pupil` is a literal ink value, not `var(--ink)`, so it does not turn white when a pupil scope contains a `.stage` scope.
+- `--on-pupil` uses fixed ink or white, not `var(--ink)`, so its contrast with the cover does not change with the theme.
 
 ### Notebook sections
 
@@ -74,7 +74,7 @@ The order is the order of `EXAMINERS` in `lib/core/exam.ts`. Each value is used 
 
 ### The exam scene
 
-`.stage` redefines the same tokens with dark values. The ordinary components are used inside it and need no dark variant. It redefines `--page`, `--surface`, `--subtle`, `--ink`, `--muted`, `--border`, `--hover`, `--primary`, `--on-primary`, `--success` and `--danger`.
+While an exam runs, the classroom uses `--page-dim` for the room and the composer dock. The token follows the current theme. The earlier global `.stage` scope still defines fixed dark values in `app/tokens.css`, but the classroom no longer uses it.
 
 ### The dark theme
 

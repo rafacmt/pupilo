@@ -69,7 +69,7 @@ The prototype defines the structure of the screens, and that structure does not 
 | Bubble radius 20px, tail 6px | `--radius-lg`, tail `--radius-xs`. |
 | Markers 10px in the drawer, 8px in the note chip | 8px in both. |
 | Press `scale: .97` | `scale: 0.96`. |
-| `.exam` with `--right`, `--wrong` | `.stage` with `--success`, `--danger`. |
+| `.exam` with `--right`, `--wrong` | Originally `.stage` with `--success`, `--danger`; the classroom now dims with `--page-dim`. |
 | Verdict text `#17171a` | `var(--page)`, so the same class works on a light screen. |
 | Room tint and note chip mixed inline | `--pupil-tint`, one value for both. |
 | `--pupil` and `--on-pupil` set inline from a table in the script | `data-pupil="blue"`; the values are in the token file. |

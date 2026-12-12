@@ -15,7 +15,7 @@ Who announces what to a screen reader, screen by screen, is in [announcements.md
 
 ## Contrast
 
-Ratios are WCAG 2 contrast ratios computed from the token values. Text needs 4.5:1.
+Ratios are WCAG 2 contrast ratios computed from the token values. Text needs 4.5:1. The stage rows refer to the earlier global `.stage` scope, not the current exam.
 
 | Pair | Ratio |
 | --- | --- |
