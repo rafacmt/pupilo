@@ -4,7 +4,7 @@ import type { Locale } from './core/locale'
 export type ClassOverview = {
   class: { name: string; subject?: string | null; grade?: string | null }
   assignments: { id: string; topic: string }[]
-  students: { name: string; facts: number; pasted: number; doubts: number; last_active: string; score: number; answered: number }[]
+  students: { facts: number; pasted: number; doubts: number; last_active: string; score: number; answered: number }[]
   gaps: { assignment_id: string; question: string | null; missed: number; answered: number }[]
 }
 
@@ -14,12 +14,14 @@ export type ClassDigest = {
   className: string
   subject: string
   students: number
+  examined: number
   gaps: { topic: string; question: string; missed: number; answered: number }[]
-  needHelp: { name: string; reasons: Reason[] }[]
+  /** How many students each reason applies to. Counts only: the e-mail never names a student. */
+  flags: Record<Reason, number>
 }
 
 const GAPS = 3
-const NEED_HELP = 5
+const REASONS: Reason[] = ['low', 'doubts', 'pasted', 'idle', 'empty']
 const IDLE_DAYS = 7
 
 function reasonsOf(student: ClassOverview['students'][number], now: number): Reason[] {
@@ -32,7 +34,10 @@ function reasonsOf(student: ClassOverview['students'][number], now: number): Rea
   return reasons
 }
 
-/** The summary of a class: the three questions it missed most, whatever order the gaps come in, and up to five students who need a look, by counts only. */
+/**
+ * The summary of a class, in aggregate numbers only: the three questions it missed most, whatever order the gaps
+ * come in, and how many students each reason for a look applies to. No student's name or own result is in it.
+ */
 export function digestOf(overview: ClassOverview, now = Date.now()): ClassDigest {
   const topics = new Map(overview.assignments.map((a) => [a.id, a.topic]))
   return {
@@ -44,11 +49,11 @@ export function digestOf(overview: ClassOverview, now = Date.now()): ClassDigest
       .sort((a, b) => b.missed / b.answered - a.missed / a.answered)
       .slice(0, GAPS)
       .map((g) => ({ topic: topics.get(g.assignment_id) ?? '', question: g.question ?? '', missed: g.missed, answered: g.answered })),
-    needHelp: overview.students
-      .map((s) => ({ name: s.name, reasons: reasonsOf(s, now) }))
-      .filter((s) => s.reasons.length > 0)
-      .sort((a, b) => b.reasons.length - a.reasons.length || a.name.localeCompare(b.name))
-      .slice(0, NEED_HELP),
+    examined: overview.students.filter((s) => s.answered > 0).length,
+    flags: Object.fromEntries(REASONS.map((reason) => [reason, overview.students.filter((s) => reasonsOf(s, now).includes(reason)).length])) as Record<
+      Reason,
+      number
+    >,
   }
 }
 
@@ -57,47 +62,52 @@ const TEXT = {
     subject: (d: ClassDigest) => `Resumo da turma ${d.className}`,
     intro: (d: ClassDigest) => `${d.students} ${d.students === 1 ? 'aluno' : 'alunos'}${d.subject ? ` · ${d.subject}` : ''}`,
     gaps: 'Perguntas que a turma mais errou',
-    noGaps: 'Ainda não há prova feita na turma.',
+    noExam: 'Ainda não há prova feita na turma.',
+    noGaps: 'Os pupilos acertaram todas as perguntas das últimas provas.',
     missed: (g: ClassDigest['gaps'][number]) => `${g.missed} de ${g.answered} pupilos não acertaram`,
-    help: 'Quem pede atenção',
+    help: 'Quantos alunos pedem atenção',
     noHelp: 'Ninguém pede atenção agora.',
+    count: (n: number) => `${n} ${n === 1 ? 'aluno' : 'alunos'}`,
     reasons: {
-      low: 'o pupilo errou mais da metade da última prova',
+      low: 'o pupilo errou mais da metade das respostas da última rodada',
       doubts: 'o pupilo tem 3 ou mais dúvidas abertas',
       pasted: 'mais da metade dos fatos foi colada',
       idle: 'sem aula há uma semana ou mais',
       empty: 'ainda não ensinou nada',
     } satisfies Record<Reason, string>,
     open: 'Abrir o painel da turma',
-    note: 'Este resumo não traz respostas nem critérios de prova. Você recebeu porque pediu no painel do Pupilo.',
+    note: 'Este resumo traz só números da turma: nenhum nome de aluno, nenhuma resposta, nenhum critério de prova. Os detalhes ficam no painel. Você recebeu porque pediu no painel do Pupilo.',
   },
   en: {
     subject: (d: ClassDigest) => `Class summary: ${d.className}`,
     intro: (d: ClassDigest) => `${d.students} ${d.students === 1 ? 'student' : 'students'}${d.subject ? ` · ${d.subject}` : ''}`,
     gaps: 'Questions the class missed most',
-    noGaps: 'No exam has been taken in this class yet.',
+    noExam: 'No exam has been taken in this class yet.',
+    noGaps: 'The pupils got every question of their latest exams right.',
     missed: (g: ClassDigest['gaps'][number]) => `${g.missed} of ${g.answered} pupils missed it`,
-    help: 'Who needs a look',
+    help: 'How many students need a look',
     noHelp: 'Nobody needs a look right now.',
+    count: (n: number) => `${n} ${n === 1 ? 'student' : 'students'}`,
     reasons: {
-      low: 'the pupil missed more than half of its last exam',
+      low: 'the pupil missed more than half of its answers in the latest round',
       doubts: 'the pupil has 3 or more open doubts',
       pasted: 'more than half of the facts were pasted',
       idle: 'no lesson for a week or more',
       empty: 'has not taught anything yet',
     } satisfies Record<Reason, string>,
     open: 'Open the class panel',
-    note: 'This summary carries no answers and no exam criteria. You received it because you asked for it in the Pupilo panel.',
+    note: 'This summary carries class numbers only: no student names, no answers, no exam criteria. The details stay in the panel. You received it because you asked for it in the Pupilo panel.',
   },
 }
 
 const escaped = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
-/** The e-mail for a class summary, as a subject, HTML and plain text. Every name and question is escaped. */
+/** The e-mail for a class summary, as a subject, HTML and plain text. Every class name and question is escaped. */
 export function renderDigest(digest: ClassDigest, link: string, locale: Locale = 'pt'): { subject: string; html: string; text: string } {
   const t = TEXT[locale]
   const gapLines = digest.gaps.map((g) => ({ head: g.topic ? `${g.topic}: ${g.question}` : g.question, sub: t.missed(g) }))
-  const helpLines = digest.needHelp.map((s) => ({ head: s.name, sub: s.reasons.map((r) => t.reasons[r]).join('; ') }))
+  const helpLines = REASONS.filter((r) => digest.flags[r] > 0).map((r) => ({ head: t.count(digest.flags[r]), sub: t.reasons[r] }))
+  const noGaps = digest.examined ? t.noGaps : t.noExam
   const section = (title: string, lines: { head: string; sub: string }[], empty: string) =>
     `<h2 style="font-size:16px;margin:28px 0 8px">${escaped(title)}</h2>` +
     (lines.length
@@ -108,14 +118,14 @@ export function renderDigest(digest: ClassDigest, link: string, locale: Locale =
           )
           .join('')}</table>`
       : `<p style="color:#6b645a">${escaped(empty)}</p>`)
-  const html = `<!doctype html><html lang="${locale === 'pt' ? 'pt-BR' : 'en'}"><body style="margin:0;background:#f7f4ee;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#23201b"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;padding:28px"><tr><td><div style="font-size:14px;color:#6b645a">Pupilo</div><h1 style="font-size:22px;margin:4px 0">${escaped(t.subject(digest))}</h1><div style="color:#6b645a">${escaped(t.intro(digest))}</div>${section(t.gaps, gapLines, t.noGaps)}${section(t.help, helpLines, t.noHelp)}<p style="margin:28px 0 0"><a href="${escaped(link)}" style="display:inline-block;background:#23201b;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px">${escaped(t.open)}</a></p><p style="color:#6b645a;font-size:12px;margin-top:24px">${escaped(t.note)}</p></td></tr></table></td></tr></table></body></html>`
+  const html = `<!doctype html><html lang="${locale === 'pt' ? 'pt-BR' : 'en'}"><body style="margin:0;background:#f7f4ee;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#23201b"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;padding:28px"><tr><td><div style="font-size:14px;color:#6b645a">Pupilo</div><h1 style="font-size:22px;margin:4px 0">${escaped(t.subject(digest))}</h1><div style="color:#6b645a">${escaped(t.intro(digest))}</div>${section(t.gaps, gapLines, noGaps)}${section(t.help, helpLines, t.noHelp)}<p style="margin:28px 0 0"><a href="${escaped(link)}" style="display:inline-block;background:#23201b;color:#ffffff;text-decoration:none;padding:10px 16px;border-radius:8px">${escaped(t.open)}</a></p><p style="color:#6b645a;font-size:12px;margin-top:24px">${escaped(t.note)}</p></td></tr></table></td></tr></table></body></html>`
   const block = (title: string, lines: { head: string; sub: string }[], empty: string) =>
     [title, ...(lines.length ? lines.map((l) => `- ${l.head} (${l.sub})`) : [empty])].join('\n')
   const text = [
     t.subject(digest),
     t.intro(digest),
     '',
-    block(t.gaps, gapLines, t.noGaps),
+    block(t.gaps, gapLines, noGaps),
     '',
     block(t.help, helpLines, t.noHelp),
     '',

@@ -55,12 +55,14 @@ it('sends nothing for a class that is not the caller’s', async () => {
   expect(send).not.toHaveBeenCalled()
 })
 
-it('allows three sends per address every ten minutes', async () => {
+it('allows three sends per class every ten minutes, counted after the class is read', async () => {
   vi.stubGlobal(
     'fetch',
     vi.fn().mockImplementation(async () => Response.json({ class: { name: 'A' }, assignments: [], students: [], gaps: [] })),
   )
   const statuses = []
-  for (let i = 0; i < 4; i++) statuses.push((await POST(post('10.2.0.5', { to: 'prof@example.com', classId: CLASS, token: TOKEN }))).status)
-  expect(statuses).toEqual([200, 200, 200, 429])
+  const other = '9e1c2c39-9f0e-4b51-9a3c-3f8b1a7c2e11'
+  for (let i = 0; i < 4; i++) statuses.push(await (await POST(post(`10.2.1.${i}`, { to: 'prof@example.com', classId: other, token: TOKEN }))).json())
+  expect(statuses).toEqual([{ sent: true }, { sent: true }, { sent: true }, { sent: false, wait: true }])
+  expect(send).toHaveBeenCalledTimes(3)
 })
