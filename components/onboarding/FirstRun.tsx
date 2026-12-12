@@ -366,7 +366,7 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
             <div className={create.field}>
               <label htmlFor="topic">{t.topic}</label>
               <fieldset className={styles.areas}>
-                <legend className={styles.hidden}>{t.areas}</legend>
+                <legend className="visually-hidden">{t.areas}</legend>
                 {AREAS.map((a) => (
                   <button
                     key={a.value}

@@ -73,7 +73,7 @@ const pieces = (t: Copy) => [
           <li key={row} data-marked={i === 0 || undefined}>
             <span className={styles.box}>{i === 0 && <Icon name="check" />}</span>
             {row}
-            {i === 0 && <span className={styles.hidden}> ({t.exam.marked})</span>}
+            {i === 0 && <span className="visually-hidden"> ({t.exam.marked})</span>}
           </li>
         ))}
       </ul>
@@ -92,7 +92,7 @@ const pieces = (t: Copy) => [
         {MARKS.map((mark, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list of six marks
           <li key={i} data-mark={mark} style={nth(i)}>
-            <span className={styles.hidden}>{t.result.marks[mark]}</span>
+            <span className="visually-hidden">{t.result.marks[mark]}</span>
           </li>
         ))}
       </ul>

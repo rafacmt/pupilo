@@ -80,14 +80,14 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
       title={
         <>
           <span className={styles.label}>{pupil.name}</span>
-          <span className={styles.hidden}>, {pupil.topic}</span>
+          <span className="visually-hidden">, {pupil.topic}</span>
         </>
       }
       trailing={
         pupil.doubts.length > 0 && (
           <span className={styles.count}>
             <span aria-hidden="true">{pupil.doubts.length}</span>
-            <span className={styles.hidden}>, {t.doubts(pupil.doubts.length)}</span>
+            <span className="visually-hidden">, {t.doubts(pupil.doubts.length)}</span>
           </span>
         )
       }

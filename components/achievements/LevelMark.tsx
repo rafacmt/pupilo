@@ -1,6 +1,5 @@
 import { useText } from '../../lib/i18n'
 import styles from './LevelMark.module.css'
-import seal from './SealMark.module.css'
 
 const STEPS = [1, 2, 3, 4] as const
 
@@ -28,7 +27,7 @@ export function LevelMark({ level, label, showLabel }: { level: (typeof STEPS)[n
           />
         ))}
       </svg>
-      <span className={showLabel ? undefined : seal.hidden}>{showLabel ? label : t.level(level, label)}</span>
+      <span className={showLabel ? undefined : 'visually-hidden'}>{showLabel ? label : t.level(level, label)}</span>
     </span>
   )
 }
