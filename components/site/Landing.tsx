@@ -500,7 +500,9 @@ export function Landing() {
         <nav aria-label={t.foot.label}>
           <Link href="/app">{t.foot.demo}</Link>
           <Link href="/about">{t.nav.how}</Link>
-          <Link href="/settings/privacy">{t.nav.privacy}</Link>
+          <Link href="/precos">{t.foot.pricing}</Link>
+          <Link href="/termos">{t.foot.terms}</Link>
+          <Link href="/privacidade">{t.nav.privacy}</Link>
           <a href={REPOSITORY}>
             GitHub
             <Icon name="out" />

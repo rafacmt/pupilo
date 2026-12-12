@@ -35,3 +35,8 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 - The pupil learns nothing from a drawing itself. The look step only points at a part the text did not explain, and the pupil asks what it is; the facts come from the text. The look step was measured on ten clean diagrams and on a cropped screenshot of one freehand Moon sketch. This gives no accuracy estimate for student handwriting. Drawing was checked in headless Chromium with a mouse, not with a finger or a pen on a touch device. ([drawing](../experiments/drawing.md))
 - The knowledge map was not checked with a screen reader or on a touch device. ([design system](design-system.md))
 - The screens were measured in one headless browser, Chromium, at two widths. The exam while it runs, a real touch device, Safari, Firefox and a screen reader were not checked, and there is no automated visual regression check. ([design system](design-system.md#what-was-checked))
+
+## The business and the legal text
+
+- Nothing is charged, and the prices on `/precos` are planned, not tested with any school or network. The cost of a session behind them, about R$ 0.23, is an estimate from the model's public price and a rough count of tokens per lesson; it was not measured in use. ([`components/site/documents.ts`](../components/site/documents.ts))
+- The terms of use and the privacy policy, `/termos` and `/privacidade`, are drafts that no lawyer has reviewed. Pupilo asks for no guardian's authorization, and there is no contract with a school that defines who answers for a class's data.
