@@ -20,6 +20,37 @@
   display: none;
 }
 
+/* Beside the list, the chosen row already names the sub-page: its first heading stays for screen readers only.
+   The page's title and the list stay put while the sub-page scrolls under the title. */
+@media (min-width: 900px) {
+  :global(main):has(> div > .split) > :global(header) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    min-height: calc(var(--bar-top) + var(--control));
+    margin-top: calc(-1 * var(--bar-top));
+    padding-top: var(--bar-top);
+    background: var(--page);
+  }
+
+  .nav {
+    top: calc(var(--bar-top) + var(--control) + var(--space-6));
+  }
+
+  .pane > section:first-child > header > h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .pane > section:first-child > header:not(:has(> :not(h2))) {
+    margin-bottom: calc(-1 * var(--space-4));
+  }
+}
+
 /* On a phone the list is its own page and a sub-page shows alone, its way back in the page's top row. */
 @media (max-width: 899px) {
   .split {

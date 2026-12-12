@@ -1,10 +1,11 @@
 'use client'
 
-import { type ChangeEvent, useRef, useState } from 'react'
+import { type ChangeEvent, type ReactNode, useRef, useState } from 'react'
 import { useText } from '../../lib/i18n'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName, readPupilFile } from '../../lib/transfer'
-import { PupilAvatar } from '../pupil/Still'
+import { Icon } from '../icons'
+import { PupilStill } from '../pupil/Still'
 import { List, ListRow } from '../shell/ListRow'
 import styles from './ManagePage.module.css'
 
@@ -16,10 +17,10 @@ const TEXT = {
     notPupil: 'Esse arquivo não é um pupilo exportado do Pupilo.',
     arrived: (name: string) => `${name} chegou à prateleira.`,
     full: 'Não coube neste navegador. Apague um pupilo e tente de novo.',
-    list: 'Exportar um pupilo',
+    list: 'Pupilos',
     exportOne: (name: string) => `Exportar ${name}`,
     export: 'Exportar',
-    import: 'Importar um pupilo',
+    import: 'Importar',
   },
   en: {
     tooLarge: 'This file exceeds the 16 MiB import limit.',
@@ -28,15 +29,15 @@ const TEXT = {
     notPupil: "This file isn't a pupil exported from Pupilo.",
     arrived: (name: string) => `${name} is on the shelf.`,
     full: "It didn't fit in this browser. Delete a pupil and try again.",
-    list: 'Export a pupil',
+    list: 'Pupils',
     exportOne: (name: string) => `Export ${name}`,
     export: 'Export',
-    import: 'Import a pupil',
+    import: 'Import',
   },
 }
 
-/** Exports one pupil as a file, and imports such a file as a new pupil. Neither reaches the server. */
-export function Transfer() {
+/** Exports one pupil as a file, and imports such a file as a new pupil. Neither reaches the server. `children` sit beside the import button. */
+export function Transfer({ children }: { children?: ReactNode }) {
   const [pupils, update] = usePupils()
   const picker = useRef<HTMLInputElement>(null)
   const [said, setSaid] = useState<string | null>(null)
@@ -68,13 +69,14 @@ export function Transfer() {
 
   return (
     <div className={styles.transfer}>
+      <h3 className={styles.heading}>{t.list}</h3>
       <List label={t.list} divided>
         {pupils?.map((p) => (
           <ListRow
             key={p.id}
             leading={
               <span className={styles.cover} data-pupil={p.color} aria-hidden="true">
-                <PupilAvatar pupil={p} />
+                <PupilStill pupil={p} />
               </span>
             }
             title={p.name}
@@ -87,11 +89,13 @@ export function Transfer() {
           />
         ))}
       </List>
-      <div>
-        <button type="button" className="quiet" onClick={() => picker.current?.click()}>
+      <div className={styles.actions}>
+        <button type="button" className={`quiet ${styles.action}`} onClick={() => picker.current?.click()}>
+          <Icon name="import" />
           {t.import}
         </button>
         <input ref={picker} type="file" accept="application/json,.json" hidden onChange={read} />
+        {children}
       </div>
       {said && (
         <p className="small" role="status">

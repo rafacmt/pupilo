@@ -4,7 +4,6 @@ import { useText } from '../../lib/i18n'
 import { Section } from '../shell/Section'
 import { EraseAll } from './EraseAll'
 import styles from './Privacy.module.css'
-import { Transfer } from './Transfer'
 
 const TEXT = {
   pt: {
@@ -42,7 +41,7 @@ const TEXT = {
       'O Pupilo não tem conta e não pede nome, e-mail nem senha. Também não pergunta idade nem escola.',
       'O que o estudante escreve ou dita vai para o servidor do Pupilo e, de lá, para um modelo de linguagem da Anthropic, que gera a resposta. O servidor do Pupilo não grava esse texto. A Anthropic guarda o que recebe segundo as regras dela.',
       'Quando o estudante usa o microfone, é o navegador que transforma a fala em texto. No Chrome, por padrão, o áudio vai para um serviço do Google. O Pupilo recebe só o texto.',
-      'Os cadernos, as conversas e as provas ficam só no navegador do aparelho usado. Num computador compartilhado, quem abrir o mesmo navegador depois vê os pupilos que ficaram ali. Para apagar, use “Apagar” no menu “…” de cada pupilo, ou “Apagar tudo deste navegador”, nesta página, ou apague os dados deste site nas configurações do navegador.',
+      'Os cadernos, as conversas e as provas ficam só no navegador do aparelho usado. Num computador compartilhado, quem abrir o mesmo navegador depois vê os pupilos que ficaram ali. Para apagar, use “Apagar” no menu “…” de cada pupilo, ou “Apagar tudo”, nesta página, ou apague os dados deste site nas configurações do navegador.',
       'O pupilo é uma inteligência artificial e não corrige o que o estudante ensina. Um fato errado fica no caderno até alguém ler. Vale ler o caderno junto com o estudante.',
       'O Pupilo não tem sequência de dias, ranking, pontos por tempo de uso nem notificações.',
       'Peça ao estudante que não escreva dados pessoais, dele ou de outras pessoas.',
@@ -50,7 +49,7 @@ const TEXT = {
     ],
     move: 'Levar um pupilo para outro navegador',
     moveText:
-      '“Exportar” baixa um arquivo com um pupilo: o caderno, a conversa e as provas que ele fez. O arquivo não passa pelo servidor do Pupilo e não leva as provas lacradas, então a próxima prova do pupilo importado é escrita de novo. Quem abrir o arquivo lê o caderno e a conversa: envie só para quem você quer que leia. “Importar um pupilo” lê um arquivo desses e guarda o pupilo neste navegador, ao lado dos que já estão aqui.',
+      '“Exportar”, em Seus dados, baixa um arquivo com um pupilo: o caderno, a conversa e as provas que ele fez. O arquivo não passa pelo servidor do Pupilo e não leva as provas lacradas, então a próxima prova do pupilo importado é escrita de novo. Quem abrir o arquivo lê o caderno e a conversa: envie só para quem você quer que leia. “Importar”, em Seus dados, lê um arquivo desses e guarda o pupilo neste navegador, ao lado dos que já estão aqui.',
     erase: 'Como apagar',
     eraseText:
       'Em “Apagar”, no menu “…” de cada pupilo, você apaga um pupilo por vez: o caderno, a conversa, as provas e o diploma dele somem deste navegador. O botão abaixo apaga tudo de uma vez: os pupilos, as conversas, as provas e as preferências deste navegador. Apagar os dados deste site nas configurações do navegador faz o mesmo. Como nada fica guardado no servidor do Pupilo, não há cópia para recuperar.',
@@ -92,7 +91,7 @@ const TEXT = {
       'Pupilo has no account and asks for no name, email or password. It also does not ask for age or school.',
       "What the student writes or dictates goes to Pupilo's server and, from there, to a language model from Anthropic, which writes the reply. Pupilo's server does not store that text. Anthropic keeps what it receives under its own rules.",
       'When the student uses the microphone, the browser turns the speech into text. In Chrome, by default, the audio goes to a Google service. Pupilo receives only the text.',
-      'The notebooks, the conversations and the exams stay only in the browser of the device used. On a shared computer, whoever opens the same browser later sees the pupils left there. To erase them, use “Delete” in each pupil’s “…” menu, or “Erase everything in this browser” on this page, or clear this site’s data in the browser settings.',
+      'The notebooks, the conversations and the exams stay only in the browser of the device used. On a shared computer, whoever opens the same browser later sees the pupils left there. To erase them, use “Delete” in each pupil’s “…” menu, or “Erase everything” on this page, or clear this site’s data in the browser settings.',
       "The pupil is an artificial intelligence and does not correct what the student teaches. A wrong fact stays in the notebook until someone reads it. It's worth reading the notebook together with the student.",
       'Pupilo has no streaks, rankings, points for time spent or notifications.',
       'Ask the student not to write personal data, their own or anyone else’s.',
@@ -100,7 +99,7 @@ const TEXT = {
     ],
     move: 'Taking a pupil to another browser',
     moveText:
-      "“Export” downloads a file with one pupil: the notebook, the conversation and the exams it took. The file does not pass through Pupilo's server and does not carry the sealed exams, so the next exam of the imported pupil is written anew. Whoever opens the file can read the notebook and the conversation: send it only to people you want to read it. “Import a pupil” reads one of these files and keeps the pupil in this browser, next to the ones already here.",
+      "“Export”, in Your data, downloads a file with one pupil: the notebook, the conversation and the exams it took. The file does not pass through Pupilo's server and does not carry the sealed exams, so the next exam of the imported pupil is written anew. Whoever opens the file can read the notebook and the conversation: send it only to people you want to read it. “Import”, in Your data, reads one of these files and keeps the pupil in this browser, next to the ones already here.",
     erase: 'How to erase',
     eraseText:
       "With “Delete”, in each pupil's “…” menu, you erase one pupil at a time: its notebook, conversation, exams and diploma are gone from this browser. The button below erases everything at once: the pupils, the conversations, the exams and the preferences in this browser. Clearing this site's data in the browser settings does the same. Since nothing is kept on Pupilo's server, there is no copy to recover.",
@@ -136,7 +135,6 @@ export function Privacy() {
         <section>
           <h3>{t.move}</h3>
           <p>{t.moveText}</p>
-          <Transfer />
         </section>
         <section>
           <h3>{t.erase}</h3>

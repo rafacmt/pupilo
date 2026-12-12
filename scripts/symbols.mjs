@@ -25,6 +25,8 @@ const NAMES = {
   draw: 'draw',
   palette: 'palette',
   tune: 'tune',
+  find: 'search',
+  filter: 'filter_list',
   check: 'check',
   close: 'close',
   send: 'arrow_upward',
@@ -50,6 +52,8 @@ const NAMES = {
   archive: 'archive',
   unarchive: 'unarchive',
   trash: 'delete',
+  import: 'download',
+  info: 'info',
   lock: 'lock',
 }
 

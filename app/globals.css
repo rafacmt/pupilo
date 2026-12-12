@@ -226,11 +226,6 @@ dialog {
   box-shadow: var(--shadow-overlay);
 }
 
-dialog[aria-labelledby="dress-title"] button[aria-pressed] {
-  min-width: var(--control);
-  min-height: var(--control);
-}
-
 dialog::backdrop {
   background: var(--scrim);
 }
@@ -269,6 +264,13 @@ dialog::backdrop {
   from {
     opacity: 0;
   }
+}
+
+/* The theme switch: the new theme is revealed by the circle `switchTheme` animates, over the old one held still. */
+:root[data-theme-move]::view-transition-old(root),
+:root[data-theme-move]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 :root[data-motion="reduce"]::view-transition-old(.page),

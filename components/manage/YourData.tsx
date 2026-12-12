@@ -2,8 +2,10 @@
 
 import Link from 'next/link'
 import { useText } from '../../lib/i18n'
+import { Icon } from '../icons'
 import { Section } from '../shell/Section'
 import { EraseAll } from './EraseAll'
+import styles from './ManagePage.module.css'
 import { Transfer } from './Transfer'
 
 const TEXT = {
@@ -24,10 +26,12 @@ export function YourData() {
   const t = useText(TEXT)
   return (
     <Section title={t.title} line={t.line}>
-      <Transfer />
-      <EraseAll />
+      <Transfer>
+        <EraseAll />
+      </Transfer>
       <div>
-        <Link className="quiet" href="/settings/privacy">
+        <Link className={`ghost ${styles.action} ${styles.small}`} href="/settings/privacy">
+          <Icon name="info" />
           {t.how}
         </Link>
       </div>

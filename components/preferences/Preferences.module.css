@@ -11,12 +11,18 @@
   border: 0;
 }
 
-.setting legend {
+.setting legend,
+.title {
   padding: 0;
   margin-bottom: var(--space-1);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
+}
+
+/* A title that is not a legend sits in the setting's grid, whose gap would add to its margin; this keeps the legends' 4px. */
+.title {
+  margin-bottom: calc(var(--space-1) - var(--space-2));
 }
 
 .choices {
@@ -55,4 +61,276 @@
 
 .choices input:focus-visible {
   outline: none;
+}
+
+/* Segmented control: equal segments on a --subtle track, the chosen one marked by a --surface pill that slides to it. */
+.segmented {
+  position: relative;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  justify-self: start;
+  margin-top: var(--space-2);
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--subtle);
+}
+
+.thumb {
+  position: absolute;
+  inset: var(--space-1) auto var(--space-1) var(--space-1);
+  width: calc((100% - 2 * var(--space-1)) / var(--count));
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 1px 4px rgb(0 0 0 / 0.08);
+  translate: calc(100% * var(--at)) 0;
+  transition: translate 360ms cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+
+.segment {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  color: var(--muted);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration-base) var(--ease-out);
+}
+
+.segment:has(:checked) {
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .segment:hover {
+    color: var(--ink);
+  }
+}
+
+.choice {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segment:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Slider with fixed points: a 4px track filled up to the value, a 24px white thumb, a tick under each point. */
+.value {
+  display: block;
+  margin-bottom: calc(var(--space-2) - 10px);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.slider {
+  position: relative;
+  max-width: 400px;
+  margin-top: var(--space-2);
+}
+
+.range {
+  display: block;
+  width: 100%;
+  height: var(--control);
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(to right, var(--ink) calc(12px + (100% - 24px) * var(--fill)), var(--border) 0);
+}
+
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(to right, var(--ink) calc(12px + (100% - 24px) * var(--fill)), var(--border) 0);
+}
+
+.range::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+  appearance: none;
+  transition: scale var(--duration-fast) var(--ease-out);
+}
+
+.range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.2);
+}
+
+.range:active::-webkit-slider-thumb {
+  scale: 1.12;
+}
+
+.range:focus-visible {
+  outline: none;
+}
+
+.range:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.range:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.ticks span {
+  position: absolute;
+  top: calc(50% + var(--space-2));
+  left: calc(12px + (100% - 24px) * var(--f));
+  width: 2px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--border);
+  translate: -50% 0;
+}
+
+/* Switch: the whole row toggles; on is --success. */
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.switchText {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--border);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  transition: translate 360ms cubic-bezier(0.34, 1.32, 0.64, 1);
+}
+
+.switchRow[aria-checked="true"] .switch {
+  background: var(--success);
+}
+
+.switchRow[aria-checked="true"] .switch::after {
+  translate: 20px 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .switchRow:hover .switch {
+    box-shadow: 0 0 0 4px var(--hover-wash);
+  }
+}
+
+.switchRow:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* The language dropdown: a field-like button with the flag, the name and a chevron 12px from its end. */
+.picker {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 280px;
+  min-height: var(--control);
+  margin-top: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .picker:hover {
+    background: color-mix(in oklch, var(--surface), var(--ink) 4%);
+  }
+}
+
+.pickerChevron {
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+  color: var(--muted);
+}
+
+/* The flag as in the sidebar's corner: 20 by 14 with its 3px radius, also inside the list, whose icons are 20 square. */
+.picker svg.pickerFlag,
+.pickerList svg.pickerFlag {
+  flex: none;
+  width: 20px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.pickerList {
+  transform-origin: top left;
+}
+
+.pickerLabel {
+  flex: 1;
+}
+
+.pickerList [aria-selected="true"] svg {
+  color: var(--ink);
+}
+
+.pickerList button:disabled {
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: default;
 }

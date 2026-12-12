@@ -1,16 +1,22 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 import { useLocale, useText } from '../../lib/i18n'
 import { usePreferences } from '../../lib/storage'
 import { Icon } from '../icons'
 import styles from './Corner.module.css'
 
 /** The flags are national colours, the one place a fixed colour stands for something no token covers. */
-export function Flag({ locale }: { locale: 'pt' | 'en' }) {
+export function Flag({ locale, className }: { locale: 'pt' | 'en' | 'es'; className?: string }) {
   return (
-    <svg viewBox="0 0 20 14" className={styles.flag} aria-hidden="true">
-      {locale === 'pt' ? (
+    <svg viewBox="0 0 20 14" className={`${styles.flag} ${className ?? ''}`} aria-hidden="true">
+      {locale === 'es' ? (
+        <>
+          <rect width="20" height="14" fill="#aa151b" />
+          <rect y="3.5" width="20" height="7" fill="#f1bf00" />
+        </>
+      ) : locale === 'pt' ? (
         <>
           <rect width="20" height="14" fill="#009c3b" />
           <path d="M10 1.6L18 7l-8 5.4L2 7z" fill="#ffdf00" />
@@ -39,6 +45,27 @@ const subscribeDark = (listener: () => void) => {
 
 const TEXT = { pt: { light: 'Usar tema claro', dark: 'Usar tema escuro' }, en: { light: 'Use light theme', dark: 'Use dark theme' } }
 
+/** The new theme grows as a circle from the button (`::view-transition` in `globals.css`); at once under reduced motion. */
+function switchTheme(apply: () => void, from: Element, reduce: boolean) {
+  if (!document.startViewTransition || reduce || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
+  const root = document.documentElement
+  root.dataset.themeMove = ''
+  const move = document.startViewTransition(() => flushSync(apply))
+  move.ready
+    .then(() => {
+      const box = from.getBoundingClientRect()
+      const x = box.left + box.width / 2
+      const y = box.top + box.height / 2
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+      root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 480, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
+      )
+    })
+    .catch(() => {})
+  move.finished.finally(() => delete root.dataset.themeMove)
+}
+
 /** Light or dark at once, over "Sistema": the same theme preference "Aparência" sets. */
 export function ThemeToggle({ className }: { className?: string }) {
   const [preferences, set] = usePreferences()
@@ -54,7 +81,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       className={`icon ${styles.button} ${className ?? ''}`}
       aria-label={dark ? t.light : t.dark}
-      onClick={() => set({ theme: dark ? 'light' : 'dark' })}
+      onClick={(e) => switchTheme(() => set({ theme: dark ? 'light' : 'dark' }), e.currentTarget, preferences.motion === 'reduce')}
     >
       <Icon name={dark ? 'sun' : 'moon'} />
     </button>

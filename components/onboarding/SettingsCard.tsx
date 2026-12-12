@@ -8,21 +8,21 @@ const TEXT = {
   pt: {
     label: 'Ajustes',
     ask: 'Quer ajustar a voz ou o tamanho do texto?',
-    where: 'Fica em Ajustes, em Aparência e em Voz e microfone. Lá você também escolhe ensinar falando.',
+    where: 'Fica em Ajustes, em Aparência e em Voz e microfone.',
     notNow: 'Agora não',
     adjust: 'Ajustar',
   },
   en: {
     label: 'Settings',
     ask: 'Want to adjust the voice or the text size?',
-    where: "It's in Settings, under Appearance and Voice and microphone. There you can also choose to teach by speaking.",
+    where: "It's in Settings, under Appearance and Voice and microphone.",
     notNow: 'Not now',
     adjust: 'Adjust',
   },
 }
 
 /**
- * The settings the first run no longer asks (the pupil's voice, the text size, teaching by speaking), offered once
+ * The settings the first run no longer asks (the pupil's voice and the text size), offered once
  * in the lesson. Either button calls `dismiss`; the caller keeps the fact that it was shown.
  */
 export function SettingsCard({ dismiss }: { dismiss: () => void }) {

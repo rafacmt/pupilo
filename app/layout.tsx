@@ -20,12 +20,20 @@ export const viewport: Viewport = {
   ],
 }
 
+/**
+ * Every modal dialog closes on a click on its backdrop, a click that starts and ends outside its box. The backdrop is
+ * part of the dialog element, so the click's target is the dialog itself and only its position tells them apart.
+ */
+const CLOSE_ON_BACKDROP = `var down;addEventListener('pointerdown',function(e){down=e.target},true);addEventListener('click',function(e){var d=e.target;if(d!==down||!d||d.tagName!=='DIALOG'||!d.open)return;var r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()})`
+
 export default function Layout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string from lib/preferences.ts, so the stored choices apply before the first paint */}
         <script dangerouslySetInnerHTML={{ __html: APPLY_BEFORE_PAINT }} />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed string above, which closes any dialog on a click on its backdrop */}
+        <script dangerouslySetInnerHTML={{ __html: CLOSE_ON_BACKDROP }} />
       </head>
       <body>{children}</body>
     </html>
