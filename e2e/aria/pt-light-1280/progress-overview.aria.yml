@@ -1,0 +1,88 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - link "Pupilo":
+    - /url: /app
+  - button "Recolher menu"
+  - button "Novo pupilo"
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+    - listitem:
+      - link "Turma":
+        - /url: /teacher
+  - text: Pupilos
+  - list:
+    - listitem:
+      - link "Clorofila , Fotossíntese":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 dúvida aberta"
+    - listitem:
+      - link "Minguante , Fases da Lua":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 dúvidas abertas"
+    - listitem:
+      - link "Centavo , Juros compostos":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+    - listitem:
+      - link "Como funciona":
+        - /url: /about
+  - link "Privacidade":
+    - /url: /settings/privacy
+  - button "Usar tema escuro"
+  - button "Switch to English"
+- main:
+  - heading "Progresso" [level=1]
+  - navigation "Progresso":
+    - list:
+      - listitem:
+        - link "Visão geral":
+          - /url: /progress/overview
+      - listitem:
+        - link "Conquistas":
+          - /url: /progress/achievements
+      - listitem:
+        - link "Insígnias":
+          - /url: /progress/badges
+      - listitem:
+        - link "Níveis e título":
+          - /url: /progress/levels
+      - listitem:
+        - link "Como você ensina":
+          - /url: /progress/teaching
+  - text: Seu primeiro título
+  - heading "Monitor" [level=2]
+  - paragraph: Comece a ensinar.
+  - list:
+    - listitem: Monitor
+    - listitem: Professor
+    - listitem: Mestre
+    - listitem: Catedrático
+  - link "Ensinar um pupilo":
+    - /url: /app
+  - paragraph: Nada conquistado ainda. Estas são as primeiras metas, e tudo aqui conta só os pupilos que você criar.
+  - heading "Conquistas" [level=2]
+  - link "Ver todas":
+    - /url: /progress/achievements
+  - paragraph: /0 de \d+ conquistas\. As próximas mostram o que falta\./
+  - list:
+    - listitem: Primeira linha . Ainda não conquistada. Você ensinou o primeiro fato a um pupilo.
+    - listitem: /Caderno grosso \. Ainda não conquistada\. \d+ fatos no caderno de um mesmo pupilo\./
+    - listitem: Respondeu o porquê . Ainda não conquistada. Você respondeu a uma pergunta de “por quê” ou “como” do pupilo com um fato novo.
+  - heading "Insígnias" [level=2]
+  - link "Ver todas":
+    - /url: /progress/badges
+  - paragraph: /0 pontos · 0 de \d+ insígnias\. Cada uma libera um acessório\./
+  - list:
+    - listitem: "Primeiras linhas Bronze Ensinar 5 fatos a um pupilo. Libera: Fita marca-página"
+    - listitem: "Frio na barriga Bronze Fazer uma prova com um pupilo. Libera: Marcadores em outros formatos"
+    - listitem: "Passou de ano Bronze Acertar 5 de 6 em uma prova. Libera: Adesivos na contracapa"

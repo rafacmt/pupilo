@@ -1,0 +1,67 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- main:
+  - link "Go to the shelf":
+    - /url: /app
+  - heading "Penny" [level=1]
+  - button "Test"
+  - button "Notebook, 3 notes"
+  - button "More options for Penny"
+  - log:
+    - article "Penny":
+      - paragraph: Hi! I'm Penny. I want to become an expert in Compound interest. Everything I know came from you. Teach me more?
+    - article "You":
+      - paragraph: Interest is what you pay for using someone else's money. With compound interest, one month's interest goes into the next month's sum.
+    - 'button "System: Noted in the notebook · fact 1, fact 2"'
+    - article "Penny":
+      - paragraph: Noted. Now I know 2 things.
+    - article "You":
+      - paragraph: that's why they call it interest on interest
+    - 'button "System: Noted in the notebook · fact 3"'
+    - article "Penny":
+      - paragraph: It's in my notebook.
+    - article "Penny":
+      - paragraph: What if the interest doubled, would the next month's sum be bigger?
+    - article "System":
+      - paragraph: The exam has started. The experts ask and Penny answers only with what is in the notebook.
+    - region "Penny's exam":
+      - text: 3 of 6
+      - paragraph: Round 1 · Compound interest
+      - list "Exam questions":
+        - listitem:
+          - button "Question 1, right"
+        - listitem:
+          - button "Question 2, right"
+        - listitem:
+          - button "Question 3, right"
+        - listitem:
+          - button "Question 4, wrong"
+        - listitem:
+          - button "Question 5, wrong"
+        - listitem:
+          - button "Question 6, wrong"
+      - button "See questions"
+      - paragraph: Done. I came back with 3 questions. Can you explain them to me?
+      - list "Questions from this exam":
+        - listitem:
+          - text: Test question 4?
+          - button "Explain"
+        - listitem:
+          - text: Test question 5?
+          - button "Explain"
+        - listitem:
+          - text: Test question 6?
+          - button "Explain"
+  - status: "Result: 3 of 6"
+  - region "Question 1 of 3":
+    - text: 1/3 Test question 4?
+    - button "Open the question"
+    - button "Close the questions"
+  - textbox "Your message":
+    - /placeholder: Explain it in your own words
+  - button "Draw"
+  - button "Speak"
+  - paragraph:
+    - text: It only learns what you explain.
+    - button "Closed book" [pressed]

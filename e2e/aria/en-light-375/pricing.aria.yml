@@ -1,0 +1,62 @@
+- banner:
+  - link "Pupilo":
+    - /url: /
+  - button "Mudar para português"
+- main:
+  - heading "Pricing" [level=1]
+  - paragraph: /Updated on \d+ December \d+/
+  - paragraph: Today Pupilo is a demo and nothing is charged. This page shows the plans and the prices planned for launch. They have not been tested with schools yet and may change.
+  - paragraph: Pupilo has two plans. In Pupilo Casa (home), the person studying teaches their pupil with no account and no payment. In Pupilo Escola (school), the teacher follows the class, and the school or the school network pays, never the student.
+  - list:
+    - listitem:
+      - heading "Pupilo Casa" [level=2]
+      - paragraph: Free
+      - paragraph: For studying at home.
+      - list:
+        - listitem: Lessons, exams, the notebook and a map of what was taught
+        - listitem: Teach by typing, speaking or drawing
+        - listitem: "No account: everything is kept in the browser"
+    - listitem:
+      - heading "Pupilo Escola · Teacher" [level=2]
+      - paragraph: Free
+      - paragraph: "For one teacher to start with their classes. Planned: up to 2 classes."
+      - list:
+        - listitem: A class by code, with no student email
+        - listitem: The class exam
+        - listitem: What the class has not explained yet, by student
+    - listitem:
+      - heading "Pupilo Escola · School" [level=2]
+      - paragraph: "Planned: R$ 4 per student per month"
+      - paragraph: For private schools and courses.
+      - list:
+        - listitem: Unlimited classes
+        - listitem: A view of the school by subject
+        - listitem: A class summary by email for the teacher
+    - listitem:
+      - heading "Pupilo Escola · Public network" [level=2]
+      - paragraph: "/Planned: R\\$ \\d+ per student per year/"
+      - paragraph: For education departments, on a yearly contract.
+      - list:
+        - listitem: A pilot at no cost before the contract
+        - listitem: A view of the network by school
+        - listitem: Teacher training
+  - heading "Why the student does not pay" [level=2]
+  - paragraph: Pupilo was designed for students in Brazilian public schools. Charging the student would leave out those who need it most. So the plan for the person studying is free, and the planned revenue comes from the school and the network, which get the view of the class.
+  - heading "Where these prices come from" [level=2]
+  - paragraph: /Every lesson and every exam uses a language model, and that has a cost\. Our estimate is about R\$ \d+\.\d+ per session of one lesson with one exam\. It was calculated from the public price of the model and checked on one test session, a lesson of \d+ turns and an exam of six questions\. It has not been measured with a real class yet\./
+  - paragraph: The planned prices are below those of study platforms with artificial intelligence sold to schools and networks, which publish prices per student per year.
+  - heading "What the price never includes" [level=2]
+  - paragraph: Pupilo shows no ads and sells no data. The data of a class serves the student and their teacher.
+  - heading "Talk to us" [level=2]
+  - paragraph: Schools, networks and teachers who want a pilot can write to tech@usepupilo.com.
+- contentinfo:
+  - navigation "Pages":
+    - link "Demo":
+      - /url: /app
+    - link "Pricing":
+      - /url: /precos
+    - link "Terms of use":
+      - /url: /termos
+    - link "Privacy":
+      - /url: /privacidade
+- alert

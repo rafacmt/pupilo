@@ -1,0 +1,16 @@
+- alert
+- main:
+  - form "This is a blank notebook.":
+    - heading "This is a blank notebook." [level=1]
+    - paragraph: You teach a topic in your own words. The pupil takes notes and knows only what you explained.
+    - paragraph: Then three experts ask it 6 questions. Whatever it doesn't know comes back to you.
+    - paragraph: "It doesn't correct you: if you teach something wrong, it writes it down just the same."
+    - button "Start"
+    - paragraph: The pupil is an artificial intelligence. No sign-up. It stays in this browser.
+    - navigation:
+      - link "How it works":
+        - /url: /about
+      - link "Settings":
+        - /url: /settings
+      - link "Privacy":
+        - /url: /settings/privacy

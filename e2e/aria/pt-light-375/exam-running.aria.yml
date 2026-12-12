@@ -1,0 +1,34 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- main:
+  - link "Ir para a prateleira":
+    - /url: /app
+  - heading "Centavo" [level=1]
+  - button "Testar" [disabled]
+  - button "Caderno, 3 anotações"
+  - button "Mais opções de Centavo"
+  - status
+  - region "Prova de Centavo":
+    - list "Perguntas da prova":
+      - listitem:
+        - button "Pergunta 1"
+      - listitem:
+        - button "Pergunta 2" [disabled]
+      - listitem:
+        - button "Pergunta 3" [disabled]
+      - listitem:
+        - button "Pergunta 4" [disabled]
+      - listitem:
+        - button "Pergunta 5" [disabled]
+      - listitem:
+        - button "Pergunta 6" [disabled]
+    - list:
+      - listitem: Lendo a pergunta
+  - textbox "Campo de mensagem desativado durante a prova" [disabled]:
+    - /placeholder: Centavo está fazendo a prova. Você volta a ensinar no fim.
+  - button "Desenhar" [disabled]
+  - button "Falar" [disabled]
+  - paragraph:
+    - text: Preparando a prova…
+    - button "Sem consulta"

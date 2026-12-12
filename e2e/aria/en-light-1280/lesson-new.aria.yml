@@ -1,0 +1,103 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - link "Pupilo":
+    - /url: /app
+  - button "Collapse menu"
+  - button "New pupil"
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+    - listitem:
+      - link "Class":
+        - /url: /teacher
+  - text: Pupils
+  - list:
+    - listitem:
+      - link "Chlorophyll , Photosynthesis":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 open question"
+    - listitem:
+      - link "Crescent , Phases of the Moon":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 open questions"
+    - listitem:
+      - link "Penny , Compound interest":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+    - listitem:
+      - link "How it works":
+        - /url: /about
+  - link "Privacy":
+    - /url: /settings/privacy
+  - button "Use dark theme"
+  - button "Mudar para português"
+- main:
+  - heading "Penny" [level=1]
+  - text: Freshman Example Compound interest
+  - button "Test"
+  - button "Notebook, 3 notes" [expanded]
+  - button "More options for Penny"
+  - log:
+    - article "Penny":
+      - paragraph: Hi! I'm Penny. I want to become an expert in Compound interest. Everything I know came from you. Teach me more?
+    - article "You":
+      - paragraph: Interest is what you pay for using someone else's money. With compound interest, one month's interest goes into the next month's sum.
+    - 'button "System: Noted in the notebook · fact 1, fact 2"'
+    - article "Penny":
+      - paragraph: Noted. Now I know 2 things.
+    - article "You":
+      - paragraph: that's why they call it interest on interest
+    - 'button "System: Noted in the notebook · fact 3"'
+    - article "Penny":
+      - paragraph: It's in my notebook.
+    - article "Penny":
+      - paragraph: What if the interest doubled, would the next month's sum be bigger?
+  - status
+  - paragraph: Next step Teach Penny until it has 5 facts.
+  - button "Teach"
+  - textbox "Your message":
+    - /placeholder: Teach Penny something…
+  - button "Draw"
+  - button "Speak"
+  - paragraph:
+    - text: It only learns what you explain.
+    - button "Closed book"
+  - complementary "Notebook":
+    - heading "Notebook" [level=2]
+    - paragraph: 3 facts · 0 guesses
+    - button "Close the notebook"
+    - tablist "Notebook sections":
+      - tab "Facts , 3" [selected]
+      - tab "Exams , 0"
+      - tab "Map"
+    - tabpanel "Facts , 3":
+      - heading "Facts" [level=3]
+      - heading "First message" [level=4]
+      - paragraph: Interest is what you pay for using someone else's money. With compound interest, one month's interest goes into the next month's sum.
+      - button "Rewrite"
+      - list:
+        - listitem:
+          - text: "1"
+          - paragraph:
+            - button "Interest is what you pay for using someone else's money."
+        - listitem:
+          - text: "2"
+          - paragraph:
+            - button "With compound interest, one month's interest goes into the next month's sum."
+        - listitem:
+          - text: "3"
+          - paragraph:
+            - button "Compound interest is also called interest on interest."
+      - heading "Guesses" [level=4]
+      - paragraph: None yet. They show up when Penny draws a conclusion from your facts and you confirm it.
+      - heading "Sources" [level=4]
+      - paragraph: None. The sources you save from a search show up here.

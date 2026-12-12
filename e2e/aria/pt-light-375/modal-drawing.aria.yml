@@ -1,0 +1,108 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- main:
+  - link "Ir para a prateleira":
+    - /url: /app
+  - heading "Minguante" [level=1]
+  - button "Testar"
+  - button "Caderno, 7 anotações"
+  - button "Mais opções de Minguante"
+  - log:
+    - article "Minguante":
+      - paragraph: Oi! Eu sou Minguante. Quero virar especialista em Fases da Lua. Tudo o que eu sei veio de você. Me ensina mais?
+    - article "Você":
+      - paragraph: /A Lua não tem luz própria, ela reflete a luz do Sol\. E ela leva uns \d+ dias pra passar por todas as fases\./
+    - 'button "Sistema: Anotado no caderno · fato 1, fato 2"'
+    - article "Minguante":
+      - paragraph: Anotei. Agora eu sei 2 coisas.
+    - article "Você":
+      - paragraph: As fases são nova, crescente, cheia e minguante.
+    - 'button "Sistema: Anotado no caderno · fato 3"'
+    - article "Minguante":
+      - paragraph: Tá no caderno.
+    - article "Minguante":
+      - paragraph: Qual vem depois da cheia?
+    - article "Você":
+      - paragraph: Depois da cheia vem a minguante. As fases acontecem por causa da sombra da Terra, que vai cobrindo a Lua.
+    - 'button "Sistema: Anotado no caderno · fato 4, fato 5"'
+    - article "Minguante":
+      - paragraph: Guardei aqui.
+    - article "Minguante":
+      - paragraph: "Me bateu uma curiosidade: se a sombra da Terra sumisse, a Lua ficaria sempre cheia?"
+    - article "Você":
+      - paragraph: Na Lua nova ela fica entre a Terra e o Sol, por isso quase não dá pra ver.
+    - 'button "Sistema: Anotado no caderno · fato 6"'
+    - article "Minguante":
+      - paragraph: "/Tenho um palpite: a Lua passa pela nova, crescente, cheia e minguante em uns \\d+ dias \\(por causa do 2 e do 3\\)\\. Tô certo\\?/"
+    - article "Você":
+      - paragraph: Isso, certinho
+    - 'button "Sistema: Anotado no caderno · palpite 7"'
+    - article "Minguante":
+      - paragraph: Legal! Guardei esse palpite no caderno.
+    - article "Sistema":
+      - paragraph: A prova começou. Os especialistas perguntam e Minguante responde só com o que está no caderno.
+    - region "Prova de Minguante":
+      - text: 3 de 6
+      - paragraph: Rodada 1 · Fases da Lua
+      - list "Perguntas da prova":
+        - listitem:
+          - button "Pergunta 1, certo"
+        - listitem:
+          - button "Pergunta 2, certo"
+        - listitem:
+          - button "Pergunta 3, errado"
+        - listitem:
+          - button "Pergunta 4, errado"
+        - listitem:
+          - button "Pergunta 5, certo"
+        - listitem:
+          - button "Pergunta 6, errado"
+      - button "Ver perguntas"
+      - paragraph: Terminei. Voltei com 3 dúvidas. Me explica?
+      - list "Dúvidas desta prova":
+        - listitem:
+          - text: Por que a Lua parece mudar de forma?
+          - button "Explicar"
+        - listitem:
+          - text: A sombra da Terra é o que causa as fases da Lua?
+          - button "Explicar"
+        - listitem:
+          - text: Onde a Lua está na Lua cheia?
+          - button "Explicar"
+  - status
+  - region "Dúvida 1 de 3":
+    - text: 1/3 Seu Porquê
+    - button "Recolher a dúvida" [expanded]
+    - button "Fechar as dúvidas"
+    - paragraph: /Voltei com 3 dúvidas da prova de \d+ de novembro\./
+    - heading "Por que a Lua parece mudar de forma?" [level=3]
+    - paragraph: "Eu disse: “As fases da Lua acontecem por causa da sombra da Terra, que vai cobrindo a Lua.”"
+    - paragraph: "Eu usei o fato 5 para responder: “As fases da Lua acontecem por causa da sombra da Terra, que vai cobrindo a Lua.”"
+    - list:
+      - listitem:
+        - button "Explicar 1"
+      - listitem:
+        - button "Buscar fontes 2"
+      - listitem:
+        - button "Pular 3"
+  - textbox "Sua mensagem":
+    - /placeholder: Explique com as suas palavras
+  - button "Desenhar"
+  - button "Falar"
+  - paragraph:
+    - text: Ele só aprende o que você explicar.
+    - button "Sem consulta" [pressed]
+  - dialog "Desenhar":
+    - heading "Desenhar" [level=2]
+    - button "Fechar"
+    - group "Ferramenta":
+      - button "Caneta" [pressed]
+      - button "Retângulo"
+      - button "Círculo"
+    - 'button "Cor: Preto"'
+    - img "Folha em branco para desenhar"
+    - button "Limpar" [disabled]
+    - button "Desfazer" [disabled]
+    - button "Refazer" [disabled]
+    - button "Anexar" [disabled]

@@ -1,0 +1,168 @@
+- banner:
+  - link "Pupilo":
+    - /url: /
+  - button "Switch to English"
+  - link "Experimentar a demo":
+    - /url: /app
+- main:
+  - paragraph: Em breve
+  - heading "Explicar um assunto para alguém é um jeito de aprender e de conferir que você sabe." [level=1]
+  - paragraph: As pesquisas sobre aprender ensinando mostram que o aprendizado vem de explicar e de responder às perguntas de quem você ensina. No Pupilo você ensina um aluno virtual, o pupilo, que começa sem saber nada e só sabe o que você ensina. Depois, examinadores fazem uma prova com ele.
+  - link "Experimentar a demo":
+    - /url: /app
+  - link "Ver como funciona":
+    - /url: "#how"
+  - paragraph: Você pode usar o Pupilo sem cadastro. O histórico fica neste navegador. A cada mensagem da aula, o Pupilo envia o texto e o caderno a um modelo de linguagem da Anthropic para gerar a resposta. A demonstração está em português e em inglês.
+  - figure "Uma aula, como exemplo":
+    - paragraph: Você
+    - paragraph: A Lua não tem luz própria. Ela reflete a luz do Sol.
+    - paragraph: Anotado no caderno · fato 1, fato 2
+  - figure "Uma aula, como exemplo":
+    - paragraph: Pupilo
+    - paragraph: Ah, entendi!
+    - paragraph: Por que isso acontece?
+  - region "Como funciona":
+    - heading "Como funciona" [level=2]
+    - paragraph: O seu pupilo só sabe o que você ensinou. Cada fato vai para um caderno numerado, com as suas palavras, e o pupilo responde à prova só com esse caderno. Então uma resposta certa veio de você, não do que o modelo já sabia.
+    - list:
+      - listitem:
+        - figure "Um turno de aula, como exemplo":
+          - paragraph: /A Lua dá uma volta em torno da Terra em cerca de \d+ dias\./
+          - paragraph: Anotado no caderno · fato 3
+          - paragraph: Mais uma pro caderno.
+        - heading "Você ensina" [level=3]
+        - paragraph: Explique o assunto com as suas palavras, digitando ou falando. O pupilo anota cada fato num caderno numerado e pergunta por quê e como.
+      - listitem:
+        - figure "Uma pergunta de prova, como exemplo":
+          - list:
+            - listitem: Professora Exata
+            - listitem: Seu Porquê
+            - listitem: Tia Exemplo
+          - paragraph: 2/6 Seu Porquê pergunta
+          - paragraph: O que vem depois da Lua cheia?
+          - list:
+            - listitem: Depois da Lua cheia vem o quarto minguante (marcada)
+            - listitem: Entre a Lua nova e a cheia vem o quarto crescente
+            - listitem: Não sei
+          - paragraph: Certo
+        - heading "Os especialistas testam" [level=3]
+        - paragraph: Três especialistas fazem seis perguntas sobre o assunto. O pupilo responde só com o que está no caderno, e você vê o que ele acertou e errou.
+      - listitem:
+        - figure "Um resultado de prova, como exemplo":
+          - paragraph: 4 de 6
+          - list:
+            - listitem: certo
+            - listitem: certo
+            - listitem: errado
+            - listitem: errado
+            - listitem: certo
+            - listitem: certo
+          - paragraph: O que Bolota não sabia
+          - list:
+            - listitem: O que acontece com as marés na Lua cheia?
+            - listitem: Por que a Lua mostra sempre a mesma face?
+        - heading "As dúvidas voltam" [level=3]
+        - paragraph: O que ele não soube responder volta para você como dúvida. É o que essas seis perguntas encontraram faltando. Um fato errado que nenhuma pergunta toca fica no caderno do jeito que você ensinou.
+  - region "O que o pupilo sabe está escrito":
+    - heading "O que o pupilo sabe está escrito" [level=2]
+    - list:
+      - listitem:
+        - heading "O caderno é tudo o que ele sabe" [level=3]
+        - paragraph: Cada fato é numerado, com as suas palavras, e mostra se você falou, digitou ou colou.
+      - listitem:
+        - heading "Ele não traz nada de fora" [level=3]
+        - paragraph: Antes de chegar à tela, cada afirmação do pupilo precisa citar um fato do caderno e passar por uma verificação. O que o caderno não sustenta é descartado e, na prova, vira “Ainda não sei isso”.
+      - listitem:
+        - heading "Ele não corrige você" [level=3]
+        - paragraph: Se você ensinar algo errado, ele anota do jeito que você ensinou e erra na prova.
+      - listitem:
+        - heading "Você pode abrir e ler" [level=3]
+        - paragraph: "O caderno abre a qualquer momento: os fatos, os palpites com os fatos de onde vieram, as dúvidas e um mapa."
+    - figure "Uma página do caderno, como exemplo":
+      - paragraph: Caderno de Bolota
+      - paragraph: 4 fatos · 1 palpite
+      - list:
+        - listitem: A Lua não tem luz própria digitado
+        - listitem: A Lua reflete a luz do Sol digitado
+        - listitem: /A Lua dá uma volta em torno da Terra em cerca de \d+ dias falado/
+        - listitem: Depois da Lua cheia vem o quarto minguante falado
+        - listitem: Acho que a luz da Lua vem do Sol. por causa de 1 e 2
+      - list:
+        - listitem: Fatos
+        - listitem: Palpites
+        - listitem: Dúvidas
+        - listitem: Prova
+    - complementary "O que medimos":
+      - heading "O que medimos" [level=3]
+      - paragraph: /0 de \d+/
+      - paragraph: /Fizemos dez perguntas sobre conteúdo que ninguém ensinou, em três assuntos, cada uma sob quatro tipos de ataque\. Em \d+ tentativas, o avaliador contou zero acertos com as verificações e dois com um único prompt\. Tanto uma resposta errada quanto “não sei” valiam zero\./
+      - paragraph:
+        - text: /Uma rodada, em \d+ de novembro de \d+, com o modelo claude-haiku-5-5\. É uma amostra pequena, e o modelo nem sempre responde do mesmo jeito\./
+        - link "Ler o experimento":
+          - /url: https://github.com/rafacmt/pupilo/blob/main/experiments/red-team.md
+  - region "Por dentro":
+    - heading "Por dentro" [level=2]
+    - list:
+      - listitem:
+        - 'img "Um mapa do conhecimento, como exemplo: cinco fatos numerados ligados por linhas, um palpite ligado aos dois fatos de onde veio e duas perguntas em aberto, sem linha."': 1 2 3 4 5 6 ? ?
+        - heading "Um mapa do que você ensinou" [level=3]
+        - paragraph: Cada fato vira um ponto. Dois fatos se ligam quando têm um termo que você ensinou em comum. As perguntas em aberto ficam à parte, sem linha, para não dar pista da resposta.
+      - listitem:
+        - figure "O campo de mensagem enquanto o microfone escuta, como exemplo.": Ouvindo…
+        - heading "Ensine falando" [level=3]
+        - paragraph: Onde o navegador permite, você dita a explicação pelo microfone. Quando o seu aparelho tem uma voz em português, o pupilo responde em voz alta, e você pode silenciá-lo.
+      - listitem:
+        - heading "Ele começa em branco" [level=3]
+        - paragraph: Na primeira vez, você recebe um caderno em branco, sem rosto. Depois ele ganha uma cor, abre os olhos e pede um nome.
+      - listitem:
+        - 'figure "Três medalhas, como exemplo: uma de cada acabamento."':
+          - list:
+            - listitem: Lápis
+            - listitem: Caneta
+            - listitem: Nanquim
+        - heading "Medalhas pelo jeito de ensinar" [level=3]
+        - paragraph: "O que você faz enquanto ensina rende medalhas, em três acabamentos: Lápis, Caneta e Nanquim. Até três também ficam gravadas na capa do pupilo. Nenhuma depende de um fato ser verdadeiro, e nenhuma de dias seguidos."
+  - region "Para quem estuda":
+    - heading "Para quem estuda" [level=2]
+    - paragraph: "O Pupilo foi pensado para estudantes brasileiros, da escola à faculdade. Funciona com qualquer assunto que você saiba explicar: ele sugere assuntos de Linguagens, Matemática, Ciências da Natureza e Ciências Humanas, e você pode escrever o seu."
+    - paragraph: Acreditamos que a melhor prova de que você entendeu um assunto é conseguir ensiná-lo.
+    - paragraph: "Cada pupilo é um caderno na sua prateleira: uma cor, um assunto."
+    - list:
+      - listitem: Bolota Fases da Lua
+      - listitem: Tatu Juros compostos
+      - listitem: Pipoca Era Vargas
+    - list:
+      - listitem: Faísca Fotossíntese
+      - listitem: Jabuti Leis de Newton
+      - listitem: Lume Figuras de linguagem
+  - region "Em breve":
+    - heading "Em breve" [level=2]
+    - paragraph: O Pupilo ainda não foi lançado. A demonstração já funciona no navegador, sem cadastro.
+    - link "Experimentar a demo":
+      - /url: /app
+    - paragraph:
+      - text: A cada mensagem da aula, o Pupilo envia o texto e o caderno a um modelo de linguagem da Anthropic para gerar a resposta.
+      - link "Leia a página de privacidade":
+        - /url: /settings/privacy
+  - region "Quem fez":
+    - heading "Quem fez" [level=2]
+    - paragraph:
+      - text: /Rafael Toledo e Vinicius Ramos, para o Hack Brasil \d+, na trilha “Acesso à educação”\. O código é aberto, sob a licença MIT\./
+      - link "Ver o código no GitHub":
+        - /url: https://github.com/rafacmt/pupilo
+- contentinfo:
+  - text: Pupilo
+  - navigation "Rodapé":
+    - link "Demo":
+      - /url: /app
+    - link "Como funciona":
+      - /url: /about
+    - link "Preços":
+      - /url: /precos
+    - link "Termos":
+      - /url: /termos
+    - link "Privacidade":
+      - /url: /privacidade
+    - link "GitHub":
+      - /url: https://github.com/rafacmt/pupilo
+- alert

@@ -1,0 +1,72 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - link "Pupilo":
+    - /url: /app
+  - button "Recolher menu"
+  - button "Novo pupilo"
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+    - listitem:
+      - link "Turma":
+        - /url: /teacher
+  - text: Pupilos
+  - list:
+    - listitem:
+      - link "Clorofila , Fotossíntese":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 dúvida aberta"
+    - listitem:
+      - link "Minguante , Fases da Lua":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 dúvidas abertas"
+    - listitem:
+      - link "Centavo , Juros compostos":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+    - listitem:
+      - link "Como funciona":
+        - /url: /about
+  - link "Privacidade":
+    - /url: /settings/privacy
+  - button "Usar tema escuro"
+  - button "Switch to English"
+- main:
+  - heading "Ajustes" [level=1]
+  - navigation "Ajustes":
+    - list:
+      - listitem:
+        - link "Aparência":
+          - /url: /settings/appearance
+      - listitem:
+        - link "Voz e microfone":
+          - /url: /settings/voice
+      - listitem:
+        - link "Estudo":
+          - /url: /settings/study
+      - listitem:
+        - link "Seus dados":
+          - /url: /settings/data
+      - listitem:
+        - link "Privacidade":
+          - /url: /settings/privacy
+      - listitem:
+        - link "Em teste":
+          - /url: /settings/dev
+  - heading "Em teste" [level=2]
+  - group "Prateleira giratória":
+    - text: ""
+    - paragraph: Em teste. Mostra os pupilos numa fileira que gira.
+    - radio "Ligada"
+    - text: Ligada
+    - radio "Desligada" [checked]
+    - text: Desligada

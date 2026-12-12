@@ -1,0 +1,39 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - button "Pupils"
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+- main:
+  - link "Progress":
+    - /url: /progress
+  - heading "Progress" [level=1]
+  - heading "Badges" [level=2]
+  - paragraph: /0 points · 0 of \d+ badges\. Each one releases an accessory, which you put on a pupil in “…” › Accessories\./
+  - list "To earn":
+    - listitem: "First lines Teach a pupil 5 facts. Releases: Bookmark ribbon. Bronze"
+    - listitem: "/Packed notebook Teach the same pupil \\d+ facts\\. Releases: Reading glasses\\. Silver/"
+    - listitem: "/Walking encyclopedia Teach the same pupil \\d+ facts\\. Releases: Space stickers\\. Gold/"
+    - listitem: "Butterflies Take an exam with a pupil. Releases: Tabs in other shapes. Bronze"
+    - listitem: "Thick skin Take 5 exams with the same pupil. Releases: Pirate eye patch. Silver"
+    - listitem: "/Class legend Take \\d+ exams with the same pupil\\. Releases: Juliet glasses\\. Gold/"
+    - listitem: "Moved up a grade Get 5 of 6 right in an exam. Releases: Back cover stickers. Bronze"
+    - listitem: "On a roll Pass 3 exams with the same pupil. Releases: Santa hat. Silver"
+    - listitem: "Teacher's pride Pass 6 exams with the same pupil. Releases: Leather cover. Gold"
+    - listitem: "This time Get a question right in an exam that the pupil had gotten wrong. Releases: Heart glasses. Bronze"
+    - listitem: "Knot untier Solve 3 questions of the same pupil. Releases: Cat-eye glasses. Silver"
+    - listitem: "No loose ends Solve 6 questions of the same pupil. Releases: Sunglasses. Gold"
+    - listitem: "Straight talk Teach a pupil 5 facts by speaking. Releases: Vampire teeth."
+    - listitem: "Connected the dots Have a pupil keep 3 conclusions it drew on its own. Releases: Animal stickers."
+    - listitem: "On second thought Change 3 facts you had taught a pupil. Releases: Food stickers."

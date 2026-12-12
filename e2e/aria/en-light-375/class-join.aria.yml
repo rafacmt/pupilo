@@ -1,0 +1,14 @@
+- main:
+  - link "Pupilo":
+    - /url: /app
+  - heading "Fases da Lua" [level=1]
+  - paragraph: "Class exam: the same 6 questions for everyone who opened the link."
+  - paragraph: Class exam on Fases da Lua. You create a pupil, teach it, and it takes the same exam as your classmates.
+  - paragraph: "Topic: Fases da Lua. It came from the link and can't be changed."
+  - heading "Give your pupil a name" [level=2]
+  - paragraph: It starts knowing nothing and learns only from you.
+  - text: Pupil's name
+  - textbox "Pupil's name":
+    - /placeholder: A short name
+  - button "Start" [disabled]
+- alert

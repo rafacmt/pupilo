@@ -1,0 +1,39 @@
+- banner:
+  - link "Pupilo":
+    - /url: /
+  - button "Mudar para português"
+- main:
+  - heading "Privacy policy" [level=1]
+  - paragraph: /Updated on \d+ December \d+/
+  - paragraph: This text is a draft. It describes what Pupilo does with data today, but no lawyer has reviewed it yet. It is not legal guidance and does not claim that Pupilo complies with any law.
+  - paragraph: Pupilo is a project by Rafael Toledo and Vinicius Ramos. This page sums up what happens to the data of those who use Pupilo. The detail of each piece of data is in “Privacy”, in the app’s Settings, at /settings/privacy.
+  - heading "1. What Pupilo does not ask for" [level=2]
+  - paragraph: Students have no account. Pupilo asks a student for no name, email, password, age or school. Only Pupilo Escola teachers and coordinators create an account, with a name, an email and a password. It uses no tracking cookies, shows no ads and sells no data.
+  - heading "2. What stays in your browser" [level=2]
+  - paragraph: The pupils, the notebooks, the conversations, the exams and your preferences are kept only in the browser of the device you use. Pupilo's server does not store the messages or the notebooks.
+  - heading "3. What leaves your browser" [level=2]
+  - paragraph: Each message you send goes to Pupilo's server with the topic and the pupil's notebook, and from there to a language model from Anthropic, which writes the reply. Anthropic keeps what it receives under its own rules.
+  - paragraph: When you search for sources, the term you typed and the pupil's topic go to Firecrawl, a search service. When you use the microphone, the browser turns speech into text, and Pupilo receives only the text.
+  - paragraph: To limit abuse, the server keeps the IP address and the time of the latest requests in memory. The company that hosts the site may log the address, the time and the route of each request.
+  - heading "4. Pupilo Escola classes" [level=2]
+  - paragraph: If you join a class with a code, the first name you type and what your pupil did in the assignments of that class, such as the facts taught and the result of each exam question, are kept in a Supabase database, hosted in the United States. The teacher of that class sees this data; the school’s coordination sees only the class’s totals. The class asks for no student email or password. The result of each question is recorded by the server, not by the browser.
+  - paragraph: This data serves the student and their teacher. It is not used for ads and is not sold.
+  - heading "5. Children and teenagers" [level=2]
+  - paragraph: "Pupilo can be used by minors. So it asks for the minimum: no sign-up at home and only a first name in a class. It has no day streak, no ranking and no notifications."
+  - paragraph: Today Pupilo does not ask for a guardian’s authorization. Before a school or a network uses Pupilo Escola with its students, the contract with it has to define who answers for the data and how guardians are informed and consent, as Brazil’s General Data Protection Law (LGPD) requires for children’s data.
+  - heading "6. Your rights" [level=2]
+  - paragraph: You can see everything the pupil knows in its notebook. To erase the data in the browser, use “Delete” on each pupil or “Erase everything”, in Settings; “Erase everything” also erases from the server what you did in classes. To take the data with you, use “Export”.
+  - paragraph: To see, correct or erase the data of a class, talk to the class’s teacher or write to tech@usepupilo.com.
+  - heading "7. Changes" [level=2]
+  - paragraph: This policy may change, and the date at the top shows the last change.
+- contentinfo:
+  - navigation "Pages":
+    - link "Demo":
+      - /url: /app
+    - link "Pricing":
+      - /url: /precos
+    - link "Terms of use":
+      - /url: /termos
+    - link "Privacy":
+      - /url: /privacidade
+- alert

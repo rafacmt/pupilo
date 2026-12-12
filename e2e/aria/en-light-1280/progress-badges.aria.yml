@@ -1,0 +1,79 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - link "Pupilo":
+    - /url: /app
+  - button "Collapse menu"
+  - button "New pupil"
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+    - listitem:
+      - link "Class":
+        - /url: /teacher
+  - text: Pupils
+  - list:
+    - listitem:
+      - link "Chlorophyll , Photosynthesis":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 open question"
+    - listitem:
+      - link "Crescent , Phases of the Moon":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 open questions"
+    - listitem:
+      - link "Penny , Compound interest":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+    - listitem:
+      - link "How it works":
+        - /url: /about
+  - link "Privacy":
+    - /url: /settings/privacy
+  - button "Use dark theme"
+  - button "Mudar para português"
+- main:
+  - heading "Progress" [level=1]
+  - navigation "Progress":
+    - list:
+      - listitem:
+        - link "Overview":
+          - /url: /progress/overview
+      - listitem:
+        - link "Achievements":
+          - /url: /progress/achievements
+      - listitem:
+        - link "Badges":
+          - /url: /progress/badges
+      - listitem:
+        - link "Levels and title":
+          - /url: /progress/levels
+      - listitem:
+        - link "How you teach":
+          - /url: /progress/teaching
+  - heading "Badges" [level=2]
+  - paragraph: /0 points · 0 of \d+ badges\. Each one releases an accessory, which you put on a pupil in “…” › Accessories\./
+  - list "To earn":
+    - listitem: "First lines Teach a pupil 5 facts. Releases: Bookmark ribbon. Bronze"
+    - listitem: "/Packed notebook Teach the same pupil \\d+ facts\\. Releases: Reading glasses\\. Silver/"
+    - listitem: "/Walking encyclopedia Teach the same pupil \\d+ facts\\. Releases: Space stickers\\. Gold/"
+    - listitem: "Butterflies Take an exam with a pupil. Releases: Tabs in other shapes. Bronze"
+    - listitem: "Thick skin Take 5 exams with the same pupil. Releases: Pirate eye patch. Silver"
+    - listitem: "/Class legend Take \\d+ exams with the same pupil\\. Releases: Juliet glasses\\. Gold/"
+    - listitem: "Moved up a grade Get 5 of 6 right in an exam. Releases: Back cover stickers. Bronze"
+    - listitem: "On a roll Pass 3 exams with the same pupil. Releases: Santa hat. Silver"
+    - listitem: "Teacher's pride Pass 6 exams with the same pupil. Releases: Leather cover. Gold"
+    - listitem: "This time Get a question right in an exam that the pupil had gotten wrong. Releases: Heart glasses. Bronze"
+    - listitem: "Knot untier Solve 3 questions of the same pupil. Releases: Cat-eye glasses. Silver"
+    - listitem: "No loose ends Solve 6 questions of the same pupil. Releases: Sunglasses. Gold"
+    - listitem: "Straight talk Teach a pupil 5 facts by speaking. Releases: Vampire teeth."
+    - listitem: "Connected the dots Have a pupil keep 3 conclusions it drew on its own. Releases: Animal stickers."
+    - listitem: "On second thought Change 3 facts you had taught a pupil. Releases: Food stickers."

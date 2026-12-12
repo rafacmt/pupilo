@@ -1,0 +1,62 @@
+- banner:
+  - link "Pupilo":
+    - /url: /
+  - button "Switch to English"
+- main:
+  - heading "Preços" [level=1]
+  - paragraph: /Atualizado em \d+ de dezembro de \d+/
+  - paragraph: Hoje o Pupilo é uma demonstração e nada é cobrado. Esta página mostra os planos e os preços previstos para o lançamento. Eles ainda não foram testados com escolas e podem mudar.
+  - paragraph: O Pupilo tem dois planos. No Pupilo Casa, quem estuda ensina o seu pupilo sem conta e sem pagar. No Pupilo Escola, o professor acompanha a turma, e quem paga é a escola ou a rede de ensino, nunca o aluno.
+  - list:
+    - listitem:
+      - heading "Pupilo Casa" [level=2]
+      - paragraph: Grátis
+      - paragraph: Para quem estuda em casa.
+      - list:
+        - listitem: Aulas, provas, caderno e mapa do que foi ensinado
+        - listitem: Ensinar digitando, falando ou desenhando
+        - listitem: "Sem conta: tudo fica guardado no navegador"
+    - listitem:
+      - heading "Pupilo Escola · Professor" [level=2]
+      - paragraph: Grátis
+      - paragraph: "Para um professor começar com as suas turmas. Previsto: até 2 turmas."
+      - list:
+        - listitem: Turma por código, sem e-mail do aluno
+        - listitem: Prova da turma
+        - listitem: O que a turma ainda não explicou, por aluno
+    - listitem:
+      - heading "Pupilo Escola · Escola" [level=2]
+      - paragraph: "Previsto: R$ 4 por aluno por mês"
+      - paragraph: Para escolas particulares e cursos.
+      - list:
+        - listitem: Turmas sem limite
+        - listitem: Visão da escola por disciplina
+        - listitem: Resumo da turma por e-mail para o professor
+    - listitem:
+      - heading "Pupilo Escola · Rede pública" [level=2]
+      - paragraph: "/Previsto: R\\$ \\d+ por aluno por ano/"
+      - paragraph: Para secretarias de educação, em contrato anual.
+      - list:
+        - listitem: Um piloto sem custo antes do contrato
+        - listitem: Visão da rede por escola
+        - listitem: Formação dos professores
+  - heading "Por que o aluno não paga" [level=2]
+  - paragraph: O Pupilo foi pensado para estudantes da escola pública. Cobrar do aluno deixaria de fora quem mais precisa. Por isso o plano de quem estuda é grátis, e a receita prevista vem da escola e da rede, que recebem a visão da turma.
+  - heading "De onde vêm estes preços" [level=2]
+  - paragraph: /Cada aula e cada prova usam um modelo de linguagem, e isso tem custo\. A nossa estimativa é de cerca de R\$ \d+,\d+ por sessão de uma aula com uma prova\. Ela foi calculada a partir do preço público do modelo e conferida numa sessão de teste, com uma aula de \d+ turnos e uma prova de seis questões\. Ainda não foi medida com uma turma de verdade\./
+  - paragraph: Os preços previstos ficam abaixo dos de plataformas de estudo com inteligência artificial vendidas a escolas e redes, que publicam valores por aluno por ano.
+  - heading "O que o preço nunca inclui" [level=2]
+  - paragraph: O Pupilo não mostra anúncios e não vende dados. Os dados de uma turma servem ao aluno e ao professor dele.
+  - heading "Falar com a gente" [level=2]
+  - paragraph: Escolas, redes e professores que queiram um piloto podem escrever para tech@usepupilo.com.
+- contentinfo:
+  - navigation "Páginas":
+    - link "Demo":
+      - /url: /app
+    - link "Preços":
+      - /url: /precos
+    - link "Termos de uso":
+      - /url: /termos
+    - link "Privacidade":
+      - /url: /privacidade
+- alert

@@ -1,0 +1,35 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- main:
+  - link "Go to the shelf":
+    - /url: /app
+  - heading "Penny" [level=1]
+  - button "Test"
+  - button "Notebook, 3 notes"
+  - button "More options for Penny"
+  - log:
+    - article "Penny":
+      - paragraph: Hi! I'm Penny. I want to become an expert in Compound interest. Everything I know came from you. Teach me more?
+    - article "You":
+      - paragraph: Interest is what you pay for using someone else's money. With compound interest, one month's interest goes into the next month's sum.
+    - 'button "System: Noted in the notebook · fact 1, fact 2"'
+    - article "Penny":
+      - paragraph: Noted. Now I know 2 things.
+    - article "You":
+      - paragraph: that's why they call it interest on interest
+    - 'button "System: Noted in the notebook · fact 3"'
+    - article "Penny":
+      - paragraph: It's in my notebook.
+    - article "Penny":
+      - paragraph: What if the interest doubled, would the next month's sum be bigger?
+  - status
+  - paragraph: Next step Teach Penny until it has 5 facts.
+  - button "Teach"
+  - textbox "Your message":
+    - /placeholder: Teach Penny something…
+  - button "Draw"
+  - button "Speak"
+  - paragraph:
+    - text: It only learns what you explain.
+    - button "Closed book"

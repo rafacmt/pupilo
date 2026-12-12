@@ -1,0 +1,74 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - link "Pupilo":
+    - /url: /app
+  - button "Collapse menu"
+  - button "New pupil"
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+    - listitem:
+      - link "Class":
+        - /url: /teacher
+  - text: Pupils
+  - list:
+    - listitem:
+      - link "Chlorophyll , Photosynthesis":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 open question"
+    - listitem:
+      - link "Crescent , Phases of the Moon":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 open questions"
+    - listitem:
+      - link "Penny , Compound interest":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+    - listitem:
+      - link "How it works":
+        - /url: /about
+  - link "Privacy":
+    - /url: /settings/privacy
+  - button "Use dark theme"
+  - button "Mudar para português"
+- main:
+  - heading "Shelf" [level=1]
+  - region "Time to review":
+    - text: ""
+    - heading "Phases of the Moon" [level=2]
+    - paragraph: Crescent came back from the exam with 3 questions.
+    - link "Review with Crescent":
+      - /url: /pupils/exemplo-lua
+  - button "Open Chlorophyll, Photosynthesis, 1 open question"
+  - button "Open Crescent, Phases of the Moon, 3 open questions"
+  - button "Open Penny, Compound interest"
+  - button "Create a pupil"
+  - text: "Level 3 of 4: Veteran Chlorophyll Example · Photosynthesis Explain a question that came back from the exam. 1 question Level 2 of 4: Apprentice Crescent Example · Phases of the Moon Explain a question that came back from the exam. 3 questions Level 1 of 4: Freshman Penny Example · Compound interest Teach Penny until it has 5 facts. New pupil"
+  - dialog "New pupil":
+    - heading "New pupil" [level=2]
+    - paragraph: Step 1 of 3
+    - button "Close"
+    - progressbar "Step 1 of 3"
+    - paragraph: Hi! I don't have a name yet. What do you want to call me?
+    - text: Pupil's name
+    - textbox "Pupil's name":
+      - /placeholder: A short name
+    - group "Color":
+      - text: ""
+      - radio "Orange" [checked]
+      - radio "Yellow"
+      - radio "Pink"
+      - radio "Purple"
+      - radio "Blue"
+      - radio "Cyan"
+    - button "Cancel"
+    - button "Continue" [disabled]

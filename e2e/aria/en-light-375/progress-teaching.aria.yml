@@ -1,0 +1,28 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - button "Pupils"
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+- main:
+  - link "Progress":
+    - /url: /progress
+  - heading "Progress" [level=1]
+  - heading "How you teach" [level=2]
+  - paragraph: Adding up all your pupils.
+  - heading "Spoken, typed or pasted" [level=3]
+  - list:
+    - listitem: spoken 0
+    - listitem: typed 0
+    - listitem: pasted 0

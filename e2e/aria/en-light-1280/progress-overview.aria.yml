@@ -1,0 +1,88 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - link "Pupilo":
+    - /url: /app
+  - button "Collapse menu"
+  - button "New pupil"
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+    - listitem:
+      - link "Class":
+        - /url: /teacher
+  - text: Pupils
+  - list:
+    - listitem:
+      - link "Chlorophyll , Photosynthesis":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 open question"
+    - listitem:
+      - link "Crescent , Phases of the Moon":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 open questions"
+    - listitem:
+      - link "Penny , Compound interest":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+    - listitem:
+      - link "How it works":
+        - /url: /about
+  - link "Privacy":
+    - /url: /settings/privacy
+  - button "Use dark theme"
+  - button "Mudar para português"
+- main:
+  - heading "Progress" [level=1]
+  - navigation "Progress":
+    - list:
+      - listitem:
+        - link "Overview":
+          - /url: /progress/overview
+      - listitem:
+        - link "Achievements":
+          - /url: /progress/achievements
+      - listitem:
+        - link "Badges":
+          - /url: /progress/badges
+      - listitem:
+        - link "Levels and title":
+          - /url: /progress/levels
+      - listitem:
+        - link "How you teach":
+          - /url: /progress/teaching
+  - text: Your first title
+  - heading "Tutor" [level=2]
+  - paragraph: Start teaching.
+  - list:
+    - listitem: Tutor
+    - listitem: Teacher
+    - listitem: Master
+    - listitem: Professor
+  - link "Teach a pupil":
+    - /url: /app
+  - paragraph: Nothing earned yet. These are the first goals, and everything here counts only the pupils you create.
+  - heading "Achievements" [level=2]
+  - link "See all":
+    - /url: /progress/achievements
+  - paragraph: /0 of \d+ achievements\. The next ones show what is left\./
+  - list:
+    - listitem: First line . Not earned yet. You taught a pupil its first fact.
+    - listitem: /Thick notebook \. Not earned yet\. \d+ facts in the notebook of one pupil\./
+    - listitem: Answered the why . Not earned yet. You answered a “why” or “how” question from the pupil with a new fact.
+  - heading "Badges" [level=2]
+  - link "See all":
+    - /url: /progress/badges
+  - paragraph: /0 points · 0 of \d+ badges\. Each one releases an accessory\./
+  - list:
+    - listitem: "First lines Bronze Teach a pupil 5 facts. Releases: Bookmark ribbon"
+    - listitem: "Butterflies Bronze Take an exam with a pupil. Releases: Tabs in other shapes"
+    - listitem: "Moved up a grade Bronze Get 5 of 6 right in an exam. Releases: Back cover stickers"

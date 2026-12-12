@@ -1,0 +1,68 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - link "Pupilo":
+    - /url: /app
+  - button "Collapse menu"
+  - button "New pupil"
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+    - listitem:
+      - link "Class":
+        - /url: /teacher
+  - text: Pupils
+  - list:
+    - listitem:
+      - link "Chlorophyll , Photosynthesis":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 open question"
+    - listitem:
+      - link "Crescent , Phases of the Moon":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 open questions"
+    - listitem:
+      - link "Penny , Compound interest":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+    - listitem:
+      - link "How it works":
+        - /url: /about
+  - link "Privacy":
+    - /url: /settings/privacy
+  - button "Use dark theme"
+  - button "Mudar para português"
+- main:
+  - heading "Progress" [level=1]
+  - navigation "Progress":
+    - list:
+      - listitem:
+        - link "Overview":
+          - /url: /progress/overview
+      - listitem:
+        - link "Achievements":
+          - /url: /progress/achievements
+      - listitem:
+        - link "Badges":
+          - /url: /progress/badges
+      - listitem:
+        - link "Levels and title":
+          - /url: /progress/levels
+      - listitem:
+        - link "How you teach":
+          - /url: /progress/teaching
+  - heading "How you teach" [level=2]
+  - paragraph: Adding up all your pupils.
+  - heading "Spoken, typed or pasted" [level=3]
+  - list:
+    - listitem: spoken 0
+    - listitem: typed 0
+    - listitem: pasted 0

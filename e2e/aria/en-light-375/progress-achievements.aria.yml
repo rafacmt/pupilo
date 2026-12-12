@@ -1,0 +1,43 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - button "Pupils"
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+- main:
+  - link "Progress":
+    - /url: /progress
+  - heading "Progress" [level=1]
+  - heading "Achievements" [level=2]
+  - text: No achievements yet The first one comes when you teach a pupil its first fact.
+  - region "To earn":
+    - list:
+      - listitem: First line . Not earned yet. You taught a pupil its first fact.
+      - listitem: /Thick notebook \. Not earned yet\. \d+ facts in the notebook of one pupil\./
+      - listitem: Answered the why . Not earned yet. You answered a “why” or “how” question from the pupil with a new fact.
+      - listitem: Your own words . Not earned yet. The pupil asked and you explained again, in your own words, once.
+      - listitem: Spoken lesson . Not earned yet. 5 facts taught by voice.
+      - listitem: All connected . Not earned yet. A map with 6 facts or more and no fact on its own.
+      - listitem: Second draft . Not earned yet. You changed a fact you had taught.
+      - listitem: Question solved . Not earned yet. A question came back from the exam and the pupil learned it later.
+      - listitem: No open questions . Not earned yet. A pupil took an exam and has no open question.
+      - listitem: First exam . Not earned yet. A pupil of yours took its first exam.
+      - listitem: Second round . Not earned yet. A pupil of yours took the second round.
+      - listitem: Score went up . Not earned yet. A round scored higher than the one before.
+      - listitem: Six out of six . Not earned yet. A pupil of yours answered all 6 questions in a round.
+      - listitem: Trick question . Not earned yet. You asked something the notebook did not have and the pupil said it did not know.
+      - listitem: Many areas . Not earned yet. Pupils in 2 study areas.
+      - listitem: Went to the source . Not earned yet. You opened a source and then taught.
+      - listitem: On paper . Not earned yet. You printed the study sheet.
+      - listitem: Connected the dots . Not earned yet. The pupil kept a conclusion drawn from your facts.

@@ -1,0 +1,80 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - link "Pupilo":
+    - /url: /app
+  - button "Recolher menu"
+  - button "Novo pupilo"
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+    - listitem:
+      - link "Turma":
+        - /url: /teacher
+  - text: Pupilos
+  - list:
+    - listitem:
+      - link "Clorofila , Fotossíntese":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 dúvida aberta"
+    - listitem:
+      - link "Minguante , Fases da Lua":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 dúvidas abertas"
+    - listitem:
+      - link "Centavo , Juros compostos":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+    - listitem:
+      - link "Como funciona":
+        - /url: /about
+  - link "Privacidade":
+    - /url: /settings/privacy
+  - button "Usar tema escuro"
+  - button "Switch to English"
+- main:
+  - heading "Ajustes" [level=1]
+  - navigation "Ajustes":
+    - list:
+      - listitem:
+        - link "Aparência":
+          - /url: /settings/appearance
+      - listitem:
+        - link "Voz e microfone":
+          - /url: /settings/voice
+      - listitem:
+        - link "Estudo":
+          - /url: /settings/study
+      - listitem:
+        - link "Seus dados":
+          - /url: /settings/data
+      - listitem:
+        - link "Privacidade":
+          - /url: /settings/privacy
+      - listitem:
+        - link "Em teste":
+          - /url: /settings/dev
+  - heading "Seus dados" [level=2]
+  - paragraph: Os pupilos, as conversas, as provas e estas escolhas ficam só neste navegador. Nada fica no servidor do Pupilo.
+  - list "Exportar um pupilo":
+    - listitem:
+      - text: Clorofila Fotossíntese
+      - button "Exportar Clorofila"
+    - listitem:
+      - text: Minguante Fases da Lua
+      - button "Exportar Minguante"
+    - listitem:
+      - text: Centavo Juros compostos
+      - button "Exportar Centavo"
+  - button "Importar um pupilo"
+  - button "Apagar tudo deste navegador"
+  - link "Como o Pupilo trata seus dados":
+    - /url: /settings/privacy

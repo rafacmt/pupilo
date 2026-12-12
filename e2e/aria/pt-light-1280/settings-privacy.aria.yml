@@ -1,0 +1,113 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - link "Pupilo":
+    - /url: /app
+  - button "Recolher menu"
+  - button "Novo pupilo"
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+    - listitem:
+      - link "Turma":
+        - /url: /teacher
+  - text: Pupilos
+  - list:
+    - listitem:
+      - link "Clorofila , Fotossíntese":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 dúvida aberta"
+    - listitem:
+      - link "Minguante , Fases da Lua":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 dúvidas abertas"
+    - listitem:
+      - link "Centavo , Juros compostos":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+    - listitem:
+      - link "Como funciona":
+        - /url: /about
+  - link "Privacidade":
+    - /url: /settings/privacy
+  - button "Usar tema escuro"
+  - button "Switch to English"
+- main:
+  - heading "Ajustes" [level=1]
+  - navigation "Ajustes":
+    - list:
+      - listitem:
+        - link "Aparência":
+          - /url: /settings/appearance
+      - listitem:
+        - link "Voz e microfone":
+          - /url: /settings/voice
+      - listitem:
+        - link "Estudo":
+          - /url: /settings/study
+      - listitem:
+        - link "Seus dados":
+          - /url: /settings/data
+      - listitem:
+        - link "Privacidade":
+          - /url: /settings/privacy
+      - listitem:
+        - link "Em teste":
+          - /url: /settings/dev
+  - heading "Privacidade" [level=2]
+  - paragraph: O pupilo é uma inteligência artificial. Ele usa um modelo de linguagem para anotar o que você ensina e para responder com base só nisso.
+  - paragraph: O Pupilo não tem conta. Você não informa nome, e-mail nem senha.
+  - heading "O que fica no seu navegador" [level=3]
+  - paragraph: Fora do Pupilo Escola, seus pupilos, cadernos, conversas, provas, dias de ensino e conquistas ficam só no armazenamento local deste navegador. Eles não aparecem em outro aparelho nem em outro navegador. O Pupilo não usa cookies.
+  - paragraph: As suas escolhas (a voz do pupilo, o tema, o movimento, o tamanho do texto, as áreas que você quer estudar, se prefere ensinar falando ou escrevendo, o modo desenho e se o cartão de ajustes da aula já apareceu) e a resposta a “Quanto você já sabe?” também ficam só aqui. Nenhuma delas vai para o servidor.
+  - paragraph: "O nome que você escreve no diploma de um pupilo fica só na página aberta: não é guardado nem enviado, e imprimir ou salvar a imagem não faz nenhum pedido."
+  - paragraph: Um desenho que você anexa a uma mensagem fica guardado na conversa, neste navegador.
+  - heading "O que sai do seu navegador" [level=3]
+  - paragraph: O idioma escolhido, português ou inglês, vai para o servidor quando você ensina, faz uma prova ou busca fontes. Ele define a língua das respostas.
+  - paragraph: Cada mensagem que você envia vai para o servidor do Pupilo junto com o assunto, o caderno do pupilo, a última fala dele, o palpite que ele espera você confirmar e as dúvidas da última prova. A conversa inteira não vai. De lá, esse texto vai para um modelo de linguagem da Anthropic, que gera a resposta; a Anthropic guarda o que recebe segundo as regras dela.
+  - paragraph: Reescrever o contexto no caderno envia o texto novo, com o assunto, ao servidor e de lá ao modelo da Anthropic, que anota os fatos dele.
+  - paragraph: Se a mensagem leva um desenho, a imagem vai junto, e o modelo da Anthropic a recebe uma vez, para dizer que parte do desenho o seu texto não explica. Ele devolve só a posição dessa parte, nenhuma palavra; o pupilo mostra o recorte e pergunta o que é. O servidor do Pupilo não grava a imagem.
+  - paragraph: O servidor do Pupilo não grava as suas mensagens nem os cadernos. Para limitar abusos, ele mantém na memória o endereço IP e a hora dos últimos pedidos; isso não vai para o disco e some quando o servidor reinicia. Quando algo dá errado, ele registra só qual rota falhou e o tipo do erro, nunca o texto. A empresa que hospeda o site pode registrar o endereço, o horário e a rota de cada pedido, como em qualquer site.
+  - paragraph: No Pupilo Escola, professores e coordenação usam contas com e-mail; alunos entram com código e primeiro nome, sem e-mail nem senha. O Supabase guarda a turma, o primeiro nome do aluno, as tarefas, os fatos ensinados, as contagens de progresso e os resultados das provas. O professor da turma vê nomes, contagens, resultados e dificuldades da turma, não o texto do caderno nem o gabarito. A coordenação vê apenas dados agregados.
+  - paragraph: Quando você busca fontes, só o termo que você digitou e o assunto do pupilo vão para o Firecrawl, um serviço de busca. O caderno e a conversa não vão.
+  - paragraph: Cada fonte achada aparece com a imagem da própria página. Para mostrá-la, o seu navegador pede a imagem direto ao site dela, como a Wikipédia ou a Britannica, sem dizer de que página veio o pedido; esse site vê o seu endereço IP, como em qualquer imagem da web.
+  - heading "Quando você fala" [level=3]
+  - paragraph: "O botão do microfone usa o reconhecimento de fala do próprio navegador. É o navegador que decide onde o áudio vira texto: no Chrome, por padrão, o áudio vai para um serviço do Google, a empresa do navegador, e volta como texto. O Pupilo não recebe nem grava o áudio, só o texto que aparece no campo, que você pode corrigir antes de enviar e que segue o mesmo caminho de uma mensagem digitada."
+  - paragraph: Se esse serviço não responde, o microfone passa a usar o reconhecimento de fala do próprio aparelho, quando o navegador tem um. O navegador pode pedir para baixá-lo uma vez; com ele, o áudio não sai do aparelho.
+  - paragraph: A voz do pupilo usa só vozes instaladas no seu aparelho. Se o navegador não tem uma voz em português do Brasil no aparelho, o pupilo não fala. O botão de silenciar guarda a sua escolha neste navegador.
+  - heading "Para famílias e escolas" [level=3]
+  - paragraph: O Pupilo pode ser usado por estudantes menores de idade. Este trecho é para quem cuida deles.
+  - paragraph: O Pupilo não tem conta e não pede nome, e-mail nem senha. Também não pergunta idade nem escola.
+  - paragraph: O que o estudante escreve ou dita vai para o servidor do Pupilo e, de lá, para um modelo de linguagem da Anthropic, que gera a resposta. O servidor do Pupilo não grava esse texto. A Anthropic guarda o que recebe segundo as regras dela.
+  - paragraph: Quando o estudante usa o microfone, é o navegador que transforma a fala em texto. No Chrome, por padrão, o áudio vai para um serviço do Google. O Pupilo recebe só o texto.
+  - paragraph: Num computador compartilhado, quem abrir o mesmo navegador depois vê os pupilos que ficaram ali. Fora do Pupilo Escola, os cadernos e as provas ficam só neste navegador. No Pupilo Escola, os fatos ensinados e os resultados das provas também são guardados no Supabase.
+  - paragraph: O pupilo é uma inteligência artificial e não corrige o que o estudante ensina. Um fato errado fica no caderno até alguém ler. Vale ler o caderno junto com o estudante.
+  - paragraph: O Pupilo não tem sequência de dias, ranking, pontos por tempo de uso nem notificações.
+  - paragraph: Peça ao estudante que não escreva dados pessoais, dele ou de outras pessoas.
+  - paragraph: Esta página descreve o que o Pupilo faz. Ela não é orientação jurídica e não afirma que o Pupilo cumpre alguma lei. O Pupilo não pede autorização de responsável.
+  - heading "Levar um pupilo para outro navegador" [level=3]
+  - paragraph: "“Exportar” baixa um arquivo com um pupilo: o caderno, a conversa e as provas que ele fez. O arquivo não passa pelo servidor do Pupilo e não leva as provas lacradas, então a próxima prova do pupilo importado é escrita de novo. Quem abrir o arquivo lê o caderno e a conversa: envie só para quem você quer que leia. “Importar um pupilo” lê um arquivo desses e guarda o pupilo neste navegador, ao lado dos que já estão aqui."
+  - list "Exportar um pupilo":
+    - listitem:
+      - text: Clorofila Fotossíntese
+      - button "Exportar Clorofila"
+    - listitem:
+      - text: Minguante Fases da Lua
+      - button "Exportar Minguante"
+    - listitem:
+      - text: Centavo Juros compostos
+      - button "Exportar Centavo"
+  - button "Importar um pupilo"
+  - heading "Como apagar" [level=3]
+  - paragraph: “Apagar”, no menu “…” de cada pupilo, remove esse pupilo deste navegador. Se você estiver com uma sessão do Pupilo Escola neste site, “Apagar tudo” pede ao Supabase que apague seus dados da turma antes de limpar o navegador. Se o pedido falhar, nada é apagado no navegador. Turmas reais que você criou continuam para seus alunos. Limpar os dados nas configurações do navegador não apaga dados do Supabase.
+  - button "Apagar tudo deste navegador"
+  - heading "Um pedido" [level=3]
+  - paragraph: Não escreva dados pessoais nas conversas, nem os seus nem os de outras pessoas. Tudo o que você escreve é enviado ao modelo de linguagem.

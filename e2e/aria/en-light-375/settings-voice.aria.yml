@@ -1,0 +1,36 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - button "Pupils"
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+- main:
+  - link "Settings":
+    - /url: /settings
+  - heading "Settings" [level=1]
+  - heading "Voice and microphone" [level=2]
+  - group "Pupil's voice":
+    - text: ""
+    - paragraph: Reads aloud what the pupil says in the lesson, with a voice installed on this device.
+    - radio "On"
+    - text: "On"
+    - radio "Off" [checked]
+    - text: "Off"
+  - group "How do you prefer to teach?":
+    - text: ""
+    - paragraph: Speaking puts the microphone up front. You can still type.
+    - radio "Speaking"
+    - text: Speaking
+    - radio "Writing" [checked]
+    - text: Writing

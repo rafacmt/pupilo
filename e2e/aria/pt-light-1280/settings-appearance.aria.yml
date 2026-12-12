@@ -1,0 +1,115 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - link "Pupilo":
+    - /url: /app
+  - button "Recolher menu"
+  - button "Novo pupilo"
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+    - listitem:
+      - link "Turma":
+        - /url: /teacher
+  - text: Pupilos
+  - list:
+    - listitem:
+      - link "Clorofila , Fotossíntese":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 dúvida aberta"
+    - listitem:
+      - link "Minguante , Fases da Lua":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 dúvidas abertas"
+    - listitem:
+      - link "Centavo , Juros compostos":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+    - listitem:
+      - link "Como funciona":
+        - /url: /about
+  - link "Privacidade":
+    - /url: /settings/privacy
+  - button "Usar tema escuro"
+  - button "Switch to English"
+- main:
+  - heading "Ajustes" [level=1]
+  - navigation "Ajustes":
+    - list:
+      - listitem:
+        - link "Aparência":
+          - /url: /settings/appearance
+      - listitem:
+        - link "Voz e microfone":
+          - /url: /settings/voice
+      - listitem:
+        - link "Estudo":
+          - /url: /settings/study
+      - listitem:
+        - link "Seus dados":
+          - /url: /settings/data
+      - listitem:
+        - link "Privacidade":
+          - /url: /settings/privacy
+      - listitem:
+        - link "Em teste":
+          - /url: /settings/dev
+  - heading "Aparência" [level=2]
+  - group "Idioma":
+    - text: ""
+    - paragraph: O idioma de todas as telas neste navegador.
+    - radio "Português" [checked]
+    - text: Português
+    - radio "English"
+    - text: English
+  - group "Tema":
+    - text: ""
+    - paragraph: Sistema segue o tema do aparelho.
+    - radio "Sistema"
+    - text: Sistema
+    - radio "Claro" [checked]
+    - text: Claro
+    - radio "Escuro"
+    - text: Escuro
+  - group "Contraste":
+    - text: ""
+    - paragraph: Alto escurece, no tema claro, o texto desativado e as linhas mais fracas.
+    - radio "Normal" [checked]
+    - text: Normal
+    - radio "Alto"
+    - text: Alto
+  - group "Estilo do pupilo":
+    - text: ""
+    - paragraph: Muda o desenho de todos os pupilos.
+    - radio "Desenhado" [checked]
+    - text: Desenhado
+    - radio "3D"
+    - text: 3D
+  - group "Tamanho do texto":
+    - text: ""
+    - paragraph: Aumenta o texto de todas as telas neste navegador.
+    - radio /\d+%/ [checked]
+    - text: /\d+%/
+    - radio /\d+%/
+    - text: /\d+%/
+    - radio /\d+%/
+    - text: /\d+%/
+    - radio /\d+%/
+    - text: /\d+%/
+    - radio /\d+%/
+    - text: /\d+%/
+  - group "Movimento":
+    - text: ""
+    - paragraph: Reduzir para as animações.
+    - radio "Seguir o sistema"
+    - text: Seguir o sistema
+    - radio "Reduzir" [checked]
+    - text: Reduzir
