@@ -221,7 +221,7 @@ Read [AGENTS.md](AGENTS.md) before changing anything. It applies to people and t
 
 - **Propose before you change.** Every change keeps the rule the product stands on.
 - **Write it here.** No code is copied from another repository, the team's own included.
-- **Open a pull request against `main`.** CI and Devin Review read it, and the owner merges.
+- **Open a pull request against `main`.** CI and Devin Review read it. Devin merges it when it approves and CI is green, fixes what needs no product decision, and asks Rafa or Vini for what does.
 - **One subject per commit.** Each commit passes the type check, lint, tests and build on its own.
 - **Measure what you change.** A change to a prompt or a guardrail states which evaluation ran and its numbers.
 - **Keep secrets out.** Keys live only in `.env.local`, which git ignores.
