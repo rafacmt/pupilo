@@ -198,7 +198,9 @@ npm run dev                  # http://localhost:3000
 | `FIRECRAWL_API_KEY` | The source search. Leave it empty to turn the search off. |
 | `RESEND_API_KEY` | The class summary e-mail of Pupilo Escola. Leave it empty to turn the e-mail off. |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The Supabase project of Pupilo Escola and its publishable key, which is public by design. Leave both empty to turn the online class off. |
-| `ESCOLA_RECEIPT_SECRET` | Signs the exam results Pupilo Escola records. Leave it empty and class exams are not recorded. |
+| `ESCOLA_RECEIPT_SECRET` | Signs the exam results Pupilo Escola records, and lets the routes take from the shared rate limit and daily caps in the database. Leave it empty and class exams are not recorded and the rate limit counts per instance. |
+
+In production every variable is set only in the Vercel project's environment variables, never in the repository. Only the two `NEXT_PUBLIC_` variables reach the browser: the Supabase URL and the publishable key, which are public by design. `ANTHROPIC_API_KEY`, `ANSWER_KEY_SECRET`, `FIRECRAWL_API_KEY`, `RESEND_API_KEY` and `ESCOLA_RECEIPT_SECRET` are read by server code only. No service-role key of Supabase is used anywhere.
 
 Solo study runs with the first two variables alone. Pupilo Escola also needs a Supabase project with the migrations in `supabase/migrations/` applied in order and the dashboard settings listed in [docs/escola.md](docs/escola.md#settings-outside-the-migrations).
 
