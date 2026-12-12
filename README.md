@@ -22,6 +22,7 @@
 - [How it works](#how-it-works)
 - [The rule the product stands on](#the-rule-the-product-stands-on)
 - [What we measured](#what-we-measured)
+- [How it was built](#how-it-was-built)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Run it locally](#run-it-locally)
@@ -175,7 +176,7 @@ flowchart LR
 
 ## Run it locally
 
-Requires Node.js 24.
+Requires Node.js 22 or later. CI runs Node.js 24.
 
 ```sh
 npm ci
