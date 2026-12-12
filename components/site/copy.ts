@@ -5,7 +5,13 @@
 const en = {
   tabTitle: 'A student that only knows what you taught it',
   nav: { label: 'Main', how: 'How it works', privacy: 'Privacy', try: 'Try the demo' },
-  soon: 'Coming soon',
+  live: 'The demo is open, with no sign-up',
+  share: {
+    title: 'Pupilo: a student that only knows what you taught it',
+    description:
+      'You teach a virtual student in your own words. Everything it knows is a notebook you can open and read, and three specialists test what it learned. The demo is open, with no sign-up.',
+    image: 'Pupilo: a student that only knows what you taught it. An orange notebook with a face. The demo is open, with no sign-up.',
+  },
   title: 'Explaining a topic to someone is a way to learn it and to check that you know it.',
   lead: 'Research on learning by teaching finds that the learning comes from explaining and from answering the questions of the one you teach. In Pupilo you teach a virtual student, the pupil, that starts knowing nothing and knows only what you teach it. Then examiners test it.',
   seeHow: 'See how it works',
@@ -134,7 +140,7 @@ const en = {
     ],
   },
   launch: {
-    text: 'Pupilo has not launched yet. The demo already works in the browser, with no sign-up.',
+    text: 'Pupilo has not launched yet. The demo runs in the browser and keeps your history there.',
     fine: 'Pupilo sends each lesson message and the notebook to a language model from Anthropic to generate the reply.',
     privacy: 'Read the privacy page',
   },
@@ -149,7 +155,13 @@ const en = {
 const pt: typeof en = {
   tabTitle: 'Um aluno que só sabe o que você ensinou',
   nav: { label: 'Principal', how: 'Como funciona', privacy: 'Privacidade', try: 'Experimentar a demo' },
-  soon: 'Em breve',
+  live: 'A demonstração está aberta, sem cadastro',
+  share: {
+    title: 'Pupilo: um aluno que só sabe o que você ensinou',
+    description:
+      'Você ensina um aluno virtual com as suas palavras. Tudo o que ele sabe é um caderno que você pode abrir e ler, e três especialistas testam o que ele aprendeu. A demonstração está aberta, sem cadastro.',
+    image: 'Pupilo: um aluno que só sabe o que você ensinou. Um caderno laranja com um rosto. A demonstração está aberta, sem cadastro.',
+  },
   title: 'Explicar um assunto para alguém é um jeito de aprender e de conferir que você sabe.',
   lead: 'As pesquisas sobre aprender ensinando mostram que o aprendizado vem de explicar e de responder às perguntas de quem você ensina. No Pupilo você ensina um aluno virtual, o pupilo, que começa sem saber nada e só sabe o que você ensina. Depois, examinadores fazem uma prova com ele.',
   seeHow: 'Ver como funciona',
@@ -278,7 +290,7 @@ const pt: typeof en = {
     ],
   },
   launch: {
-    text: 'O Pupilo ainda não foi lançado. A demonstração já funciona no navegador, sem cadastro.',
+    text: 'O Pupilo ainda não foi lançado. A demonstração funciona no navegador e guarda o seu histórico nele.',
     fine: 'A cada mensagem da aula, o Pupilo envia o texto e o caderno a um modelo de linguagem da Anthropic para gerar a resposta.',
     privacy: 'Leia a página de privacidade',
   },

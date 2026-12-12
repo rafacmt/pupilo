@@ -1,18 +1,34 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import { COPY } from '../components/site/copy'
 import { Landing } from '../components/site/Landing'
+import { type Locale, localeOf } from '../lib/core/locale'
 
-const title = 'Pupilo: a student that only knows what you taught it'
-const description =
-  'You teach a virtual student in your own words. Everything it knows is a notebook you can open and read, and three specialists test what it learned. Coming soon.'
-
-export const metadata: Metadata = {
-  title: `${COPY.en.tabTitle} · Pupilo`,
-  description,
-  openGraph: { title, description, type: 'website', locale: 'en_US', siteName: 'Pupilo' },
-  twitter: { card: 'summary_large_image', title, description },
+/** The request's first language: Portuguese for any `pt-*`, English for another, Portuguese when it names none, as link previews often do. */
+async function requestLocale(): Promise<Locale> {
+  return localeOf((await headers()).get('accept-language') || 'pt')
 }
 
-export default function Site() {
-  return <Landing />
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await requestLocale()
+  const { tabTitle, share } = COPY[locale]
+  const image = { url: `/og/${locale}.png`, width: 1200, height: 630, alt: share.image }
+  return {
+    title: `${tabTitle} · Pupilo`,
+    description: share.description,
+    openGraph: {
+      title: share.title,
+      description: share.description,
+      type: 'website',
+      locale: locale === 'pt' ? 'pt_BR' : 'en_US',
+      alternateLocale: locale === 'pt' ? 'en_US' : 'pt_BR',
+      siteName: 'Pupilo',
+      images: [image],
+    },
+    twitter: { card: 'summary_large_image', title: share.title, description: share.description, images: [image] },
+  }
+}
+
+export default async function Site() {
+  return <Landing initial={await requestLocale()} />
 }

@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { PupilEvent } from '../../lib/core/events'
+import type { Locale } from '../../lib/core/locale'
 import { useLocale, usePageTitle } from '../../lib/i18n'
 import { reducedMotion } from '../../lib/preferences'
 import { Medal } from '../achievements/Medal'
@@ -275,16 +276,17 @@ const noSubscription = () => () => {}
 
 /**
  * The public page that presents Pupilo before launch, in the language of the `locale` preference. It calls no route.
- * The server and the first render are in English; the page turns to the chosen language as soon as it hydrates.
+ * The server renders it in `initial`, the request's language, and so does the first render in the browser; once it hydrates,
+ * the page follows the preference, which is the browser's language until the user picks one.
  */
-export function Landing() {
+export function Landing({ initial }: { initial: Locale }) {
   const hydrated = useSyncExternalStore(
     noSubscription,
     () => true,
     () => false,
   )
   const locale = useLocale()
-  const language = hydrated ? locale : 'en'
+  const language = hydrated ? locale : initial
   const t = COPY[language]
   usePageTitle(t.tabTitle)
   const PIECES = pieces(t)
@@ -314,7 +316,7 @@ export function Landing() {
       <main>
         <section className={styles.hero}>
           <p className={styles.soon} style={nth(0)}>
-            {t.soon}
+            {t.live}
           </p>
           <h1 style={nth(1)}>{t.title}</h1>
           <p className={styles.lead} style={nth(2)}>
@@ -473,8 +475,8 @@ export function Landing() {
           </div>
         </section>
 
-        <section className={`${styles.launch} ruled`} aria-labelledby="soon-title" data-reveal>
-          <h2 id="soon-title">{t.soon}</h2>
+        <section className={`${styles.launch} ruled`} aria-labelledby="live-title" data-reveal>
+          <h2 id="live-title">{t.live}</h2>
           <p className={styles.lead}>{t.launch.text}</p>
           <Link className="primary" href="/app">
             {t.nav.try}
