@@ -88,6 +88,8 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 24px;
+  --radius-tail: 16px 14px;
+  --radius-tail-cut: 10px;
   --radius-full: 999px;
 
   /* A small blur, so a scroll container needs only --space-3 of padding to hold it uncut. */

@@ -211,6 +211,56 @@
   margin-right: var(--space-2);
 }
 
+/*
+ * The tail, as in a phone's messages app, after Samuel Kraft's "iOS chat bubbles in CSS": a block in the bubble's colour
+ * whose bottom corner curves out past the bubble's side, and over it a block in the page's colour, rounded at its own
+ * bottom corner, that cuts the outer curve back. Drawn for the right side and mirrored for the pupil's. The bubble keeps
+ * all four corners round.
+ */
+.pupil[data-tail]::before,
+.me[data-tail]::before,
+.pupil[data-tail]::after,
+.me[data-tail]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  height: var(--radius-lg);
+}
+
+.pupil[data-tail]::before,
+.me[data-tail]::before {
+  width: 20px;
+  background: var(--bubble);
+}
+
+/* The cut only has to cover the 7px the tail stands out, so it is as wide as its corner: wider, it would stand past
+   the log's edge and let the lesson scroll sideways. */
+.pupil[data-tail]::after,
+.me[data-tail]::after {
+  width: var(--radius-tail-cut);
+  background: var(--page);
+}
+
+.me[data-tail]::before {
+  right: -7px;
+  border-bottom-left-radius: var(--radius-tail);
+}
+
+.me[data-tail]::after {
+  right: calc(-1 * var(--radius-tail-cut));
+  border-bottom-left-radius: var(--radius-tail-cut);
+}
+
+.pupil[data-tail]::before {
+  left: -7px;
+  border-bottom-right-radius: var(--radius-tail);
+}
+
+.pupil[data-tail]::after {
+  left: calc(-1 * var(--radius-tail-cut));
+  border-bottom-right-radius: var(--radius-tail-cut);
+}
+
 /* A message reached from a fact in the notebook lights up once. */
 @media (prefers-reduced-motion: no-preference) {
   .me[data-shown],
