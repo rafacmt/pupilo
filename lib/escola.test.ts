@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { attention, type ClassStudent, cumulative, firstName, howShares, isCode, missRate, normalizeCode, shares, worstFirst } from './escola'
+import {
+  attention,
+  type ClassStudent,
+  cumulative,
+  firstName,
+  howShares,
+  isCode,
+  missRate,
+  normalizeCode,
+  restoredFacts,
+  shares,
+  studentCode,
+  worstFirst,
+} from './escola'
 
 const NOW = Date.parse('2026-12-12T12:00:00Z')
 
@@ -103,5 +116,33 @@ describe('howShares', () => {
   it('is each way of teaching over all facts', () => {
     expect(howShares({ typed: 2, spoken: 1, pasted: 1, drawn: 0 })).toEqual({ typed: 0.5, spoken: 0.25, pasted: 0.25, drawn: 0 })
     expect(howShares({ typed: 0, spoken: 0, pasted: 0, drawn: 0 }).typed).toBe(0)
+  })
+})
+
+describe('studentCode', () => {
+  it('reads a personal code typed in any case, with or without the dash', () => {
+    expect(studentCode(' alu-7k3q x9ab ')).toBe('ALU-7K3QX9AB')
+    expect(studentCode('ALU7K3QX9AB')).toBe('ALU-7K3QX9AB')
+  })
+  it('refuses a class code or a short one', () => {
+    expect(studentCode('PUP-7K3QX9')).toBeNull()
+    expect(studentCode('ALU-7K3')).toBeNull()
+  })
+})
+
+describe('restoredFacts', () => {
+  it('brings back numbered facts with how they were taught and drops anything else', () => {
+    const saved = [
+      { n: 1, text: 'A folha é verde', how: 'spoken', at: '2026-12-12T10:00:00Z' },
+      { n: 2, text: 'Plantas fazem fotossíntese', how: 'drawn' },
+      { n: 0, text: 'sem número' },
+      { text: 'sem n' },
+      'texto',
+    ]
+    expect(restoredFacts(saved)).toEqual([
+      { n: 1, text: 'A folha é verde', how: 'spoken' },
+      { n: 2, text: 'Plantas fazem fotossíntese', how: 'typed' },
+    ])
+    expect(restoredFacts(null)).toEqual([])
   })
 })
