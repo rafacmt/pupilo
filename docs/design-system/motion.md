@@ -11,6 +11,7 @@ These rules cover the interface. How the pupil blinks, breathes, hops and change
 Rules:
 
 - A page change inside the menu (Vini's #3): `app/(app)/template.tsx` wraps each page in React's `ViewTransition`, so the page that leaves fades out over `--duration-fast` and the next one fades in over `--duration-base`, never both at once. The menu stays still. The system’s reduced-motion setting or “Reduzir” in the app turns off both fades. The browser's back button changes the page at once, as Next runs no view transition for it.
+- The menu folding into its rail: the column's width moves over `--duration-base` while the labels and titles fade and the icons stay put; the footer, which turns from a row into a column, fades out and back once the width has settled. A tip names each icon on the rail, entering with a fade and a 4px move after 400ms on hover or keyboard focus.
 
 - Only `transform` properties, `opacity` and background colour are animated.
 - An overlay enters with a fade and a short move. Nothing enters from scale 0, and nothing uses ease-in.
