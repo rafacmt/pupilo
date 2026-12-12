@@ -73,7 +73,9 @@ button {
   border: 0;
   border-radius: var(--radius-full);
   font-weight: var(--weight-medium);
-  transition: scale var(--duration-fast) var(--ease-out);
+  transition:
+    scale var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
 }
 
 /* An action with no fill until the mouse is over it: inside a row, a panel's footer or a menu. */
@@ -101,7 +103,9 @@ a.ghost {
   border-radius: var(--radius-full);
   background: none;
   color: var(--muted);
-  transition: scale var(--duration-fast) var(--ease-out);
+  transition:
+    scale var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
 }
 
 .primary {
@@ -119,13 +123,6 @@ a.ghost {
   background: var(--subtle);
 }
 
-.primary:active:not(:disabled),
-.quiet:active,
-.ghost:active,
-.icon:active {
-  scale: 0.96;
-}
-
 .round {
   width: var(--control);
   height: var(--control);
@@ -137,6 +134,9 @@ a.ghost {
   border-radius: var(--radius-full);
   background: var(--surface);
   box-shadow: 0 0 0 1px var(--border);
+  transition:
+    scale var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
 }
 
 .close {
@@ -150,6 +150,9 @@ a.ghost {
   padding: 0;
   background: none;
   color: var(--muted);
+  transition:
+    scale var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
 }
 
 .close svg,
@@ -164,7 +167,42 @@ a.ghost {
   stroke-linejoin: round;
 }
 
+/* Pressed: every button shrinks a little and its fill deepens toward its text, so a tap shows on touch screens too. */
+.primary:active:not(:disabled),
+.quiet:active:not(:disabled),
+.ghost:active:not(:disabled),
+.icon:active:not(:disabled),
+.round:active:not(:disabled),
+.close:active:not(:disabled) {
+  scale: 0.96;
+}
+
+.primary:active:not(:disabled) {
+  background: color-mix(in oklch, var(--primary) 78%, var(--on-primary));
+}
+
+.quiet:active:not(:disabled),
+.round:active:not(:disabled) {
+  background: color-mix(in oklch, var(--subtle) 84%, var(--ink));
+}
+
+.ghost:active:not(:disabled),
+.icon:active:not(:disabled),
+.close:active:not(:disabled) {
+  background: color-mix(in oklch, var(--hover) 50%, var(--subtle));
+}
+
 @media (hover: hover) and (pointer: fine) {
+  /* Hover: the fill moves a step toward the text colour, light on a dark button and dark on a light one. */
+  .primary:hover:not(:disabled):not(:active) {
+    background: color-mix(in oklch, var(--primary) 88%, var(--on-primary));
+  }
+
+  .quiet:hover:not(:disabled):not(:active),
+  .round:hover:not(:disabled):not(:active) {
+    background: color-mix(in oklch, var(--subtle) 92%, var(--ink));
+  }
+
   .close:hover {
     background: var(--subtle);
   }
@@ -200,7 +238,9 @@ dialog::backdrop {
   .primary,
   .quiet,
   .ghost,
-  .icon {
+  .icon,
+  .round,
+  .close {
     transition: none;
   }
 }
