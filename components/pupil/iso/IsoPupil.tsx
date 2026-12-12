@@ -7,7 +7,7 @@ import { useText } from '../../../lib/i18n'
 import { reducedMotion } from '../../../lib/preferences'
 import { LIVE } from '../../stationery/figures'
 import stationery from '../../stationery/Stationery.module.css'
-import { afterFailures, POKE_WINDOW, pokedFace } from '../3d/reactions'
+import { afterFailures, DIZZY_WHIRL, POKE_WINDOW, pokedFace } from '../3d/reactions'
 import type { PupilHandle } from '../Drawn'
 import { calculatorMarkup, coverMarkup, EYE_Y, EYES, type Seal, sealsMarkup, type Thought, thoughtMarkup } from '../drawing'
 import styles from '../Pupil.module.css'
@@ -16,6 +16,7 @@ import { createBody } from './body'
 import iso from './IsoPupil.module.css'
 import { BOX, FRAME, type IsoBody, MARGIN, planeMatrix, TOWARD_VIEWER, type Vec3 } from './projection'
 import { paint } from './renderer'
+import { coast, orient, printedPlane } from './turn'
 import { TWEMOJI } from './twemoji'
 
 const NONE: Seal[] = []
@@ -362,14 +363,14 @@ export function IsoPupil({
       width: `${FRAME.width * fit}px`,
       height: `${FRAME.height * fit}px`,
     })
-    const plane = b.body.coverPlane()
+    const plane = printedPlane(b.body.group, b.body.coverPlane())
     const facing = b.outward * dot(cross(plane.u, plane.v), TOWARD_VIEWER) > 0
     for (const layer of [cover.current, front.current]) {
       layer?.setAttribute('transform', planeMatrix(plane))
       layer?.setAttribute('display', facing ? 'inline' : 'none')
     }
-    inside.current?.setAttribute('transform', planeMatrix(b.body.insidePlane()))
-    inside.current?.setAttribute('display', facing ? 'none' : 'inline')
+    inside.current?.setAttribute('transform', planeMatrix(printedPlane(b.body.group, b.body.insidePlane())))
+    inside.current?.setAttribute('display', facing || !angle.current.now ? 'none' : 'inline')
     // Rendered at twice the screen's pixels and shrunk by the browser: WebGL's own antialiasing leaves stepped edges on the
     // thin faces (the spine's top, the covers' edges), and drawing at 2x smooths them like the SVG face beside it.
     const pixels = Math.min(devicePixelRatio * SUPERSAMPLE, 4)
@@ -613,6 +614,87 @@ export function IsoPupil({
     },
   }))
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the gesture reads the live scene and expression through refs
+  useEffect(() => {
+    const stage = body.current
+    const model = book.current?.body
+    if (!pokable || !stage || !model) return
+    let drag: PointerEvent | undefined
+    let speed = 0,
+      yaw = 0,
+      tilt = 0,
+      last = 0,
+      distance = 0,
+      frame = 0
+    const turn = (delta: number, time: number) => {
+      distance = distance * 0.985 ** (Math.max(0, time - last) * 0.06) + Math.abs(delta)
+      last = time
+      yaw -= delta
+      orient(model.group, yaw, tilt)
+      repaint()
+      const s = state.current
+      if (distance > DIZZY_WHIRL && !reducedMotion()) {
+        distance = 0
+        if (!['dizzy', 'annoyed', 'angry'].includes(s.expression)) s.calm = s.expression
+        s.expression = 'dizzy'
+        clearTimeout(s.rest)
+        s.rest = window.setTimeout(() => {
+          s.expression = s.calm
+          draw()
+        }, 2600)
+        draw()
+      }
+    }
+    const step = (time: number) => {
+      if (reducedMotion() || document.hidden) return
+      const next = coast(speed, Math.max(0, time - last))
+      speed = next.speed
+      turn(next.delta, time)
+      if (Math.abs(speed) > 0.001) frame = requestAnimationFrame(step)
+    }
+    function down(e: PointerEvent) {
+      if (!e.isPrimary || e.button !== 0 || (e.target instanceof Element && e.target.closest('[data-poke]'))) return
+      cancelAnimationFrame(frame)
+      speed = 0
+      drag = e
+      stage?.setPointerCapture(e.pointerId)
+    }
+    function move(e: PointerEvent) {
+      if (!drag || e.pointerId !== drag.pointerId) return
+      const delta = (e.clientX - drag.clientX) * 0.01
+      tilt = Math.max(-0.5, Math.min(0.5, tilt + (e.clientY - drag.clientY) * 0.006))
+      speed = delta / Math.max(0.25, (e.timeStamp - drag.timeStamp) * 0.06)
+      drag = e
+      turn(delta, e.timeStamp)
+    }
+    function up(e: PointerEvent) {
+      if (!drag || e.pointerId !== drag.pointerId) return
+      if (e.type === 'pointerup' && e.timeStamp - drag.timeStamp < 80 && Math.abs(speed) > 0.001) {
+        last = performance.now()
+        frame = requestAnimationFrame(step)
+      }
+      drag = undefined
+    }
+    function reset() {
+      cancelAnimationFrame(frame)
+      yaw = tilt = speed = distance = 0
+      turn(0, performance.now())
+    }
+    stage.addEventListener('pointerdown', down)
+    stage.addEventListener('pointermove', move)
+    stage.addEventListener('pointerup', up)
+    stage.addEventListener('lostpointercapture', up)
+    stage.addEventListener('dblclick', reset)
+    return () => {
+      cancelAnimationFrame(frame)
+      stage.removeEventListener('pointerdown', down)
+      stage.removeEventListener('pointermove', move)
+      stage.removeEventListener('pointerup', up)
+      stage.removeEventListener('lostpointercapture', up)
+      stage.removeEventListener('dblclick', reset)
+    }
+  }, [pokable])
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: listens once; `draw` and `toward` read refs
   useEffect(() => {
     const follow = (e: PointerEvent) => {
@@ -639,6 +721,7 @@ export function IsoPupil({
     <div className={className} aria-hidden="true">
       <div
         ref={body}
+        data-turnable={pokable || undefined}
         className={`${stationery.figure} ${styles.pupil} ${iso.stage}`}
         style={{ '--pupil': color, '--breath': `${BREATH}s` } as CSSProperties}
         data-asleep={!state.current.awake || undefined}

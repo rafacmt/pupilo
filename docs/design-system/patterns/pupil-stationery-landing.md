@@ -33,3 +33,5 @@ The eyes have independent lids and brows. A wink closes only the touched eye. Fr
 The orthographic camera shares its projection with the stationery generator. The spine holds a hinged cover and the tabs extend with section counts.
 
 The default live notebook uses one shared WebGL renderer with an SVG face and a drawn fallback. The sticker art is [Twemoji 15.1.0](https://github.com/jdecked/twemoji), by Twitter, Inc and other contributors, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Run `npm run stickers` to refresh the shapes. The white outline and shadow are applied at render time.
+
+Drag the lesson notebook horizontally to turn it or vertically to tilt it. A quick throw coasts and can make the pupil dizzy. Double-click to reset. Reduced motion keeps direct manipulation and skips the throw.

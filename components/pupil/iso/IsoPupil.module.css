@@ -90,3 +90,14 @@
 .grab:active {
   cursor: grabbing;
 }
+
+.stage[data-turnable] {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.stage[data-turnable]:active {
+  cursor: grabbing;
+}
