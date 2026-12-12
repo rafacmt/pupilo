@@ -103,7 +103,6 @@ const pupilFields = z.object({
   untaught: z.number().int().optional(),
   sourceRead: z.enum(['opened', 'taught']).optional(),
   printed: z.number().int().optional(),
-  headOnly: z.boolean().optional(),
   from: z.string().optional(),
   author: z.literal('teacher').optional(),
   context: z.object({ text: z.string().max(1000), facts: numbers }).optional(),

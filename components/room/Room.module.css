@@ -523,8 +523,7 @@
   translate: 0;
 }
 
-.composer[data-hidden],
-.toggle {
+.composer[data-hidden] {
   min-height: var(--control);
   padding: 0 var(--space-2);
   border: 0;
@@ -532,19 +531,6 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-
-/* With a mouse the line under the field stays short, as in a chat app; a touch screen keeps the full 44px target. */
-@media (hover: hover) and (pointer: fine) {
-  .toggle {
-    min-height: 0;
-    padding-block: var(--space-1);
-  }
-}
-
-.toggle[aria-pressed="true"] {
-  color: var(--ink);
-  font-weight: var(--weight-medium);
 }
 
 .hint[data-hidden] {
@@ -766,7 +752,6 @@
   }
 
   .drawingLink:hover,
-  .toggle:hover,
   .repeat button:hover {
     text-decoration-thickness: 2px;
   }

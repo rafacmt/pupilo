@@ -32,7 +32,6 @@ const nina: PupilRecord = {
   days: ['2026-11-30'],
   ownWords: 1,
   sourceRead: 'taught',
-  headOnly: true,
   context: { text: 'A Lua gira em volta da Terra', facts: [1] },
 }
 
@@ -40,6 +39,14 @@ it('carries a pupil to another browser under a new id, without any sealed exam',
   const text = exportPupil(nina)
   expect(text).not.toContain('sealed-text')
   expect(importPupil(text, 'b')).toEqual({ ...nina, id: 'b', sealed: null, previous: undefined })
+})
+
+it('imports a file exported with the old "Sem consulta" setting, and drops it', () => {
+  const old = JSON.parse(exportPupil(nina))
+  old.pupil.headOnly = true
+  const record = importPupil(JSON.stringify(old), 'b')
+  expect(record).toEqual({ ...nina, id: 'b', sealed: null, previous: undefined })
+  expect(record).not.toHaveProperty('headOnly')
 })
 
 it('refuses a file that is not a pupil, or that brings a sealed exam, a bad drawing, a non-https source or a refused topic', () => {

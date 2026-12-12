@@ -20,7 +20,7 @@ import { useLocale } from '../../lib/i18n'
 import { levelOf, type Mission, missionLine, missionOf } from '../../lib/levels'
 import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
-import { type ExamQuestion, headOnlyOf, lastPupilTurn, localDay, type Message, type PupilRecord, sectionsOf, taughtAt, withDay } from '../../lib/pupils'
+import { type ExamQuestion, lastPupilTurn, localDay, type Message, type PupilRecord, sectionsOf, taughtAt, withDay } from '../../lib/pupils'
 import { muteSounds, play } from '../../lib/sounds'
 import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
@@ -79,7 +79,6 @@ const TEXT = {
     hear: (name: string) => `Ouvir a voz de ${name}`,
     silence: (name: string) => `Silenciar ${name}`,
     notebook: (n: number) => `Caderno, ${n} ${n === 1 ? 'anotação' : 'anotações'}`,
-    closedBook: 'Sem consulta: abre depois que você enviar.',
     notebookTitle: 'Caderno',
     yourDrawing: 'Seu desenho',
     partOfDrawing: 'Parte do seu desenho',
@@ -122,8 +121,6 @@ const TEXT = {
     send: 'Enviar',
     stopListening: 'Parar de ouvir',
     speak: 'Falar',
-    closedHint: 'O caderno e as fontes abrem depois que você enviar.',
-    closedBookToggle: 'Sem consulta',
   },
   en: {
     you: 'You',
@@ -151,7 +148,6 @@ const TEXT = {
     hear: (name: string) => `Hear ${name}'s voice`,
     silence: (name: string) => `Mute ${name}`,
     notebook: (n: number) => `Notebook, ${n} ${n === 1 ? 'note' : 'notes'}`,
-    closedBook: 'Closed book: opens after you send.',
     notebookTitle: 'Notebook',
     yourDrawing: 'Your drawing',
     partOfDrawing: 'Part of your drawing',
@@ -194,8 +190,6 @@ const TEXT = {
     send: 'Send',
     stopListening: 'Stop listening',
     speak: 'Speak',
-    closedHint: 'The notebook and the sources open after you send.',
-    closedBookToggle: 'Closed book',
   },
 }
 type Text = (typeof TEXT)['pt']
@@ -419,7 +413,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             input.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' })
           },
         },
-        ...(search && !(pupil && headOnlyOf(pupil) && draft.trim()) ? [{ label: t.findSources, onSelect: () => findSource(open.question) }] : []),
+        ...(search ? [{ label: t.findSources, onSelect: () => findSource(open.question) }] : []),
         { label: t.skip, onSelect: () => next() },
       ]
     : []
@@ -777,7 +771,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     )
   }
   const speaking = preferences.teach === 'speaking' && voice.canListen
-  const headOnly = headOnlyOf(pupil)
   const calm = introduced && !open && !exam.running && !busy && !starting && !choosing
   const offerSettings = calm && !preferences.settingsOffered && taught(pupil.notebook).length > 0
   const ways = !offerSettings && taught(pupil.notebook).length < 3 && !draft && calm
@@ -792,7 +785,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       input.current?.setSelectionRange(start.length, start.length)
     })
   }
-  const closedBook = headOnly && Boolean(draft.trim())
   const face = (
     <span className={styles.face} aria-hidden="true">
       <PupilAvatar pupil={pupil} />
@@ -840,10 +832,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               type="button"
               className={styles.pill}
               onClick={() => setReading(reading ? false : { section: 'facts', focus: true })}
-              aria-expanded={Boolean(reading) && !closedBook}
+              aria-expanded={Boolean(reading)}
               aria-label={t.notebook(counts.facts + counts.guesses)}
-              disabled={closedBook}
-              title={closedBook ? t.closedBook : t.notebookTitle}
+              title={t.notebookTitle}
             >
               <Icon name="notebook" />
               <b>{counts.facts + counts.guesses}</b>
@@ -851,7 +842,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             <PupilMenu
               pupil={pupil}
               badges={badges}
-              findSource={search && !closedBook ? () => findSource(pupil.topic) : undefined}
+              findSource={search ? () => findSource(pupil.topic) : undefined}
               printSheet={() => {
                 setReading({ section: reading ? reading.section : 'facts', focus: false })
                 setTimeout(() => {
@@ -1251,14 +1242,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           )}
         </form>
         <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined} aria-live="polite">
-          {preparing ? t.preparing : (voice.stopped ?? (closedBook ? t.closedHint : null))}{' '}
-          <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
-            {t.closedBookToggle}
-          </button>
+          {preparing ? t.preparing : voice.stopped}
         </p>
       </div>
 
-      {reading && !closedBook && (
+      {reading && (
         <Notebook
           pupil={pupil}
           fresh={fresh}
