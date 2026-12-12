@@ -198,45 +198,59 @@
   line-height: var(--leading);
 }
 
-.pupil[data-tail] {
-  border-bottom-left-radius: var(--radius-xs);
-}
-
-.me[data-tail] {
-  border-bottom-right-radius: var(--radius-xs);
-}
-
 /*
- * The tail, as in a phone's messages app: the bubble's side runs down and sweeps out to a point at the bottom, and
- * the bottom edge curves back up into the bubble. It is the bubble's fill under a mask of that curve, drawn for the
- * right side and mirrored for the pupil's.
+ * The tail, as in a phone's messages app, after Samuel Kraft's "iOS chat bubbles in CSS": a block in the bubble's colour
+ * whose bottom corner curves out past the bubble's side, and over it a block in the page's colour, rounded at its own
+ * bottom corner, that cuts the outer curve back. Drawn for the right side and mirrored for the pupil's. The bubble keeps
+ * all four corners round.
  */
 .pupil[data-tail]::before,
-.me[data-tail]::before {
+.me[data-tail]::before,
+.pupil[data-tail]::after,
+.me[data-tail]::after {
   content: "";
   position: absolute;
   bottom: 0;
-  width: var(--space-4);
-  height: 20px;
+  height: var(--radius-lg);
+}
+
+.pupil[data-tail]::before,
+.me[data-tail]::before {
+  width: 20px;
   background: var(--bubble);
-  mask:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M0 0H6C6 8 8 13 13 16.5 15 18 16 19.5 14 20 8.5 20.6 3.5 19 0 16.5Z'/%3E%3C/svg%3E")
-    no-repeat center / 100% 100%;
+}
+
+.pupil[data-tail]::after,
+.me[data-tail]::after {
+  width: 26px;
+  background: var(--page);
 }
 
 .me[data-tail]::before {
-  right: -10px;
+  right: -7px;
+  border-bottom-left-radius: 16px 14px;
+}
+
+.me[data-tail]::after {
+  right: -26px;
+  border-bottom-left-radius: 10px;
 }
 
 .pupil[data-tail]::before {
-  left: -10px;
-  scale: -1 1;
+  left: -7px;
+  border-bottom-right-radius: 16px 14px;
+}
+
+.pupil[data-tail]::after {
+  left: -26px;
+  border-bottom-right-radius: 10px;
 }
 
 /* The avatar is as tall as its figure, so its bottom edge meets the bubble's bottom, where the tail is. */
 .face {
   position: absolute;
   bottom: 0;
+  z-index: 1;
   left: calc(-1 * (var(--space-6) + var(--space-2)));
   width: var(--space-6);
 }
@@ -288,14 +302,10 @@
   }
 }
 
-/* Bubbles in a row from the same side are one turn: they sit close, and only the last keeps the tail corner. */
+/* Bubbles in a row from the same side are one turn: they sit close, and only the last has the tail. */
 .pupil + .pupil,
 .me + .me {
   margin-top: calc(var(--space-1) - var(--space-4));
-}
-
-.me:has(+ .me) {
-  border-bottom-right-radius: var(--radius-lg);
 }
 
 .failed {
