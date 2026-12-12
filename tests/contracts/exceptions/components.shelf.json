@@ -1,8 +1,6 @@
 {
-  "raw-button": 8,
-  "raw-dialog": 1,
-  "raw-input": 4,
-  "raw-shadow": 1,
+  "raw-button": 5,
+  "raw-input": 2,
   "raw-spacing": 2,
   "raw-textarea": 1,
   "repeated-rule": 5

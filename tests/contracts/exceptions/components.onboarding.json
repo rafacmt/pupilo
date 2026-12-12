@@ -1,8 +1,7 @@
 {
-  "raw-button": 9,
+  "raw-button": 4,
   "raw-duration": 1,
-  "raw-input": 2,
+  "raw-input": 1,
   "raw-shadow": 3,
-  "raw-textarea": 1,
   "repeated-rule": 4
 }

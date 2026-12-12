@@ -105,3 +105,13 @@ it('round trips a drawing rewrite and a selected crop, with links back to their 
   expect(importPupil(exportPupil(withRef(1)), 'b')).toBeNull()
   expect(importPupil(exportPupil({ ...pupil, rewrite: { source: 0, drawing: 'https://example.com/image' } }), 'b')).toBeNull()
 })
+
+it('leaves the link to a Pupilo Escola class out of the file and refuses a file that has one', () => {
+  const linked = { ...nina, escola: { pupil: '11111111-1111-1111-1111-111111111111' } }
+  const text = exportPupil(linked)
+  expect(text).not.toContain('escola')
+  expect(importPupil(text, 'b')?.escola).toBeUndefined()
+  const forged = JSON.parse(text)
+  forged.pupil.escola = linked.escola
+  expect(importPupil(JSON.stringify(forged), 'c')).toBeNull()
+})

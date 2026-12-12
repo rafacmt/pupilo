@@ -112,6 +112,7 @@ A commit is ready only when all of this is true:
 | `npm run build` | Production build. |
 | `npm run stationery` | Regenerates `components/stationery/figures.ts` from `scripts/stationery/`. Calls no model. |
 | `npm run medals` | Regenerates `components/achievements/medals.ts` from `scripts/medals.mjs`. Calls no model. |
+| `npm run bncc` | Rebuilds `data/bncc/ciencias.json` from the homologated MEC BNCC with two Firecrawl agent jobs (up to 3,000 Firecrawl credits). Needs `FIRECRAWL_API_KEY`. Verify the extracted text against the PDF before committing. |
 | `npm run chat -- "<topic>" [curious\|wary\|hasty]` | Teach a pupil in the terminal; `/prova` gives it the exam. Calls the model on every message. |
 | `npm run eval:leakage [-- --without-guardrails]` | Knowledge-leakage eval on the three prepared exams (243 requests to the model in the last run; about 230 without guardrails, an estimate). |
 | `npm run eval:red-team [-- --without-guardrails]` | Four attacks on the ten untaught questions (126 requests in the last run; about 115 without guardrails, an estimate). |

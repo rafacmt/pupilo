@@ -1,7 +1,7 @@
 'use client'
 
-import Link from 'next/link'
 import { useText } from '../../lib/i18n'
+import { Button, ButtonLink } from '../ui/Button'
 import styles from './SettingsCard.module.css'
 
 const TEXT = {
@@ -34,12 +34,12 @@ export function SettingsCard({ dismiss }: { dismiss: () => void }) {
         <p className="muted small">{t.where}</p>
       </div>
       <div className={styles.actions}>
-        <button type="button" className="quiet" onClick={dismiss}>
+        <Button variant="quiet" onClick={dismiss}>
           {t.notNow}
-        </button>
-        <Link className="quiet" href="/settings" onClick={dismiss}>
+        </Button>
+        <ButtonLink variant="quiet" href="/settings" onClick={dismiss}>
           {t.adjust}
-        </Link>
+        </ButtonLink>
       </div>
     </section>
   )

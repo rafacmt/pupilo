@@ -4,16 +4,19 @@ import { DEFAULTS, parsePreferences } from './preferences'
 it('gives the defaults for nothing stored, broken JSON or unknown values', () => {
   expect(parsePreferences(null)).toEqual(DEFAULTS)
   expect(parsePreferences('{')).toEqual(DEFAULTS)
-  expect(parsePreferences('{"theme":"blue","motion":"fast","text":"huge","areas":"math","teach":"singing","sidebar":"hidden"}')).toEqual(DEFAULTS)
+  expect(parsePreferences('{"theme":"blue","contrast":"more","motion":"fast","text":"huge","areas":"math","teach":"singing","sidebar":"hidden"}')).toEqual(
+    DEFAULTS,
+  )
 })
 
 it('keeps the stored choices', () => {
   expect(
     parsePreferences(
-      '{"theme":"dark","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"turningShelf":true,"pupilStyle":"drawn","sidebar":"rail","locale":"en"}',
+      '{"theme":"dark","contrast":"high","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"turningShelf":true,"pupilStyle":"drawn","sidebar":"rail","locale":"en"}',
     ),
   ).toEqual({
     theme: 'dark',
+    contrast: 'high',
     motion: 'reduce',
     text: 3,
     areas: ['math'],
@@ -25,6 +28,12 @@ it('keeps the stored choices', () => {
     sidebar: 'rail',
     locale: 'en',
   })
+})
+
+it('keeps normal contrast unless the user chose high', () => {
+  expect(parsePreferences(null).contrast).toBe('normal')
+  expect(parsePreferences('{"contrast":true}').contrast).toBe('normal')
+  expect(parsePreferences('{"contrast":"high"}').contrast).toBe('high')
 })
 
 it('offers the settings card until it was shown once, and reads anything else as not shown', () => {

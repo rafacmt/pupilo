@@ -9,6 +9,11 @@ import { usePreferences } from '../../lib/storage'
 import { isObscene } from '../../lib/topic'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import { Button } from '../ui/Button'
+import { Dialog } from '../ui/Dialog'
+import { Field } from '../ui/Field'
+import { Notice } from '../ui/Notice'
+import { Swatch } from '../ui/Swatch'
 import styles from './CreatePupil.module.css'
 
 const BLANK = { facts: 0, guesses: 0, doubts: 0, exam: null }
@@ -156,7 +161,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
   }
 
   return (
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby="create-title" onClose={close}>
+    <Dialog ref={dialog} className={styles.dialog} labelledBy="create-title" onClose={close}>
       <form className={styles.sheet} onSubmit={submit}>
         <header>
           <div>
@@ -181,22 +186,28 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
 
         {step === 1 && (
           <>
-            <label className={styles.field}>
-              <span>{t.pupilName}</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} autoComplete="off" placeholder={t.namePlaceholder} />
-            </label>
+            <div className={styles.field}>
+              <Field
+                label={t.pupilName}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={16}
+                autoComplete="off"
+                placeholder={t.namePlaceholder}
+              />
+            </div>
             <fieldset className={styles.field}>
               <legend>{t.color}</legend>
               <div className={styles.swatches}>
                 {COLORS.map((c) => (
-                  <button
+                  <Swatch
                     key={c.name}
-                    type="button"
-                    className={styles.swatch}
-                    style={{ background: `var(--pupil-${c.name})` }}
-                    aria-label={locale === 'pt' ? c.label : c.en}
-                    aria-pressed={color === c.name}
-                    onClick={() => {
+                    variant="cover"
+                    name="color"
+                    color={`var(--pupil-${c.name})`}
+                    label={locale === 'pt' ? c.label : c.en}
+                    checked={color === c.name}
+                    onChange={() => {
                       setColor(c.name)
                       pupil.current?.play(['fact.added'])
                     }}
@@ -209,8 +220,15 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
 
         {step === 2 && (
           <div className={styles.field}>
-            <label htmlFor="topic">{t.topic}</label>
-            <input id="topic" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} autoComplete="off" placeholder={t.topicPlaceholder} />
+            <Field
+              label={t.topic}
+              id="topic"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              maxLength={80}
+              autoComplete="off"
+              placeholder={t.topicPlaceholder}
+            />
             <div className={styles.chips}>
               {suggestedTopics(preferences.areas, locale).map((s) => (
                 <button key={s} type="button" className={styles.chip} onClick={() => setTopic(s)}>
@@ -218,13 +236,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
                 </button>
               ))}
             </div>
-            {refused ? (
-              <p className="small" role="alert">
-                {t.refused}
-              </p>
-            ) : (
-              <p className="muted small">{t.topicHint}</p>
-            )}
+            {refused ? <Notice className="small">{t.refused}</Notice> : <p className="muted small">{t.topicHint}</p>}
           </div>
         )}
 
@@ -253,23 +265,19 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
                 <textarea value={prior} onChange={(e) => setPrior(e.target.value)} rows={4} maxLength={1000} placeholder={t.priorPlaceholder} />
               </label>
             )}
-            {failed && (
-              <p className={styles.failed} role="alert">
-                {t.failed}
-              </p>
-            )}
+            {failed && <Notice className={styles.failed}>{t.failed}</Notice>}
           </fieldset>
         )}
 
         <footer>
-          <button type="button" className="quiet" onClick={back}>
+          <Button variant="quiet" onClick={back}>
             {step > 1 ? t.back : t.cancel}
-          </button>
-          <button type="submit" className="primary" disabled={!ready || noting}>
+          </Button>
+          <Button type="submit" variant="primary" disabled={!ready || noting}>
             {step < STEPS ? t.next : noting ? t.noting : t.create}
-          </button>
+          </Button>
         </footer>
       </form>
-    </dialog>
+    </Dialog>
   )
 }

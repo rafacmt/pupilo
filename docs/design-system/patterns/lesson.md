@@ -1,6 +1,6 @@
 # The lesson
 
-Front 2A. Folders: in `components/room/`, `Room.tsx`, `TeachWays.tsx`, `useExam.ts`, `examLog.ts`, `useIdle.ts`, `useVoice.ts` and their CSS modules. Announcements follow [announcements.md](../announcements.md).
+Front 2A. Folders: in `components/room/`, `Room.tsx`, `ChatLine.tsx` (one line of the conversation: a bubble or the note chip), `Composer.tsx` (the field and the hint under it), `ExamPrompts.tsx` (the round choice and the guess card before an exam), `LessonActions.tsx` (the lesson's actions in the pupil's bar), `TeachWays.tsx`, `useExam.ts`, `examLog.ts`, `useIdle.ts`, `useVoice.ts`, `announce.ts` (what the announcer says about the exam) and their CSS modules. Announcements follow [announcements.md](../announcements.md).
 
 ## Conversation and composer
 
@@ -22,6 +22,8 @@ Front 2A. Folders: in `components/room/`, `Room.tsx`, `TeachWays.tsx`, `useExam.
 ## Exams and doubts inside the lesson
 
 The exam components themselves are in [exam-and-tour.md](exam-and-tour.md).
+
+The conversation is one `role="log"` and holds no other live region: the pupil's thinking trail, a failed turn's line and a finished exam card are read as they are added to it. While an exam runs its card sits outside the conversation, so the lesson's announcer, a visually hidden `role="status"` beside the conversation, says it: "Pergunta 2 de 6. Procurando no caderno", then each step of the pupil's trail as the card shows it, then "Certo" or "Errado", and "Resultado: 4 de 6" when it ends (`examAnnouncement` in `announce.ts`). A right and a wrong answer are announced the same way, by their word; the question, the options and the answers are never read by it. "Preparando a prova…" is said by the hint under the composer, so the announcer does not repeat it.
 
 Leaving the lesson stops its current exam. Questions already saved stay in the conversation.
 
