@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Languages: Português · English](https://img.shields.io/badge/interface-pt--BR%20%C2%B7%20en-informational)
 
-[Try the demo](https://pupilo-plum.vercel.app/app) · [How it works](#how-it-works) · [What we measured](#what-we-measured) · [Run it locally](#run-it-locally)
+[Try it](https://usepupilo.com/app) · [How it works](#how-it-works) · [What we measured](#what-we-measured) · [Run it locally](#run-it-locally)
 
 <img src="docs/images/shelf-light.webp" alt="The shelf: a card that says Minguante came back from its exam with three doubts, above three example pupils drawn as notebooks with faces, in blue, purple and orange, standing on a wooden shelf" width="860">
 
@@ -197,7 +197,7 @@ npm run dev                  # http://localhost:3000
 | `npm run chat -- "<topic>"` | Teach a pupil in the terminal; `/prova` gives it the exam. Calls the model. |
 | `npm run eval:<name>` | The evaluations in `experiments/`. Each calls the model; [AGENTS.md](AGENTS.md#commands) gives the number of calls. |
 
-CI runs the type check, lint, unit tests and build on every push and pull request, with no model call.
+CI runs the type check, lint, unit tests, build and `npm audit` of the shipped dependencies on every push and pull request, with no model call.
 
 ## Repository layout
 
@@ -213,17 +213,21 @@ CI runs the type check, lint, unit tests and build on every push and pull reques
 | [`prototypes/`](prototypes) | The first version of the character and the approved screen flow, kept as a record. |
 | [`scripts/`](scripts) | The evaluations, the terminal chat and the generators of the stationery drawings and medals. |
 
-[AGENTS.md](AGENTS.md) describes every folder in detail.
+[docs/architecture.md](docs/architecture.md) describes every folder in detail.
 
 ## Contributing
 
 Read [AGENTS.md](AGENTS.md) before changing anything. It applies to people and to coding agents. In short:
 
 - **Propose before you change.** Every change keeps the rule the product stands on.
+- **Write it here.** No code is copied from another repository, the team's own included.
+- **Open a pull request against `main`.** CI and Devin Review read it, and the owner merges.
 - **One subject per commit.** Each commit passes the type check, lint, tests and build on its own.
 - **Measure what you change.** A change to a prompt or a guardrail states which evaluation ran and its numbers.
 - **Keep secrets out.** Keys live only in `.env.local`, which git ignores.
 - **Write both languages.** The interface is in Brazilian Portuguese and English, while the code and documentation are in English.
+
+`main` deploys to <https://usepupilo.com>, `staging` to <https://staging.usepupilo.com>, and every pull request gets a preview URL from Vercel. [CONTRIBUTING.md](CONTRIBUTING.md) walks through one change.
 
 ## Known limits
 
