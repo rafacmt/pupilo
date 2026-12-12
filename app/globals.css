@@ -239,6 +239,12 @@ dialog::backdrop {
   }
 }
 
+:root[data-theme-move]::view-transition-old(root),
+:root[data-theme-move]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 :root[data-motion="reduce"]::view-transition-old(.page),
 :root[data-motion="reduce"]::view-transition-new(.page) {
   animation: none;

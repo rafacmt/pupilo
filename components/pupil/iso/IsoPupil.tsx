@@ -5,6 +5,7 @@ import { BARE, type Worn } from '../../../lib/badges'
 import type { PupilEvent } from '../../../lib/core/events'
 import { useText } from '../../../lib/i18n'
 import { reducedMotion } from '../../../lib/preferences'
+import { usePreferences } from '../../../lib/storage'
 import { LIVE } from '../../stationery/figures'
 import stationery from '../../stationery/Stationery.module.css'
 import { afterFailures, DIZZY_WHIRL, POKE_WINDOW, pokedFace } from '../3d/reactions'
@@ -279,6 +280,7 @@ export function IsoPupil({
   onUnavailable: (failed: true) => void
   pokable?: boolean
 }) {
+  const [{ theme, contrast, motion: motionPreference }] = usePreferences()
   const body = useRef<HTMLDivElement>(null)
   const face = useRef<SVGGElement>(null)
   const held = useRef<SVGGElement>(null)
@@ -422,7 +424,7 @@ export function IsoPupil({
   useEffect(() => {
     book.current?.body.setColor(color)
     repaint()
-  }, [color])
+  }, [color, theme, contrast])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: keyed on the counts, not on the object passed each render
   useEffect(() => {
@@ -440,7 +442,7 @@ export function IsoPupil({
   useEffect(() => {
     book.current?.body.setElastic(worn.ribbon ? (elastic ?? ELASTIC_DARK) : null)
     repaint()
-  }, [worn.ribbon, elastic, color])
+  }, [worn.ribbon, elastic, color, theme, contrast])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `repaint` reads refs
   useEffect(() => {
@@ -461,7 +463,7 @@ export function IsoPupil({
     }
     frame = requestAnimationFrame(sway)
     return () => cancelAnimationFrame(frame)
-  }, [worn.hat])
+  }, [worn.hat, theme, contrast, motionPreference])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: eases from where the cover stands now; `repaint` reads refs
   useEffect(() => {
