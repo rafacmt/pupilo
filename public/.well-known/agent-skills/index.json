@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Teach a Pupilo pupil, a virtual student that starts knowing nothing and learns only from the facts you teach it, then test it with a six-question exam. Use when asked to teach, study or test a topic on Pupilo (usepupilo.com), in the browser or through its HTTP routes.",
       "url": "https://usepupilo.com/.well-known/agent-skills/pupilo/SKILL.md",
-      "digest": "sha256:d5d611a8166f720e2c00648bccd7e8c15ee8c2fa401edb81a12ce5acd85c65f1"
+      "digest": "sha256:0fde9e578efefce39c06e5afcb84b8db68b2ea41b75fc36e90f0e05c15657f06"
     }
   ]
 }

@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import { progressOf, titleOf } from '../../lib/achievements'
 import { ACHIEVEMENTS as BADGES, personalPoints, tierName } from '../../lib/badges'
@@ -20,6 +19,7 @@ import { List, ListRow } from '../shell/ListRow'
 import { Pill } from '../shell/Pill'
 import { Section } from '../shell/Section'
 import { Stationery, type StationeryName } from '../stationery/Stationery'
+import { ButtonLink } from '../ui/Button'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './Insights.module.css'
 import { type Insights as Summary, summarise } from './summary'
@@ -176,9 +176,9 @@ function Hero({ pupils, started }: { pupils: PupilRecord[]; started: boolean }) 
         ))}
       </ol>
       {!started && (
-        <Link className={`primary ${styles.teach}`} href="/app">
+        <ButtonLink variant="primary" className={styles.teach} href="/app">
           {t.teach}
-        </Link>
+        </ButtonLink>
       )}
     </section>
   )
@@ -200,9 +200,9 @@ function Medals({ pupils }: { pupils: PupilRecord[] }) {
       title={t.achievements}
       line={t.achievementsLine(earned.length, all.length)}
       action={
-        <Link className="quiet" href="/progress/achievements">
+        <ButtonLink variant="quiet" href="/progress/achievements">
           {t.seeAll}
-        </Link>
+        </ButtonLink>
       }
     >
       <ul className={styles.strip}>
@@ -234,9 +234,9 @@ function BadgeStrip({ pupils }: { pupils: PupilRecord[] }) {
       title={t.badges}
       line={t.badgesShort(personalPoints(pupils), earned.length, BADGES.length)}
       action={
-        <Link className="quiet" href="/progress/badges">
+        <ButtonLink variant="quiet" href="/progress/badges">
           {t.seeAll}
-        </Link>
+        </ButtonLink>
       }
     >
       <ul className={styles.strip}>
@@ -316,7 +316,7 @@ function Counts({ summary, locale }: { summary: Summary; locale: Locale }) {
             ))}
           </div>
           <p className="muted small">{t.weeks}</p>
-          <ul className={styles.hidden}>
+          <ul className="visually-hidden">
             {inStrip.length ? inStrip.map((d) => <li key={d.day}>{t.lessonOn(dayName(d.day, locale))}</li>) : <li>{t.noLesson}</li>}
           </ul>
           {days.undated && <p className="muted small">{t.undated}</p>}
@@ -402,9 +402,9 @@ function None() {
       title={t.emptyTitle}
       text={t.emptyText}
       action={
-        <Link className="primary" href="/app">
+        <ButtonLink variant="primary" href="/app">
           {t.create}
-        </Link>
+        </ButtonLink>
       }
     />
   )

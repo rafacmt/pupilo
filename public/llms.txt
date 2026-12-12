@@ -10,6 +10,7 @@ No account, sign-up or login is needed. Open `/app` and start: three example pup
 - [A lesson](/pupils/exemplo-fotossintese): type a fact in the field at the bottom and send it. The pupil notes it in its notebook and asks back. "Testar" in the pupil's bar starts an exam of six questions.
 - [Class exam](/teacher): a teacher picks a topic and gets a link; each student who opens it teaches a pupil that then takes that exam.
 - [How it works](/about): the help page and a scripted demo.
+- [Pricing](/precos), [terms of use](/termos) and [privacy policy](/privacidade): the planned plans and prices, and two drafts that no lawyer has reviewed. Nothing is charged today.
 
 ## API
 
@@ -24,10 +25,6 @@ The routes are stateless JSON over POST; the browser sends the notebook with eac
 ## MCP
 
 A remote MCP server at `https://usepupilo.com/api/mcp` (Streamable HTTP, no authentication) has three tools: `teach`, `seal_exam` and `ask_exam_question`. They call the routes above, with the same validation and rate limit. Server card: [/.well-known/mcp/server-card.json](/.well-known/mcp/server-card.json).
-
-## Pupilo Escola
-
-The school side, at [escola.usepupilo.com](https://escola.usepupilo.com): a teacher sees each class's panel, and students join a class by code. An agent should use the demo, the button with `data-testid="demo-teacher"`, not e-mail sign-up. Over HTTP it is Supabase with an anonymous session: [docs/escola.md, "Use it over HTTP, as an agent"](https://github.com/rafacmt/pupilo/blob/main/docs/escola.md#use-it-over-http-as-an-agent), and the "Pupilo Escola" tag of the [OpenAPI document](/openapi.json).
 
 ## Source
 

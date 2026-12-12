@@ -114,7 +114,6 @@ const en = {
   map: 'A knowledge map, as an example: five numbered facts joined by lines, one guess joined to the two facts it came from, and two open questions with no line.',
   listening: 'Listening…',
   speaking: 'The message field while the microphone listens, as an example.',
-  blank: 'A grey notebook with no face, which becomes an orange pupil with open eyes.',
   medals: {
     label: 'Three medals, as an example: one in each finish.',
     tiers: ['Pencil', 'Pen', 'Ink'],
@@ -143,7 +142,7 @@ const en = {
     text: 'Rafael Toledo and Vinicius Ramos, for Hack Brasil 2026, in the “Acesso à educação” (access to education) track. The code is open, under the MIT license.',
     link: 'See the code on GitHub',
   },
-  foot: { label: 'Footer', demo: 'Demo' },
+  foot: { label: 'Footer', demo: 'Demo', pricing: 'Pricing', terms: 'Terms' },
 }
 
 const pt: typeof en = {
@@ -258,7 +257,6 @@ const pt: typeof en = {
   map: 'Um mapa do conhecimento, como exemplo: cinco fatos numerados ligados por linhas, um palpite ligado aos dois fatos de onde veio e duas perguntas em aberto, sem linha.',
   listening: 'Ouvindo…',
   speaking: 'O campo de mensagem enquanto o microfone escuta, como exemplo.',
-  blank: 'Um caderno cinza sem rosto, que vira um pupilo laranja de olhos abertos.',
   medals: {
     label: 'Três medalhas, como exemplo: uma de cada acabamento.',
     tiers: ['Lápis', 'Caneta', 'Nanquim'],
@@ -287,7 +285,7 @@ const pt: typeof en = {
     text: 'Rafael Toledo e Vinicius Ramos, para o Hack Brasil 2026, na trilha “Acesso à educação”. O código é aberto, sob a licença MIT.',
     link: 'Ver o código no GitHub',
   },
-  foot: { label: 'Rodapé', demo: 'Demo' },
+  foot: { label: 'Rodapé', demo: 'Demo', pricing: 'Preços', terms: 'Termos' },
 }
 
 export const COPY = { en, pt }

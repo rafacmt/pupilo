@@ -7,6 +7,8 @@ import { originLabel } from '../../lib/origin'
 import { localDay } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { QUESTIONS } from '../room/useExam'
+import { Button } from '../ui/Button'
+import { Field } from '../ui/Field'
 import styles from './ResultSheet.module.css'
 import { sheetOf } from './sheet'
 
@@ -102,15 +104,13 @@ export function ResultSheet({ id }: { id: string }) {
     <div className={styles.page}>
       <p className={`muted ${styles.intro}`}>{t.intro(sheet.name)}</p>
       <div className={styles.controls}>
-        <label className={styles.field}>
-          <span>{t.yourName}</span>
-          <input value={person} onChange={(e) => setPerson(e.target.value)} maxLength={40} autoComplete="off" />
-          <span className="muted small">{t.onlyHere}</span>
-        </label>
+        <div className={styles.field}>
+          <Field label={t.yourName} hint={t.onlyHere} value={person} onChange={(e) => setPerson(e.target.value)} maxLength={40} autoComplete="off" />
+        </div>
         <div>
-          <button type="button" className="primary" onClick={() => print()}>
+          <Button variant="primary" onClick={() => print()}>
             {t.print}
-          </button>
+          </Button>
         </div>
       </div>
 

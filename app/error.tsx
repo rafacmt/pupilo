@@ -1,6 +1,7 @@
 'use client'
 
 import { PupilBook } from '../components/stationery/Stationery'
+import { Button } from '../components/ui/Button'
 import { usePageTitle, useText } from '../lib/i18n'
 import styles from './notice.module.css'
 
@@ -17,9 +18,9 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
       <PupilBook className={styles.pupil} />
       <h1>{t.title}</h1>
       <p>{t.line}</p>
-      <button type="button" className="primary" onClick={reset}>
+      <Button variant="primary" onClick={reset}>
         {t.retry}
-      </button>
+      </Button>
     </main>
   )
 }
