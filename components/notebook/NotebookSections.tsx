@@ -3,6 +3,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { linesFor } from '../../lib/core/lines'
 import type { Locale } from '../../lib/core/locale'
+import { glossary } from '../../lib/glossary'
 import { knowledgeMap } from '../../lib/map'
 import type { PupilRecord } from '../../lib/pupils'
 import { ExamsPage } from '../exams/ExamsPage'
@@ -10,7 +11,7 @@ import { FactMap } from '../map/FactMap'
 import styles from './NotebookSections.module.css'
 
 export type NotebookSection = {
-  key: 'facts' | 'exams' | 'map'
+  key: 'facts' | 'words' | 'exams' | 'map'
   label: string
   /** A section colour token, for the square before the label. */
   mark?: string
@@ -31,6 +32,9 @@ const TEXT = {
     exams: 'Provas',
     diploma: 'Diploma',
     map: 'Mapa',
+    words: 'Vocabulário',
+    noWords: 'Nenhuma ainda. Cada palavra dos seus fatos entra aqui.',
+    inFacts: (ns: number[]) => `${ns.length > 1 ? 'fatos' : 'fato'} ${ns.join(', ')}`,
     mapLine: 'Dois fatos se ligam quando usam uma mesma palavra que você ensinou.',
   },
   en: {
@@ -45,6 +49,9 @@ const TEXT = {
     exams: 'Exams',
     diploma: 'Diploma',
     map: 'Map',
+    words: 'Vocabulary',
+    noWords: 'None yet. Each word of your facts goes here.',
+    inFacts: (ns: number[]) => `${ns.length > 1 ? 'facts' : 'fact'} ${ns.join(', ')}`,
     mapLine: 'Two facts are linked when they use the same word you taught.',
   },
 }
@@ -82,8 +89,8 @@ function Part({ title, empty, children, print = true, part }: { title: string; e
 }
 
 /**
- * The three tabs of a pupil's notebook panel, beside the lesson: "Fatos", the facts the user taught with its guesses
- * and the saved sources under them; "Provas", every round and open doubt, then the diploma; and "Mapa". `openDoubt`
+ * The four tabs of a pupil's notebook panel, beside the lesson: "Fatos", the facts the user taught with its guesses
+ * and the saved sources under them; "Vocabulário", each word those facts use and where; "Provas", every round and open doubt, then the diploma; and "Mapa". `openDoubt`
  * makes each open doubt a button, and `seeLesson` turns each fact a lesson noted into a button to the message that
  * taught it. Facts carry no origin mark here; Progresso counts how they came. The text is in `locale`.
  */
@@ -110,6 +117,7 @@ export function notebookSections(
   const facts = pupil.notebook.filter((f) => !f.from)
   const guesses = pupil.notebook.filter((f) => f.from)
   const sources = pupil.sources ?? []
+  const vocabulary = glossary(pupil.notebook, locale)
   return [
     {
       key: 'facts',
@@ -153,6 +161,25 @@ export function notebookSections(
           </Part>
         </>
       ),
+    },
+    {
+      key: 'words',
+      label: t.words,
+      mark: 'var(--section-words)',
+      count: vocabulary.length,
+      body: () =>
+        vocabulary.length ? (
+          <ul className={styles.words}>
+            {vocabulary.map((e) => (
+              <li key={e.word}>
+                <span>{e.word}</span>
+                <small>{t.inFacts(e.facts)}</small>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">{t.noWords}</p>
+        ),
     },
     {
       key: 'exams',

@@ -9,6 +9,7 @@ import { type Recorded, recordExam } from '../../lib/escolaSync'
 import { useLocale } from '../../lib/i18n'
 import { PASSED } from '../../lib/levels'
 import { type Attempt, authorOf, type ExamQuestion, localDay, type Message, type PupilRecord } from '../../lib/pupils'
+import { play } from '../../lib/sounds'
 import { withStep } from '../../lib/trail'
 import { summarise } from '../insights/summary'
 import type { PupilHandle } from '../pupil/Pupil'
@@ -162,6 +163,7 @@ export function useExam(write: (id: string, change: (pupil: PupilRecord) => Pupi
         const question: ExamQuestion = { ...rest, index, answer: examAnswer(graded.answer, locale) }
         asked.push(question)
         character.current?.play([graded.right ? 'exam.answer.right' : 'exam.answer.wrong'])
+        play(graded.right ? 'right' : 'wrong')
         const score = asked.filter((q) => q.right).length
         save((p) => ({ ...p, score, chat: [...p.chat, { from: 'question', question }] }))
         setLive(null)

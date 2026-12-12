@@ -49,6 +49,21 @@ export function paint(context: CanvasRenderingContext2D, strokes: Stroke[], w: n
   }
 }
 
+/** The paper shown behind the strokes on screen only. The image a drawing is kept and sent as is always plain white paper. */
+export const RULINGS = ['plain', 'ruled', 'grid', 'dotted', 'staff'] as const
+export type Ruling = (typeof RULINGS)[number]
+
+/** The paper of every drawing kept with a message: white in either theme, since the drawing is kept as an image. */
+export const PAPER = '#fff'
+
+/** The image a drawing is kept and sent as: white paper, the earlier drawing it goes on from, then the strokes. The ruling on screen is not part of it. */
+export function paintImage(context: CanvasRenderingContext2D, strokes: Stroke[], w: number, h: number, width: number, base: CanvasImageSource | null) {
+  context.fillStyle = PAPER
+  context.fillRect(0, 0, w, h)
+  if (base) context.drawImage(base, 0, 0, w, h)
+  paint(context, strokes, w, h, width)
+}
+
 /** Extends the ink with newly settled curves; only the last pen tip or the shape being sized lives on the transparent preview. */
 export function paintLive(
   ink: CanvasRenderingContext2D,

@@ -117,6 +117,7 @@
     - button "Fechar o caderno"
     - tablist "Seções do caderno":
       - tab "Fatos , 3" [selected]
+      - tab "Vocabulário , 11"
       - tab "Provas , 3"
       - tab "Mapa"
     - tabpanel "Fatos , 3":

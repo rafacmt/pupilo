@@ -93,7 +93,7 @@ export function LessonActions({
           if (isReview(pupil)) setChoosing(true)
           else setStarting({})
         }}
-        disabled={busy || examRunning || Boolean(starting)}
+        disabled={busy || examRunning || Boolean(starting) || pupil.archived}
       >
         {t.test}
       </button>

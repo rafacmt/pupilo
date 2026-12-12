@@ -50,10 +50,61 @@
     - heading "Accessories" [level=2]
     - paragraph: What your badges unlocked. New badges unlock more.
     - button "Open cover"
+    - group "Tabs":
+      - text: ""
+      - button "Straight" [pressed]
+      - button "V-cut" [disabled]
+      - button "Pointed" [disabled]
+      - button "Round" [disabled]
     - group "Glasses":
       - text: ""
       - button "No glasses" [pressed]
       - button "Reading"
+      - button "Heart" [disabled]
+      - button "Cat-eye" [disabled]
+      - button "Sun" [disabled]
+      - button "Juliet" [disabled]
+    - group "Extras":
+      - text: ""
+      - button "Bookmark ribbon" [disabled]
+      - button "Vampire teeth" [disabled]
+      - button "Pirate eye patch" [disabled]
+      - button "Santa hat" [disabled]
+      - button "Leather cover" [disabled]
+    - group "Stickers, up to 3":
+      - text: ""
+      - button "⭐" [disabled]
+      - button "🚀" [disabled]
+      - button "🌈" [disabled]
+      - button "🍀" [disabled]
+      - button "🎈" [disabled]
+      - button "🌻" [disabled]
+      - button "⚡" [disabled]
+      - button "🎨" [disabled]
+      - button "🐶" [disabled]
+      - button "🐱" [disabled]
+      - button "🦊" [disabled]
+      - button "🐼" [disabled]
+      - button "🐸" [disabled]
+      - button "🦉" [disabled]
+      - button "🐙" [disabled]
+      - button "🦋" [disabled]
+      - button "🍕" [disabled]
+      - button "🍔" [disabled]
+      - button "🍩" [disabled]
+      - button "🍓" [disabled]
+      - button "🍉" [disabled]
+      - button "🥑" [disabled]
+      - button "🍪" [disabled]
+      - button "🧁" [disabled]
+      - button "🪐" [disabled]
+      - button "🌙" [disabled]
+      - button "☄️" [disabled]
+      - button "🛸" [disabled]
+      - button "👽" [disabled]
+      - button "🌍" [disabled]
+      - button "🔭" [disabled]
+      - button "✨" [disabled]
     - button "Cancel"
     - button "Save"
   - log:
@@ -145,6 +196,7 @@
     - button "Close the notebook"
     - tablist "Notebook sections":
       - tab "Facts , 6" [selected]
+      - tab "Vocabulary , 20"
       - tab "Exams , 3"
       - tab "Map"
     - tabpanel "Facts , 6":

@@ -135,6 +135,7 @@
     - button "Close the notebook"
     - tablist "Notebook sections":
       - tab "Facts , 6"
+      - tab "Vocabulary , 20"
       - tab "Exams , 3" [selected]
       - tab "Map"
     - tabpanel "Exams , 3":

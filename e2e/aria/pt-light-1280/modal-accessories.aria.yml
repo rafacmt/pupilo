@@ -50,10 +50,61 @@
     - heading "Acessórios" [level=2]
     - paragraph: O que as suas insígnias liberaram. Novas insígnias liberam mais.
     - button "Abrir capa"
+    - group "Marcadores":
+      - text: ""
+      - button "Reto" [pressed]
+      - button "Em V" [disabled]
+      - button "Em ponta" [disabled]
+      - button "Redondo" [disabled]
     - group "Óculos":
       - text: ""
       - button "Sem óculos" [pressed]
       - button "De grau"
+      - button "De coração" [disabled]
+      - button "Gatinho" [disabled]
+      - button "De sol" [disabled]
+      - button "Juliet" [disabled]
+    - group "Extras":
+      - text: ""
+      - button "Fita marca-página" [disabled]
+      - button "Dentes de vampiro" [disabled]
+      - button "Tapa-olho de pirata" [disabled]
+      - button "Gorrinho de Natal" [disabled]
+      - button "Capa de couro" [disabled]
+    - group "Adesivos, até 3":
+      - text: ""
+      - button "⭐" [disabled]
+      - button "🚀" [disabled]
+      - button "🌈" [disabled]
+      - button "🍀" [disabled]
+      - button "🎈" [disabled]
+      - button "🌻" [disabled]
+      - button "⚡" [disabled]
+      - button "🎨" [disabled]
+      - button "🐶" [disabled]
+      - button "🐱" [disabled]
+      - button "🦊" [disabled]
+      - button "🐼" [disabled]
+      - button "🐸" [disabled]
+      - button "🦉" [disabled]
+      - button "🐙" [disabled]
+      - button "🦋" [disabled]
+      - button "🍕" [disabled]
+      - button "🍔" [disabled]
+      - button "🍩" [disabled]
+      - button "🍓" [disabled]
+      - button "🍉" [disabled]
+      - button "🥑" [disabled]
+      - button "🍪" [disabled]
+      - button "🧁" [disabled]
+      - button "🪐" [disabled]
+      - button "🌙" [disabled]
+      - button "☄️" [disabled]
+      - button "🛸" [disabled]
+      - button "👽" [disabled]
+      - button "🌍" [disabled]
+      - button "🔭" [disabled]
+      - button "✨" [disabled]
     - button "Cancelar"
     - button "Salvar"
   - log:
@@ -145,6 +196,7 @@
     - button "Fechar o caderno"
     - tablist "Seções do caderno":
       - tab "Fatos , 6" [selected]
+      - tab "Vocabulário , 20"
       - tab "Provas , 3"
       - tab "Mapa"
     - tabpanel "Fatos , 6":

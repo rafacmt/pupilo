@@ -21,6 +21,7 @@
   - heading "Settings" [level=1]
   - heading "Voice and microphone" [level=2]
   - switch "Pupil's voice Reads aloud what the pupil says in the lesson, with a voice installed on this device."
+  - switch "Sound A short sound when the pupil notes a fact, when it answers in an exam, for a medal or badge and for the diploma. Silent while the pupil is muted in the lesson and with reduced motion." [checked]
   - group "How do you prefer to teach?":
     - text: /.*/
     - paragraph: Speaking puts the microphone up front. You can still type.

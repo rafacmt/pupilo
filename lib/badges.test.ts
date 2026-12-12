@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { ACHIEVEMENTS, award, BARE, badgesOf, dressed, earnedBy, progressOf, stickersFor, tierName, tierOf, wornBy } from './badges'
+import { ACHIEVEMENTS, award, BARE, badgesOf, dressed, earnedBy, progressOf, stickersFor, tierName, tierOf, wardrobe, wornBy } from './badges'
 import type { Fact } from './core/notebook'
 import { type ExamQuestion, newPupil, type PupilRecord } from './pupils'
 
@@ -176,4 +176,21 @@ it('names the badges an exam brings in English, each with its own English name a
 it('counts no badge for a review written in English', () => {
   const chat = [{ from: 'system' as const, text: 'Review of round 1 · the same 6 questions' }, asked('a', false), asked('a', true)]
   expect(progressOf(pupil({ chat })).learned).toBe(0)
+})
+
+it('lists every item of a group, the released ones first and the rest locked with the badge that releases them', () => {
+  const none = wardrobe([])
+  expect(none.tabs.map((c) => [c.value, c.locked])).toEqual([
+    ['flag', false],
+    ['swallow', true],
+    ['point', true],
+    ['round', true],
+  ])
+  expect(none.glasses.every((c) => c.locked && c.badge)).toBe(true)
+  const some = wardrobe(['exams-1', 'doubts-2', 'passed-1'])
+  expect(some.tabs.every((c) => !c.locked)).toBe(true)
+  expect(some.glasses[0]).toMatchObject({ value: 'cat', locked: false })
+  expect(some.glasses.slice(1).every((c) => c.locked)).toBe(true)
+  expect(some.stickers.filter((c) => !c.locked).map((c) => c.value)).toEqual(stickersFor(['passed-1']))
+  expect(some.stickers.at(-1)).toMatchObject({ locked: true, badge: 'facts-3' })
 })

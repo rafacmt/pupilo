@@ -31,6 +31,10 @@
 
   --shelf: light-dark(#e4e5e9, #2c2c32);
   --shelf-edge: light-dark(#d3d5db, #3a3a41);
+  /* The drawing sheet: white paper in either theme, since a drawing is kept as an image, and the ruling behind the
+     strokes on screen, a little stronger in dark, where the white sheet is the brightest thing on the page. */
+  --drawing-paper: #fff;
+  --drawing-rule: light-dark(rgb(29 31 39 / 0.14), rgb(29 31 39 / 0.22));
   /* The light wood of the wall shelf. */
   --wood: light-dark(#f2cbb5, #6a4a3b);
 
@@ -50,6 +54,7 @@
   --section-guesses: #a892f5;
   --section-doubts: #ffcc40;
   --section-exam: #5fd3a0;
+  --section-words: #f59ac0;
 
   /* A dot beside an examiner's name, in the order of EXAMINERS. Muted on purpose: the pupil stays the only saturated colour. */
   --examiner-1: #4f8f8b;

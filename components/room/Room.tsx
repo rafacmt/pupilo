@@ -18,10 +18,11 @@ import { crop, type Stroke, WHAT_IS_THIS } from '../../lib/drawing'
 import { syncPupil } from '../../lib/escolaSync'
 import { withContext } from '../../lib/firstRun'
 import { useLocale } from '../../lib/i18n'
-import { type Mission, missionLine, missionOf } from '../../lib/levels'
+import { levelOf, type Mission, missionLine, missionOf } from '../../lib/levels'
 import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, headOnlyOf, lastPupilTurn, localDay, type Message, type PupilRecord, sectionsOf, taughtAt, withDay } from '../../lib/pupils'
+import { muteSounds, play } from '../../lib/sounds'
 import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { withStep } from '../../lib/trail'
 import { visitQuestion } from '../../lib/visit'
@@ -36,6 +37,7 @@ import { summarise } from '../insights/summary'
 import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import { Button } from '../ui/Button'
 import { examAnnouncement } from './announce'
 import { ChatLine } from './ChatLine'
 import { Composer } from './Composer'
@@ -74,6 +76,8 @@ const TEXT = {
     teach: 'Ensinar',
     answer: 'Responder',
     test: 'Testar',
+    archived: (name: string) => `${name} está arquivado. Desarquive para voltar a ensinar, testar e responder dúvidas.`,
+    unarchive: 'Desarquivar',
     seeDoubt: 'Ver dúvida',
     said: (n: number) => `Você disse ${n}.`,
     round: (round: number, review?: boolean) => (review ? `Repetição da rodada ${round}` : `Rodada ${round}`),
@@ -109,6 +113,8 @@ const TEXT = {
     teach: 'Teach',
     answer: 'Answer',
     test: 'Test',
+    archived: (name: string) => `${name} is archived. Unarchive to teach, test and answer doubts again.`,
+    unarchive: 'Unarchive',
     seeDoubt: 'See question',
     said: (n: number) => `You said ${n}.`,
     round: (round: number, review?: boolean) => (review ? `Review of round ${round}` : `Round ${round}`),
@@ -152,7 +158,15 @@ const markedRows = (q: Pick<ExamQuestion, 'alternatives' | 'marked'>) =>
 const verdictOf = (q: ExamQuestion): Verdict => (q.ungraded ? 'none' : q.right ? 'right' : q.learned ? 'learned' : 'wrong')
 
 /** The notebook sections an address can open, by the word in `?caderno=`. */
-const SECTIONS: Record<string, string> = { fatos: 'facts', palpites: 'facts', fontes: 'facts', provas: 'exams', diploma: 'exams', mapa: 'map' }
+const SECTIONS: Record<string, string> = {
+  fatos: 'facts',
+  palpites: 'facts',
+  fontes: 'facts',
+  vocabulario: 'words',
+  provas: 'exams',
+  diploma: 'exams',
+  mapa: 'map',
+}
 
 /** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
 /** Every this many lesson turns the pupil shows it is tired, as Vini set it. */
@@ -231,7 +245,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const introduced = shown === INTRO.length
   const save = (next: PupilRecord) => update((all) => all.map((p) => (p.id === next.id ? next : p)))
   const messages = pupil?.chat.length
-  const offering = Boolean(search && pupil?.known === 'starting' && !pupil.offered && !pupil.sources?.length)
+  const offering = Boolean(search && pupil?.known === 'starting' && !pupil.offered && !pupil.sources?.length && !pupil.archived)
 
   useEffect(() => {
     if (!hasPupil) return
@@ -313,17 +327,26 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     return () => keep.disconnect()
   }, [hasPupil, messages])
 
-  // An achievement is shown once, after the pupil's reply has finished and never during an exam.
+  // An achievement is shown once, after the pupil's reply has finished and never during an exam. The diploma, this
+  // pupil reaching the top level here, has its own sound in place of the achievement's.
   const seen = useRef<Progress[] | null>(null)
+  const seenLevel = useRef<{ id: string; level: number } | null>(null)
   const [moment, setMoment] = useState<Progress[]>([])
   const settled = !busy && !exam.running
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `pupil` is read from `pupils`, which is a dependency
   useEffect(() => {
     if (!pupils) return
     const now = progressOf(pupils, locale)
+    const level = pupil ? { id: pupil.id, level: levelOf(pupil) } : null
     if (!seen.current) seen.current = now
+    if (seenLevel.current?.id !== level?.id) seenLevel.current = level
     if (!settled) return
     const fresh = newlyEarned(seen.current, now)
+    const diploma = level?.level === 4 && (seenLevel.current?.level ?? 4) < 4
     seen.current = now
+    seenLevel.current = level
+    if (diploma) play('diploma')
+    else if (fresh.length) play('earned')
     if (fresh.length) setMoment(fresh)
   }, [pupils, settled, locale])
   const nextMoment = useCallback(() => setMoment((shown) => shown.slice(1)), [])
@@ -336,7 +359,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   const misses = pupil?.failed ?? []
   const back = pupil ? returningDoubts(pupil) : null
-  const open = doubt !== null && !exam.running ? misses[doubt] : undefined
+  const open = doubt !== null && !exam.running && !pupil?.archived ? misses[doubt] : undefined
   const openQuestion = open?.question
   useEffect(() => {
     logHeight.current = log.current?.clientHeight ?? 0
@@ -387,10 +410,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     had.current = badges
     if (!pupil || !before) return
     const { lines, wearing } = award(pupil, before, locale)
-    if (lines.length) save({ ...pupil, wearing, chat: [...pupil.chat, ...lines.map((text) => ({ from: 'system' as const, text }))] })
+    if (!lines.length) return
+    save({ ...pupil, wearing, chat: [...pupil.chat, ...lines.map((text) => ({ from: 'system' as const, text }))] })
+    play('earned')
   }, [badges, settled])
 
   useEffect(() => character.current?.talk(voice.speaking), [voice.speaking])
+  useEffect(() => {
+    muteSounds(voice.muted)
+    return () => muteSounds(false)
+  }, [voice.muted])
   useIdle(character, !pupil || busy || exam.running || Boolean(failed))
 
   const unsent = pupil?.unsent
@@ -501,6 +530,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           save({ ...asked, notebook: marked(pupil.notebook, step.notebook, step.added, how) })
           setFresh(step.added)
           character.current?.play(['fact.added', 'turn.waiting'])
+          play('noted')
         }
         const event = stepEvent(step)
         if (event) character.current?.play([event])
@@ -702,7 +732,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             said: item.result.said,
           }
         }
-        doubts={latest ? pupil.doubts.filter((d) => item.questions.some((q) => q.question === d)) : []}
+        doubts={latest && !pupil.archived ? pupil.doubts.filter((d) => item.questions.some((q) => q.question === d)) : []}
         onExplain={(question) => {
           const at = misses.findIndex((q) => q.question === question)
           if (at < 0) return
@@ -714,7 +744,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
   const speaking = preferences.teach === 'speaking' && voice.canListen
   const headOnly = headOnlyOf(pupil)
-  const calm = introduced && !open && !exam.running && !busy && !starting && !choosing
+  const calm = introduced && !open && !exam.running && !busy && !starting && !choosing && !pupil.archived
   const offerSettings = calm && !preferences.settingsOffered && taught(pupil.notebook).length > 0
   const ways = !offerSettings && taught(pupil.notebook).length < 3 && !draft && calm
   const live = (className: string) => (
@@ -945,46 +975,68 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           }}
         />
       )}
-      {action && !ways && !offerSettings && !open && !offering && !pupil.invited && !starting && !choosing && settled && introduced && !welcome && (
-        <MissionCard label={t.nextStep} line={missionLine(mission, pupil.name, locale)} action={action} />
+      {action &&
+        !ways &&
+        !offerSettings &&
+        !open &&
+        !offering &&
+        !pupil.invited &&
+        !pupil.archived &&
+        !starting &&
+        !choosing &&
+        settled &&
+        introduced &&
+        !welcome && <MissionCard label={t.nextStep} line={missionLine(mission, pupil.name, locale)} action={action} />}
+      {pupil.archived ? (
+        <div className={styles.dock}>
+          <div className={styles.archived}>
+            <p>{t.archived(pupil.name)}</p>
+            <Button variant="quiet" onClick={() => save({ ...pupil, archived: undefined })}>
+              {t.unarchive}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <ExamPrompts
+            pupil={pupil}
+            save={save}
+            examPrompt={examPrompt}
+            doubtOpen={Boolean(open)}
+            examRunning={exam.running}
+            choosing={choosing}
+            setChoosing={setChoosing}
+            starting={starting}
+            setStarting={setStarting}
+            testPupil={testPupil}
+          />
+          <Composer
+            pupil={pupil}
+            save={save}
+            send={send}
+            input={input}
+            before={before}
+            voice={voice}
+            draft={draft}
+            setDraft={setDraft}
+            pasted={pasted}
+            setPasted={setPasted}
+            setSpokenDraft={setSpokenDraft}
+            drawing={drawing}
+            setDrawing={setDrawing}
+            drawingQuestion={drawingQuestion}
+            canDraw={preferences.drawing}
+            openDrawing={() => setDrawingOpen(true)}
+            examRunning={exam.running}
+            busy={busy}
+            doubtOpen={Boolean(open)}
+            introduced={introduced}
+            keyboard={keyboard}
+            speaking={speaking}
+            preparing={preparing}
+          />
+        </>
       )}
-      <ExamPrompts
-        pupil={pupil}
-        save={save}
-        examPrompt={examPrompt}
-        doubtOpen={Boolean(open)}
-        examRunning={exam.running}
-        choosing={choosing}
-        setChoosing={setChoosing}
-        starting={starting}
-        setStarting={setStarting}
-        testPupil={testPupil}
-      />
-      <Composer
-        pupil={pupil}
-        save={save}
-        send={send}
-        input={input}
-        before={before}
-        voice={voice}
-        draft={draft}
-        setDraft={setDraft}
-        pasted={pasted}
-        setPasted={setPasted}
-        setSpokenDraft={setSpokenDraft}
-        drawing={drawing}
-        setDrawing={setDrawing}
-        drawingQuestion={drawingQuestion}
-        canDraw={preferences.drawing}
-        openDrawing={() => setDrawingOpen(true)}
-        examRunning={exam.running}
-        busy={busy}
-        doubtOpen={Boolean(open)}
-        introduced={introduced}
-        keyboard={keyboard}
-        speaking={speaking}
-        preparing={preparing}
-      />
 
       {reading && !closedBook && (
         <Notebook

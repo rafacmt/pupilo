@@ -21,7 +21,7 @@ Every visible part carries one piece of state. Nothing is decoration.
 | Four side tabs | Which sections of the notebook have content | `sections` |
 | Face | What the pupil is feeling right now, and where it looks | `react`, `setExpression`, `look`, `talk` |
 | Calculator, note, Z's | A sum in progress, a whistle, sleep | the expression |
-| Thought bubble | What the pupil is doing in its head, as an icon in a section colour: three dots (`dots`), two linked dots (`link`), the signs of arithmetic taking turns (`sum`), a question mark (`question`), a tilted one (`doubt`), a scribble (`scribble`, in `--danger`), a gear (`gear`) or a lock (`lock`); the names are the 3D pupil's | `think` |
+| Thought bubble | What the pupil is doing in its head, in a cloud over the notebook's top right corner reached by three puffs rising from above the right eye, as an icon in a section colour: three dots (`dots`), two linked dots (`link`), the signs of arithmetic taking turns (`sum`), a question mark (`question`), a tilted one (`doubt`), a scribble (`scribble`, in `--danger`), a gear (`gear`) or a lock (`lock`); the names are the 3D pupil's | `think` |
 | Glasses, patch, teeth, hat | Items the user's badges released, worn by this pupil | `worn` |
 | Magnifier and flying pages | The pupil is looking something up | `react`, `setActivity` |
 | Seals pressed into the cover | Achievements this pupil's record earns on its own, three at most, each with one ring per tier | `seals` |
@@ -79,46 +79,49 @@ The user can drag the notebook to turn it and double-click to face it front. Tha
 
 ## Expressions
 
-The face is two eyes and a mouth in one ink colour, printed on the cover. An expression is a set of numbers (eye size and place, top lid, lid tilt, cheek, glint position, mouth curve, width and place, and how much of each shaped eye, brow, tear, flush, calculator and note shows). Changing expression eases every number toward the new set, so one shape morphs into the next and a shaped eye grows in and shrinks out. The numbers and the names are those of the 3D pupil on main (Vini's #41 to #46), drawn on the notebook in `components/pupil/drawing.ts`; eye heights are scaled to the drawn oval eye, and the drawn face keeps its cheeks. Only `annoyed` and `angry` tilt the lids inward, and they come from poking the 3D pupil, never from what was taught.
+The face is two eyes and a mouth in one ink colour, printed on the cover. An expression is a set of numbers (eye size, place and the gap between the eyes, top lid for both and for each eye, a lower lid for each, lid tilt, cheek, glint position, each brow's height, bow, tilt and length, mouth curve, width and place, and how much of each shaped eye, grin, laugh, tongue, tear, flush, calculator and note shows). Changing expression eases every number toward the new set, so one shape morphs into the next and a shaped eye grows in and shrinks out. The numbers and the names are those of the 3D pupil on main (Vini's #41 to #46), drawn on the notebook in `components/pupil/drawing.ts`; eye heights are scaled to the drawn oval eye, and the drawn face keeps its cheeks. Only `annoyed` and `angry` tilt the lids inward, and they come from poking the 3D pupil, never from what was taught; `reasoning` and `calculating` draw the brows in a little, as effort, with level lids. The lids cut the oval eye from the top and the bottom, so the eye never squashes, and the glint is cut by the same lids. The cheeks are a blush in `--pupil-red` mixed with paper right under each eye, closer under a shut, happy eye.
 
 | Name | Reads as | Shape |
 | --- | --- | --- |
 | `attentive` | listening, at rest | round eyes, short smile |
 | `understood` | "got it" | eyes shut as arcs bowing up, cheeks, smile |
 | `curious` | has a question | both eyes looking from one side to the other as if searching, the mouth an O far to one side |
-| `confused` | two things do not fit | one eye half closed, mouth slightly down |
+| `confused` | two things do not fit | the right brow raised and arched, the left lowered, mouth slightly down |
 | `unsure` | "I don't know that yet" | eyes open, looking aside, small flat mouth |
-| `thinking` | working something out | both eyes moved up and aside, small mouth off-centre |
-| `pondering` | weighing the exam about to start | the right brow arched and the left level, both eyes wide open, the right a little larger |
+| `thinking` | working something out | both eyes moved up and aside, the left brow raised, small mouth off-centre |
+| `pondering` | weighing the exam about to start | the right brow raised and arched and the left level, both eyes wide open, the right a little larger, the mouth to one side |
 | `proud` | did well | the whole face lifted, eyes shut as arcs bowing up, cheeks, a small open mouth |
-| `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, mouth slightly down |
-| `angry` | several quick pokes | lids lowered and tilted inward, frown, the top of the cover flushed: one flat band above the eyes, with a straight lower edge, in the cover colour turned toward `--pupil-red` and a little ink, so it shows on a red cover too |
-| `reasoning` | joining facts into a conclusion | lids lowered and level, looking aside, flat mouth off-centre |
-| `calculating` | doing a sum | eyes whole, moved up to the side thinking does not use, small mouth, a calculator held up in front |
+| `annoyed` | the user pokes an eye | lids slightly lowered and tilted inward, brows drawn in, mouth slightly down |
+| `angry` | several quick pokes | lids lowered and tilted inward, brows lowered and drawn in hard, frown, the cover flushed: `--pupil-red` with a little ink laid over the whole front cover, strongest at the top and fading to nothing a fifth of the way from the foot, in 24 strips rather than an SVG gradient, whose id would clash between pupils |
+| `reasoning` | joining facts into a conclusion | lids lowered and level, brows drawn in a little, looking aside, flat mouth off-centre |
+| `calculating` | doing a sum | eyes down on the calculator held up low in front, which they keep to instead of the pointer, brows drawn in, the mouth pulled to one side |
 | `upset` | something failed | lids half lowered, mouth slightly down |
 | `frustrated` | failed again | eyes squeezed, wide flat mouth |
-| `sad` | an exam answer was wrong | lids drooping outward, mouth turned down |
-| `verySad` | failed the exam | lids drooping further, mouth well down, a large light blue tear with a glint under one eye (`--section-facts`) |
+| `sad` | an exam answer was wrong | lids drooping outward, brows lifted at their inner ends, mouth turned down |
+| `verySad` | failed the exam | lids drooping further, brows low and lifted at their inner ends, mouth well down, a large light blue tear with a glint under one eye (`--section-facts`) |
 | `tired` | a long lesson | heavy lids, flat mouth |
 | `sleepy` | nothing happened for minutes | eyes shut as arcs bowing down, a round mouth that breathes every 3 s, three Z's rising from it (`--section-guesses`) |
 | `whistling` | distracted while nothing happens | looking up and aside, the mouth an O that widens once per note, one note floating beside the notebook (`--section-exam`) |
-| `smitten` | was just given a name | heart eyes in `--pupil-red` that beat, the face lifted a little |
+| `smitten` | was just given a name | heart eyes in `--pupil-red` that beat, set further apart, the face lifted a little |
 | `starry` | passed the exam | star eyes in `--pupil-yellow` that sway and twinkle, a wide open mouth |
 | `dizzy` | was spun round fast | ink swirl eyes that keep turning, small open mouth |
+| `veryHappy` | no event yet | a wide open smile, D-shaped, with a white row of teeth |
+| `laughing` | no event yet | eyes shut as arcs bowing up, the open smile opening and shutting quickly, two quick hops |
+| `concentrating` | no event yet | eyes up and aside, brows raised, the mouth pulled to one side with the tip of the tongue poking up |
 
-Hearts and stars are not pressed into the cover: they stand off it on a shadow in the cover's own shade, with a rim of their colour mixed toward ink, so they show on a cover of the same colour. The flush, like every other mark on the cover, derives from the cover colour.
+Hearts and stars are drawn 45% larger than the eye they replace. They are not pressed into the cover: they stand off it on a shadow in the cover's own shade, with a rim of their colour mixed toward ink, so they show on a cover of the same colour. The blush and the flush are not marks pressed into the cover but colour in the face, so they use `--pupil-red` itself rather than a shade of the cover: mixed with the cover, a blue one turned purple.
 
-The pupil looks by moving both eyes (`look`, a point on the page), and while its voice reads a reply the mouth opens and shuts in quick uneven flaps (`talk`), an O mouth growing instead; the flaps do not follow the words. With reduced motion the search, the shaped eyes, the note, the Z's and the flaps hold still.
+The drawn pupil's eyes follow the pointer anywhere on the page, at 85% of the reach of `look`, gliding after it by about a fifth of a second; a blank notebook, which has no face yet, does not follow. When the app points it at something (`look`, a point on the page) it looks there instead, and `look(null)` gives the eyes back to the pointer; the mouth moves 40% as far, so the face turns rather than slides, and while its voice reads a reply the mouth opens and shuts in quick uneven flaps (`talk`), an O mouth growing instead; the flaps do not follow the words. A `laughing` face hops twice. With reduced motion the eyes do not follow the pointer, and the search, the shaped eyes, the note, the Z's and the flaps hold still.
 
 ### What it wears
 
-The items the user's badges release are drawn as flat illustration over the face: glasses (`reading`, `sun`, `heart`, `cat`, `juliet`), each a thick frame in one colour over a see-through tinted lens with two slanted bands of light and the frame's shadow on the cover, with the eyes 15% smaller behind them; the pirate patch, which hides the right eye on a strap across the face; the vampire teeth, two fangs from the line of the mouth; and the Christmas hat, red cloth rising from a white brim on the top edge and drooping to one side, where a white ball hangs. These are the parts that do not derive from the cover colour, since none is pressed into it. The back-cover stickers, the leather cover, the bookmark ribbon and the tab shapes are not drawn: the drawn pupil shows only its front. A still image (`stillOf`) of a pupil wearing the hat is 18 units taller, with the hat in the room above the notebook, so anything that places a still should size it by its own height.
+The items the user's badges release are drawn as flat illustration over the face: glasses (`reading`, `sun`, `heart`, `cat`, `juliet`), each a thick frame in one colour over a see-through tinted lens with two slanted bands of light and the frame's shadow on the cover, with the eyes 15% smaller behind them; each pair has its own size, at least as big as the eye, and a bridge only between the lenses' inner edges; they stand in front of the face, so they follow the gaze a little further than the eyes, their shadow lags, and the light on the lenses slides the other way, clipped to the lens; the pirate patch, a rounded cup over the right eye that follows the gaze, on a cord that is a quarter circle round the cover's top right corner; the vampire teeth, two fangs of one size at the corners of the mouth, hanging from its top edge and leaning with its curve, longer canines in an open grin; and the Christmas hat, red cloth rising from a white brim on the top edge and drooping to one side, where a white ball hangs. These are the parts that do not derive from the cover colour, since none is pressed into it. The back-cover stickers, the leather cover, the bookmark ribbon and the tab shapes are not drawn: the drawn pupil shows only its front. A still image (`stillOf`) of a pupil wearing the hat is 18 units taller, with the hat in the room above the notebook, so anything that places a still should size it by its own height.
 
 ## Activities
 
 | Name | What happens |
 | --- | --- |
-| `idle` | Blinks, breathes, follows the pointer slightly. |
+| `idle` | Blinks, breathes, its eyes follow the pointer. |
 | `reading` | Lids lower in focus and the eyes run along a line and jump back, about 2.6 lines per second. |
 | `searching` | A magnifier sits over one eye, which appears larger, and small web pages fly in and into the notebook. |
 
@@ -216,6 +219,7 @@ When one turn produces two events (a fact was added and the pupil asks a questio
 - The character shows no text. What the pupil says belongs to the chat.
 - The character must never signal whether something the user taught is true. It reacts to what was stored, not to whether it is correct. A wrong fact gets the same `understood` as a right one.
 - What the pupil says on learning carries no verdict either. A lesson reply opens with a line from `NOTED` (`lib/core/lines.ts`), all of one kind ("Anotei.", "Tá no caderno.", "Tá, peguei."; in English "Noted.", "It's in my notebook.", "Okay, got it.", from `linesFor('en')`), picked by the turn number and never by what was taught; the surprise lines ("Nossa!", "Eita!", "Uau, isso é novo pra mim.") no longer open a reply. Any reaction the model writes is dropped from lesson replies, explanations and exam answers alike, so an exam answer never opens with "Ah, entendi!". When the checks cut everything the model wrote, the pupil quotes the user's last clause with a full stop, not "?!". When a new fact seems to disagree with an older one, the pupil does nothing special: both stay in the notebook as taught, it receives the usual neutral reaction and can close with that receipt. Its face is the same as for any noted fact. The note model flagged such clashes from what it knows of the topic, 7 of 12 wrong facts against no right one (`experiments/tone.md`), so pointing them out would have told a wrong fact from a right one. When the user says a guess is wrong the pupil asks which of the facts it joined it misread, by number only.
+- The sounds (`lib/sounds.ts`) follow the same rule. Every noted fact gets one sound, `noted`, which takes nothing from the fact, so a wrong fact sounds like a right one. Only the pupil's own answers in an exam have a right and a wrong sound, as its face does; the examiner's visit in the lesson and a doubt asked again after an explanation have none. A medal or badge earned and the diploma each have one. They are synthesised in the browser with the Web Audio API, play only with the "Som" preference on, and stay silent while the lesson's mute button is pressed and with reduced motion. The audio wakes on the user's press or key, and a sound that comes before it is awake is dropped rather than played late.
 - `prefers-reduced-motion` is respected: no hop, no breathing, no blink, no flying pages, and expressions switch without morphing.
 
 ## Limitations
