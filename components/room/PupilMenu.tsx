@@ -4,9 +4,10 @@ import { useRouter } from 'next/navigation'
 import { type ReactNode, useRef, useState } from 'react'
 import { type AchievementId, EXTRAS, GLASSES, MAX_STICKERS, stickersFor, TAB_SHAPES, type Wearing, wornBy } from '../../lib/badges'
 import { useLocale, useText } from '../../lib/i18n'
-import type { PupilRecord } from '../../lib/pupils'
+import { COLORS, type PupilColor, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName } from '../../lib/transfer'
+import { Pupil } from '../pupil/Pupil'
 import { Menu, type MenuItem } from '../shell/Menu'
 import styles from './PupilMenu.module.css'
 
@@ -15,7 +16,8 @@ const TEXT = {
     findSources: 'Buscar fontes',
     more: (name: string) => `Mais opções de ${name}`,
     rename: 'Renomear',
-    accessories: 'Acessórios',
+    customize: 'Personalizar',
+    color: 'Cor',
     export: 'Exportar',
     print: 'Imprimir folha de estudo',
     sheet: 'Folha para o professor',
@@ -25,7 +27,7 @@ const TEXT = {
     newName: 'Novo nome',
     cancel: 'Cancelar',
     save: 'Salvar',
-    accessoriesLine: 'O que as suas insígnias liberaram. Novas insígnias liberam mais.',
+    accessoriesLine: 'A cor é livre. O resto é o que as suas insígnias liberaram, e novas insígnias liberam mais.',
     tabs: 'Marcadores',
     glasses: 'Óculos',
     noGlasses: 'Sem óculos',
@@ -40,7 +42,8 @@ const TEXT = {
     findSources: 'Find sources',
     more: (name: string) => `More options for ${name}`,
     rename: 'Rename',
-    accessories: 'Accessories',
+    customize: 'Customize',
+    color: 'Colour',
     export: 'Export',
     print: 'Print study sheet',
     sheet: "Teacher's sheet",
@@ -50,7 +53,7 @@ const TEXT = {
     newName: 'New name',
     cancel: 'Cancel',
     save: 'Save',
-    accessoriesLine: 'What your badges unlocked. New badges unlock more.',
+    accessoriesLine: 'The colour is yours to pick. The rest is what your badges unlocked, and new badges unlock more.',
     tabs: 'Tabs',
     glasses: 'Glasses',
     noGlasses: 'No glasses',
@@ -65,7 +68,8 @@ const TEXT = {
 
 /**
  * The "…" menu in a pupil's header, for what is done once in a while: the source search, rename,
- * export, print the study sheet, the teacher's sheet, delete, and the accessories its badges released. Renaming, the accessories and deleting open a dialog; deleting says it cannot be undone and returns to the
+ * customise (its colour and the accessories its badges released, with a live preview), export, print the study sheet, the
+ * teacher's sheet, archive and delete. Renaming, customising and deleting open a dialog; deleting says it cannot be undone and returns to the
  * shelf. The menu is the design system's `Menu`.
  */
 export function PupilMenu({
@@ -91,6 +95,7 @@ export function PupilMenu({
   const dressing = useRef<HTMLDialogElement>(null)
   const next = name.trim()
   const [wearing, setWearing] = useState<Wearing>({})
+  const [color, setColor] = useState<PupilColor>(pupil.color)
   const worn = wornBy({ ...pupil, wearing }, badges)
   const glasses = GLASSES.filter((g) => badges.includes(g.badge))
   const extras = EXTRAS.filter((e) => badges.includes(e.badge))
@@ -116,7 +121,7 @@ export function PupilMenu({
     URL.revokeObjectURL(link.href)
   }
 
-  const tools: MenuItem[] = [...(findSource ? [{ label: t.findSources, onSelect: findSource }] : [])]
+  const tools: MenuItem[] = [...(findSource ? [{ label: t.findSources, icon: 'search' as const, onSelect: findSource }] : [])]
 
   return (
     <>
@@ -127,31 +132,31 @@ export function PupilMenu({
           ...(tools.length ? [null] : []),
           {
             label: t.rename,
+            icon: 'pencil',
             onSelect: () => {
               setName(pupil.name)
               renaming.current?.showModal()
             },
           },
-          ...(shapes || glasses.length || extras.length || stickers.length
-            ? [
-                {
-                  label: t.accessories,
-                  onSelect: () => {
-                    setWearing(pupil.wearing ?? {})
-                    dressing.current?.showModal()
-                  },
-                },
-              ]
-            : []),
-          { label: t.export, onSelect: download },
-          { label: t.print, onSelect: printSheet },
-          { label: t.sheet, href: `/pupils/${pupil.id}/sheet` },
+          {
+            label: t.customize,
+            icon: 'palette',
+            onSelect: () => {
+              setWearing(pupil.wearing ?? {})
+              setColor(pupil.color)
+              dressing.current?.showModal()
+            },
+          },
+          { label: t.export, icon: 'share', onSelect: download },
+          { label: t.print, icon: 'print', onSelect: printSheet },
+          { label: t.sheet, icon: 'sheet', href: `/pupils/${pupil.id}/sheet` },
           null,
           {
             label: t.archive(Boolean(pupil.archived)),
+            icon: pupil.archived ? 'unarchive' : 'archive',
             onSelect: () => update((all) => all.map((p) => (p.id === pupil.id ? { ...p, archived: pupil.archived ? undefined : true } : p))),
           },
-          { label: t.erase, danger: true, onSelect: () => removing.current?.showModal() },
+          { label: t.erase, icon: 'trash', danger: true, onSelect: () => removing.current?.showModal() },
         ]}
       />
       <dialog ref={renaming} className={styles.dialog} aria-labelledby="rename-title">
@@ -180,12 +185,27 @@ export function PupilMenu({
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            update((all) => all.map((p) => (p.id === pupil.id ? { ...p, wearing } : p)))
+            update((all) => all.map((p) => (p.id === pupil.id ? { ...p, color, wearing } : p)))
             dressing.current?.close()
           }}
         >
-          <h2 id="dress-title">{t.accessories}</h2>
+          <h2 id="dress-title">{t.customize}</h2>
+          <Pupil color={color} sections={sectionsOf(pupil)} worn={worn} className={styles.preview} />
           <p className="muted small">{t.accessoriesLine}</p>
+          {items(
+            t.color,
+            COLORS.map((c) => (
+              <button
+                key={c.name}
+                type="button"
+                className={styles.swatch}
+                style={{ background: `var(--pupil-${c.name})` }}
+                aria-label={english ? c.en : c.label}
+                aria-pressed={color === c.name}
+                onClick={() => setColor(c.name)}
+              />
+            )),
+          )}
           {shapes &&
             items(
               t.tabs,

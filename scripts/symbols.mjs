@@ -43,6 +43,13 @@ const NAMES = {
   more: 'more_horiz',
   sun: 'light_mode',
   moon: 'dark_mode',
+  search: 'travel_explore',
+  share: 'ios_share',
+  print: 'print',
+  sheet: 'description',
+  archive: 'archive',
+  unarchive: 'unarchive',
+  trash: 'delete',
 }
 
 const paths = Object.entries(NAMES).map(([name, symbol]) => {
