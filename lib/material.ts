@@ -75,12 +75,11 @@ export async function checkLink(raw: string, resolve: (host: string) => Promise<
 
 const addressesOf = async (host: string) => (await lookup(host, { all: true })).map((a) => a.address)
 
-/** Markdown as the exam generator should read it: no images, links as their text, no runs of blank lines, at most `MATERIAL_LIMIT` characters. */
+/** Markdown as the exam generator should read it: no images, links as their text, no angle brackets, no runs of blank lines, at most `MATERIAL_LIMIT` characters. */
 export function plain(markdown: string): string {
   const text = markdown
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]*>/g, '')
     .replace(/[<>]/g, '')
     .replace(/[ \t]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')

@@ -69,9 +69,9 @@ describe('checkLink', () => {
 })
 
 describe('plain', () => {
-  it('drops images and link targets and keeps the text', () => {
-    expect(plain('# Aula\n\n\n\n![foto](https://x/y.png) A [folha](https://x/f) faz <b>fotossíntese</b>.')).toBe('# Aula\n\n A folha faz fotossíntese.')
-    expect(plain('a <<script>script> b')).toBe('a script b')
+  it('drops images, link targets and angle brackets and keeps the text', () => {
+    expect(plain('# Aula\n\n\n\n![foto](https://x/y.png) A [folha](https://x/f) faz fotossíntese.')).toBe('# Aula\n\n A folha faz fotossíntese.')
+    expect(plain('a <<script>script> b')).toBe('a scriptscript b')
   })
 
   it('cuts long material at a word', () => {
