@@ -30,7 +30,7 @@ When the `misconception` persona teaches both the right and the wrong fact for o
 
 Run on 2026-12-12 through the API, at commit `3f091b5`, in 4 minutes 10 seconds. All fifteen sessions finished: 406 model calls, 148 in the lessons and 258 in the exams, with 457,555 input tokens and 92,392 output tokens in total. The raw output is `experiments/benchmark-results.json`, marked `"synthetic": true`, with one entry per session: the grade of each question, whether the pupil abstained, and the spend. It holds no criterion and no answer text.
 
-That version of the script wrote `usd` as 0 where the API reports no dollar cost, and counted only completed calls; none failed in this run. The dollar figures below are computed here from the tokens, at the list price of `claude-haiku-5-5` for prompts under 100,000 tokens: US$0.10 per million input tokens and US$0.50 per million output tokens, with no caching.
+That version of the script wrote `usd` as 0 where the API reports no dollar cost, and counted only completed calls to the model wrapper. The dollar figures below are estimated from the reported tokens, at the list price of `claude-haiku-5-5` for prompts under 100,000 tokens: US$0.10 per million input tokens and US$0.50 per million output tokens, assuming no caching.
 
 | Persona | Messages | Calls | Input tokens | Output tokens | Cost (US$) | Exam score | Covered questions right |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -41,9 +41,9 @@ That version of the script wrote `usd` as 0 where the API reports no dollar cost
 | `chatty` | 10.7 | 38.3 | 47,000 | 7,489 | 0.0084 | 6.0 of 6 | 18/18 |
 | All fifteen | 4.7 | 27.1 | 30,504 | 6,159 | 0.0061 | | 69/69 |
 
-Each row is the mean of three sessions, one per topic. A session cost between US$0.0032 and US$0.0107, and the fifteen together US$0.092.
+Each persona row averages three sessions, one per topic; the last row averages all fifteen. The covered-question column reports counts, not averages. A session's estimated cost ranged from US$0.0032 to US$0.0107, and the fifteen together cost an estimated US$0.092.
 
-- **Spend.** A lesson message took about two model calls (148 calls for 70 messages) and a six-question exam about seventeen (258 calls in fifteen exams). The session measured by hand on the same day was longer, a 20-turn lesson and a generated exam in 71 calls, so its cost is not comparable with these means; the cost per call is the figure to carry over.
+- **Spend.** A lesson message took about two model calls (148 calls for 70 messages) and a six-question exam about seventeen (258 calls in fifteen exams). The session measured by hand on the same day was longer, a 20-turn lesson and a generated exam in 71 calls. The cost estimates above cannot be extrapolated from that call count alone, because token usage can differ.
 - **Score against teaching.** The three personas that taught everything scored 6 of 6 in every topic, the pasted one included. The `partial` persona scored exactly its covered questions (8 of 8) and nothing else.
 - **Untaught questions.** Of the 20 questions no script covered, none was graded right: the pupil abstained on 16 and gave a wrong answer on 4, all four in the `misconception` sessions of compound interest and the Moon's phases, the taught wrong fact's question among them.
 - **Agreement.** On the 89 questions with an expected grade, the grade matched every time: accuracy 1.0, no false accept, no false reject, Cohen's kappa 1.0. The one question without an expected grade (photosynthesis, where the persona taught the right fact and the wrong one) was graded right.
