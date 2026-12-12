@@ -47,6 +47,7 @@ const TEXT = {
     drawn: 'Desenhou',
     pastedCentre: 'colados',
     students: 'Alunos',
+    totalsOnly: 'Só o professor da turma vê cada aluno. A coordenação vê os totais.',
     name: 'Nome',
     score: 'Última prova',
     noExam: 'sem prova',
@@ -91,6 +92,7 @@ const TEXT = {
     drawn: 'Drew',
     pastedCentre: 'pasted',
     students: 'Students',
+    totalsOnly: "Only the class's teacher sees each student. The coordination sees the totals.",
     name: 'Name',
     score: 'Last exam',
     noExam: 'no exam',
@@ -167,7 +169,7 @@ export function ClassDashboard({ id }: { id: string }) {
         <h1>
           {data.class.name} · {data.class.subject}
         </h1>
-        <p>{t.line(students.length, topic)}</p>
+        <p>{t.line(data.totals.students, topic)}</p>
       </section>
 
       <section className={styles.panel}>
@@ -175,21 +177,21 @@ export function ClassDashboard({ id }: { id: string }) {
           <div>
             <dt>{t.active}</dt>
             <dd>
-              {students.filter((s) => now - Date.parse(s.last_active) < 7 * DAY).length}
-              <small> / {students.length}</small>
+              {data.totals.active}
+              <small> / {data.totals.students}</small>
             </dd>
           </div>
           <div>
             <dt>{t.facts}</dt>
-            <dd>{students.reduce((n, s) => n + s.facts, 0)}</dd>
+            <dd>{data.totals.facts}</dd>
           </div>
           <div>
             <dt>{t.doubts}</dt>
-            <dd>{students.reduce((n, s) => n + s.doubts, 0)}</dd>
+            <dd>{data.totals.doubts}</dd>
           </div>
           <div>
             <dt>{t.exams}</dt>
-            <dd>{students.filter((s) => s.answered > 0).length}</dd>
+            <dd>{data.totals.exams}</dd>
           </div>
         </dl>
         <AreaChart values={totals} labels={data.weeks.map((w) => day(w.week))} label={t.chart} last={t.now(totals.at(-1) ?? 0)} />
@@ -275,6 +277,7 @@ export function ClassDashboard({ id }: { id: string }) {
         </section>
         <section className={styles.panel}>
           <h2>{t.students}</h2>
+          {students.length === 0 && data.totals.students > 0 && <p className={styles.muted}>{t.totalsOnly}</p>}
           <table className={styles.table}>
             <thead>
               <tr>

@@ -83,16 +83,12 @@ export function CodeJoin() {
 
   async function start(task: Task) {
     if (!db || !joined) return
-    await db
-      .from('pupils')
-      .upsert(
-        { member_id: joined.member_id, assignment_id: task.id, topic: task.topic, name: 'Pupilo' },
-        { onConflict: 'member_id,assignment_id', ignoreDuplicates: true },
-      )
+    const { data: row, error } = await db.rpc('start_task', { p_assignment: task.id })
+    if (error || typeof row !== 'string') return setState('failed')
     const color = COLORS[Math.floor(Math.random() * COLORS.length)].name
     const pupil = newPupil(crypto.randomUUID(), 'Pupilo', task.topic, color)
     const sealed = task.sealed_exam ? { sealed: task.sealed_exam, round: 1, author: 'teacher' as const } : {}
-    update((all) => [...all, { ...pupil, ...sealed }])
+    update((all) => [...all, { ...pupil, ...sealed, escola: { pupil: row } }])
     router.push(`/pupils/${pupil.id}`)
   }
 

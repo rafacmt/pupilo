@@ -33,6 +33,8 @@ export type ClassOverview = {
   how: How
   outcomes: Outcomes
   assignments: { id: string; topic: string; kind: 'teach' | 'project'; due_at: string | null; questions: string[]; sealed: boolean }[]
+  totals: { students: number; active: number; facts: number; doubts: number; exams: number }
+  /** Empty unless the caller is the class's own teacher: the coordinator sees the totals only. */
   students: ClassStudent[]
   gaps: ClassGap[]
 }

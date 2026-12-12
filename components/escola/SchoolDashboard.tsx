@@ -8,6 +8,7 @@ import { supabase } from '../../lib/supabase'
 import { AreaChart, Donut, Legend, type Part, Sparkline, StackedBar } from './charts'
 import styles from './Escola.module.css'
 import { EscolaShell } from './EscolaShell'
+import { NewClass } from './NewClass'
 
 const TEXT = {
   pt: {
@@ -242,6 +243,7 @@ export function SchoolDashboard({ schoolId, onSignOut }: { schoolId: string; onS
             <p>{t.staffLine}</p>
           </section>
         )}
+        <NewClass schoolId={data.school.id} />
       </div>
     </EscolaShell>
   )
