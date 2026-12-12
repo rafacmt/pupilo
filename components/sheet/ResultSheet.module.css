@@ -30,12 +30,13 @@
   border: 0;
   border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--field-border);
+  outline: 1px solid var(--field-border);
+  outline-offset: -1px;
 }
 
 .field input:focus-visible {
-  outline: 0;
-  box-shadow: inset 0 0 0 2px var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
 }
 
 .sheet {
@@ -46,7 +47,7 @@
   padding: var(--space-6);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
 }
 
 .sheet h2 {
@@ -116,7 +117,7 @@
   .sheet {
     gap: var(--space-3);
     padding: 0;
-    box-shadow: none;
+    outline-color: transparent;
   }
 
   .sheet h3 {

@@ -12,9 +12,8 @@
   border-radius: var(--radius-md);
   background: var(--surface);
   color: var(--ink);
-  box-shadow:
-    0 0 0 1px var(--border),
-    var(--shadow-overlay);
+  outline: var(--ring);
+  box-shadow: var(--shadow-overlay);
   transform-origin: top right;
 }
 

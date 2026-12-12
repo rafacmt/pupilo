@@ -5,7 +5,8 @@
   gap: 2px var(--space-2);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  box-shadow: inset 0 0 0 1px var(--border);
+  outline: var(--ring);
+  outline-offset: -1px;
   color: var(--muted);
   font-size: var(--text-xs);
   line-height: 1.35;
@@ -13,7 +14,8 @@
 
 .badge[data-earned] {
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
+  outline-offset: 0;
   color: var(--ink);
 }
 
@@ -131,7 +133,8 @@
 
 .days i[data-later] {
   background: none;
-  box-shadow: inset 0 0 0 1px var(--border);
+  outline: var(--ring);
+  outline-offset: -1px;
 }
 
 .totals {
@@ -211,7 +214,7 @@
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
 }
 
 .heroText {

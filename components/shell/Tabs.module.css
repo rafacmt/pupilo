@@ -6,7 +6,7 @@
   scroll-snap-type: x proximity;
   border-radius: var(--radius-full);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
 }
 
 .tabs ul {
