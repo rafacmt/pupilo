@@ -1,11 +1,13 @@
 // Rebuilds data/bncc/ciencias.json from the MEC's official BNCC PDFs with Firecrawl's agent: two agent jobs, one per stage.
 import { writeFileSync } from 'node:fs'
+import { setTimeout } from 'node:timers/promises'
 
 const KEY = process.env.FIRECRAWL_API_KEY
 if (!KEY) throw new Error('FIRECRAWL_API_KEY is not set')
 
 const EF_PDF = 'https://basenacionalcomum.mec.gov.br/images/BNCC_EI_EF_110518_versaofinal_site.pdf'
 const EM_PDF = 'https://basenacionalcomum.mec.gov.br/images/historico/BNCC_EnsinoMedio_embaixa_site_110518.pdf'
+const AGENT = 'https://api.firecrawl.dev/v2/agent'
 
 const skill = (extra: Record<string, unknown>, required: string[]) => ({
   type: 'object',
@@ -42,24 +44,36 @@ const CORRECTIONS: [string, string, string][] = [
 
 type Raw = { code: string; text: string; year?: number; unit?: string; object?: string; competence?: number }
 
-async function extract({ url, prompt, schema }: (typeof JOBS)['EF']): Promise<Raw[]> {
+async function extract({ url, prompt, schema }: (typeof JOBS)['EF'], signal: AbortSignal): Promise<Raw[]> {
   const headers = { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' }
-  const start = await fetch('https://api.firecrawl.dev/v2/agent', {
+  const start = await fetch(AGENT, {
     method: 'POST',
     headers,
     body: JSON.stringify({ prompt, urls: [url], schema, maxCredits: 1500 }),
+    signal,
   })
-  if (!start.ok) throw new Error(`firecrawl ${start.status}`)
-  const { id } = (await start.json()) as { id: string }
+  if (!start.ok) throw new Error(`firecrawl start: HTTP ${start.status}`)
+  const { id } = (await start.json()) as { id?: string }
+  if (typeof id !== 'string' || !/^[\w-]+$/.test(id)) throw new Error('firecrawl did not return a valid job ID')
   for (;;) {
-    await new Promise((r) => setTimeout(r, 15_000))
-    const job = (await (await fetch(`https://api.firecrawl.dev/v2/agent/${id}`, { headers })).json()) as { status: string; data?: { skills: Raw[] } }
-    if (job.status === 'completed' && job.data) return job.data.skills
-    if (job.status === 'failed') throw new Error(`firecrawl agent ${id} failed`)
+    await setTimeout(15_000, undefined, { signal })
+    const response = await fetch(`${AGENT}/${id}`, { headers, signal })
+    if (!response.ok) throw new Error(`firecrawl poll: HTTP ${response.status}`)
+    const job = (await response.json()) as { status: string; data?: { skills: Raw[] } }
+    if (job.status === 'completed' && Array.isArray(job.data?.skills)) return job.data.skills
+    if (job.status !== 'processing' && job.status !== 'queued') throw new Error('firecrawl agent did not return skills')
   }
 }
 
-const [ef, em] = await Promise.all([extract(JOBS.EF), extract(JOBS.EM)])
+const stop = new AbortController()
+const deadline = AbortSignal.timeout(10 * 60_000)
+const signal = AbortSignal.any([stop.signal, deadline])
+const [ef, em] = await Promise.all([extract(JOBS.EF, signal), extract(JOBS.EM, signal)])
+  .catch((error: unknown) => {
+    if (deadline.aborted) throw new Error('firecrawl extraction timed out')
+    throw error
+  })
+  .finally(() => stop.abort())
 const fixed = (s: Raw) => CORRECTIONS.reduce((text, [code, from, to]) => (code === s.code ? text.replace(from, to) : text), s.text)
 const skills = [
   ...ef.map((s) => ({ code: s.code, stage: 'EF', year: s.year, unit: s.unit, objects: s.object, text: fixed(s) })),
