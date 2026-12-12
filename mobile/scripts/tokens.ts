@@ -14,7 +14,7 @@ const SKIP = ['font', 'text-scale']
 /** The body of the first rule whose selector is exactly `selector`. */
 function block(css: string, selector: string): string {
   const clean = css.replace(/\/\*[\s\S]*?\*\//g, '')
-  const start = clean.search(new RegExp(`(^|\\n)${selector.replace(/[.[\]]/g, '\\$&')}\\s*\\{`))
+  const start = clean.search(new RegExp(`(^|\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{`))
   if (start < 0) throw new Error(`No ${selector} block`)
   const open = clean.indexOf('{', start)
   return clean.slice(open + 1, clean.indexOf('}', open))
