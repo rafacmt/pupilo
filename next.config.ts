@@ -38,6 +38,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: '/', destination: '/escola', permanent: false, has: [{ type: 'host', value: 'escola\\.usepupilo\\.com' }] },
       { source: '/site', destination: '/', permanent: true },
       { source: '/me', destination: '/progress', permanent: true },
       { source: '/preferences', destination: '/settings', permanent: true },

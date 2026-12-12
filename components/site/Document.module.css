@@ -1,11 +1,12 @@
-/* The pricing, terms and privacy pages: one column of text under the brand, with the plans as cards. */
+/* Public documents: one column of text under the brand, with the plans as cards. */
 .page {
   width: min(72ch, 100% - 2 * var(--page-gutter));
   margin-inline: auto;
 }
 
 .top,
-.foot nav {
+.foot nav,
+.actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

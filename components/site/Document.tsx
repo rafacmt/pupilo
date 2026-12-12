@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePageTitle, useText } from '../../lib/i18n'
 import { LanguageToggle } from '../shell/Corner'
 import { PupilFront } from '../stationery/Stationery'
+import { ButtonLink } from '../ui/Button'
 import styles from './Document.module.css'
 import type { Doc } from './documents'
 
@@ -12,7 +13,7 @@ const NAV = {
   en: { label: 'Pages', pricing: 'Pricing', terms: 'Terms of use', privacy: 'Privacy', demo: 'Demo' },
 }
 
-/** A public page of plain text: the pricing, the terms of use or the privacy policy, in the language in use. */
+/** A public page of plain text in the language in use. */
 export function Document({ doc }: { doc: { pt: Doc; en: Doc } }) {
   const t = useText(doc)
   const nav = useText(NAV)
@@ -35,6 +36,15 @@ export function Document({ doc }: { doc: { pt: Doc; en: Doc } }) {
         {t.intro.map((line) => (
           <p key={line}>{line}</p>
         ))}
+        {t.actions && (
+          <div className={styles.actions}>
+            {t.actions.map(({ href, label }, i) => (
+              <ButtonLink key={href} href={href} variant={i === 0 ? 'primary' : 'quiet'}>
+                {label}
+              </ButtonLink>
+            ))}
+          </div>
+        )}
 
         {t.plans && (
           <ul className={styles.plans}>

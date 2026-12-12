@@ -24,6 +24,11 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 | Exam result | The star beside the score, and the card box before each question in the lists that offer a source. |
 | "Em números" | Facts and doubts solved the card box, topics and corrected facts the pencil, exams the ruler, open doubts the eraser. "Perguntas respondidas" keeps its bar and number, with the ruler beside the number. |
 
+## Public pages
+
+- On the landing page, the example lesson and shelf are labelled on screen. The page links teachers and schools to `/escola`.
+- `/escola` uses the same text layout as pricing and policy pages. Its first action opens the class exam flow, and its second opens the planned prices.
+
 ## The blank notebook
 
 - **Blank notebook.** Before it wakes it stands still: no breathing and no lean toward the pointer, so its first movement is the waking.
