@@ -22,6 +22,8 @@ The components are in `components/achievements/`: `Medal`, `Badge`, `Achievement
 | --- | --- | --- |
 | `/settings` | "Ajustes", six sub-pages (`SubPages`): "Aparência" (`/settings`, `/settings/appearance`: theme, text size, motion), "Voz e microfone" (`/settings/voice`), "Estudo" (`/settings/study`: the study areas and "Modo desenho"), "Seus dados" (`/settings/data`: one line of what stays in this browser, "Exportar" per pupil, "Importar um pupilo", "Apagar tudo deste navegador" and "Como o Pupilo trata seus dados"), "Privacidade" (`/settings/privacy`: the privacy text, word for word, with export, import and "Apagar tudo" where its text names them) and "Em teste" (`/settings/dev`). The page's line is "Valem só neste navegador." Each setting is a set of round choices under a title and one line that says what it changes. The old `#aparencia`, `#voz`, `#estudo`, `#dados` and `#dev`, `/preferences` and `/privacy` lead there. | `Appearance`, `VoiceSettings`, `Study`, `DevTools` (`components/preferences/`), `YourData`, `Privacy` (`components/manage/`) |
 
+"Apagar tudo deste navegador" opens a confirmation in its place: its question describes both buttons (`aria-describedby`), focus moves to "Cancelar", and "Cancelar" returns focus to "Apagar tudo deste navegador" (WCAG 2.4.3). It is not an alert, since it asks rather than reports an error (4.1.3).
+
 The sub-pages of "Ajustes" share one page titled "Ajustes". The old `/preferences` and `/privacy` redirect to them.
 
 ## Progresso
