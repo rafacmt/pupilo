@@ -47,10 +47,10 @@ const TEXT = {
     used: (facts: number[]) => (facts.length ? `fatos usados: ${facts.join(', ')}` : 'nenhum fato usado'),
     notebook: (n: number) => `Caderno · ${n} ${n === 1 ? 'fato' : 'fatos'}, com as palavras do aluno`,
     doubts: 'Dúvidas abertas',
-    bncc: 'Habilidades da BNCC',
+    bncc: 'Códigos da BNCC',
     bnccTopic: 'Do assunto',
     bnccGaps: 'Das perguntas erradas, para revisar',
-    bnccNote: 'Texto oficial do MEC. O código vem das palavras do assunto e das perguntas, não de uma revisão do professor.',
+    bnccNote: 'O código vem das palavras do assunto e das perguntas, não de uma revisão do professor.',
     footer: 'Folha montada no navegador do aluno. O Pupilo não verifica esta folha.',
   },
   en: {
@@ -83,10 +83,10 @@ const TEXT = {
     used: (facts: number[]) => (facts.length ? `facts used: ${facts.join(', ')}` : 'no fact used'),
     notebook: (n: number) => `Notebook · ${n} ${n === 1 ? 'fact' : 'facts'}, in the student’s words`,
     doubts: 'Open questions',
-    bncc: 'BNCC skills',
+    bncc: 'BNCC codes',
     bnccTopic: 'Of the topic',
     bnccGaps: 'Of the questions missed, to review',
-    bnccNote: "The MEC's official text, in Portuguese. The code comes from the words of the topic and the questions, not from a teacher's review.",
+    bnccNote: "The code comes from the words of the topic and the questions, not from a teacher's review.",
     footer: 'Sheet put together in the student’s browser. Pupilo does not check this sheet.',
   },
 }
@@ -198,13 +198,13 @@ export function ResultSheet({ id }: { id: string }) {
             {sheet.bncc.length > 0 && (
               <>
                 <p className="muted small">{t.bnccTopic}</p>
-                <BnccList skills={sheet.bncc} />
+                <BnccList codes={sheet.bncc} />
               </>
             )}
             {sheet.bnccGaps.length > 0 && (
               <>
                 <p className="muted small">{t.bnccGaps}</p>
-                <BnccList skills={sheet.bnccGaps} />
+                <BnccList codes={sheet.bnccGaps} />
               </>
             )}
             <p className="muted small">{t.bnccNote}</p>

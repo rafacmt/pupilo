@@ -1,18 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import data from '../data/bncc/ciencias.json'
-import { BNCC_SKILLS, bnccFor, bnccGaps } from './bncc'
-
-const codes = (text: string) => bnccFor(text).map((s) => s.code)
+import { bnccGaps, bnccFor as codes } from './bncc'
 
 describe('the BNCC dataset', () => {
   it('holds the 63 skills of Ciências 6º–9º ano and the 23 of Ciências da Natureza in Ensino Médio, once each', () => {
-    expect(BNCC_SKILLS.filter((s) => s.stage === 'EF')).toHaveLength(63)
-    expect(BNCC_SKILLS.filter((s) => s.stage === 'EM')).toHaveLength(23)
-    expect(new Set(BNCC_SKILLS.map((s) => s.code)).size).toBe(86)
+    expect(data.skills.filter((s) => s.stage === 'EF')).toHaveLength(63)
+    expect(data.skills.filter((s) => s.stage === 'EM')).toHaveLength(23)
+    expect(new Set(data.skills.map((s) => s.code)).size).toBe(86)
   })
 
   it('gives every code the official shape, its year in the code, and a text', () => {
-    for (const s of BNCC_SKILLS) {
+    for (const s of data.skills) {
       if (s.stage === 'EF') {
         expect(s.code).toMatch(/^EF0[6-9]CI\d{2}$/)
         expect(Number(s.code.slice(3, 4))).toBe(s.year)
@@ -53,14 +51,14 @@ describe('bnccFor', () => {
   })
 
   it('returns at most the number asked, best first', () => {
-    expect(bnccFor('Sistema Solar', 1).map((s) => s.code)).toEqual(['EF09CI14'])
+    expect(codes('Sistema Solar', 1)).toEqual(['EF09CI14'])
   })
 })
 
 describe('bnccGaps', () => {
   it('lists each skill behind the missed questions once', () => {
     const gaps = bnccGaps(['Que gás a planta pega do ar durante a fotossíntese?', 'Que gás a planta solta durante a fotossíntese?', 'O que é um eclipse?'])
-    expect(gaps.map((s) => s.code)).toEqual(['EM13CNT203', 'EF08CI12'])
+    expect(gaps).toEqual(['EM13CNT203', 'EF08CI12'])
   })
 
   it('is empty when no missed question matches', () => {

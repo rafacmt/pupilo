@@ -1,14 +1,9 @@
 import data from '../data/bncc/ciencias.json'
 import { contentWords } from './core/vocabulary'
 
-/** One skill (habilidade) of the BNCC, Brazil's national curriculum, as the MEC publishes it. */
-export type BnccSkill = { code: string; stage: 'EF' | 'EM'; year: number | null; unit: string; text: string }
-
-export const BNCC_SKILLS: BnccSkill[] = data.skills.map(({ code, stage, year, unit, text }) => ({ code, stage: stage as BnccSkill['stage'], year, unit, text }))
-
 /**
  * Words written by the team, not by the MEC: school terms a skill covers without naming them, so a topic such as
- * "Fotossíntese" or "Fases da Lua" finds its skill. They only widen the match; the skill shown is the official text.
+ * "Fotossíntese" or "Fases da Lua" finds its skill.
  */
 const TERMS: Record<string, string> = {
   EF06CI02: 'reação química reagente',
@@ -48,7 +43,7 @@ const keysOf = (text: string) =>
       .map(key),
   )
 
-const INDEX = BNCC_SKILLS.map((s) => ({ skill: s, keys: keysOf(`${s.text} ${TERMS[s.code] ?? ''}`) }))
+const INDEX = data.skills.map(({ code, text }) => ({ code, keys: keysOf(`${text} ${TERMS[code] ?? ''}`) }))
 
 /** How rare a key is among the skills: a word in one skill weighs more than one in twenty. */
 const weight = (() => {
@@ -60,17 +55,17 @@ const weight = (() => {
 const MIN_SCORE = 3
 
 /**
- * The BNCC skills a topic or an exam question is about, best first, at most `max`: the skills that share at least two
+ * The BNCC codes for a topic or an exam question, best first, at most `max`: the skills that share at least two
  * of its words (its one word, when it has one), each word weighed by how few skills use it. A skill scoring under half the best one is left out, and so is
  * any skill when nothing scores enough, so a topic outside the dataset gets no code rather than a wrong one. It reads
  * spelling only, never a model.
  */
-export function bnccFor(text: string, max = 3): BnccSkill[] {
+export function bnccFor(text: string, max = 3): string[] {
   const asked = keysOf(text)
   const needed = Math.min(2, asked.size)
-  const scored = INDEX.map(({ skill, keys }) => {
+  const scored = INDEX.map(({ code, keys }) => {
     const shared = [...asked].filter((k) => keys.has(k))
-    return { skill, shared: shared.length, score: shared.reduce((sum, k) => sum + weight(k), 0) }
+    return { code, shared: shared.length, score: shared.reduce((sum, k) => sum + weight(k), 0) }
   })
     .filter((s) => s.shared >= needed && s.score >= MIN_SCORE)
     .sort((a, b) => b.score - a.score)
@@ -78,12 +73,10 @@ export function bnccFor(text: string, max = 3): BnccSkill[] {
   return scored
     .filter((s) => s.score >= best / 2)
     .slice(0, max)
-    .map((s) => s.skill)
+    .map((s) => s.code)
 }
 
-/** The skills behind the questions a pupil missed, each once, in the order the questions came. */
-export function bnccGaps(missed: string[], max = 4): BnccSkill[] {
-  const seen = new Map<string, BnccSkill>()
-  for (const q of missed) for (const s of bnccFor(q, 2)) seen.set(s.code, s)
-  return [...seen.values()].slice(0, max)
+/** The BNCC codes for missed questions, each once, in question order. */
+export function bnccGaps(missed: string[], max = 4): string[] {
+  return [...new Set(missed.flatMap((question) => bnccFor(question, 2)))].slice(0, max)
 }

@@ -5,9 +5,6 @@
   padding: 0;
   list-style: none;
   font-size: var(--text-xs);
-}
-
-.code {
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-semibold);
 }

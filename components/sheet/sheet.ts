@@ -7,7 +7,7 @@ import { summarise } from '../insights/summary'
 /**
  * What the sheet for a teacher shows, picked field by field from the record so nothing else can reach it: the
  * exams with their kind, day, score, guess and author; each question of the latest exam with its verdict and the
- * numbers of the facts the pupil marked; the open doubts; every taught fact with how it was taught; and the BNCC skills
+ * numbers of the facts the pupil marked; the open doubts; every taught fact with how it was taught; and the BNCC codes
  * of the topic and of the questions not accepted. Never a criterion.
  */
 export function sheetOf(pupil: PupilRecord) {
