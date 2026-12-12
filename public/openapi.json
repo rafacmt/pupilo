@@ -27,7 +27,7 @@
         },
         "responses": {
           "200": {
-            "description": "Newline-delimited JSON: {\"step\"} lines, then {\"done\": TurnResult} or {\"error\"}.",
+            "description": "Newline-delimited JSON: {\"step\"} lines, then {\"done\": TurnResult}. If the handler fails or reaches the 55-second deadline, the final line is {\"error\"} within this HTTP 200 response.",
             "content": {
               "application/x-ndjson": {
                 "schema": {
@@ -80,16 +80,6 @@
           },
           "429": {
             "description": "More than 30 requests in a minute from this address on this server instance. Body: {\"error\": \"Muitos pedidos. Espere um minuto.\"}",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "The handler failed or passed the 55-second deadline. Body: {\"error\": \"Não deu certo agora. Tente de novo.\"}. Error details are never returned.",
             "content": {
               "application/json": {
                 "schema": {
@@ -183,7 +173,7 @@
         },
         "responses": {
           "200": {
-            "description": "Newline-delimited JSON: {\"step\"} lines, then {\"done\": ExamResult} or {\"error\"}.",
+            "description": "Newline-delimited JSON: {\"step\"} lines, then {\"done\": ExamResult}. If the handler fails or reaches the 55-second deadline, the final line is {\"error\"} within this HTTP 200 response.",
             "content": {
               "application/x-ndjson": {
                 "schema": {
@@ -236,16 +226,6 @@
           },
           "429": {
             "description": "More than 30 requests in a minute from this address on this server instance. Body: {\"error\": \"Muitos pedidos. Espere um minuto.\"}",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "The handler failed or passed the 55-second deadline. Body: {\"error\": \"Não deu certo agora. Tente de novo.\"}. Error details are never returned.",
             "content": {
               "application/json": {
                 "schema": {
@@ -551,6 +531,7 @@
           },
           "drawing": {
             "type": "string",
+            "maxLength": 200000,
             "pattern": "^data:image/(webp|png);base64,[A-Za-z0-9+/]+=*$",
             "description": "An attached drawing as an inline PNG or WebP data URL."
           },
