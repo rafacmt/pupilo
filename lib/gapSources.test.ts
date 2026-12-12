@@ -51,6 +51,12 @@ it('ignores facts that only name the topic, and malformed entries', () => {
   ).toEqual([])
 })
 
+it('skips null and non-object notebook entries without losing valid facts', () => {
+  const text = 'A planta solta oxigênio.'
+  const missed = { ...pupil(false, []), facts: [null, 'not a fact', { text }] }
+  expect(factsBehind(QUESTION, [missed], 'Fotossíntese')).toEqual([{ text, pupils: 1 }])
+})
+
 const NOW = Date.parse('2026-12-12T15:00:00Z')
 const cached = (created_at: string, title: string, question = QUESTION.question): CachedSearch => ({
   assignment_id: 'a1',

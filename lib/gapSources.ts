@@ -8,7 +8,7 @@ export type Gap = { assignment_id: string; question_no: number; question: string
 /** One student's pupil for one assignment: its notebook as stored, and its answers to the latest round. */
 export type ClassPupil = {
   assignment_id: string
-  facts: { text?: unknown }[]
+  facts: unknown[]
   attempts: { round: number; question_no: number; accepted: boolean }[]
 }
 
@@ -51,7 +51,7 @@ export function factsBehind(gap: Gap & { question: string }, pupils: ClassPupil[
     if (!pupil.attempts.some((a) => a.round === latest && a.question_no === gap.question_no && !a.accepted)) continue
     const seen = new Set<string>()
     for (const fact of pupil.facts) {
-      if (typeof fact.text !== 'string' || !fact.text.trim()) continue
+      if (!fact || typeof fact !== 'object' || !('text' in fact) || typeof fact.text !== 'string' || !fact.text.trim()) continue
       const factKeys = keys(fact.text, locale)
       const shared = asked.filter((k) => factKeys.has(k)).length
       const id = normal(fact.text)
