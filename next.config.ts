@@ -3,7 +3,8 @@ import type { NextConfig } from 'next'
 /**
  * The page may load scripts, styles and fonts only from this origin. Inline scripts stay allowed for the
  * preferences script in `app/layout.tsx` and Next's own hydration data. Images may come from any https host,
- * because a source's picture is that site's `og:image`. No page may be framed.
+ * because a source's picture is that site's `og:image`. Requests go to this origin and, for Pupilo Escola, to the
+ * Supabase project. No page may be framed.
  */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -11,7 +12,7 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  `connect-src 'self'${process.env.NEXT_PUBLIC_SUPABASE_URL ? ` ${process.env.NEXT_PUBLIC_SUPABASE_URL}` : ''}`,
   "media-src 'self' blob: data:",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -40,6 +41,7 @@ const DISCOVERY_LINKS = [
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  experimental: { agentUpgrade: false },
   poweredByHeader: false,
   async headers() {
     return [

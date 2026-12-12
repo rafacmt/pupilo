@@ -10,6 +10,7 @@ No account, sign-up or login is needed. Open `/app` and start: three example pup
 - [A lesson](/pupils/exemplo-fotossintese): type a fact in the field at the bottom and send it. The pupil notes it in its notebook and asks back. "Testar" in the pupil's bar starts an exam of six questions.
 - [Class exam](/teacher): a teacher picks a topic and gets a link; each student who opens it teaches a pupil that then takes that exam.
 - [How it works](/about): the help page and a scripted demo.
+- [Pricing](/precos), [terms of use](/termos) and [privacy policy](/privacidade): the planned plans and prices, and two drafts that no lawyer has reviewed. Nothing is charged today.
 
 ## API
 

@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { type NextRequest, NextResponse } from 'next/server'
 
+const markdownPages = new Set(['/', '/app', '/about', '/teacher'])
+
 function prefersMarkdown(accept: string): boolean {
   const quality = new Map<string, number>()
   for (const item of accept.split(',')) {
@@ -19,6 +21,13 @@ function prefersMarkdown(accept: string): boolean {
 }
 
 export async function proxy(request: NextRequest) {
+  const host = request.headers.get('host') ?? ''
+  const { pathname } = request.nextUrl
+  if (host.startsWith('escola.')) {
+    if (pathname === '/escola' || pathname.startsWith('/escola/')) return
+    return NextResponse.rewrite(new URL(`/escola${pathname === '/' ? '' : pathname}`, request.url))
+  }
+  if (!markdownPages.has(pathname)) return
   if ((request.method !== 'GET' && request.method !== 'HEAD') || !prefersMarkdown(request.headers.get('accept') ?? ''))
     return NextResponse.next({ headers: { Vary: 'Accept' } })
   const markdown = await readFile(join(process.cwd(), 'public/llms.txt'), 'utf8')
@@ -27,4 +36,6 @@ export async function proxy(request: NextRequest) {
   })
 }
 
-export const config = { matcher: ['/', '/app', '/about', '/teacher'] }
+export const config = {
+  matcher: ['/((?!api|_next|icons|og|llms.txt|robots.txt|sitemap.xml|manifest.webmanifest|favicon.ico|apple-icon.png|opengraph-image).*)'],
+}
