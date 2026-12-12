@@ -86,7 +86,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 | `attentive` | listening, at rest | round eyes, short smile |
 | `understood` | "got it" | eyes shut as arcs bowing up, cheeks, smile |
 | `curious` | has a question | both eyes looking from one side to the other as if searching, the mouth an O far to one side |
-| `confused` | two things do not fit | the right brow raised and arched, the left lowered, mouth slightly down |
+| `confused` | two things do not fit; on the shelf, a pupil with open doubts in its turn, with the thought bubble and a question mark (`components/shelf/Shelf.tsx`) | the right brow raised and arched, the left lowered, mouth slightly down |
 | `unsure` | "I don't know that yet" | eyes open, looking aside, small flat mouth |
 | `thinking` | working something out | both eyes moved up and aside, the left brow raised, small mouth off-centre |
 | `pondering` | weighing the exam about to start | the right brow raised and arched and the left level, both eyes wide open, the right a little larger, the mouth to one side |

@@ -1,27 +1,23 @@
 import type { CSSProperties } from 'react'
 import { faceMarkup, type Motion, tabsMarkup } from '../pupil/drawing'
 import { EXPRESSIONS, type Expression, NEUTRAL, SECTIONS, type Sections } from '../pupil/reactions'
-import { FIGURES, SEAT, SHELF, TABS } from './figures'
+import { FIGURES, SHELF, TABS } from './figures'
 import styles from './Stationery.module.css'
 
 export type StationeryName = Exclude<
   keyof typeof FIGURES,
-  'pupil' | 'front' | 'frontGhost' | 'shelfLeft' | 'shelfMiddle' | 'shelfRight' | 'wallLeft' | 'wallMiddle' | 'wallRight' | 'shelfBook' | 'shelfGhost'
+  'pupil' | 'front' | 'liveGhost' | 'shelfLeft' | 'shelfMiddle' | 'shelfRight' | 'wallLeft' | 'wallMiddle' | 'wallRight' | 'shelfBook' | 'shelfGhost'
 >
-
-const LOWEST = Math.min(...Object.values(SEAT))
 
 /**
  * One object of school stationery, drawn in isometric view in the tokens' colours. The same object for every topic:
- * it carries no content. `size` is its width in pixels; without it, the width comes from `className`. `seated` moves
- * the drawing down so a row of objects of one `size` stands on one line.
+ * it carries no content. `size` is its width in pixels; without it, the width comes from `className`.
  */
-export function Stationery({ name, size, className, seated }: { name: StationeryName; size?: number; className?: string; seated?: boolean }) {
-  const drop = seated && size && name in SEAT ? (SEAT[name as keyof typeof SEAT] - LOWEST) * size : 0
+export function Stationery({ name, size, className }: { name: StationeryName; size?: number; className?: string }) {
   return (
     <span
       className={`${styles.figure} ${className ?? ''}`}
-      style={size ? { width: size, translate: drop ? `0 ${drop.toFixed(1)}px` : undefined } : undefined}
+      style={size ? { width: size } : undefined}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
       dangerouslySetInnerHTML={{ __html: FIGURES[name] }}
     />
@@ -56,14 +52,25 @@ export function PupilBook({ className, face = 'attentive' }: { className?: strin
 
 /**
  * The pupil from the front, cover, pages, tabs at the lengths of its `sections` and face looking right, in the colour of
- * the nearest `data-pupil` scope; `ghost` is the faint notebook with a plus and no tabs, for a new pupil.
+ * the nearest `data-pupil` scope.
  */
-export function PupilFront({ ghost, sections = FULL, className }: { ghost?: boolean; sections?: Sections; className?: string }) {
+export function PupilFront({ sections = FULL, className }: { sections?: Sections; className?: string }) {
   return (
     <span
       className={`${styles.figure} ${className ?? ''}`}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts and the face drawing, no user text
-      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.frontGhost : withFace(withTabs(FIGURES.front, sections, TABS.front), 'attentive', TOWARD_CHAT) }}
+      dangerouslySetInnerHTML={{ __html: withFace(withTabs(FIGURES.front, sections, TABS.front), 'attentive', TOWARD_CHAT) }}
+    />
+  )
+}
+
+/** The faint notebook with a "+" and no tabs, for a new pupil, in the same perspective as `PupilStill`. */
+export function PupilGhost({ className }: { className?: string }) {
+  return (
+    <span
+      className={`${styles.figure} ${className ?? ''}`}
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
+      dangerouslySetInnerHTML={{ __html: FIGURES.liveGhost }}
     />
   )
 }

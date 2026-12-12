@@ -3,6 +3,9 @@
 // --anatomy-* variables that scripts/stationery.mjs renames for components/stationery/Stationery.module.css.
 import * as k from './anatomy/iso-kit.mjs'
 
+/** Every icon and the pupil turn the same way, so an icon and a pupil beside it share one perspective. */
+const ICON_AZIMUTH = 58
+
 const S = (paths, style) => k.solidSvg(paths, style)
 const L = (d, style) => k.lineSvg(d, style)
 const D = (points, style) => k.dotsSvg(points, style)
@@ -225,7 +228,7 @@ const TAB_REACHES = Array.from({ length: TAB_STEPS }, (_, n) => 0.42 + (0.58 * n
 const SECTION_TABS = ['--section-facts', '--section-guesses', '--section-doubts', '--section-exam']
 
 export function pupilLive() {
-  const P = k.fitProjection(k.boxCorners({ x: -21, y: -4.2, w: 47, d: 8.4 }, 0, 58), 128, 172, { pad: 128 / 14, azimuth: 58 })
+  const P = k.fitProjection(k.boxCorners({ x: -21, y: -4.2, w: 47, d: 8.4 }, 0, 58), 128, 172, { pad: 128 / 14, azimuth: ICON_AZIMUTH })
   const halo = `<path class="iso-halo" style="filter:blur(${128 / 24}px)" d="${k.haloOf({ x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }, 0, 0.1, P)}"/>`
   const { back, front, plane } = pupilParts(P, '--pupil')
   const svg = (body) => k.figureSvg({ width: 128, height: 172, label: '', body: [body] })
@@ -352,19 +355,191 @@ function guidebook(P) {
   ].join('')
 }
 
-const ICON_BOXES = {}
-const iconProjection = (box, name, width, height) => {
-  ICON_BOXES[name] = box
-  return k.fitProjection(k.boxCorners(...box), width, height, { pad: Math.max(2, width / 14), azimuth: name === 'pupil' ? 58 : 42 })
+/**
+ * A book standing open on its bottom edge, its two halves in a V that opens toward the viewer: a purple cover, a block
+ * of pages on each half, a question mark on the left page and ruled lines on the right one.
+ */
+// The open book faces the camera: its spine away from it, the V of its halves opening toward it.
+const [BOOK_H, BOOK_L, BOOK_OPEN] = [40, 24, 0.95]
+const BOOK_FACING = Math.atan2(...k.towardViewer({ scale: 1, azimuth: ICON_AZIMUTH }).reverse())
+const BOOK_SPINE = [-Math.cos(BOOK_FACING) * 9, -Math.sin(BOOK_FACING) * 9]
+/** The open book's footprint in plan: the box around its spine and the outer edges of its two halves. */
+/** The open book's shadow: one strip under each half, so the floor inside the V stays lit. */
+const bookHalo = (P) =>
+  [1, -1]
+    .map((side) => {
+      const t = BOOK_FACING + side * BOOK_OPEN
+      const d = [Math.cos(t), Math.sin(t)]
+      const c = [Math.cos(BOOK_FACING), Math.sin(BOOK_FACING)]
+      const dot = c[0] * d[0] + c[1] * d[1]
+      const m = Math.hypot(c[0] - dot * d[0], c[1] - dot * d[1])
+      const n = [(c[0] - dot * d[0]) / m, (c[1] - dot * d[1]) / m]
+      const at = (along, off) => [BOOK_SPINE[0] + d[0] * along + n[0] * off, BOOK_SPINE[1] + d[1] * along + n[1] * off]
+      return k.extrude([at(0, -1), at(BOOK_L, -1), at(BOOK_L, 5), at(0, 5)], 0, 0.1, P).fill
+    })
+    .join('')
+
+const bookFoot = () => {
+  const points = [
+    BOOK_SPINE,
+    ...[1, -1].map((side) => [
+      BOOK_SPINE[0] + Math.cos(BOOK_FACING + side * BOOK_OPEN) * BOOK_L,
+      BOOK_SPINE[1] + Math.sin(BOOK_FACING + side * BOOK_OPEN) * BOOK_L,
+    ]),
+  ]
+  const xs = points.map((q) => q[0])
+  const ys = points.map((q) => q[1])
+  return { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), d: Math.max(...ys) - Math.min(...ys) }
 }
 
-/** How far below an icon's drawing its square box ends, as a fraction of its width, so a row of icons can stand on one line. */
-export function iconSeat(name, width = 72) {
-  const box = ICON_BOXES[name]
-  const P = iconProjection(box, name, width, width)
-  const bottom = Math.max(...k.boxCorners(...box).map((p) => k.iso(p, P)[1]))
-  return Number(((width - bottom) / width).toFixed(4))
+function helpBook(P) {
+  const { at } = world(P)
+  const [H, L, COVER, PAGES, OPEN] = [BOOK_H, BOOK_L, 1.4, 3, BOOK_OPEN]
+  const facing = BOOK_FACING
+  const c = [Math.cos(facing), Math.sin(facing)]
+  const spine = BOOK_SPINE
+  const half = (side) => {
+    const t = facing + side * OPEN
+    const d = [Math.cos(t), Math.sin(t)]
+    const dot = c[0] * d[0] + c[1] * d[1]
+    const m = Math.hypot(c[0] - dot * d[0], c[1] - dot * d[1])
+    const n = [(c[0] - dot * d[0]) / m, (c[1] - dot * d[1]) / m]
+    const pt = (along, off, z) => at([spine[0] + d[0] * along + n[0] * off, spine[1] + d[1] * along + n[1] * off, z])
+    const quad = (pts, fill) =>
+      `<path style="fill:var(--anatomy-${fill});stroke:var(--anatomy-${fill});stroke-width:0.4;stroke-linejoin:round" d="${k.pathOf(pts, true)}"/>`
+    const prism = (a0, a1, o0, o1, z0, z1, faces) =>
+      quad([pt(a0, o0, z0), pt(a1, o0, z0), pt(a1, o0, z1), pt(a0, o0, z1)], faces[0]) +
+      quad([pt(a1, o0, z0), pt(a1, o1, z0), pt(a1, o1, z1), pt(a1, o0, z1)], faces[1]) +
+      quad([pt(a0, o1, z0), pt(a1, o1, z0), pt(a1, o1, z1), pt(a0, o1, z1)], faces[2]) +
+      quad([pt(a0, o0, z1), pt(a1, o0, z1), pt(a1, o1, z1), pt(a0, o1, z1)], 'top')
+    return {
+      cover: colored('--pupil-purple', prism(0, L, 0, COVER, 0, H, ['shade-0', 'shade-1', 'shade-2'])),
+      pages: colored('--card', prism(0.4, L - 1.6, COVER, COVER + PAGES, 1.6, H - 1.6, ['shade-2', 'shade-1', side > 0 ? 'top' : 'shade-3'])),
+      face: (along, z) => pt(along, COVER + PAGES, z),
+      depth: k.depthOf([spine[0] + d[0] * L, spine[1] + d[1] * L, 0], P),
+    }
+  }
+  const line = (points, extra) =>
+    `<path style="fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;${extra}" d="${k.pathOf(points)}"/>`
+  const ink = 'color-mix(in oklch, var(--pupil-purple) 80%, var(--deep))'
+  const [left, right] = [half(1), half(-1)]
+  const hook = Array.from({ length: 19 }, (_, i) => {
+    const a = Math.PI + (i / 18) * 1.5 * Math.PI
+    return [Math.cos(a) * 4.4, 26 - Math.sin(a) * 4.4]
+  })
+  const mark = line(
+    [...hook, [0, 16.5]].map(([u, z]) => left.face(12 - u, z)),
+    `stroke:${ink};stroke-width:1.6`,
+  )
+  const [dx, dy] = left.face(12, 11.5)
+  const question = `${mark}<circle cx="${dx.toFixed(2)}" cy="${dy.toFixed(2)}" r="1.1" style="fill:${ink}"/>`
+  const rows = [30, 24, 18, 12]
+    .map((z, i) => line([right.face(5, z), right.face(i === 3 ? 13 : 19, z)], 'stroke:var(--anatomy-lo);stroke-width:var(--anatomy-weight)'))
+    .join('')
+  const pages = [
+    { depth: left.depth, svg: left.pages + question },
+    { depth: right.depth, svg: right.pages + rows },
+  ].sort((x, y) => x.depth - y.depth)
+  return [left.cover, right.cover, ...pages.map((p) => p.svg)].join('')
 }
+
+/** A gear standing on one tooth for the settings: eight square teeth, a raised hub and a hole through the middle, in grey. */
+function gear(P) {
+  const { at } = world(P)
+  const [TEETH, TIP, ROOT, T, HUB] = [8, 17, 13, 5, 1.6]
+  const front = k.depthOf([0, 1, 0], P) > k.depthOf([0, 0, 0], P) ? 1 : -1
+  const step = (2 * Math.PI) / TEETH
+  const disc = (angle, r) => [Math.cos(angle) * r, Math.sin(angle) * r]
+  const teeth = []
+  for (let i = 0; i < TEETH; i++) {
+    const a = i * step + step / 2 - Math.PI / 2
+    teeth.push(disc(a - step * 0.3, ROOT), disc(a - step * 0.18, TIP), disc(a + step * 0.18, TIP), disc(a + step * 0.3, ROOT))
+    for (let j = 1; j < 4; j++) teeth.push(disc(a + step * (0.3 + (0.4 * j) / 4), ROOT))
+  }
+  const round = Array.from({ length: 32 }, (_, i) => disc((i / 32) * 2 * Math.PI, 7))
+  const p3 = ([u, v], y) => [u, y * front, TIP + v]
+  const face = (points, fill) =>
+    `<path style="fill:var(--anatomy-${fill});stroke:var(--anatomy-${fill});stroke-width:0.4;stroke-linejoin:round" d="${k.pathOf(
+      points.map((q) => at(q)),
+      true,
+    )}"/>`
+  const prism = (ring, y0, y1) => {
+    const sides = ring
+      .map((q, i) => {
+        const r = ring[(i + 1) % ring.length]
+        const mid = [(q[0] + r[0]) / 2, (q[1] + r[1]) / 2]
+        const out = [r[1] - q[1], -(r[0] - q[0])]
+        const len = Math.hypot(...out) || 1
+        const outward = Math.sign(out[0] * mid[0] + out[1] * mid[1]) || 1
+        const n = [(out[0] / len) * outward, (out[1] / len) * outward]
+        const m3 = p3(mid, (y0 + y1) / 2)
+        const shown = k.depthOf([m3[0] + n[0], m3[1], m3[2] + n[1]], P) > k.depthOf(m3, P)
+        return shown && { depth: k.depthOf(m3, P), svg: face([p3(q, y0), p3(r, y0), p3(r, y1), p3(q, y1)], n[1] > 0.3 ? 'top' : 'shade-1') }
+      })
+      .filter(Boolean)
+      .sort((x, y) => x.depth - y.depth)
+      .map((x) => x.svg)
+      .join('')
+    return (
+      sides +
+      face(
+        ring.map((q) => p3(q, y1)),
+        'paper',
+      )
+    )
+  }
+  const hole = face(
+    k.circleRing(0, 0, 3.6, 24).map((q) => p3(q, T / 2 + HUB)),
+    'shade-0',
+  )
+  return colored('color-mix(in oklch, var(--pupil-blank) 80%, var(--deep))', prism(teeth, -T / 2, T / 2) + prism(round, T / 2, T / 2 + HUB) + hole)
+}
+
+/** A grey bookcase with two shelves of books standing in the pupils' colours. */
+function bookcase(P) {
+  const [W, D, H, T] = [40, 12, 40, 2]
+  const x0 = -W / 2
+  const y0 = -D / 2
+  const wood = (plan, z, h) => colored('--pupil-blank', S(k.slabOf({ r: 0.4, ...plan }, z, h, P, 2), { tone: 'hi' }))
+  const near = k.depthOf([1, 0, 0], P) > k.depthOf([-1, 0, 0], P) ? 1 : -1
+  const side = (s) => wood({ x: s > 0 ? W / 2 - T : x0, y: y0, w: T, d: D }, 0, H)
+  const MID = (H - T) / 2
+  const row = (z, books) => {
+    let x = x0 + T + 1
+    const drawn = books.map(([token, w, h]) => {
+      const slab = { x, y: y0 + 2, w, d: D - 3, at: x }
+      x += w + 0.4
+      return { at: slab.x, svg: colored(token, S(k.slabOf({ ...slab, r: 0.3 }, z, h, P, 2), { tone: 'hi' })) }
+    })
+    return drawn
+      .sort((a, b) => k.depthOf([a.at, 0, 0], P) - k.depthOf([b.at, 0, 0], P))
+      .map((b) => b.svg)
+      .join('')
+  }
+  return [
+    wood({ x: x0, y: y0, w: W, d: 1.2 }, 0, H),
+    side(-near),
+    wood({ x: x0, y: y0, w: W, d: D }, 0, T),
+    row(T, [
+      ['--pupil-cyan', 4, 15],
+      ['--pupil-purple', 3.4, 13],
+      ['--pupil-green', 4.2, 16],
+      ['--pupil-red', 3, 12.5],
+      ['--pupil-yellow', 3.6, 14.5],
+    ]),
+    wood({ x: x0, y: y0, w: W, d: D }, MID, T),
+    row(MID + T, [
+      ['--pupil-blue', 3.6, 14],
+      ['--pupil-pink', 4, 15.5],
+      ['--pupil-orange', 3.2, 12.5],
+      ['--pupil-cyan', 3.8, 14.5],
+    ]),
+    wood({ x: x0, y: y0, w: W, d: D }, H - T, T),
+    side(near),
+  ].join('')
+}
+
+const iconProjection = (box, width, height) => k.fitProjection(k.boxCorners(...box), width, height, { pad: Math.max(2, width / 14), azimuth: ICON_AZIMUTH })
 
 /** One object, drawn for a small box. `token` colours the pencil and the pupil. */
 export function icon(name, width = 72, height = width, token) {
@@ -377,6 +552,9 @@ export function icon(name, width = 72, height = width, token) {
     report: (P) => reportCard(P),
     slate: (P) => slate(P),
     guide: (P) => guidebook(P),
+    help: (P) => helpBook(P),
+    gear: (P) => gear(P),
+    bookcase: (P) => bookcase(P),
     mic: (P) => microphone(P),
     steps: (P) => steps(P),
     pupil: (P) => pupilBook(P, token),
@@ -390,13 +568,16 @@ export function icon(name, width = 72, height = width, token) {
     report: [{ x: -20, y: -10, w: 40, d: 11.5 }, 0, 40],
     slate: [{ x: -25, y: -12, w: 50, d: 16 }, 0, 44],
     guide: [{ x: -29, y: -17, w: 58, d: 39 }, 0, 15],
+    help: [bookFoot(), 0, BOOK_H],
+    gear: [{ x: -17, y: -4.2, w: 34, d: 8.4 }, 0, 34],
+    bookcase: [{ x: -20, y: -6, w: 40, d: 12 }, 0, 40],
     mic: [{ x: -11, y: -11, w: 22, d: 22 }, 0, 34],
     steps: [{ x: -21, y: -9, w: 42, d: 18 }, 0, 18],
     pupil: [{ x: -21, y: -4.2, w: 47, d: 8.4 }, 0, 58],
   }[name]
-  const P = iconProjection(box, name, width, height)
+  const P = iconProjection(box, width, height)
   const foot = name === 'pupil' ? { x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 } : { ...box[0], r: 3 }
-  const halo = `<path class="iso-halo" style="filter:blur(${Math.max(2, width / 24)}px)" d="${k.haloOf(foot, 0, 0.1, P)}"/>`
+  const halo = `<path class="iso-halo" style="filter:blur(${Math.max(2, width / 24)}px)" d="${name === 'help' ? bookHalo(P) : k.haloOf(foot, 0, 0.1, P)}"/>`
   return k.figureSvg({ width, height, label: '', body: [halo + builders[name](P)], className: 'icon-fig' })
 }
 
@@ -407,7 +588,7 @@ export function icon(name, width = 72, height = width, token) {
  * live one has them; the face is in a `data-face` group in the cover's units, at the same scale and as far down the
  * cover as on the live one, which the app redraws with the live pupil's face.
  */
-export function pupilFront(c = 'var(--pupil, var(--stationery-hi))', ghost = false) {
+export function pupilFront(c = 'var(--pupil, var(--stationery-hi))') {
   const edge = 'stroke:none'
   const shade = (n) => `color-mix(in oklch, ${c} ${100 - n}%, var(--stationery-deep))`
   const s = 35.4 / 58
@@ -416,21 +597,17 @@ export function pupilFront(c = 'var(--pupil, var(--stationery-hi))', ghost = fal
   const at = (x) => (x0 + x * s).toFixed(2)
   // The face's middle, 28 of the cover's 58 units down, keeps its place on the shorter cover.
   const faceY = y0 + 28 * (h / 58 - s)
-  // The tabs are drawn by the app at its sections' lengths, from `pupilFrontTabs`, into this empty group; a new pupil has none.
-  const tabs = ghost ? '' : '<g data-tabs></g>'
-  const face = ghost
-    ? [pressedPlus(Number(at((6.7 + 34.45) / 2)), y0 + h / 2, 4, 1.4, c)]
-    : [
-        `<g class="face" transform="translate(${x0} ${faceY.toFixed(2)}) scale(${s.toFixed(4)})"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`,
-      ]
+  // The tabs are drawn by the app at its sections' lengths, from `pupilFrontTabs`, into this empty group.
+  const tabs = '<g data-tabs></g>'
+  const face = `<g class="face" transform="translate(${x0} ${faceY.toFixed(2)}) scale(${s.toFixed(4)})"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 36">',
     tabs,
-    `<rect x="${x0 + 2.4}" y="${y0 - 0.8}" width="${(w - 1.6).toFixed(2)}" height="${(h + 0.6).toFixed(2)}" rx="2" style="fill:${ghost ? GHOST_PAGES : 'var(--stationery-card)'};${edge}"/>`,
+    `<rect x="${x0 + 2.4}" y="${y0 - 0.8}" width="${(w - 1.6).toFixed(2)}" height="${(h + 0.6).toFixed(2)}" rx="2" style="fill:var(--stationery-card);${edge}"/>`,
     `<rect x="${x0}" y="${y0}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" rx="2.4" style="fill:${c};${edge}"/>`,
     `<rect x="${x0 + 0.6}" y="${y0 + 0.6}" width="${(6.7 * s - 0.6).toFixed(2)}" height="${(h - 1.2).toFixed(2)}" rx="1.2" style="fill:${shade(14)};stroke:none"/>`,
     `<path d="M${at(34.45)} ${y0 + 0.4}v${(h - 0.8).toFixed(2)}" style="fill:none;stroke:${shade(26)};stroke-width:1.4"/>`,
-    ...face,
+    face,
     '</svg>',
   ].join('')
 }
@@ -446,11 +623,6 @@ export function pupilFrontTabs() {
         `<rect x="${(x0 + w - 0.6).toFixed(2)}" y="${(y0 + (5 + i * 6.5) * (h / 35.4)).toFixed(2)}" width="${(0.6 + 2.8 * reach).toFixed(2)}" height="4.6" rx="0.8" style="fill:var(${t});stroke:none"/>`,
     ),
   )
-}
-
-/** The empty place for a new pupil, from the front: `pupilFront` in the blank notebook's grey, faint, with a "+" pressed where the face is. */
-export function pupilFrontGhost() {
-  return pupilFront(GHOST, true)
 }
 
 /**
@@ -479,10 +651,13 @@ const SHELF = { length: 200, front: FRONT + 6, back: FRONT - 30, thick: 6, panel
 const BOOK_BOX = { minX: -21 - OBLIQUE.c * FRONT - 2, maxX: 27 + OBLIQUE.c * FRONT + 2, minY: -OBLIQUE.d * FRONT - 61, maxY: OBLIQUE.d * FRONT }
 
 /** A pupil standing on the shelf, in the shelf's view, with a contact shadow under it. Its box ends at the cover's bottom edge. */
+const shelfShadow = () =>
+  `<path class="iso-halo" style="filter:blur(2.4px);opacity:calc(var(--stationery-halo-opacity) * 1.6)" d="${k.haloOf({ x: -22, y: -4.6, w: 47, d: 9.6, r: 2 }, 0, 0.1, OBLIQUE.P)}"/>`
+
 export function shelfBook() {
   const P = OBLIQUE.P
   const { back, front, plane } = pupilParts(P, '--pupil')
-  const shadow = `<path class="iso-halo" style="filter:blur(2.4px);opacity:calc(var(--stationery-halo-opacity) * 1.6)" d="${k.haloOf({ x: -22, y: -4.6, w: 47, d: 9.6, r: 2 }, 0, 0.1, P)}"/>`
+  const shadow = shelfShadow()
   const face = `<g class="face" transform="${plane}"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`
   return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), shadow + back + '<g data-tabs></g>' + front + face)
 }
@@ -507,7 +682,7 @@ const pressedPlus = (cx, cy, arm, width, c) => {
 }
 
 /**
- * The empty place on the shelf: the same notebook as `shelfBook` with no tabs, its covers and spine band in the blank
+ * The empty place on the shelf: the same notebook as `shelfBook`, with its contact shadow and no tabs, its covers and spine band in the blank
  * notebook's grey and faint, with a "+" pressed into the cover where a pupil has its face.
  */
 export function shelfGhost() {
@@ -515,7 +690,20 @@ export function shelfGhost() {
   const { back, front, plane } = pupilParts(P, GHOST, GHOST_PAGES)
   // The cover face runs from the spine band (6.7) to the elastic (34.5) and over the cover's 58 units of height.
   const plus = `<g transform="${plane}">${pressedPlus((6.7 + 34.5) / 2, 58 / 2, 5, 1.6, GHOST)}</g>`
-  return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), back + front + plus)
+  return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), shelfShadow() + back + front + plus)
+}
+
+/**
+ * The empty place for a new pupil in the live pupil's view and 128 by 172 box, as the menu shows its pupils: the same
+ * notebook with no tabs, in the blank notebook's grey and faint, with a "+" pressed where a pupil has its face.
+ */
+export function liveGhost() {
+  const P = k.fitProjection(k.boxCorners({ x: -21, y: -4.2, w: 47, d: 8.4 }, 0, 58), 128, 172, { pad: 128 / 14, azimuth: ICON_AZIMUTH })
+  const halo = `<path class="iso-halo" style="filter:blur(${128 / 24}px)" d="${k.haloOf({ x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }, 0, 0.1, P)}"/>`
+  const { back, front, plane } = pupilParts(P, GHOST, GHOST_PAGES)
+  // Thicker than the shelf's "+", since the menu draws this notebook at 24px.
+  const plus = `<g transform="${plane}">${pressedPlus((6.7 + 34.5) / 2, 58 / 2, 6, 2.6, GHOST)}</g>`
+  return k.figureSvg({ width: 128, height: 172, label: '', body: [halo + back + front + plus] })
 }
 
 /**
