@@ -63,7 +63,7 @@ Each line points to the pattern file that describes the component in full. Hooks
 | `OriginMark` | `components/voice/OriginMark.tsx` | The mark for how a fact was taught. [notebook](patterns/notebook-and-dialogs.md) |
 | `Icon` | `components/icons.tsx` | The one line icon set. [pupil](patterns/pupil-stationery-landing.md) |
 | `Landing`, `LivePupil`, `Reveal` | `components/site/Landing.tsx`, `components/site/LivePupil.tsx`, `components/site/Reveal.tsx` | The public page at `/`. [pupil](patterns/pupil-stationery-landing.md) |
-| `Button` | `components/ui/Button.tsx` | A pill button with a visible label: primary, quiet or ghost, rendering the global class of that name. [primitives](primitives.md) |
+| `Button`, `ButtonLink` | `components/ui/Button.tsx` | A pill button with a visible label, and the same look on a link to another page: primary, quiet or ghost, rendering the global class of that name. [primitives](primitives.md) |
 | `useDialog` | `components/dialog/useDialog.ts` | Opens and closes a native `<dialog>`; used by `Drawing`. [notebook](patterns/notebook-and-dialogs.md) |
 
 ## Controls
