@@ -11,7 +11,7 @@ const TEXT = {
     title: 'Privacidade',
     intro: [
       'O pupilo é uma inteligência artificial. Ele usa um modelo de linguagem para anotar o que você ensina e para responder com base só nisso.',
-      'O Pupilo não tem conta. Você não informa nome, e-mail nem senha.',
+      'Para estudar sozinho, o Pupilo não tem conta: você não informa nome, e-mail nem senha. No Pupilo Escola, quem entra numa turma informa só o primeiro nome.',
     ],
     stays: 'O que fica no seu navegador',
     staysText: [
@@ -27,7 +27,7 @@ const TEXT = {
       'Reescrever o contexto no caderno envia o texto novo, com o assunto, ao servidor e de lá ao modelo da Anthropic, que anota os fatos dele.',
       'Se a mensagem leva um desenho, a imagem vai junto, e o modelo da Anthropic a recebe uma vez, para dizer que parte do desenho o seu texto não explica. Ele devolve só a posição dessa parte, nenhuma palavra; o pupilo mostra o recorte e pergunta o que é. O servidor do Pupilo não grava a imagem.',
       'O servidor do Pupilo não grava as suas mensagens nem os cadernos. Para limitar abusos, ele mantém na memória o endereço IP e a hora dos últimos pedidos; isso não vai para o disco e some quando o servidor reinicia. Quando algo dá errado, ele registra só qual rota falhou e o tipo do erro, nunca o texto. A empresa que hospeda o site pode registrar o endereço, o horário e a rota de cada pedido, como em qualquer site.',
-      'Pupilo Escola é a exceção: quem entra numa turma com o código ou entra como professor demo abre uma sessão anônima, sem e-mail nem senha, no Supabase. Lá ficam a turma, o primeiro nome do aluno e a tarefa que ele começou, e o professor da turma vê isso. O resto do pupilo continua neste navegador. "Apagar tudo" encerra a sessão neste navegador.',
+      'Pupilo Escola é a exceção: quem entra numa turma com o código ou entra como professor demo abre uma sessão anônima, sem e-mail nem senha, no Supabase, um serviço de banco de dados com servidores nos Estados Unidos. Lá ficam a turma, o primeiro nome do aluno e a tarefa que ele começou, e o professor da turma vê isso. O resto do pupilo continua neste navegador. "Apagar tudo" encerra a sessão neste navegador, mas nenhuma tela apaga ainda o que ficou no Supabase: para pedir a exclusão, escreva para tech@usepupilo.com.',
       'Quando você busca fontes, só o termo que você digitou e o assunto do pupilo vão para o Firecrawl, um serviço de busca. O caderno e a conversa não vão.',
       'Cada fonte achada aparece com a imagem da própria página. Para mostrá-la, o seu navegador pede a imagem direto ao site dela, como a Wikipédia ou a Britannica, sem dizer de que página veio o pedido; esse site vê o seu endereço IP, como em qualquer imagem da web.',
     ],
@@ -40,7 +40,7 @@ const TEXT = {
     families: 'Para famílias e escolas',
     familiesText: [
       'O Pupilo pode ser usado por estudantes menores de idade. Este trecho é para quem cuida deles.',
-      'O Pupilo não tem conta e não pede nome, e-mail nem senha. Também não pergunta idade nem escola.',
+      'Fora de uma turma, o Pupilo não tem conta e não pede nome, e-mail nem senha. Numa turma do Pupilo Escola ele pede só o primeiro nome, que o professor da turma vê. Ele não pergunta a idade.',
       'O que o estudante escreve ou dita vai para o servidor do Pupilo e, de lá, para um modelo de linguagem da Anthropic, que gera a resposta. O servidor do Pupilo não grava esse texto. A Anthropic guarda o que recebe segundo as regras dela.',
       'Quando o estudante usa o microfone, é o navegador que transforma a fala em texto. No Chrome, por padrão, o áudio vai para um serviço do Google. O Pupilo recebe só o texto.',
       'Os cadernos, as conversas e as provas ficam só no navegador do aparelho usado. Num computador compartilhado, quem abrir o mesmo navegador depois vê os pupilos que ficaram ali. Para apagar, use “Apagar” no menu “…” de cada pupilo, ou “Apagar tudo deste navegador”, nesta página, ou apague os dados deste site nas configurações do navegador.',
@@ -54,7 +54,7 @@ const TEXT = {
       '“Exportar” baixa um arquivo com um pupilo: o caderno, a conversa e as provas que ele fez. O arquivo não passa pelo servidor do Pupilo e não leva as provas lacradas, então a próxima prova do pupilo importado é escrita de novo. Quem abrir o arquivo lê o caderno e a conversa: envie só para quem você quer que leia. “Importar um pupilo” lê um arquivo desses e guarda o pupilo neste navegador, ao lado dos que já estão aqui.',
     erase: 'Como apagar',
     eraseText:
-      'Em “Apagar”, no menu “…” de cada pupilo, você apaga um pupilo por vez: o caderno, a conversa, as provas e o diploma dele somem deste navegador. O botão abaixo apaga tudo de uma vez: os pupilos, as conversas, as provas e as preferências deste navegador. Apagar os dados deste site nas configurações do navegador faz o mesmo. Como nada fica guardado no servidor do Pupilo, não há cópia para recuperar.',
+      'Em “Apagar”, no menu “…” de cada pupilo, você apaga um pupilo por vez: o caderno, a conversa, as provas e o diploma dele somem deste navegador. O botão abaixo apaga tudo de uma vez: os pupilos, as conversas, as provas e as preferências deste navegador. Apagar os dados deste site nas configurações do navegador faz o mesmo. Fora do Pupilo Escola, nada fica guardado no servidor do Pupilo, então não há cópia para recuperar.',
     ask: 'Um pedido',
     askText: 'Não escreva dados pessoais nas conversas, nem os seus nem os de outras pessoas. Tudo o que você escreve é enviado ao modelo de linguagem.',
   },
@@ -62,7 +62,7 @@ const TEXT = {
     title: 'Privacy',
     intro: [
       'The pupil is an artificial intelligence. It uses a language model to write down what you teach and to answer based only on that.',
-      'Pupilo has no account. You give no name, email or password.',
+      'To study on your own, Pupilo has no account: you give no name, email or password. In Pupilo Escola, whoever joins a class gives a first name only.',
     ],
     stays: 'What stays in your browser',
     staysText: [
@@ -78,7 +78,7 @@ const TEXT = {
       "Rewriting the context in the notebook sends the new text, with the topic, to the server and from there to Anthropic's model, which writes down its facts.",
       "If the message carries a drawing, the image goes with it, and Anthropic's model receives it once, to say which part of the drawing your text doesn't explain. It returns only the position of that part, no words; the pupil shows the crop and asks what it is. Pupilo's server does not store the image.",
       "Pupilo's server does not store your messages or the notebooks. To limit abuse, it keeps the IP address and the time of the latest requests in memory; this does not go to disk and is gone when the server restarts. When something goes wrong, it logs only which route failed and the type of error, never the text. The company that hosts the site may log the address, the time and the route of each request, as on any site.",
-      'Pupilo Escola is the exception: joining a class with its code, or entering as a demo teacher, opens an anonymous session on Supabase, with no e-mail or password. The class, the student\'s first name and the task they started are kept there, and the class\'s teacher sees them. The rest of the pupil stays in this browser. "Erase everything" ends the session in this browser.',
+      'Pupilo Escola is the exception: joining a class with its code, or entering as a demo teacher, opens an anonymous session on Supabase, a database service with servers in the United States, with no e-mail or password. The class, the student\'s first name and the task they started are kept there, and the class\'s teacher sees them. The rest of the pupil stays in this browser. "Erase everything" ends the session in this browser, but no screen erases what is kept on Supabase yet: to ask for it to be erased, write to tech@usepupilo.com.',
       "When you search for sources, only the term you typed and the pupil's topic go to Firecrawl, a search service. The notebook and the conversation do not.",
       "Each source found shows the page's own image. To show it, your browser asks that page's site for the image directly, such as Wikipedia or Britannica, without saying which page the request came from; that site sees your IP address, as with any image on the web.",
     ],
@@ -91,7 +91,7 @@ const TEXT = {
     families: 'For families and schools',
     familiesText: [
       'Pupilo may be used by students who are minors. This part is for the people who look after them.',
-      'Pupilo has no account and asks for no name, email or password. It also does not ask for age or school.',
+      "Outside a class, Pupilo has no account and asks for no name, email or password. In a Pupilo Escola class it asks for a first name only, which the class's teacher sees. It does not ask for age.",
       "What the student writes or dictates goes to Pupilo's server and, from there, to a language model from Anthropic, which writes the reply. Pupilo's server does not store that text. Anthropic keeps what it receives under its own rules.",
       'When the student uses the microphone, the browser turns the speech into text. In Chrome, by default, the audio goes to a Google service. Pupilo receives only the text.',
       'The notebooks, the conversations and the exams stay only in the browser of the device used. On a shared computer, whoever opens the same browser later sees the pupils left there. To erase them, use “Delete” in each pupil’s “…” menu, or “Erase everything in this browser” on this page, or clear this site’s data in the browser settings.',
@@ -105,7 +105,7 @@ const TEXT = {
       "“Export” downloads a file with one pupil: the notebook, the conversation and the exams it took. The file does not pass through Pupilo's server and does not carry the sealed exams, so the next exam of the imported pupil is written anew. Whoever opens the file can read the notebook and the conversation: send it only to people you want to read it. “Import a pupil” reads one of these files and keeps the pupil in this browser, next to the ones already here.",
     erase: 'How to erase',
     eraseText:
-      "With “Delete”, in each pupil's “…” menu, you erase one pupil at a time: its notebook, conversation, exams and diploma are gone from this browser. The button below erases everything at once: the pupils, the conversations, the exams and the preferences in this browser. Clearing this site's data in the browser settings does the same. Since nothing is kept on Pupilo's server, there is no copy to recover.",
+      "With “Delete”, in each pupil's “…” menu, you erase one pupil at a time: its notebook, conversation, exams and diploma are gone from this browser. The button below erases everything at once: the pupils, the conversations, the exams and the preferences in this browser. Clearing this site's data in the browser settings does the same. Outside Pupilo Escola, nothing is kept on Pupilo's server, so there is no copy to recover.",
     ask: 'One request',
     askText: "Don't write personal data in the conversations, neither yours nor anyone else's. Everything you write is sent to the language model.",
   },
