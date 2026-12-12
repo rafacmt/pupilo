@@ -12,7 +12,7 @@
   text-align: center;
 }
 
-/* Vini's voice button (#47): a small solid grey disc; on a touch screen its tap area still reaches 44px. */
+/* Vini's voice button (#47): a small solid grey disc; its target still reaches 44px, into the 8px gap beside it. */
 .mute {
   position: relative;
   width: 28px;
@@ -37,12 +37,10 @@
   stroke-linejoin: round;
 }
 
-@media (pointer: coarse) {
-  .mute::before {
-    content: "";
-    position: absolute;
-    inset: -8px;
-  }
+.mute::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
 }
 
 .actions {

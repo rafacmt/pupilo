@@ -201,7 +201,6 @@
 
 .back {
   margin-left: auto;
-  min-height: 32px;
   padding-inline: var(--space-3);
   font-size: var(--text-xs);
 }

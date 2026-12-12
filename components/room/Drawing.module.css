@@ -113,6 +113,13 @@
   box-shadow: var(--shadow-overlay);
 }
 
+/* The radio under each 36px swatch reaches the 44px target, into half of the 8px gap around it. */
+.palette label input {
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+}
+
 .actions {
   display: flex;
   align-items: center;
