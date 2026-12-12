@@ -1,0 +1,61 @@
+.swatch {
+  position: relative;
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+}
+
+.swatch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.swatch[data-variant="cover"] {
+  border: 3px solid var(--surface);
+}
+
+/* The 36px drawing reaches the 44px target. */
+.swatch[data-variant="cover"]::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+
+.swatch[data-variant="cover"]:has(:checked) {
+  border-radius: var(--radius-sm);
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+}
+
+.swatch[data-variant="ink"] {
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+
+.swatch[data-variant="ink"]:has(:checked),
+.swatch:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Chosen and focused: the chosen ring and the focus ring meet, as one 4px ring. */
+.swatch[data-variant="cover"]:has(:checked:focus-visible) {
+  outline-width: 4px;
+  outline-offset: 0;
+}
+
+@media (forced-colors: active) {
+  .swatch[data-variant="cover"] {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+  }
+
+  .swatch[data-variant="cover"]:has(:focus-visible) {
+    outline-color: Highlight;
+  }
+}

@@ -9,6 +9,7 @@ import { usePreferences } from '../../lib/storage'
 import { isObscene } from '../../lib/topic'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import { Swatch } from '../ui/Swatch'
 import styles from './CreatePupil.module.css'
 
 const BLANK = { facts: 0, guesses: 0, doubts: 0, exam: null }
@@ -189,14 +190,14 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
               <legend>{t.color}</legend>
               <div className={styles.swatches}>
                 {COLORS.map((c) => (
-                  <button
+                  <Swatch
                     key={c.name}
-                    type="button"
-                    className={styles.swatch}
-                    style={{ background: `var(--pupil-${c.name})` }}
-                    aria-label={locale === 'pt' ? c.label : c.en}
-                    aria-pressed={color === c.name}
-                    onClick={() => {
+                    variant="cover"
+                    name="color"
+                    color={`var(--pupil-${c.name})`}
+                    label={locale === 'pt' ? c.label : c.en}
+                    checked={color === c.name}
+                    onChange={() => {
                       setColor(c.name)
                       pupil.current?.play(['fact.added'])
                     }}

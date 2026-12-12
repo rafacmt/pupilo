@@ -6,6 +6,7 @@ import { useText } from '../../lib/i18n'
 import { COLORS } from '../../lib/pupils'
 import { useDialog } from '../dialog/useDialog'
 import { type ICONS, Icon } from '../icons'
+import { Swatch } from '../ui/Swatch'
 import styles from './Drawing.module.css'
 
 // The drawing is kept as an image and shown in either theme, so its paper and ink stay fixed instead of following the page tokens.
@@ -331,21 +332,21 @@ export function Drawing({
             >
               <span className={styles.swatch} style={{ background: swatch(color) }} />
             </button>
+            {/* A pointer click or Enter picks and closes; the arrow keys move through the colours with the palette open. */}
             {picking && (
               <fieldset id="drawing-colors" className={styles.palette} aria-label={t.color}>
                 {INKS.map((ink) => (
-                  <button
+                  <Swatch
                     key={ink.color}
-                    type="button"
-                    aria-pressed={color === ink.color}
-                    aria-label={t.inks[ink.name]}
+                    variant="ink"
+                    name="ink"
+                    color={swatch(ink.color)}
+                    label={t.inks[ink.name]}
                     title={t.inks[ink.name]}
-                    className={styles.swatch}
-                    style={{ background: swatch(ink.color) }}
-                    onClick={() => {
-                      setColor(ink.color)
-                      setPicking(false)
-                    }}
+                    checked={color === ink.color}
+                    onChange={() => setColor(ink.color)}
+                    onClick={(e) => e.detail && setPicking(false)}
+                    onKeyDown={(e) => e.key === 'Enter' && setPicking(false)}
                   />
                 ))}
               </fieldset>
