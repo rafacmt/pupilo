@@ -1,6 +1,6 @@
 'use client'
 
-import { type CSSProperties, type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { type CSSProperties, type FormEvent, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { clean } from '../../lib/core/notebook'
 import { contextOf } from '../../lib/firstRun'
@@ -14,6 +14,20 @@ import { Notice } from '../ui/Notice'
 import styles from './Notebook.module.css'
 
 const PRINTED = ['facts']
+// Below the docking width the panel covers the lesson.
+const COVERS = '(max-width: 1279px)'
+
+function useCovers() {
+  return useSyncExternalStore(
+    (change) => {
+      const query = matchMedia(COVERS)
+      query.addEventListener('change', change)
+      return () => query.removeEventListener('change', change)
+    },
+    () => matchMedia(COVERS).matches,
+    () => false,
+  )
+}
 
 const TEXT = {
   pt: {
@@ -100,8 +114,9 @@ function useFirstMessage(text: string, rewrite: (text: string) => Promise<boolea
 }
 
 /**
- * The notebook, beside the lesson: a panel at the right on a wide screen, a bottom sheet on a phone. The
- * conversation stays usable beside it. One tab per section, from `section` at first: the facts, the guesses, the
+ * The notebook, beside the lesson: a panel at the right on a wide screen, a bottom sheet on a phone. Docked from
+ * 1280px it is a complementary region and the conversation stays usable beside it; below, it covers the lesson as a
+ * modal dialog. One tab per section, from `section` at first: the facts, the guesses, the
  * exams, the diploma, the map and the sources. Escape or the close button closes it, and focus goes back to where it was. "Fatos" opens with the context, the user's first
  * message, which `rewrite` notes again; a fact a lesson noted leads to its message through `seeLesson`.
  */
@@ -132,6 +147,12 @@ export function Notebook({
   focus?: boolean
 }) {
   const title = useRef<HTMLHeadingElement>(null)
+  const panel = useRef<HTMLElement>(null)
+  const backdrop = useRef<HTMLDivElement>(null)
+  const covers = useCovers()
+  // Read while rendering, before any effect moves focus into the panel.
+  const [opener] = useState(() => (typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null)))
+  const movedIn = useRef(false)
   const locale = useLocale()
   const t = TEXT[locale]
   const [name, setName] = useState('')
@@ -165,7 +186,6 @@ export function Notebook({
   // Once, when it opens: the caller's `close` changes on every render of the lesson.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `focus` is read only when the panel opens
   useEffect(() => {
-    const back = document.activeElement as HTMLElement | null
     // No scroll: the panel is fixed inside the lesson's scroller, which some browsers would scroll sideways to it.
     if (focus) title.current?.focus({ preventScroll: true })
     const esc = (event: globalThis.KeyboardEvent) => {
@@ -175,13 +195,35 @@ export function Notebook({
     document.addEventListener('keydown', esc)
     return () => {
       document.removeEventListener('keydown', esc)
-      if (focus) back?.focus({ preventScroll: true })
+      if (focus || movedIn.current) opener?.focus({ preventScroll: true })
     }
   }, [])
 
-  // Below the docking width the panel covers the lesson, so Tab goes round inside it instead of behind it.
+  // Covering the lesson, the panel is a modal dialog: the rest of the page is inert, except its backdrop, which closes
+  // it on a click, and any modal dialog already open above it. A layout effect, so the page is no longer inert when
+  // the effect above gives focus back on closing.
+  useLayoutEffect(() => {
+    if (!covers) return
+    // Opened without focus (docked, then narrowed, or for printing): focus moves in, as when a dialog opens.
+    if (!panel.current?.contains(document.activeElement)) {
+      title.current?.focus({ preventScroll: true })
+      movedIn.current = true
+    }
+    const made: HTMLElement[] = []
+    for (let inside = panel.current; inside?.parentElement && inside !== document.body; inside = inside.parentElement)
+      for (const other of inside.parentElement.children)
+        if (other instanceof HTMLElement && other !== inside && other !== backdrop.current && !other.inert && !other.matches('dialog, :has(dialog:modal)')) {
+          other.inert = true
+          made.push(other)
+        }
+    return () => {
+      for (const other of made) other.inert = false
+    }
+  }, [covers])
+
+  // Covering the lesson, Tab goes round inside the panel instead of out of the page.
   const trap = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== 'Tab' || !matchMedia('(max-width: 1279px)').matches) return
+    if (event.key !== 'Tab' || !covers) return
     const inside = [...event.currentTarget.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, textarea, [tabindex]')].filter(
       (el) => el.tabIndex >= 0 && el.getClientRects().length > 0,
     )
@@ -208,8 +250,14 @@ export function Notebook({
 
   return (
     <>
-      <div className={styles.backdrop} aria-hidden="true" onClick={close} />
-      <section className={styles.panel} role="dialog" aria-labelledby="notebook-title" onKeyDown={trap}>
+      <div ref={backdrop} className={styles.backdrop} aria-hidden="true" onClick={close} />
+      <section
+        ref={panel}
+        className={styles.panel}
+        {...(covers ? { role: 'dialog', 'aria-modal': true } : { role: 'complementary' })}
+        aria-labelledby="notebook-title"
+        onKeyDown={trap}
+      >
         <i className={styles.handle} aria-hidden="true" />
         <header className={styles.head}>
           <Stationery name="cards" size={40} />

@@ -49,7 +49,6 @@ Besides the two contrast exceptions above, the design accepts these on purpose:
 Read in the code of this repository; each is a task of the design-system plan, not an accepted exception.
 
 - Live regions nest in the lesson: the conversation is `aria-live="polite"` and holds a `role="status"`, a `role="alert"` and exam components that declare their own `aria-live` (WCAG 4.1.3). The rule that replaces this is in [announcements.md](announcements.md).
-- The notebook panel is `role="dialog"` with no `aria-modal`, and it does not make the lesson inert while it covers it (APG "Dialog (Modal)").
 - Below the 44px rule, though above WCAG's 24px: the theme and language buttons in the menu's corner (36px) and "+ Guardar" in the source search (32px).
 
 ## Never tested
