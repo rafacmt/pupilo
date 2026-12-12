@@ -90,13 +90,13 @@ export function plain(markdown: string): string {
 type Scraped = {
   success?: boolean
   code?: string
-  data?: { markdown?: string; metadata?: { title?: string | string[]; statusCode?: number; contentType?: string; numPages?: number } }
+  data?: { markdown?: string; warning?: string; metadata?: { title?: string | string[]; statusCode?: number; contentType?: string; numPages?: number } }
 }
 
 /**
  * Reads a teacher's link with Firecrawl's scrape: the main content as markdown, a PDF through its PDF parser, a copy
  * up to two days old from Firecrawl's cache when there is one, and Firecrawl's check for instructions hidden in the
- * page, which refuses the material when it finds any. Throws a `MaterialError` whose problem the interface explains.
+ * page. Material is refused when the check finds instructions or returns a warning. Throws a `MaterialError`.
  */
 export async function readMaterial(link: string, key: string): Promise<Material> {
   const url = await checkLink(link)
@@ -122,6 +122,7 @@ export async function readMaterial(link: string, key: string): Promise<Material>
   if (response.status === 408 || body.code === 'SCRAPE_TIMEOUT') throw new MaterialError('slow')
   if (response.status === 402 || response.status === 429 || response.status >= 500) throw new MaterialError('busy')
   if (!response.ok || body.success === false) throw new MaterialError('unreachable')
+  if (body.data?.warning) throw new MaterialError('refused')
   const metadata = body.data?.metadata
   if (metadata?.statusCode && metadata.statusCode >= 400) throw new MaterialError('unreachable')
   const markdown = plain(body.data?.markdown ?? '')

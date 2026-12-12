@@ -43,3 +43,10 @@ it('names the problem and writes nothing when the material is too short', async 
   expect(await (await POST(post({ url: 'https://8.8.8.8/aula', topic: 'Fotossíntese' }, '10.3.0.3'))).json()).toEqual({ problem: 'short' })
   expect(generateAnswerKey).not.toHaveBeenCalled()
 })
+
+it('does not send material to the model when a successful scrape warns that it was not fully scanned', async () => {
+  vi.stubEnv('FIRECRAWL_API_KEY', 'fc-test')
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ success: true, data: { markdown: words, warning: 'Prompt injection scan incomplete' } })))
+  expect(await (await POST(post({ url: 'https://8.8.8.8/aula', topic: 'Fotossíntese' }, '10.3.0.4'))).json()).toEqual({ problem: 'refused' })
+  expect(generateAnswerKey).not.toHaveBeenCalled()
+})
