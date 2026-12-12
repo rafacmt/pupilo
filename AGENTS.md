@@ -59,6 +59,9 @@ If a task seems to need breaking one of these, stop and ask.
 - Comments are rare. A short contract on an exported function is fine. Keep an inline comment only where a reader would otherwise use the code wrong.
 - Use design tokens for colour, spacing and type. Never hardcode a value a token covers.
 - Anything pressed or embossed on the notebook cover derives from the cover colour: shades of it mixed toward ink, never a shape in a fixed colour.
+- Before an interface change, read [docs/design-system/README.md](docs/design-system/README.md).
+- Then read the pattern file in `docs/design-system/patterns/` for the folder you change, and update it in the same commit.
+- Build controls from the primitives in `components/ui/` ([primitives.md](docs/design-system/primitives.md)) where one exists, rather than raw elements or global classes.
 
 ## Writing
 
@@ -77,7 +80,7 @@ A commit is ready only when all of this is true:
 1. **One subject**, small enough to review in one sitting.
 2. **It passes on its own:** type check, lint, unit tests and build all pass at that commit, not only at the end of the series.
 3. **No secrets.** Before committing, scan the staged diff for key patterns (`git diff --cached | grep -nE "sk-ant-|fc-[A-Za-z0-9]{16,}|API_KEY=.+"` must print nothing) and confirm no `.env` file is staged.
-4. **No leftovers:** no debug logs, no commented-out code, no unused exports, no file that nothing imports.
+4. **No leftovers:** no debug logs, no commented-out code, no unused exports, no file that nothing imports. Stories and browser specs count as tests: nothing imports them, and that is allowed.
 5. **Tests travel with the code.** Pure logic comes with unit tests that run without a model. A change to a prompt or to a guardrail states which eval was run and its numbers in the commit body.
 6. **Docs travel with the code.** If a path, a command or a behaviour described in `README.md`, `AGENTS.md` or `docs/` changed, the same commit updates it.
 7. **You read your own diff first**, line by line, as a reviewer would.
@@ -96,7 +99,7 @@ A commit is ready only when all of this is true:
 | `data/exams/` | The hand-written exams. They hold answer criteria, so only server code reads them. |
 | `scripts/` | The evals, the terminal chat and the generators of the drawings. |
 | `experiments/` | What was measured, how, and the numbers. |
-| `docs/` | The specifications. `pupil-character.md` is the contract for the character, `limitations.md` what Pupilo does not do. |
+| `docs/` | The specifications. `pupil-character.md` is the contract for the character, `design-system/README.md` the start of the interface's rules, `limitations.md` what Pupilo does not do. |
 
 ## Commands
 
