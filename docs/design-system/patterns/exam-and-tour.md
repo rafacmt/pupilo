@@ -30,7 +30,7 @@ Notes:
 
 - A marked row is shown three ways: the pupil's tint, a filled box with a check, and the text "(marcada)" for screen readers.
 - The footer of a card is one step darker than the card (`--subtle`), with no line between them.
-- `DoubtCard` shows a number beside each action. It does not listen for keys.
+- `DoubtCard` shows a number beside each action. It does not listen for keys. Folding animates the body and actions together. Hidden actions are inert. Reduced motion skips the transition.
 
 Controls: the labelled actions ("Resultado", "Ver perguntas", "Explicar", "Perguntar de novo") are `Button` ([primitives.md](../primitives.md)). The step marks, the result marks, the rows of the question list and `DoubtCard`'s numbered actions are drawn by their own modules and stay `<button>`; `DoubtCard`'s fold and close icons stay `<button>` too: they carry none of the global `icon`, `round` or `close` classes, and `IconButton` always adds one, which would change how they look.
 
