@@ -30,12 +30,29 @@ const SECURITY_HEADERS = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
 ]
 
+/** Where an agent finds the site in Markdown, the API catalog and the skill, on every page. */
+const DISCOVERY_LINKS = [
+  '</llms.txt>; rel="describedby"; type="text/markdown"',
+  '</.well-known/api-catalog>; rel="api-catalog"',
+  '</openapi.json>; rel="service-desc"; type="application/openapi+json"',
+  '</.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"',
+  '</.well-known/mcp/server-card.json>; rel="describedby"; type="application/json"',
+  '</sitemap.xml>; rel="sitemap"',
+].join(', ')
+
 const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: SECURITY_HEADERS }]
+    return [
+      { source: '/:path*', headers: SECURITY_HEADERS },
+      { source: '/((?!api/).*)', headers: [{ key: 'Link', value: DISCOVERY_LINKS }] },
+      { source: '/llms.txt', headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }] },
+      { source: '/openapi.json', headers: [{ key: 'Content-Type', value: 'application/openapi+json' }] },
+      { source: '/.well-known/api-catalog', headers: [{ key: 'Content-Type', value: 'application/linkset+json' }] },
+      { source: '/.well-known/agent-skills/:path*.md', headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }] },
+    ]
   },
   async redirects() {
     return [

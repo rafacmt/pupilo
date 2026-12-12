@@ -1,0 +1,18 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://usepupilo.com/.well-known/api-catalog",
+      "item": [
+        { "href": "https://usepupilo.com/api/turn" },
+        { "href": "https://usepupilo.com/api/answer-key" },
+        { "href": "https://usepupilo.com/api/exam" },
+        { "href": "https://usepupilo.com/api/notes" },
+        { "href": "https://usepupilo.com/api/search" },
+        { "href": "https://usepupilo.com/api/mcp" }
+      ],
+      "service-desc": [{ "href": "https://usepupilo.com/openapi.json", "type": "application/openapi+json" }],
+      "service-doc": [{ "href": "https://github.com/rafacmt/pupilo/blob/main/docs/api.md", "type": "text/html" }],
+      "describedby": [{ "href": "https://usepupilo.com/llms.txt", "type": "text/markdown" }]
+    }
+  ]
+}

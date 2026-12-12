@@ -67,6 +67,14 @@ describe('teach', () => {
     expect(turn.lines).toEqual([{ text: KEPT_GUESS, fact: null }])
   })
 
+  it('does not store a guess when a confirmation arrives without pending', async () => {
+    noted.mockImplementation(async (_t, notebook) => ({ notebook, added: [], removed: false, kind: 'lesson' }))
+    responded.mockResolvedValue([])
+    const turn = await teach('Juros', facts, 'Sim!', '', 1, 'curious')
+    expect(turn.notebook).toEqual(facts)
+    expect(turn.added).toEqual([])
+  })
+
   it('treats a confirmation that teaches nothing as chat, not as unclear', async () => {
     noted.mockResolvedValue(unchanged('lesson'))
     responded.mockResolvedValue([])

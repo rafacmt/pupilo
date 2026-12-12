@@ -19,6 +19,12 @@ import { LivePupil } from './LivePupil'
 import { Reveal } from './Reveal'
 
 const REPOSITORY = 'https://github.com/rafacmt/pupilo'
+const SCHOOL = 'https://escola.usepupilo.com'
+/** The two reviews the hero's first sentence rests on, both in `docs/sources.md`. */
+const STUDIES = [
+  { name: 'Roscoe & Chi (2007)', href: 'https://journals.sagepub.com/doi/abs/10.3102/0034654307309920' },
+  { name: 'Lachner et al. (2022)', href: 'https://link.springer.com/article/10.1007/s10648-021-09643-4' },
+]
 
 function Icon({ name }: { name: keyof typeof ICONS }) {
   return <SharedIcon name={name} className={styles.icon} />
@@ -317,6 +323,10 @@ export function Landing() {
         <section className={styles.hero}>
           <h1>{t.title}</h1>
           <p className={styles.lead}>{t.lead}</p>
+          <p className="muted small">
+            {t.sources.label} <a href={STUDIES[0].href}>{STUDIES[0].name}</a>, <a href={STUDIES[1].href}>{STUDIES[1].name}</a>. {t.sources.measured}{' '}
+            <a href={`${REPOSITORY}/blob/main/experiments/red-team.md`}>{t.sources.experiment}</a>.
+          </p>
           <div className={styles.actions}>
             <ButtonLink variant="primary" href="/app" prefetch={false}>
               {t.nav.try}
@@ -512,9 +522,12 @@ export function Landing() {
             ))}
           </ul>
           <p className={styles.schoolDemo} data-reveal>
-            <ButtonLink variant="primary" href="https://escola.usepupilo.com" prefetch={false}>
-              {t.school.demo}
+            <ButtonLink variant="primary" href={SCHOOL} prefetch={false}>
+              {t.school.account}
             </ButtonLink>
+            <a className="quiet" href={`${SCHOOL}/#demo`}>
+              {t.school.demo}
+            </a>
             <span className="muted small">{t.school.fine}</span>
           </p>
         </section>
@@ -548,11 +561,13 @@ export function Landing() {
         </span>
         <nav aria-label={t.foot.label}>
           <Link href="/app" prefetch={false}>
-            {t.foot.demo}
+            {t.foot.app}
           </Link>
+          <a href={SCHOOL}>{t.foot.school}</a>
           <Link href="/about">{t.nav.how}</Link>
           <Link href="/precos">{t.foot.pricing}</Link>
           <Link href="/termos">{t.foot.terms}</Link>
+          <a href="/llms.txt">{t.foot.agents}</a>
           <Link href="/privacidade">{t.nav.privacy}</Link>
           <a href={REPOSITORY}>
             GitHub

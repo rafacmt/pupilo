@@ -198,7 +198,9 @@ npm run dev                  # http://localhost:3000
 | `FIRECRAWL_API_KEY` | The source search. Leave it empty to turn the search off. |
 | `RESEND_API_KEY` | The class summary e-mail of Pupilo Escola. Leave it empty to turn the e-mail off. |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The Supabase project of Pupilo Escola and its publishable key, which is public by design. Leave both empty to turn the online class off. |
-| `ESCOLA_RECEIPT_SECRET` | Signs the exam results Pupilo Escola records. Leave it empty and class exams are not recorded. |
+| `ESCOLA_RECEIPT_SECRET` | Signs the exam results Pupilo Escola records, and lets the routes take from the shared rate limit and daily caps in the database. Leave it empty and class exams are not recorded and the rate limit counts per instance. |
+
+In production every variable is set only in the Vercel project's environment variables, never in the repository. Only the two `NEXT_PUBLIC_` variables reach the browser: the Supabase URL and the publishable key, which are public by design. `ANTHROPIC_API_KEY`, `ANSWER_KEY_SECRET`, `FIRECRAWL_API_KEY`, `RESEND_API_KEY` and `ESCOLA_RECEIPT_SECRET` are read by server code only. No service-role key of Supabase is used anywhere.
 
 Solo study runs with the first two variables alone. Pupilo Escola also needs a Supabase project with the migrations in `supabase/migrations/` applied in order and the dashboard settings listed in [docs/escola.md](docs/escola.md#settings-outside-the-migrations).
 
@@ -222,6 +224,63 @@ The app needs no account, sign-up or login. An agent, like a person, opens <http
 - [docs/escola.md](docs/escola.md) gives the Pupilo Escola flow over HTTP: an anonymous session, `seed_demo` for the demo school and `join_class` for students. In the browser the demo starts at <https://escola.usepupilo.com>.
 - [SECURITY.md](SECURITY.md) describes what is protected and how.
 - [AGENTS.md](AGENTS.md) holds the rules for changing the code.
+- [ROADMAP.md](ROADMAP.md) separates what is built from what is planned.
+
+Where to look:
+
+| Question | Answer |
+| --- | --- |
+| Setup | [Run it locally](#run-it-locally) |
+| Architecture | [docs/architecture.md](docs/architecture.md) |
+| Security model | [SECURITY.md](SECURITY.md) |
+| What it does not do, and what was not measured | [docs/limitations.md](docs/limitations.md) |
+
+### Live address → code
+
+| Address on <https://usepupilo.com> | Code |
+| --- | --- |
+| `/` | `app/page.tsx`, `components/site/` |
+| `/app` (the shelf) | `app/(app)/app/` |
+| `/pupils/[id]` (lesson, notebook, exams) | `app/(app)/pupils/[id]/`, `components/room/` |
+| `/teacher`, `/class` (class exam by link) | `app/(app)/teacher/`, `app/class/`, `components/teacher/` |
+| `/about` | `app/(app)/about/` |
+| `/api/turn`, `/api/answer-key`, `/api/exam`, `/api/notes`, `/api/search` | `app/api/<name>/route.ts`, with the engine in `lib/core/` |
+| `/api/mcp` (MCP server: tools `teach`, `seal_exam`, `ask_exam_question`) | `app/api/mcp/route.ts`; server card at `/.well-known/mcp/server-card.json` |
+| `/llms.txt`, `/openapi.json`, `/.well-known/api-catalog`, `/.well-known/agent-skills/` | `public/` |
+| `/robots.txt` | `public/robots.txt` |
+| Any page requested with `Accept: text/markdown` | `proxy.ts`, which answers with `llms.txt` |
+
+Pupilo Escola, at escola.usepupilo.com, is described in [docs/escola.md](docs/escola.md).
+
+### Test it as an agent
+
+Teaching and grading can call the model. Sealing a prepared first-round exam in Portuguese does not. The student routes and MCP tools use the same 30-per-minute limit per client address, per server instance. The full bodies are in [docs/api.md](docs/api.md).
+
+1. Teach a fact. The last line of the stream, `{"done": …}`, carries the new notebook.
+
+   ```sh
+   curl -sN https://usepupilo.com/api/turn -H 'content-type: application/json' -d '{
+     "topic": "Fotossíntese", "notebook": [], "message": "A planta usa a luz do sol para fazer açúcar.",
+     "last": "", "turn": 0, "temperament": "curious"
+   }' | tail -n 1 | jq -c '.done.notebook' > notebook.json
+   ```
+
+2. Seal an exam for the same topic. The answer is ciphertext only the server can open.
+
+   ```sh
+   curl -s https://usepupilo.com/api/answer-key -H 'content-type: application/json' \
+     -d '{"topic": "Fotossíntese"}' | jq -r '.sealed' > sealed.txt
+   ```
+
+3. Ask question 0 with that notebook. The answer has the question, the pupil's answer and whether it was accepted, never the criterion.
+
+   ```sh
+   jq -n --rawfile s sealed.txt --slurpfile n notebook.json \
+     '{sealed: ($s | rtrimstr("\n")), notebook: $n[0], index: 0}' |
+     curl -sN https://usepupilo.com/api/exam -H 'content-type: application/json' -d @-
+   ```
+
+An MCP client can connect to `https://usepupilo.com/api/mcp` instead and call the same three steps as tools.
 
 ## Repository layout
 
