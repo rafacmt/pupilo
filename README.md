@@ -25,6 +25,7 @@
 - [Features](#features)
 - [Architecture](#architecture)
 - [Run it locally](#run-it-locally)
+- [For agents](#for-agents)
 - [Repository layout](#repository-layout)
 - [Contributing](#contributing)
 - [Known limits](#known-limits)
@@ -184,7 +185,7 @@ npm run dev                  # http://localhost:3000
 
 | Variable | What it is for |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | The model calls. Leave it empty to use the Claude Code CLI signed in on your machine, for local use only. |
+| `ANTHROPIC_API_KEY` | The model calls. Leave it empty for local use with the Claude Code CLI signed in on your machine. In production the build can succeed without it, but requests that need the model fail. |
 | `ANSWER_KEY_SECRET` | Seals the exam answer keys. Generate one with `openssl rand -hex 32`. |
 | `FIRECRAWL_API_KEY` | The source search. Leave it empty to turn the search off. |
 
@@ -198,6 +199,15 @@ npm run dev                  # http://localhost:3000
 | `npm run eval:<name>` | The evaluations in `experiments/`. Each calls the model; [AGENTS.md](AGENTS.md#commands) gives the number of calls. |
 
 CI runs the type check, lint, unit tests, build and `npm audit` of the shipped dependencies on every push and pull request, with no model call.
+
+## For agents
+
+Pupilo has no account, sign-up or login. An agent, like a person, opens <https://usepupilo.com/app>, finds three example pupils on the shelf, and can teach one or create its own with "Novo pupilo". The pupils stay in that browser's `localStorage`.
+
+- [`/llms.txt`](public/llms.txt) is a short map of the app and its routes.
+- [docs/api.md](docs/api.md) gives each route's body, answer and a `curl` example.
+- [SECURITY.md](SECURITY.md) describes what is protected and how.
+- [AGENTS.md](AGENTS.md) holds the rules for changing the code.
 
 ## Repository layout
 

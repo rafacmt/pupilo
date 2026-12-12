@@ -1,0 +1,4 @@
+# Written by scripts, not by hand: `npm run stationery` and `npm run medals` regenerate them.
+components/stationery/figures.ts linguist-generated=true
+components/achievements/medals.ts linguist-generated=true
+package-lock.json linguist-generated=true

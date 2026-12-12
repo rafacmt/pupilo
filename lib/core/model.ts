@@ -10,12 +10,13 @@ const model = anthropic(MODEL)
 /**
  * One structured call to the model. Every model call in the app goes through here, with the same output and time limits.
  * `image` is a data URL; it goes before the prompt in the same user message. With `ANTHROPIC_API_KEY` set the call goes
- * to the API; without it, to the Claude Code CLI signed in on this machine, for local development and evals only.
+ * to the API; without it, to the Claude Code CLI signed in on this machine, for local development and evals only; a production build refuses it.
  */
 export async function ask<T>(schema: z.ZodType<T>, system: string, prompt: string, image?: string): Promise<T> {
   const [head, data] = image?.split(',') ?? []
   const picture = data ? { data, mediaType: head.slice(5, head.indexOf(';')) } : null
   if (!process.env.ANTHROPIC_API_KEY) {
+    if (process.env.NODE_ENV === 'production') throw new Error('ANTHROPIC_API_KEY is not set')
     const { $schema, ...json } = z.toJSONSchema(schema)
     return schema.parse(await viaCli(json, system, prompt, picture))
   }
