@@ -11,7 +11,6 @@ What is still open, and what was left out on purpose, with the reasons.
 
 ## Left out on purpose
 
-- A dark theme for the whole application.
 - A second layer of primitive tokens under the semantic ones. With five screens, it would add names without adding choices.
 - Components no screen uses: toggles, segmented controls, tooltips. The menu has no icon-only rail, which would need tooltips and would tell pupils apart by colour alone.
 - Utility classes, CSS-in-JS and a component library.
