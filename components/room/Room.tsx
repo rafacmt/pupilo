@@ -37,6 +37,7 @@ import { summarise } from '../insights/summary'
 import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import { Button } from '../ui/Button'
 import { examAnnouncement } from './announce'
 import { ChatLine } from './ChatLine'
 import { Composer } from './Composer'
@@ -75,6 +76,8 @@ const TEXT = {
     teach: 'Ensinar',
     answer: 'Responder',
     test: 'Testar',
+    archived: (name: string) => `${name} está arquivado. Desarquive para voltar a ensinar, testar e responder dúvidas.`,
+    unarchive: 'Desarquivar',
     seeDoubt: 'Ver dúvida',
     said: (n: number) => `Você disse ${n}.`,
     round: (round: number, review?: boolean) => (review ? `Repetição da rodada ${round}` : `Rodada ${round}`),
@@ -110,6 +113,8 @@ const TEXT = {
     teach: 'Teach',
     answer: 'Answer',
     test: 'Test',
+    archived: (name: string) => `${name} is archived. Unarchive to teach, test and answer doubts again.`,
+    unarchive: 'Unarchive',
     seeDoubt: 'See question',
     said: (n: number) => `You said ${n}.`,
     round: (round: number, review?: boolean) => (review ? `Review of round ${round}` : `Round ${round}`),
@@ -232,7 +237,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const introduced = shown === INTRO.length
   const save = (next: PupilRecord) => update((all) => all.map((p) => (p.id === next.id ? next : p)))
   const messages = pupil?.chat.length
-  const offering = Boolean(search && pupil?.known === 'starting' && !pupil.offered && !pupil.sources?.length)
+  const offering = Boolean(search && pupil?.known === 'starting' && !pupil.offered && !pupil.sources?.length && !pupil.archived)
 
   useEffect(() => {
     if (!hasPupil) return
@@ -346,7 +351,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   const misses = pupil?.failed ?? []
   const back = pupil ? returningDoubts(pupil) : null
-  const open = doubt !== null && !exam.running ? misses[doubt] : undefined
+  const open = doubt !== null && !exam.running && !pupil?.archived ? misses[doubt] : undefined
   const openQuestion = open?.question
   useEffect(() => {
     logHeight.current = log.current?.clientHeight ?? 0
@@ -719,7 +724,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
             said: item.result.said,
           }
         }
-        doubts={latest ? pupil.doubts.filter((d) => item.questions.some((q) => q.question === d)) : []}
+        doubts={latest && !pupil.archived ? pupil.doubts.filter((d) => item.questions.some((q) => q.question === d)) : []}
         onExplain={(question) => {
           const at = misses.findIndex((q) => q.question === question)
           if (at < 0) return
@@ -731,7 +736,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }
   const speaking = preferences.teach === 'speaking' && voice.canListen
   const headOnly = headOnlyOf(pupil)
-  const calm = introduced && !open && !exam.running && !busy && !starting && !choosing
+  const calm = introduced && !open && !exam.running && !busy && !starting && !choosing && !pupil.archived
   const offerSettings = calm && !preferences.settingsOffered && taught(pupil.notebook).length > 0
   const ways = !offerSettings && taught(pupil.notebook).length < 3 && !draft && calm
   const live = (className: string) => (
@@ -962,46 +967,68 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           }}
         />
       )}
-      {action && !ways && !offerSettings && !open && !offering && !pupil.invited && !starting && !choosing && settled && introduced && !welcome && (
-        <MissionCard label={t.nextStep} line={missionLine(mission, pupil.name, locale)} action={action} />
+      {action &&
+        !ways &&
+        !offerSettings &&
+        !open &&
+        !offering &&
+        !pupil.invited &&
+        !pupil.archived &&
+        !starting &&
+        !choosing &&
+        settled &&
+        introduced &&
+        !welcome && <MissionCard label={t.nextStep} line={missionLine(mission, pupil.name, locale)} action={action} />}
+      {pupil.archived ? (
+        <div className={styles.dock}>
+          <div className={styles.archived}>
+            <p>{t.archived(pupil.name)}</p>
+            <Button variant="quiet" onClick={() => save({ ...pupil, archived: undefined })}>
+              {t.unarchive}
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <ExamPrompts
+            pupil={pupil}
+            save={save}
+            examPrompt={examPrompt}
+            doubtOpen={Boolean(open)}
+            examRunning={exam.running}
+            choosing={choosing}
+            setChoosing={setChoosing}
+            starting={starting}
+            setStarting={setStarting}
+            testPupil={testPupil}
+          />
+          <Composer
+            pupil={pupil}
+            save={save}
+            send={send}
+            input={input}
+            before={before}
+            voice={voice}
+            draft={draft}
+            setDraft={setDraft}
+            pasted={pasted}
+            setPasted={setPasted}
+            setSpokenDraft={setSpokenDraft}
+            drawing={drawing}
+            setDrawing={setDrawing}
+            drawingQuestion={drawingQuestion}
+            canDraw={preferences.drawing}
+            openDrawing={() => setDrawingOpen(true)}
+            examRunning={exam.running}
+            busy={busy}
+            doubtOpen={Boolean(open)}
+            introduced={introduced}
+            keyboard={keyboard}
+            speaking={speaking}
+            preparing={preparing}
+          />
+        </>
       )}
-      <ExamPrompts
-        pupil={pupil}
-        save={save}
-        examPrompt={examPrompt}
-        doubtOpen={Boolean(open)}
-        examRunning={exam.running}
-        choosing={choosing}
-        setChoosing={setChoosing}
-        starting={starting}
-        setStarting={setStarting}
-        testPupil={testPupil}
-      />
-      <Composer
-        pupil={pupil}
-        save={save}
-        send={send}
-        input={input}
-        before={before}
-        voice={voice}
-        draft={draft}
-        setDraft={setDraft}
-        pasted={pasted}
-        setPasted={setPasted}
-        setSpokenDraft={setSpokenDraft}
-        drawing={drawing}
-        setDrawing={setDrawing}
-        drawingQuestion={drawingQuestion}
-        canDraw={preferences.drawing}
-        openDrawing={() => setDrawingOpen(true)}
-        examRunning={exam.running}
-        busy={busy}
-        doubtOpen={Boolean(open)}
-        introduced={introduced}
-        keyboard={keyboard}
-        speaking={speaking}
-        preparing={preparing}
-      />
 
       {reading && !closedBook && (
         <Notebook
