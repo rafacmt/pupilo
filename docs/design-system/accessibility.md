@@ -31,6 +31,8 @@ Ratios are WCAG 2 contrast ratios computed from the token values. Text needs 4.5
 | stage: muted on page, on surface | 7.9, 6.7 |
 | stage: verdict text on success, on danger | 10.4, 8.3 |
 
+`--disabled` draws some marks that carry meaning (a wrong answer, the map's lines, dashed outlines), so it is checked at 3:1 (WCAG 1.4.11). In the light theme it is 2.54 on page, 2.65 on surface and 2.36 on subtle. "Contraste: Alto" on the preferences page sets `data-contrast="high"` on the root and darkens it to 3.40, 3.55 and 3.17; it is off by default, so nothing changes for anyone who does not choose it. The dark value passes in both modes. The contract test checks both modes in both themes (`tests/contracts/contrast.test.ts`); the three light failures of the default mode are listed in `contrast.known.json`.
+
 Two things are below the 3:1 guideline for non-text marks, on purpose:
 
 - The outline of a white control on the page (`--border`). The control is found by its label, its placeholder or its icon, and focus draws a 2px ink ring.

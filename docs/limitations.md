@@ -16,6 +16,10 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 - **An obscene topic is refused by a word list only.** `lib/topic.ts` matches whole words, so a disguised spelling or a phrase with no listed word passes. No model reads the topic for this, and the check does not read the facts the user teaches.
 
+## The BNCC codes
+
+- **The codes are found by spelling, not checked by a teacher.** `lib/bncc.ts` matches Portuguese wording only, using words shared with the skill's text and a short list of team-written terms. English topics and questions are not translated and can be left without codes. It was checked on the topics and questions in `lib/bncc.test.ts` only; no precision or recall was measured on real assignments. The dataset covers Ciências 6º–9º ano and Ciências da Natureza in Ensino Médio. The interface shows codes, not skill text.
+
 ## The lesson
 
 - The pupil's word check uses the notebook. Model-written edits to that notebook are not checked against the student's words before they are stored. ([Security](../SECURITY.md#what-pupilo-protects), [note step](../lib/core/note.ts))
@@ -30,16 +34,17 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 ## Class summary e-mail
 
-- The send quota is per class, per server instance; it is not shared between instances. The recipient address is not verified. ([Security](../SECURITY.md#what-pupilo-protects))
+- The send quota is per class, per server instance; it is not shared between instances. ([Security](../SECURITY.md#what-pupilo-protects))
 
 ## The character and the interface
 
 - The drawn pupil has recorded limits, among them that the drawing has no accessible name of its own. ([pupil character](pupil-character.md#limitations))
-- A pupil goes to another browser only as a file the user exports and imports by hand; nothing is synchronised. The file leaves the sealed exams out, so an imported pupil's next exam is written anew and may repeat questions of its earlier rounds. The file picker reads exports up to 16 MiB. A valid export can still exceed the space available in the destination browser. The download and the file picker were exercised in headless Chromium only. ([`lib/transfer.ts`](../lib/transfer.ts))
+- A pupil goes to another browser only as a file the user exports and imports by hand. Pupilo Escola syncs class progress to Supabase for its reports, but does not restore the lesson in another browser. The file leaves the sealed exams out, so an imported pupil's next exam is written anew and may repeat questions of its earlier rounds. The file picker reads exports up to 16 MiB. A valid export can still exceed the space available in the destination browser. The download and the file picker were exercised in headless Chromium only. ([`lib/transfer.ts`](../lib/transfer.ts))
 - The pupil learns nothing from a drawing itself. The look step only points at a part the text did not explain, and the pupil asks what it is; the facts come from the text. The look step was measured on ten clean diagrams and on a cropped screenshot of one freehand Moon sketch. This gives no accuracy estimate for student handwriting. Drawing was checked in headless Chromium with a mouse, not with a finger or a pen on a touch device. ([drawing](../experiments/drawing.md))
 - The knowledge map was not checked with a screen reader or on a touch device. ([design system](design-system/patterns/notebook-and-dialogs.md#the-knowledge-map-and-the-origin-mark))
 - The screens were measured in one headless browser, Chromium, at two widths. The exam while it runs, a real touch device, Safari, Firefox and a screen reader were not checked, and there is no automated visual regression check. ([design system](design-system/history.md#what-was-checked))
-- Pupilo Escola stores the taught facts as the student's browser sends them (`sync_pupil`), so the student can change what their own row says they taught. An exam receipt proves that the server graded one question, not that it belonged to the assigned task. The question texts of a class come from the first round a student records and are not covered by the receipt. ([escola](escola.md))
+- Pupilo Escola stores taught fact text, input method and the open doubt count as the student's browser sends them (`sync_pupil`), so these are not server-verified. It also stores per-question verdicts, checked against server-issued grading receipts. An exam receipt proves that the server graded one question, not that it belonged to the assigned task. The question texts of a class come from the first round a student records and are not covered by the receipt. ([escola](escola.md))
+- With a Pupilo Escola session on this site, “Erase everything” deletes student and staff memberships, standalone demo classes owned by the caller and demo schools they coordinate; it does not delete real classes or the Supabase Auth identity. Clearing browser data without using the button does not erase server data. ([escola](escola.md#functions))
 
 ## The business and the legal text
 

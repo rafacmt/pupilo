@@ -8,7 +8,7 @@ import styles from './QuestionCard.module.css'
 export type Alternative = { fact: number; text: string }
 export type Verdict = 'right' | 'wrong' | 'learned' | 'none'
 
-const TEXT = {
+export const TEXT = {
   pt: {
     verdicts: { right: 'Certo', wrong: 'Errado', learned: 'Aprendeu depois', none: 'Sem nota' } as Record<Verdict, string>,
     unknown: 'Não sei',
@@ -81,7 +81,7 @@ export function QuestionBody({
       )}
 
       {(answer || verdict) && (
-        <footer className={styles.foot} aria-live="polite">
+        <footer className={styles.foot}>
           <span>{answer}</span>
           {verdict && <VerdictPill verdict={verdict} />}
         </footer>

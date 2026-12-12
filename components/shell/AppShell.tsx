@@ -12,6 +12,7 @@ import { PupilStill } from '../pupil/Still'
 import { CreatePupil } from '../shelf/CreatePupil'
 import { PupilGhost, Stationery, type StationeryName } from '../stationery/Stationery'
 import { Button, ButtonLink } from '../ui/Button'
+import { Dialog } from '../ui/Dialog'
 import { IconButton } from '../ui/IconButton'
 import styles from './AppShell.module.css'
 import { LanguageToggle, ThemeToggle } from './Corner'
@@ -293,8 +294,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <LanguageToggle />
         </div>
       </nav>
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: a click on the backdrop closes the sheet; Escape does the same from the keyboard */}
-      <dialog ref={sheet} className={styles.sheet} aria-labelledby="pupils-title" onClick={(e) => e.target === sheet.current && close()}>
+      <Dialog ref={sheet} className={styles.sheet} labelledBy="pupils-title" onClick={(e) => e.target === sheet.current && close()}>
         <div className={styles.sheetHead}>
           <h2 id="pupils-title">{t.pupils}</h2>
           <IconButton shape="close" label={t.close} onClick={close}>
@@ -336,7 +336,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <LanguageToggle />
           </span>
         </div>
-      </dialog>
+      </Dialog>
       <RailTip menu={menu} on={rail} />
       <div className={styles.content}>{children}</div>
       {creating && (

@@ -23,7 +23,6 @@ function spendSend(classId: string): boolean {
 }
 
 const input = z.object({
-  to: z.email().max(254),
   classId: z.uuid().toLowerCase(),
   token: z
     .string()
@@ -34,9 +33,14 @@ const input = z.object({
 })
 
 const classOwners = z.array(z.object({ teacher_id: z.uuid() })).length(1)
-const session = z.object({ id: z.uuid() })
+const session = z.object({
+  id: z.uuid(),
+  is_anonymous: z.boolean().optional(),
+  email: z.email().max(254),
+  email_confirmed_at: z.string().min(1),
+})
 
-const send = route(input, async ({ to, classId, token, locale }) => {
+const send = route(input, async ({ classId, token, locale }) => {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ''
   const headers = { apikey: key, authorization: `Bearer ${token}` }
@@ -54,12 +58,12 @@ const send = route(input, async ({ to, classId, token, locale }) => {
   if (!answer.ok || !classAnswer.ok || !userAnswer.ok) throw new Error('overview')
   const [classOwner] = classOwners.parse(await classAnswer.json())
   const user = session.parse(await userAnswer.json())
-  if (classOwner.teacher_id !== user.id) throw new Error('overview')
+  if (user.is_anonymous || classOwner.teacher_id !== user.id) throw new Error('overview')
   const overview = (await answer.json()) as ClassOverview
   if (!spendSend(classId)) return { sent: false, wait: true }
   const email = renderDigest(digestOf(overview), PANEL, locale)
   const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send(
-    { from: FROM, to, replyTo: REPLY_TO, ...email },
+    { from: FROM, to: user.email, replyTo: REPLY_TO, ...email },
     { signal: AbortSignal.timeout(10_000) },
   )
   if (error) throw new Error('resend')

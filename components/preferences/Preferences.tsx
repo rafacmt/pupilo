@@ -20,6 +20,10 @@ const TEXT = {
     system: 'Sistema',
     light: 'Claro',
     dark: 'Escuro',
+    contrast: 'Contraste',
+    contrastLine: 'Alto escurece, no tema claro, o texto desativado e as linhas mais fracas.',
+    normal: 'Normal',
+    high: 'Alto',
     pupilStyle: 'Estilo do pupilo',
     pupilStyleLine: 'Muda o desenho de todos os pupilos.',
     drawn: 'Isométrico 3D',
@@ -59,6 +63,10 @@ const TEXT = {
     system: 'System',
     light: 'Light',
     dark: 'Dark',
+    contrast: 'Contrast',
+    contrastLine: 'High darkens disabled text and the faintest lines in the light theme.',
+    normal: 'Normal',
+    high: 'High',
     pupilStyle: 'Pupil style',
     pupilStyleLine: 'Changes the drawing of every pupil.',
     drawn: 'Isometric 3D',
@@ -122,7 +130,7 @@ function Setting<T extends string>({
   )
 }
 
-/** The appearance: language, theme, the pupil's style, text size and motion. */
+/** The appearance: language, theme, contrast, the pupil's style, text size and motion. */
 export function Appearance() {
   const [preferences, set] = usePreferences()
   const t = useText(TEXT)
@@ -157,6 +165,17 @@ export function Appearance() {
           ]}
           value={preferences.theme}
           choose={choose('theme')}
+        />
+        <Setting
+          name="contrast"
+          title={t.contrast}
+          line={t.contrastLine}
+          choices={[
+            { value: 'normal', label: t.normal },
+            { value: 'high', label: t.high },
+          ]}
+          value={preferences.contrast}
+          choose={choose('contrast')}
         />
         <Setting
           name="pupilStyle"
