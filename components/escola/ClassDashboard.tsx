@@ -6,6 +6,7 @@ import { useLocale, useText } from '../../lib/i18n'
 import { supabase } from '../../lib/supabase'
 import { Button } from '../ui/Button'
 import { AreaChart, Columns, Donut, Gauge, Legend, type Part, StackedBar } from './charts'
+import { DigestEmail } from './DigestEmail'
 import styles from './Escola.module.css'
 import { EscolaShell } from './EscolaShell'
 
@@ -326,6 +327,7 @@ export function ClassDashboard({ id }: { id: string }) {
           </table>
         </section>
       </div>
+      {students.length > 0 && <DigestEmail classId={data.class.id} />}
     </EscolaShell>
   )
 }
