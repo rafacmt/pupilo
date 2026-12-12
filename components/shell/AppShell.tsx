@@ -11,6 +11,7 @@ import { FirstRun } from '../onboarding/FirstRun'
 import { PupilAvatar } from '../pupil/Still'
 import { CreatePupil } from '../shelf/CreatePupil'
 import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
+import { IconButton } from '../ui/IconButton'
 import styles from './AppShell.module.css'
 import { LanguageToggle, ThemeToggle } from './Corner'
 import { List, ListRow } from './ListRow'
@@ -175,9 +176,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link href="/app" className={styles.brand}>
             Pupilo
           </Link>
-          <button type="button" className="icon" onClick={toggle} aria-label={rail ? t.expand : t.collapse} aria-keyshortcuts="Meta+\ Control+\">
+          <IconButton label={rail ? t.expand : t.collapse} onClick={toggle} aria-keyshortcuts="Meta+\ Control+\">
             <Icon name="sidebar" />
-          </button>
+          </IconButton>
         </div>
         <button type="button" className={`${styles.row} ${styles.create}`} onClick={() => setCreating(true)}>
           <span className={styles.cover} aria-hidden="true">
@@ -229,11 +230,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <dialog ref={sheet} className={styles.sheet} aria-labelledby="pupils-title" onClick={(e) => e.target === sheet.current && close()}>
         <div className={styles.sheetHead}>
           <h2 id="pupils-title">{t.pupils}</h2>
-          <button type="button" className="close" aria-label={t.close} onClick={close}>
+          <IconButton shape="close" label={t.close} onClick={close}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
-          </button>
+          </IconButton>
         </div>
         <List>
           {pupils

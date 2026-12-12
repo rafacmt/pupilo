@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from 'react'
 import { type ICONS, Icon } from '../icons'
+import { IconButton } from '../ui/IconButton'
 import styles from './Menu.module.css'
 
 export type MenuItem = { label: string; icon?: keyof typeof ICONS; danger?: boolean } & ({ onSelect: () => void } | { href: string })
@@ -58,9 +59,9 @@ export function Menu({ label, items }: { label: string; items: (MenuItem | null)
 
   return (
     <>
-      <button ref={trigger} type="button" className="icon" aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={id} popoverTarget={id}>
+      <IconButton ref={trigger} label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={id} popoverTarget={id}>
         <Icon name="more" />
-      </button>
+      </IconButton>
       <div
         ref={menu}
         id={id}
