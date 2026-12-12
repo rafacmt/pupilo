@@ -303,7 +303,6 @@ export function Landing() {
 
       <main>
         <section className={styles.hero}>
-          <p className={styles.soon}>{t.soon}</p>
           <h1>{t.title}</h1>
           <p className={styles.lead}>{t.lead}</p>
           <div className={styles.actions}>
@@ -457,8 +456,31 @@ export function Landing() {
           </div>
         </section>
 
-        <section className={`${styles.launch} ruled`} aria-labelledby="soon-title" data-reveal>
-          <h2 id="soon-title">{t.soon}</h2>
+        <section className={styles.block} aria-labelledby="school-title">
+          <h2 id="school-title" data-reveal>
+            {t.school.title}
+          </h2>
+          <p className={`muted ${styles.howLead}`} data-reveal>
+            {t.school.lead}
+          </p>
+          <ul className={styles.school} data-reveal>
+            {t.school.points.map((point) => (
+              <li key={point.title}>
+                <h3>{point.title}</h3>
+                <p className="muted">{point.text}</p>
+              </li>
+            ))}
+          </ul>
+          <p className={styles.schoolDemo} data-reveal>
+            <ButtonLink variant="primary" href="https://escola.usepupilo.com" prefetch={false}>
+              {t.school.demo}
+            </ButtonLink>
+            <span className="muted small">{t.school.fine}</span>
+          </p>
+        </section>
+
+        <section className={`${styles.launch} ruled`} aria-labelledby="launch-title" data-reveal>
+          <h2 id="launch-title">{t.launch.title}</h2>
           <p className={styles.lead}>{t.launch.text}</p>
           <ButtonLink variant="primary" href="/app" prefetch={false}>
             {t.nav.try}
@@ -472,6 +494,9 @@ export function Landing() {
           <h2 id="made-title">{t.made.title}</h2>
           <p className="muted">
             {t.made.text} <a href={REPOSITORY}>{t.made.link}</a>
+          </p>
+          <p className="muted">
+            {t.made.contact} <a href="mailto:tech@usepupilo.com">tech@usepupilo.com</a>
           </p>
         </section>
       </main>
