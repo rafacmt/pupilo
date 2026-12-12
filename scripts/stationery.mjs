@@ -94,6 +94,7 @@ const LIVE = {
   tabs: live.tabs.map(inner),
   front: inner(live.front),
   plane: live.plane,
+  projection: live.projection,
   calculator: inner(live.calculator),
   calculatorFoot: live.calculatorFoot,
 }

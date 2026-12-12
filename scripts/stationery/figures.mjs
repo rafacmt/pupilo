@@ -195,7 +195,7 @@ export function pupilLive() {
   const { back, tabs, front, plane } = pupilParts(P, '--pupil')
   const svg = (body) => k.figureSvg({ width: 128, height: 172, label: '', body: [body] })
   const { calculator, foot } = heldCalculator(P)
-  return { back: svg(halo + back), tabs: tabs.map(svg), front: svg(front), plane, calculator: svg(calculator), calculatorFoot: foot }
+  return { back: svg(halo + back), tabs: tabs.map(svg), front: svg(front), plane, calculator: svg(calculator), calculatorFoot: foot, projection: P }
 }
 
 /** A calculator held up in front of the notebook, low and to one side: a paper body with a screen and nine keys on its face. `foot` is the point it pops up from. */
