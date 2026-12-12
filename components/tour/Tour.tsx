@@ -13,6 +13,7 @@ import { DrawnPupil, type PupilHandle } from '../pupil/Drawn'
 import { Pill } from '../shell/Pill'
 import { PupilFront, Stationery } from '../stationery/Stationery'
 import { Button } from '../ui/Button'
+import { Dialog } from '../ui/Dialog'
 import { pupilLines, TOUR } from './script'
 import styles from './Tour.module.css'
 
@@ -73,21 +74,20 @@ export function Tour({ onClose, onStart }: { onClose: () => void; onStart: () =>
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
   const [held, setHeld] = useState(false)
-  const dialog = useRef<HTMLDivElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
   const pupil = useRef<PupilHandle>(null)
   const played = useRef(-1)
   const paused = hovered || focused || held
   const t = still ? SCENES[step].length : time
 
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null
     const root = document.documentElement
     const overflow = root.style.overflow
     root.style.overflow = 'hidden'
+    dialog.current?.showModal()
     dialog.current?.focus()
     return () => {
       root.style.overflow = overflow
-      before?.focus()
     }
   }, [])
 
@@ -114,23 +114,8 @@ export function Tour({ onClose, onStart }: { onClose: () => void; onStart: () =>
   }
 
   function keys(e: KeyboardEvent) {
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      onClose()
-    } else if (e.key === 'ArrowRight') go(step + 1)
+    if (e.key === 'ArrowRight') go(step + 1)
     else if (e.key === 'ArrowLeft') go(step - 1)
-    else if (e.key === 'Tab') {
-      const all = [...(dialog.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? [])]
-      const first = all[0]
-      const last = all[all.length - 1]
-      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialog.current)) {
-        e.preventDefault()
-        last?.focus()
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault()
-        first?.focus()
-      }
-    }
   }
 
   const book = notebookAt(step, t)
@@ -138,18 +123,17 @@ export function Tour({ onClose, onStart }: { onClose: () => void; onStart: () =>
   const draft = step === 0 ? (t < 4000 ? typed(text.you, t, 600, 3600) : '') : step === 4 && t < 5200 ? typed(text.doubt.explain, t, 2300, 4800) : ''
 
   return createPortal(
-    <div
+    <Dialog
       ref={dialog}
       className={styles.tour}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="tour-title"
+      labelledBy="tour-title"
       aria-describedby="tour-caption"
       tabIndex={-1}
       data-pupil="orange"
       data-still={still || undefined}
       data-paused={paused || undefined}
       onKeyDown={keys}
+      onClose={onClose}
       onFocus={(e) => setFocused(e.target.matches(':focus-visible:not([data-hold])') && e.target !== dialog.current)}
       onBlur={() => setFocused(false)}
     >
@@ -166,7 +150,7 @@ export function Tour({ onClose, onStart }: { onClose: () => void; onStart: () =>
               {paused ? text.play : text.pause}
             </Button>
           )}
-          <Button variant="quiet" onClick={onClose}>
+          <Button variant="quiet" onClick={() => dialog.current?.close()}>
             {text.skip}
           </Button>
         </span>
@@ -316,7 +300,7 @@ export function Tour({ onClose, onStart }: { onClose: () => void; onStart: () =>
         </div>
         <p className={`muted small ${styles.example}`}>{text.example}</p>
       </footer>
-    </div>,
+    </Dialog>,
     document.body,
   )
 }

@@ -93,7 +93,7 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 Notes that are easy to get wrong:
 
 - There is one primary button per screen.
-- Overlays are of two kinds. Seven are native `<dialog>` elements opened with `showModal()`: the create dialog (`CreatePupil`), the source search (`SourceSearch`), the pupil menu's rename, accessories and delete dialogs (`PupilMenu`), the drawing sheet (`Drawing`) and the Pupilos sheet on a phone (`AppShell`). Two are elements with `role="dialog"` and their own focus handling: the notebook panel (`Notebook`), a modal dialog only while it covers the lesson and a complementary region when docked, and the demo (`Tour`).
+- Overlays are of two kinds. Eight are native `<dialog>` elements opened with `showModal()`: the create dialog (`CreatePupil`), the source search (`SourceSearch`), the pupil menu's rename, accessories and delete dialogs (`PupilMenu`), the drawing sheet (`Drawing`), the Pupilos sheet on a phone (`AppShell`) and the demo (`Tour`). One is an element with `role="dialog"` and its own focus handling: the notebook panel (`Notebook`), a modal dialog only while it covers the lesson and a complementary region when docked.
 
 - A verdict always carries its word ("Certo", "Errado"), not only its colour. The current exam step is shown by brightness, not by hue.
 - A swatch is 36px and its touch area is extended to 44px. Suggested topic chips are 32px tall and offer a shortcut for typing. Accessory choices are at least 44px wide and tall, including the sticker buttons.
