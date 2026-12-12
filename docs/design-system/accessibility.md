@@ -33,9 +33,11 @@ Ratios are WCAG 2 contrast ratios computed from the token values. Text needs 4.5
 
 `--disabled` draws some marks that carry meaning (a wrong answer, the map's lines, dashed outlines), so it is checked at 3:1 (WCAG 1.4.11). In the light theme it is 2.54 on page, 2.65 on surface and 2.36 on subtle. "Contraste: Alto" on the preferences page sets `data-contrast="high"` on the root and darkens it to 3.40, 3.55 and 3.17; it is off by default, so nothing changes for anyone who does not choose it. The dark value passes in both modes. The contract test checks both modes in both themes (`tests/contracts/contrast.test.ts`); the three light failures of the default mode are listed in `contrast.known.json`.
 
+The edge of a text field, the composer included, is `--field-border`, checked at 3:1 on page, surface and subtle in both themes and both contrast modes (WCAG 1.4.11): 3.40, 3.55 and 3.17 in the light theme, 3.93, 3.51 and 3.05 in the dark. Before, fields used `--border`, at 1.17 in the light theme and 1.31 to 1.37 in the dark.
+
 Two things are below the 3:1 guideline for non-text marks, on purpose:
 
-- The outline of a white control on the page (`--border`). The control is found by its label, its placeholder or its icon, and focus draws a 2px ink ring.
+- The outline of a white button or chip on the page (`--border`). The control is found by its label or its icon, and focus draws a 2px ink ring.
 - The section markers on a white surface (1.5 to 2.6). They are never the only carrier of meaning.
 
 ## Accepted exceptions
