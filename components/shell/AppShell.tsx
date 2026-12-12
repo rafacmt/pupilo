@@ -55,11 +55,11 @@ const TEXT = {
 
 type Section = { href: string; label: 'shelf' | 'progress' | 'class' | 'help' | 'settings'; figure: StationeryName }
 
-const SHELF: Section = { href: '/app', label: 'shelf', figure: 'cards' }
+const SHELF: Section = { href: '/app', label: 'shelf', figure: 'bookcase' }
 const PROGRESS: Section = { href: '/progress', label: 'progress', figure: 'report' }
 const CLASS: Section = { href: '/teacher', label: 'class', figure: 'slate' }
-const HELP: Section = { href: '/about', label: 'help', figure: 'guide' }
-const SETTINGS: Section = { href: '/settings', label: 'settings', figure: 'eraser' }
+const HELP: Section = { href: '/about', label: 'help', figure: 'help' }
+const SETTINGS: Section = { href: '/settings', label: 'settings', figure: 'gear' }
 
 /** `page` on the link to this very URL, `true` on the row of the section it belongs to. */
 function current(path: string, href: string) {
