@@ -22,6 +22,7 @@
 - [How it works](#how-it-works)
 - [The rule the product stands on](#the-rule-the-product-stands-on)
 - [What we measured](#what-we-measured)
+- [How it was built](#how-it-was-built)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Run it locally](#run-it-locally)
@@ -61,6 +62,12 @@ Asking a language model to *play* a student does not work for this. The model st
 2. **You can read what it knows.** The notebook opens at any time: the facts, the guesses it drew from them with the facts each came from, the sources you saved, and a map of how the facts connect.
 3. **Examiners test it.** Three examiners ask six questions in an oral exam with a sealed answer key. The pupil answers only from the notebook, and says "I don't know that yet" when the notebook has no answer.
 4. **The doubts come back to you.** A question it could not answer returns as a doubt, with the facts it tried to use. Never the right answer, never the criterion.
+
+<p align="center">
+  <img src="docs/images/tour.webp" alt="The scripted demo from the app's help page, in Portuguese. The student types that the Moon has no light of its own and reflects the Sun's; the pupil, Bolota, notes two numbered facts, asks a question and draws a guess from facts 1 and 2; in the exam it answers from fact 2; then a question it could not answer comes back as a doubt, the student explains, and it notes a third fact." width="860">
+  <br>
+  <sub>The demo that "Ver a demonstração" plays on the help page, recorded in a headless browser. Its lines are written in <code>components/tour/script.ts</code>; it calls no route and no model.</sub>
+</p>
 
 <table>
   <tr>
@@ -175,7 +182,7 @@ flowchart LR
 
 ## Run it locally
 
-Requires Node.js 24.
+Requires Node.js 22 or later. CI runs Node.js 24.
 
 ```sh
 npm ci

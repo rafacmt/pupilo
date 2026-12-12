@@ -6,6 +6,8 @@ import { useText } from '../../lib/i18n'
 import type { Problem } from '../../lib/material'
 import { isObscene } from '../../lib/topic'
 import { Card } from '../shell/Card'
+import { Button } from '../ui/Button'
+import { Field } from '../ui/Field'
 import styles from './Teacher.module.css'
 
 /** An exam written from a teacher's material: its topic, the sealed exam and the questions' text, never a criterion. */
@@ -135,7 +137,9 @@ export function FromMaterial({ onReady }: { onReady: (exam: MaterialExam) => voi
           if (url.trim()) readLink()
         }}
       >
-        <input
+        <Field
+          label={t.link}
+          hideLabel
           type="url"
           inputMode="url"
           value={url}
@@ -147,12 +151,11 @@ export function FromMaterial({ onReady }: { onReady: (exam: MaterialExam) => voi
             setState('idle')
           }}
           maxLength={2000}
-          aria-label={t.link}
           placeholder={t.placeholder}
         />
-        <button type="submit" className={read ? 'quiet' : 'primary'} disabled={!url.trim() || busy}>
+        <Button type="submit" variant={read ? 'quiet' : 'primary'} disabled={!url.trim() || busy}>
           {state === 'reading' ? t.reading : t.read}
-        </button>
+        </Button>
       </form>
       {read && (
         <>
@@ -166,10 +169,10 @@ export function FromMaterial({ onReady }: { onReady: (exam: MaterialExam) => voi
               if (topic.trim() && !isObscene(topic)) create()
             }}
           >
-            <input value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} aria-label={t.topic} />
-            <button type="submit" className="primary" disabled={!topic.trim() || isObscene(topic) || busy}>
+            <Field label={t.topic} hideLabel value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} />
+            <Button type="submit" variant="primary" disabled={!topic.trim() || isObscene(topic) || busy}>
               {state === 'creating' ? t.creating : t.create}
-            </button>
+            </Button>
           </form>
           {isObscene(topic) && (
             <p className="small" role="alert">
