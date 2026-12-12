@@ -36,9 +36,9 @@ import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { PupilAvatar } from '../pupil/Still'
-import { Pill } from '../shell/Pill'
+import { ChatLine } from './ChatLine'
 import { Composer } from './Composer'
-import { Drawing, DrawingImage } from './Drawing'
+import { Drawing } from './Drawing'
 import { ExamPrompts } from './ExamPrompts'
 import { examLog, type LogItem } from './examLog'
 import { LessonActions } from './LessonActions'
@@ -54,7 +54,6 @@ type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: 
 
 const TEXT = {
   pt: {
-    you: 'Você',
     system: 'Sistema',
     noted: 'Anotado no caderno',
     guess: 'palpite',
@@ -76,9 +75,6 @@ const TEXT = {
     seeDoubt: 'Ver dúvida',
     said: (n: number) => `Você disse ${n}.`,
     round: (round: number, review?: boolean) => (review ? `Repetição da rodada ${round}` : `Rodada ${round}`),
-    yourDrawing: 'Seu desenho',
-    partOfDrawing: 'Parte do seu desenho',
-    viewOriginal: 'Ver no desenho original',
     thinking: 'Pensando no que dizer',
     reading: 'Lendo o que você escreveu',
     notSent: 'Não deu para enviar.',
@@ -93,7 +89,6 @@ const TEXT = {
     nextStep: 'Próximo passo',
   },
   en: {
-    you: 'You',
     system: 'System',
     noted: 'Noted in the notebook',
     guess: 'guess',
@@ -115,9 +110,6 @@ const TEXT = {
     seeDoubt: 'See question',
     said: (n: number) => `You said ${n}.`,
     round: (round: number, review?: boolean) => (review ? `Review of round ${round}` : `Round ${round}`),
-    yourDrawing: 'Your drawing',
-    partOfDrawing: 'Part of your drawing',
-    viewOriginal: 'View in the original drawing',
     thinking: 'Thinking of what to say',
     reading: 'Reading what you wrote',
     notSent: "Couldn't send.",
@@ -819,51 +811,19 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               answer={m.question.answer}
               verdict={verdictOf(m.question)}
             />
-          ) : m.from === 'result' ? null : m.from === 'noted' ? (
-            <button
+          ) : m.from === 'result' ? null : (
+            <ChatLine
               key={i}
-              id={`message-${i}`}
-              type="button"
-              className={styles.noted}
-              aria-label={`${t.system}: ${m.text}`}
-              aria-haspopup="dialog"
-              onClick={() => {
-                const named = (m.text.match(/\d+/g) ?? []).map(Number)
-                setFresh(named)
-                setReading({ section: 'facts', focus: true })
-                requestAnimationFrame(() => document.getElementById(`fact-${named[0]}`)?.scrollIntoView({ block: 'center' }))
-              }}
-            >
-              <Pill tone="pupil" dot="var(--pupil)">
-                {m.text}
-              </Pill>
-            </button>
-          ) : (
-            <article key={i} id={`message-${i}`} className={styles[m.from]} aria-label={m.from === 'me' ? t.you : m.from === 'pupil' ? pupil.name : t.system}>
-              {m.from === 'pupil' && !(previous?.kind === 'message' && previous.message.from === 'pupil') && face}
-              {referenced && 'drawing' in referenced && referenced.drawing && (
-                <a className={styles.drawingLink} href={`#message-${m.replyToDrawing}`}>
-                  {referenced.from === 'pupil' ? t.partOfDrawing : t.yourDrawing}
-                </a>
-              )}
-              {m.drawing && !box && <DrawingImage className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? t.yourDrawing : t.partOfDrawing} />}
-              {m.drawing && box && (
-                <span className={styles.drawingFrame}>
-                  {/* biome-ignore lint/performance/noImgElement: the user's drawing is an inline image */}
-                  <img className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? t.yourDrawing : t.partOfDrawing} />
-                  <span
-                    className={styles.region}
-                    style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }}
-                  />
-                </span>
-              )}
-              <p>{m.text}</p>
-              {m.from === 'pupil' && m.drawingPart && (
-                <a className={styles.drawingLink} href={`#message-${m.drawingPart.source}`}>
-                  {t.viewOriginal}
-                </a>
-              )}
-            </article>
+              message={m}
+              at={i}
+              box={box}
+              referenced={referenced}
+              previous={previous}
+              face={face}
+              pupilName={pupil.name}
+              setFresh={setFresh}
+              setReading={setReading}
+            />
           )
         })}
         {busy && (
