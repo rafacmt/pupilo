@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises'
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server'
 import { NextRequest } from 'next/server'
 import { expect, test } from 'vitest'
-import { proxy } from './proxy'
+import { config, proxy } from './proxy'
 
 test.each(['text/markdown', 'Text/Markdown;q=0.8, text/html;q=0.5'])('serves the local Markdown for %s', async (accept) => {
   const response = await proxy(new NextRequest('https://example.invalid/teacher', { headers: { accept } }))
@@ -46,4 +47,18 @@ test('leaves Escola routes and non-Markdown pages on the main host alone', async
   const accept = 'text/markdown'
   expect(await proxy(new NextRequest(`https://${host}/escola`, { headers: { host, accept } }))).toBeUndefined()
   expect(await proxy(new NextRequest('https://example.invalid/settings', { headers: { accept } }))).toBeUndefined()
+})
+
+test.each([
+  '/.well-known/api-catalog',
+  '/.well-known/agent-skills/pupilo/SKILL.md',
+  '/.well-known/mcp/server-card.json',
+  '/openapi.json',
+  '/llms.txt',
+  '/robots.txt',
+  '/sitemap.xml',
+])('serves discovery path %s without running the Escola rewrite', (path) => {
+  const url = `https://escola.example.invalid${path}`
+  expect(unstable_doesMiddlewareMatch({ config, nextConfig: {}, url })).toBe(false)
+  expect(unstable_doesMiddlewareMatch({ config, nextConfig: {}, url: 'https://escola.example.invalid/classes' })).toBe(true)
 })
