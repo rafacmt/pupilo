@@ -7,6 +7,7 @@ import { COLORS } from '../../lib/pupils'
 import { type ICONS, Icon } from '../icons'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
+import { IconButton } from '../ui/IconButton'
 import { Swatch } from '../ui/Swatch'
 import { useDialog } from '../ui/useDialog'
 import styles from './Drawing.module.css'
@@ -302,11 +303,11 @@ export function Drawing({
       <div className={styles.sheet}>
         <header ref={head} className={styles.head}>
           <h2 id="drawing-title">{t.title}</h2>
-          <button type="button" className="close" aria-label={t.close} onClick={dismiss}>
+          <IconButton shape="close" label={t.close} onClick={dismiss}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
-          </button>
+          </IconButton>
         </header>
         <div className={styles.tools}>
           <fieldset className={styles.group} aria-label={t.tool}>
@@ -384,12 +385,12 @@ export function Drawing({
           <Button variant="quiet" disabled={!hasDrawing} onClick={clear}>
             {t.clear}
           </Button>
-          <button type="button" className="round" aria-label={t.undo} title={t.undo} disabled={!strokes.length} onClick={undo}>
+          <IconButton shape="round" label={t.undo} title={t.undo} disabled={!strokes.length} onClick={undo}>
             <Icon name="undo" />
-          </button>
-          <button type="button" className="round" aria-label={t.redo} title={t.redo} disabled={!undone.length} onClick={redo}>
+          </IconButton>
+          <IconButton shape="round" label={t.redo} title={t.redo} disabled={!undone.length} onClick={redo}>
             <Icon name="redo" />
-          </button>
+          </IconButton>
           <Button variant="primary" disabled={!hasDrawing || Boolean(paper && !image)} onClick={done}>
             {t.attach}
           </Button>

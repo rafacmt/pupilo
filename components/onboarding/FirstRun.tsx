@@ -20,6 +20,7 @@ import create from '../shelf/CreatePupil.module.css'
 import { Pill } from '../shell/Pill'
 import { Button } from '../ui/Button'
 import { Field } from '../ui/Field'
+import { IconButton } from '../ui/IconButton'
 import { Notice } from '../ui/Notice'
 import { Swatch } from '../ui/Swatch'
 import { OriginMark } from '../voice/OriginMark'
@@ -282,11 +283,11 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
     >
       {step !== 'welcome' && (
         <div className={styles.top}>
-          <button type="button" className={`round ${styles.back}`} aria-label={t.back} disabled={noting} onClick={() => go(STEPS[at - 1])}>
+          <IconButton shape="round" className={styles.back} label={t.back} disabled={noting} onClick={() => go(STEPS[at - 1])}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 6l-6 6 6 6" />
             </svg>
-          </button>
+          </IconButton>
           <div
             className={styles.progress}
             style={{ gridTemplateColumns: `repeat(${STEPS.length - 1}, 1fr)` }}
