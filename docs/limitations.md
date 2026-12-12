@@ -18,7 +18,7 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 ## The BNCC codes
 
-- **The codes are found by spelling, not checked by a teacher.** `lib/bncc.ts` matches words shared with the skill's text and a short list of team-written terms. It was checked on the topics and questions in `lib/bncc.test.ts` only; no precision or recall was measured on real assignments. It covers Ciências 6º–9º ano and Ciências da Natureza in Ensino Médio; any other subject gets no code. The interface shows codes, not skill text.
+- **The codes are found by spelling, not checked by a teacher.** `lib/bncc.ts` matches Portuguese wording only, using words shared with the skill's text and a short list of team-written terms. English topics and questions are not translated and can be left without codes. It was checked on the topics and questions in `lib/bncc.test.ts` only; no precision or recall was measured on real assignments. The dataset covers Ciências 6º–9º ano and Ciências da Natureza in Ensino Médio. The interface shows codes, not skill text.
 
 ## The lesson
 
