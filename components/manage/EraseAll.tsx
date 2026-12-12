@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useText } from '../../lib/i18n'
 import { eraseAll, usePupils } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
@@ -42,28 +42,49 @@ export function EraseAll() {
   const router = useRouter()
   const t = useText(TEXT)
   const n = pupils?.length ?? 0
+  const question = useId()
+  const opener = useRef<HTMLButtonElement>(null)
+  const cancel = useRef<HTMLButtonElement>(null)
+  const back = useRef(false)
+
+  useEffect(() => {
+    if (asking) cancel.current?.focus()
+    else if (back.current) {
+      back.current = false
+      opener.current?.focus()
+    }
+  }, [asking])
 
   if (!asking)
     return (
       <div>
-        <Button variant="quiet" onClick={() => setAsking(true)}>
+        <Button ref={opener} variant="quiet" onClick={() => setAsking(true)}>
           {t.open}
         </Button>
       </div>
     )
 
   return (
-    <div className={styles.confirm} role="alert">
-      <p>
+    <div className={styles.confirm}>
+      <p id={question}>
         <b>{t.ask(n)}</b> {t.after} {t.escola}
       </p>
-      {failed && <p>{t.failed}</p>}
-      <Button variant="quiet" onClick={() => setAsking(false)}>
+      {failed && <p role="alert">{t.failed}</p>}
+      <Button
+        ref={cancel}
+        variant="quiet"
+        aria-describedby={question}
+        onClick={() => {
+          back.current = true
+          setAsking(false)
+        }}
+      >
         {t.cancel}
       </Button>
       <button
         type="button"
         className={styles.danger}
+        aria-describedby={question}
         onClick={async () => {
           const db = supabase()
           setFailed(false)
