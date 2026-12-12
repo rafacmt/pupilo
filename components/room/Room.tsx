@@ -31,7 +31,6 @@ import { DoubtCard } from '../exam/DoubtCard'
 import { ExamCard, type ExamPage } from '../exam/ExamCard'
 import { QuestionCard, type Verdict } from '../exam/QuestionCard'
 import { StepTrail } from '../exam/StepTrail'
-import { Icon } from '../icons'
 import { summarise } from '../insights/summary'
 import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
@@ -42,12 +41,12 @@ import { Composer } from './Composer'
 import { Drawing, DrawingImage } from './Drawing'
 import { ExamPrompts } from './ExamPrompts'
 import { examLog, type LogItem } from './examLog'
+import { LessonActions } from './LessonActions'
 import { Notebook } from './Notebook'
-import { PupilMenu } from './PupilMenu'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
 import { TeachWays } from './TeachWays'
-import { askOne, examAnswer, isReview, QUESTIONS, useExam } from './useExam'
+import { askOne, examAnswer, QUESTIONS, useExam } from './useExam'
 import { useIdle } from './useIdle'
 import { useVoice } from './useVoice'
 
@@ -77,11 +76,6 @@ const TEXT = {
     seeDoubt: 'Ver dúvida',
     said: (n: number) => `Você disse ${n}.`,
     round: (round: number, review?: boolean) => (review ? `Repetição da rodada ${round}` : `Rodada ${round}`),
-    hear: (name: string) => `Ouvir a voz de ${name}`,
-    silence: (name: string) => `Silenciar ${name}`,
-    notebook: (n: number) => `Caderno, ${n} ${n === 1 ? 'anotação' : 'anotações'}`,
-    closedBook: 'Sem consulta: abre depois que você enviar.',
-    notebookTitle: 'Caderno',
     yourDrawing: 'Seu desenho',
     partOfDrawing: 'Parte do seu desenho',
     viewOriginal: 'Ver no desenho original',
@@ -121,11 +115,6 @@ const TEXT = {
     seeDoubt: 'See question',
     said: (n: number) => `You said ${n}.`,
     round: (round: number, review?: boolean) => (review ? `Review of round ${round}` : `Round ${round}`),
-    hear: (name: string) => `Hear ${name}'s voice`,
-    silence: (name: string) => `Mute ${name}`,
-    notebook: (n: number) => `Notebook, ${n} ${n === 1 ? 'note' : 'notes'}`,
-    closedBook: 'Closed book: opens after you send.',
-    notebookTitle: 'Notebook',
     yourDrawing: 'Your drawing',
     partOfDrawing: 'Part of your drawing',
     viewOriginal: 'View in the original drawing',
@@ -737,56 +726,26 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     >
       {slots.actions &&
         createPortal(
-          <>
-            {voice.canSpeak && voice.on && (
-              <button
-                type="button"
-                className={styles.mute}
-                onClick={voice.toggleMute}
-                aria-pressed={!voice.muted}
-                aria-label={voice.muted ? t.hear(pupil.name) : t.silence(pupil.name)}
-              >
-                <Icon name={voice.muted ? 'muted' : 'volume'} />
-              </button>
-            )}
-            <button
-              type="button"
-              className={pupil.invited || choosing || starting ? 'quiet' : 'primary'}
-              onClick={() => {
-                setDoubt(null)
-                setExplained(undefined)
-                if (isReview(pupil)) setChoosing(true)
-                else setStarting({})
-              }}
-              disabled={busy || exam.running || Boolean(starting)}
-            >
-              {t.test}
-            </button>
-            <button
-              type="button"
-              className={styles.pill}
-              onClick={() => setReading(reading ? false : { section: 'facts', focus: true })}
-              aria-expanded={Boolean(reading) && !closedBook}
-              aria-label={t.notebook(counts.facts + counts.guesses)}
-              disabled={closedBook}
-              title={closedBook ? t.closedBook : t.notebookTitle}
-            >
-              <Icon name="notebook" />
-              <b>{counts.facts + counts.guesses}</b>
-            </button>
-            <PupilMenu
-              pupil={pupil}
-              badges={badges}
-              findSource={search && !closedBook ? () => findSource(pupil.topic) : undefined}
-              printSheet={() => {
-                setReading({ section: reading ? reading.section : 'facts', focus: false })
-                setTimeout(() => {
-                  save({ ...pupil, printed: (pupil.printed ?? 0) + 1 })
-                  print()
-                }, 100)
-              }}
-            />
-          </>,
+          <LessonActions
+            pupil={pupil}
+            save={save}
+            badges={badges}
+            voice={voice}
+            busy={busy}
+            examRunning={exam.running}
+            choosing={choosing}
+            setChoosing={setChoosing}
+            starting={starting}
+            setStarting={setStarting}
+            setDoubt={setDoubt}
+            setExplained={setExplained}
+            reading={reading}
+            setReading={setReading}
+            counts={counts}
+            closedBook={closedBook}
+            search={search}
+            findSource={findSource}
+          />,
           slots.actions,
         )}
       {moment[0] &&
