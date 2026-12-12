@@ -13,7 +13,7 @@ import { withStep } from '../../lib/trail'
 import { summarise } from '../insights/summary'
 import type { PupilHandle } from '../pupil/Pupil'
 
-type Graded = Omit<ExamQuestion, 'index' | 'learned'> & { receipt?: string }
+type Graded = Omit<ExamQuestion, 'index' | 'learned'> & { receipt?: string; exam?: string }
 /** The question being asked right now: its header and trail while the pupil works, then the options it scans. */
 export type LiveQuestion = { step: number; examiner: string; question: string; trail: string[]; graded?: Graded; scanning?: number }
 
@@ -149,9 +149,16 @@ export function useExam(write: (id: string, change: (pupil: PupilRecord) => Pupi
           setLive({ ...current, graded, scanning })
           await wait(SCAN_MS, signal)
         }
-        const { receipt, ...rest } = graded
+        const { receipt, exam, ...rest } = graded
         if (receipt)
-          recorded.push({ no: index + 1, question: graded.question, accepted: graded.right, abstained: !graded.right && !graded.marked.length, receipt })
+          recorded.push({
+            no: index + 1,
+            question: graded.question,
+            accepted: graded.right,
+            abstained: !graded.right && !graded.marked.length,
+            exam: exam ?? '',
+            receipt,
+          })
         const question: ExamQuestion = { ...rest, index, answer: examAnswer(graded.answer, locale) }
         asked.push(question)
         character.current?.play([graded.right ? 'exam.answer.right' : 'exam.answer.wrong'])

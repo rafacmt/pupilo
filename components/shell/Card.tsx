@@ -1,10 +1,11 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { type CSSProperties, type ReactNode, useContext } from 'react'
 import styles from './Card.module.css'
+import { InSection } from './Section'
 
 /**
  * A block of a page: a title with an optional section square and count, one optional line, and the body. `mark` is
  * a section colour token, used only by the notebook's four sections. `tone="pupil"` fills it with the pupil's tint,
- * only for the pupil's own call to action.
+ * only for the pupil's own call to action. Its title is an `h2`, or an `h3` inside a `Section` (WCAG 1.3.1, 2.4.6).
  */
 export function Card({
   title,
@@ -23,13 +24,14 @@ export function Card({
   className?: string
   children: ReactNode
 }) {
+  const Heading = useContext(InSection) ? 'h3' : 'h2'
   return (
     <section className={`${styles.card} ${className ?? ''}`} data-tone={tone}>
       <header>
-        <h2>
+        <Heading className={styles.title}>
           {mark && <i className={styles.mark} style={{ '--mark': mark } as CSSProperties} aria-hidden="true" />}
           {title}
-        </h2>
+        </Heading>
         {count !== undefined && <span className={styles.count}>{count}</span>}
         {line && <p className="muted small">{line}</p>}
       </header>

@@ -9,7 +9,11 @@ import { usePreferences } from '../../lib/storage'
 import { isObscene } from '../../lib/topic'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
+import { Field } from '../ui/Field'
+import { IconButton } from '../ui/IconButton'
+import { Notice } from '../ui/Notice'
 import { Swatch } from '../ui/Swatch'
 import styles from './CreatePupil.module.css'
 
@@ -165,11 +169,11 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
             <h2 id="create-title">{t.title}</h2>
             <p className="muted small">{t.step(step, STEPS)}</p>
           </div>
-          <button type="button" className="close" aria-label={t.close} onClick={() => dialog.current?.close()}>
+          <IconButton shape="close" label={t.close} onClick={() => dialog.current?.close()}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
-          </button>
+          </IconButton>
         </header>
         <div className={styles.progress} role="progressbar" aria-valuemin={1} aria-valuemax={STEPS} aria-valuenow={step} aria-label={t.step(step, STEPS)}>
           <i style={{ width: `${(step / STEPS) * 100}%` }} />
@@ -183,10 +187,16 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
 
         {step === 1 && (
           <>
-            <label className={styles.field}>
-              <span>{t.pupilName}</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} autoComplete="off" placeholder={t.namePlaceholder} />
-            </label>
+            <div className={styles.field}>
+              <Field
+                label={t.pupilName}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={16}
+                autoComplete="off"
+                placeholder={t.namePlaceholder}
+              />
+            </div>
             <fieldset className={styles.field}>
               <legend>{t.color}</legend>
               <div className={styles.swatches}>
@@ -211,8 +221,15 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
 
         {step === 2 && (
           <div className={styles.field}>
-            <label htmlFor="topic">{t.topic}</label>
-            <input id="topic" value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={80} autoComplete="off" placeholder={t.topicPlaceholder} />
+            <Field
+              label={t.topic}
+              id="topic"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+              maxLength={80}
+              autoComplete="off"
+              placeholder={t.topicPlaceholder}
+            />
             <div className={styles.chips}>
               {suggestedTopics(preferences.areas, locale).map((s) => (
                 <button key={s} type="button" className={styles.chip} onClick={() => setTopic(s)}>
@@ -220,13 +237,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
                 </button>
               ))}
             </div>
-            {refused ? (
-              <p className="small" role="alert">
-                {t.refused}
-              </p>
-            ) : (
-              <p className="muted small">{t.topicHint}</p>
-            )}
+            {refused ? <Notice className="small">{t.refused}</Notice> : <p className="muted small">{t.topicHint}</p>}
           </div>
         )}
 
@@ -255,21 +266,17 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
                 <textarea value={prior} onChange={(e) => setPrior(e.target.value)} rows={4} maxLength={1000} placeholder={t.priorPlaceholder} />
               </label>
             )}
-            {failed && (
-              <p className={styles.failed} role="alert">
-                {t.failed}
-              </p>
-            )}
+            {failed && <Notice className={styles.failed}>{t.failed}</Notice>}
           </fieldset>
         )}
 
         <footer>
-          <button type="button" className="quiet" onClick={back}>
+          <Button variant="quiet" onClick={back}>
             {step > 1 ? t.back : t.cancel}
-          </button>
-          <button type="submit" className="primary" disabled={!ready || noting}>
+          </Button>
+          <Button type="submit" variant="primary" disabled={!ready || noting}>
             {step < STEPS ? t.next : noting ? t.noting : t.create}
-          </button>
+          </Button>
         </footer>
       </form>
     </Dialog>
