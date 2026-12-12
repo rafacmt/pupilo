@@ -71,3 +71,9 @@ Body: `{ topic, text }` with `text` of 1–1000 characters. Answer: `{ "notebook
 Finds sources for a question with Firecrawl, on a fixed list of sites in the user's language. Answers `404` when the server has no `FIRECRAWL_API_KEY`.
 
 Body: `{ query, topic?, locale }` with `query` of 2–120 characters. Answer: `{ "sources": [{ title, url, snippet, image? }] }`. Sources are not facts: the pupil and the exam never see them.
+
+## `POST /api/digest`
+
+Sends a teacher the summary of one of their Pupilo Escola classes by e-mail, with Resend, from `turma@usepupilo.com`. The route reads the class with Supabase's `class_overview`, using the teacher's own session, so a class can be summarised only by its teacher. The e-mail holds the three questions the class missed most and up to five students who need a look, by counts (low last score, 3 or more open doubts, more than half the facts pasted, a week with no lesson, nothing taught). It never carries a criterion or a right answer. Three sends per address of origin every ten minutes. Answers `404` until `RESEND_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set.
+
+Body: `{ to, classId, token, locale }`: the address the teacher typed, the class's id, the Supabase access token. Answer: `{ "sent": true }`.
