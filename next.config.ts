@@ -35,6 +35,7 @@ const DISCOVERY_LINKS = [
   '</.well-known/api-catalog>; rel="api-catalog"',
   '</openapi.json>; rel="service-desc"; type="application/openapi+json"',
   '</.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"',
+  '</.well-known/mcp/server-card.json>; rel="describedby"; type="application/json"',
   '</sitemap.xml>; rel="sitemap"',
 ].join(', ')
 

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0",
+  "serverInfo": {
+    "name": "pupilo",
+    "title": "Pupilo",
+    "version": "1.0.0"
+  },
+  "description": "Teach a virtual student that knows only what you taught it, then test it with a six-question exam.",
+  "documentationUrl": "https://usepupilo.com/.well-known/agent-skills/pupilo/SKILL.md",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "/api/mcp"
+  },
+  "capabilities": ["tools"],
+  "authentication": {
+    "required": false,
+    "schemes": []
+  },
+  "tools": ["teach", "seal_exam", "ask_exam_question"]
+}

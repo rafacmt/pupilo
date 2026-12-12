@@ -74,6 +74,10 @@ curl -sN https://usepupilo.com/api/exam -H 'content-type: application/json' -d '
 - `/api/notes` with `{ topic, text }` (text up to 1000 characters) notes a first message as facts and returns `{ "notebook": [...] }`.
 - `/api/search` with `{ query, topic?, locale }` finds sources on a fixed list of sites. It answers `404` when search is off on the server. Sources are not facts: the pupil and the exam never see them.
 
+## By MCP
+
+Connect an MCP client to `https://usepupilo.com/api/mcp` (Streamable HTTP, no authentication). The tools are `teach`, `seal_exam` and `ask_exam_question`, the same three steps as above; each returns the route's result as JSON text.
+
 ## Accounts
 
 The student side above needs no account. The school side, Pupilo Escola, is at <https://escola.usepupilo.com>: a teacher sees each class's panel and students join a class by code.
