@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { APPLY_BEFORE_PAINT } from '../lib/preferences'
 import './globals.css'
 
-/** The public pages are indexed. A pupil's pages, the settings, a class exam's link and a class panel say `noindex` in their own metadata. */
 export const metadata = {
   metadataBase: new URL('https://usepupilo.com'),
   title: 'Pupilo',

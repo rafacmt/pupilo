@@ -124,6 +124,7 @@ The runs used `claude-haiku-5-5`, between 28 and 30 November 2026. Each is one s
 - **The notebook:** facts, guesses, sources and a knowledge map. You can rewrite the first message.
 - **Exams:** oral exams in rounds with a sealed key, doubt cards after each round, and an examiner who drops into the lesson to re-ask an open question.
 - **Class exam:** a teacher seals one exam for a topic and shares a link. Students open it with no account, and the questions are never shown in advance.
+- **Pupilo Escola:** the school side. Teachers and coordinators sign in with e-mail, or open a demo school without an account. Students join a class with its code and their first name. The class panel shows progress and the questions the class misses most, never an answer. See [docs/escola.md](docs/escola.md).
 - **Source search:** search reference sites in your language. Sources are kept apart from facts, and the exam never sees them.
 - **Progress:**
   - levels, a title, achievements and badges;
@@ -131,7 +132,7 @@ The runs used `claude-haiku-5-5`, between 28 and 30 November 2026. Each is one s
   - a diploma at the top level.
 
   Nothing rewards a streak of days or whether a fact is true.
-- **Your data:** no account. Your pupils, notebooks and history are stored only in your browser. Each lesson message and the notebook are sent to Anthropic's model to write the reply, and a source search sends the question to Firecrawl. You can export or import a pupil as a file, or erase everything.
+- **Your data:** solo study needs no account. Your pupils, notebooks and history are stored in your browser. Pupilo Escola also stores class membership, tasks, taught fact text and input method, open doubt counts and per-question exam verdicts in Supabase. The teacher sees names, progress, results and class gaps, not raw notebooks or exam keys. Each lesson message and the notebook are sent to Anthropic's model to write the reply, and a source search sends the question to Firecrawl. You can export or import a pupil as a file. With a Pupilo Escola session on this site, “Erase everything” first removes your student memberships (with their class pupils and results), your staff memberships, standalone demo classes you created and demo schools you coordinate from Supabase; real classes and the sign-in account remain.
 - **Interface:**
   - two pupil styles (3D and drawn), light and dark themes, and text size from 100% to 140%;
   - reduced motion;
@@ -214,10 +215,11 @@ CI runs the type check, lint, unit tests, build and `npm audit` of the shipped d
 
 ## For agents
 
-Pupilo has no account, sign-up or login. An agent, like a person, opens <https://usepupilo.com/app>, finds three example pupils on the shelf, and can teach one or create its own with "Novo pupilo". The pupils stay in that browser's `localStorage`.
+The app needs no account, sign-up or login. An agent, like a person, opens <https://usepupilo.com/app>, finds three example pupils on the shelf, and can teach one or create its own with "Novo pupilo". The pupils stay in that browser's `localStorage`.
 
 - [`/llms.txt`](public/llms.txt) is a short map of the app and its routes.
 - [docs/api.md](docs/api.md) gives each route's body, answer and a `curl` example.
+- [docs/escola.md](docs/escola.md) gives the Pupilo Escola flow over HTTP: an anonymous session, `seed_demo` for the demo school and `join_class` for students. In the browser the demo starts at <https://escola.usepupilo.com>.
 - [SECURITY.md](SECURITY.md) describes what is protected and how.
 - [AGENTS.md](AGENTS.md) holds the rules for changing the code.
 
@@ -231,7 +233,7 @@ Pupilo has no account, sign-up or login. An agent, like a person, opens <https:/
 | [`lib/`](lib) | The pupil record, storage, preferences, achievements, badges, the map and the example pupils. |
 | [`data/exams/`](data/exams) | The three hand-written exams used by the evaluations. Only server code reads them. |
 | [`experiments/`](experiments) | What was measured, how, and the numbers. |
-| [`docs/`](docs) | The character contract, the design system, limitations, sources and preferences. |
+| [`docs/`](docs) | The character contract, the design system, the Pupilo Escola backend, limitations, sources and preferences. |
 | [`prototypes/`](prototypes) | The first version of the character and the approved screen flow, kept as a record. |
 | [`scripts/`](scripts) | The evaluations, the terminal chat and the generators of the stationery drawings and medals. |
 

@@ -293,7 +293,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '4. Turmas do Pupilo Escola',
         text: [
-          'Se você entra numa turma com um código, o primeiro nome que você digita e o que o seu pupilo fez nas tarefas dessa turma, como os fatos ensinados e o resultado de cada questão da prova, ficam guardados num banco de dados da Supabase, hospedado nos Estados Unidos. O professor dessa turma vê esses dados; a coordenação da escola vê só os totais da turma. A turma não pede e-mail nem senha do aluno. O resultado de cada questão é gravado pelo servidor, não pelo navegador.',
+          'Se você entra numa turma com um código, o primeiro nome que você digita e o que o seu pupilo fez nas tarefas dessa turma, como o texto dos fatos ensinados, se foram digitados, ditados ou colados, a contagem de dúvidas e o resultado de cada questão da prova, ficam guardados num banco de dados da Supabase, hospedado nos Estados Unidos. O professor vê nomes, contagens, resultados e dificuldades da turma, não o texto dos fatos nem o gabarito. A coordenação vê dados da turma, como totais, questões das tarefas e dificuldades agregadas, sem lista de alunos nem resultados individuais. A turma não pede e-mail nem senha do aluno. O navegador envia os resultados para gravação, e o banco só aceita resultados com o comprovante de correção emitido pelo servidor.',
           'Esses dados servem ao aluno e ao professor dele. Eles não são usados para anúncios nem vendidos.',
         ],
       },
@@ -307,7 +307,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '6. Os seus direitos',
         text: [
-          'Você pode ver tudo o que o pupilo sabe no caderno dele. Para apagar os dados do navegador, use “Apagar” em cada pupilo ou “Apagar tudo”, nos Ajustes; “Apagar tudo” também apaga do servidor o que você fez nas turmas. Para levar os dados, use “Exportar”.',
+          'Você pode ver tudo o que o pupilo sabe no caderno dele. Para apagar os dados do navegador, use “Apagar” em cada pupilo ou “Apagar tudo”, nos Ajustes; quando há uma sessão do Pupilo Escola neste site, “Apagar tudo” também remove seus vínculos como aluno (com os pupilos e resultados dessas turmas) e como professor ou coordenador, suas turmas de demonstração avulsas e as escolas de demonstração que você coordena. Não apaga turmas reais nem a conta de acesso do Supabase. Para levar os dados, use “Exportar”.',
           `Para ver, corrigir ou apagar os dados de uma turma, fale com o professor da turma ou escreva para ${CONTACT}.`,
         ],
       },
@@ -349,7 +349,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '4. Pupilo Escola classes',
         text: [
-          'If you join a class with a code, the first name you type and what your pupil did in the assignments of that class, such as the facts taught and the result of each exam question, are kept in a Supabase database, hosted in the United States. The teacher of that class sees this data; the school’s coordination sees only the class’s totals. The class asks for no student email or password. The result of each question is recorded by the server, not by the browser.',
+          'If you join a class with a code, the first name you type and what your pupil did in the assignments of that class, such as the text of taught facts, whether they were typed, spoken or pasted, the open doubt count and each exam question’s verdict, are kept in a Supabase database, hosted in the United States. The class teacher sees names, counts, results and class learning gaps, not the fact text or answer key. Coordinators see class-level data, including totals, assignment questions and aggregate learning gaps, not student lists or individual results. The class asks for no student email or password. The browser submits the results, and the database only accepts verdicts with a receipt issued by the grading server.',
           'This data serves the student and their teacher. It is not used for ads and is not sold.',
         ],
       },
@@ -363,7 +363,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '6. Your rights',
         text: [
-          'You can see everything the pupil knows in its notebook. To erase the data in the browser, use “Delete” on each pupil or “Erase everything”, in Settings; “Erase everything” also erases from the server what you did in classes. To take the data with you, use “Export”.',
+          'You can see everything the pupil knows in its notebook. To erase the data in the browser, use “Delete” on each pupil or “Erase everything”, in Settings; when there is a Pupilo Escola session on this site, “Erase everything” also removes your student memberships (with their class pupils and results), your staff memberships, your standalone demo classes and any demo schools you coordinate. It does not delete real classes or the Supabase sign-in account. To take the data with you, use “Export”.',
           `To see, correct or erase the data of a class, talk to the class’s teacher or write to ${CONTACT}.`,
         ],
       },
