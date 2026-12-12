@@ -27,3 +27,13 @@
     animation: none;
   }
 }
+
+/* An eye that takes a poke: invisible, over the drawn eye. A press and hold keeps it shut, with no callout or selection. */
+.eye {
+  fill: transparent;
+  pointer-events: all;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}

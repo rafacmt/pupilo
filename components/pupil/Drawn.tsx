@@ -5,8 +5,8 @@ import type { PupilEvent } from '../../lib/core/events'
 import { reducedMotion } from '../../lib/preferences'
 import { LIVE } from '../stationery/figures'
 import stationery from '../stationery/Stationery.module.css'
-import { afterFailures } from './3d/reactions'
-import { BARE, calculatorMarkup, coverMarkup, type Seal, sealsMarkup, type Thought, tabsMarkup, thoughtMarkup, type Worn } from './drawing'
+import { afterFailures, POKE_WINDOW, pokedFace } from './3d/reactions'
+import { BARE, calculatorMarkup, coverMarkup, EYE_Y, EYES, type Seal, sealsMarkup, type Thought, tabsMarkup, thoughtMarkup, type Worn } from './drawing'
 import styles from './Pupil.module.css'
 import { ARRIVAL_SECONDS, chatter, EXPRESSIONS, type Expression, easeFace, NEUTRAL, REACTIONS, type Sections, WAKE_SECONDS } from './reactions'
 
@@ -14,6 +14,12 @@ export type { Seal, Thought, Worn } from './drawing'
 
 const NONE: Seal[] = []
 const BLINK_MS = 140
+/** A quick poke still shows a whole wink: the eye stays shut at least this long. */
+const WINK_MS = 120
+/** How long a poked face holds after the poke ends, before it calms down. */
+const SETTLE_MS = { annoyed: 900, angry: 2500 }
+/** The radius, in the cover's units, round each eye that takes a poke. */
+const EYE_HIT = 5.5
 
 const MOTIONS = {
   hop: {
@@ -84,6 +90,7 @@ export function DrawnPupil({
   asleep,
   seals = NONE,
   worn = BARE,
+  pokable,
 }: {
   color: string
   sections: Sections
@@ -92,6 +99,8 @@ export function DrawnPupil({
   asleep?: boolean
   seals?: Seal[]
   worn?: Worn
+  /** The eyes take a poke: shut while pressed, an annoyed face, and an angry one after several pokes in a row. */
+  pokable?: boolean
 }) {
   const body = useRef<HTMLDivElement>(null)
   const face = useRef<SVGGElement>(null)
@@ -116,6 +125,12 @@ export function DrawnPupil({
     thought: null as Thought | null,
     /** Set while the app points the eyes somewhere; until then they follow the pointer. */
     held: false,
+    /** The eye poked, held shut while pressed and for at least WINK_MS; `winkShut` eases from 0 open to 1 closed. */
+    wink: null as { side: -1 | 1; held: boolean; until: number } | null,
+    winkShut: 0,
+    pokes: [] as number[],
+    /** The face to go back to once a poke has passed. */
+    calm: 'attentive' as Expression,
   })
 
   /** Where a point on the page sits from the pupil's middle, in -1..1, scaled by `reach`. */
@@ -148,15 +163,50 @@ export function DrawnPupil({
       const blinking = !still && now < s.blinkUntil
       const lid = blinking ? 1 : waking
       const t = still ? 0 : now / 1000
-      const motion = { look: s.look, talk: s.talking && !still ? chatter(t) : 0, t }
+      if (s.wink) {
+        const shut = s.wink.held || now < s.wink.until ? 1 : 0
+        s.winkShut += (shut - s.winkShut) * (still ? 1 : 0.45)
+        if (!shut && s.winkShut < 0.02) [s.wink, s.winkShut] = [null, 0]
+      }
+      const wink = s.wink ? { side: s.wink.side, shut: s.winkShut } : undefined
+      const motion = { look: s.look, talk: s.talking && !still ? chatter(t) : 0, t, wink }
       if (face.current) face.current.innerHTML = coverMarkup(NONE, s.awake ? s.shown : null, lid, wearing.current, motion)
       if (held.current) held.current.innerHTML = s.awake ? calculatorMarkup(s.shown.calculator) + thoughtMarkup(s.thought, t) : ''
       const target = { ...NEUTRAL, ...EXPRESSIONS[s.expression] }
       const moving = (Object.keys(NEUTRAL) as (keyof typeof NEUTRAL)[]).some((k) => Math.abs(target[k] - s.shown[k]) > 0.01)
       const alive = !still && s.awake && (s.talking || ['sum', 'question', 'doubt'].includes(s.thought ?? '') || ALIVE.some((k) => s.shown[k] > 0.02))
-      if (gliding || moving || alive || s.wokeAt || blinking) s.frame = requestAnimationFrame(tick)
+      if (gliding || moving || alive || s.wokeAt || blinking || s.wink) s.frame = requestAnimationFrame(tick)
     }
     tick()
+  }
+
+  /** A poke in one eye: it shuts that eye and looks annoyed, and several pokes in a row make it angry, with a hop. */
+  const poke = (side: -1 | 1) => {
+    const s = state.current
+    if (!s.awake) return
+    const now = performance.now()
+    if (s.expression !== 'annoyed' && s.expression !== 'angry') s.calm = s.expression
+    s.pokes = [...s.pokes.filter((at) => now - at < POKE_WINDOW), now]
+    s.wink = { side, held: true, until: now + WINK_MS }
+    clearTimeout(s.rest)
+    s.expression = pokedFace(s.pokes, now)
+    if (s.expression === 'angry') move('hop')
+    draw()
+  }
+
+  const release = () => {
+    const s = state.current
+    if (!s.wink?.held) return
+    s.wink.held = false
+    clearTimeout(s.rest)
+    s.rest = window.setTimeout(
+      () => {
+        s.expression = s.calm
+        draw()
+      },
+      SETTLE_MS[s.expression === 'angry' ? 'angry' : 'annoyed'],
+    )
+    draw()
   }
 
   const react = (event: PupilEvent) => {
@@ -261,6 +311,25 @@ export function DrawnPupil({
             {/* biome-ignore lint/security/noDangerouslySetInnerHtml: drawn from the achievement glyphs, no user text */}
             <g dangerouslySetInnerHTML={{ __html: sealsMarkup(seals) }} />
             <g ref={face} />
+            {pokable &&
+              ([-1, 1] as const).map((side) => (
+                <circle
+                  key={side}
+                  className={styles.eye}
+                  data-poke=""
+                  cx={EYES[side < 0 ? 0 : 1]}
+                  cy={EYE_Y}
+                  r={EYE_HIT}
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    e.currentTarget.setPointerCapture(e.pointerId)
+                    poke(side)
+                  }}
+                  onPointerUp={release}
+                  onPointerCancel={release}
+                  onLostPointerCapture={release}
+                />
+              ))}
           </g>
           <g ref={held} />
         </svg>

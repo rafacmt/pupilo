@@ -15,6 +15,16 @@ describe('faceMarkup', () => {
     expect(faceMarkup(faceOf('starry'))).toContain('var(--pupil-yellow)')
     expect(faceMarkup(faceOf('attentive'))).not.toContain('var(--pupil-red)')
   })
+  it('shuts only the poked eye', () => {
+    const face = faceOf('annoyed')
+    const open = faceMarkup(face)
+    const left = faceMarkup(face, 0, BARE, { ...STILL, wink: { side: -1, shut: 1 } })
+    const right = faceMarkup(face, 0, BARE, { ...STILL, wink: { side: 1, shut: 1 } })
+    expect(left).not.toBe(open)
+    expect(right).not.toBe(open)
+    expect(left).not.toBe(right)
+    expect(faceMarkup(face, 0, BARE, { ...STILL, wink: { side: -1, shut: 0 } })).toBe(open)
+  })
   it('flushes the cover red only when angry', () => {
     expect(faceMarkup(faceOf('angry'))).toContain('color-mix(in oklch, var(--pupil-red) 82%')
     expect(faceMarkup(faceOf('annoyed'))).not.toContain('var(--pupil-red)')

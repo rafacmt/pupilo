@@ -8,12 +8,13 @@ import { type Face, SECTIONS, type Sections, tabLength } from './reactions'
 export type Seal = { id: AchievementId; tier: Tier }
 
 /** Where the pupil looks, in -1..1, how far its voice has the mouth open, from 0 to 1, and the time in seconds, which moves the shaped eyes, the search, the note and the breath. */
-export type Motion = { look: { x: number; y: number }; talk: number; t: number }
+export type Motion = { look: { x: number; y: number }; talk: number; t: number; wink?: { side: -1 | 1; shut: number } }
 export const STILL: Motion = { look: { x: 0, y: 0 }, talk: 0, t: 0 }
 
 const COVER = { width: 42, height: 58 }
-const EYES = [11, 25] as const
-const EYE_Y = 24
+/** The two eyes' centres on the front cover, in its units: left, then right. */
+export const EYES = [11, 25] as const
+export const EYE_Y = 24
 const MOUTH = [18, 33.5] as const
 const UNIT = 3 / 23
 /** One px of the 3D pupil's 512 px face in cover units: its eyes sat 228 px apart, the drawn ones 14 units. */
@@ -307,8 +308,9 @@ export function faceMarkup(face: Face, lid = 0, worn: Worn = BARE, motion: Motio
   const plain = (1 - shape) * fit
   // Where each eye sits, its place moved out (or in) by the gap between the eyes.
   const [leftX, rightX] = [EYES[0] - face.eyeGap * PX, EYES[1] + face.eyeGap * PX]
-  const left = plain > 0.02 ? eye(leftX, -1, face, open(face.lidL), face.lowL, plain, eyes) : ''
-  const right = plain > 0.02 && !worn.patch ? eye(rightX, 1, face, open(face.lidR), face.lowR, face.rightScale * plain, eyes) : ''
+  const winked = (side: -1 | 1) => (motion.wink?.side === side ? motion.wink.shut : 0)
+  const left = plain > 0.02 ? eye(leftX, -1, face, Math.min(open(face.lidL), 1 - winked(-1)), face.lowL, plain, eyes) : ''
+  const right = plain > 0.02 && !worn.patch ? eye(rightX, 1, face, Math.min(open(face.lidR), 1 - winked(1)), face.lowR, face.rightScale * plain, eyes) : ''
   const shapes = (['heart', 'star', 'swirl'] as const)
     .flatMap((kind) => [shaped(kind, face[kind] * fit, leftX, -1, gaze, motion.t), worn.patch ? '' : shaped(kind, face[kind] * fit, rightX, 1, gaze, motion.t)])
     .join('')

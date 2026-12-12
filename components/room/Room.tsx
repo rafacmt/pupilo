@@ -335,7 +335,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   useEffect(() => setSlots({ pupil: document.getElementById('lesson-pupil'), actions: document.getElementById('lesson-actions') }), [])
   // The pupil, its name and its topic in the bar open the notebook too, as a pointer shortcut; the notebook button stays the keyboard's way.
   useEffect(() => {
-    const open = () => setReading((now) => now || { section: 'facts', focus: true })
+    // A poke or a drag on the big pupil, which sits inside the bar's slot, is the pupil's, not a click on the bar.
+    const open = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest('canvas, [data-poke]')) return
+      setReading((now) => now || { section: 'facts', focus: true })
+    }
     const places = [document.getElementById('lesson-pupil'), document.getElementById('lesson-who')]
     for (const place of places) place?.addEventListener('click', open)
     return () => {
@@ -361,6 +365,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     const box = log.current
     if (!f || !box) return
     const c = Math.min(1, Math.max(0, box.scrollTop / range.current))
+    f.toggleAttribute('data-docked', c > 0.5)
     if (!reducedMotion()) return f.style.setProperty('--collapse', `${c}`)
     // With reduced motion it does not travel: it scrolls with the conversation, cut at its top, and is in the bar once gone.
     const { pupil: top, log: edge, height } = edges.current
@@ -845,7 +850,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const offerSettings = calm && !preferences.settingsOffered && taught(pupil.notebook).length > 0
   const ways = !offerSettings && taught(pupil.notebook).length < 3 && !draft && calm
   const live = (className: string) => (
-    <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} seals={sealsOf(pupil)} worn={wornBy(pupil, badges)} className={className} />
+    <Pupil
+      ref={character}
+      color={coverColor(pupil.color)}
+      sections={counts}
+      seals={sealsOf(pupil)}
+      worn={wornBy(pupil, badges)}
+      className={className}
+      pokable
+    />
   )
   const pick = (start: string) => {
     setDraft(start)
@@ -950,7 +963,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       ) : (
         slots.pupil &&
         createPortal(
-          <div ref={flight} className={styles.flight}>
+          <div ref={flight} className={styles.flight} onWheel={(e) => log.current?.scrollBy(e.deltaX, e.deltaY)}>
             {live(styles.fill)}
           </div>,
           slots.pupil,
