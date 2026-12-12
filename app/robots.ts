@@ -5,5 +5,5 @@ import type { MetadataRoute } from 'next'
  * here could not show its noindex, and its address could still be listed.
  */
 export default function robots(): MetadataRoute.Robots {
-  return { rules: { userAgent: '*', allow: '/' } }
+  return { rules: { userAgent: '*', allow: '/' }, sitemap: 'https://usepupilo.com/sitemap.xml' }
 }
