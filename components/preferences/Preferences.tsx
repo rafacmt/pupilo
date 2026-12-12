@@ -32,6 +32,7 @@ const TEXT = {
     drawn: 'Desenhado',
     textSize: 'Tamanho do texto',
     textSizeLine: 'Aumenta o texto de todas as telas neste navegador.',
+    accessibility: 'Acessibilidade',
     motion: 'Reduzir movimento',
     motionLine: 'Quando ativado, reduz as animações em todas as telas.',
     study: 'Estudo',
@@ -69,6 +70,7 @@ const TEXT = {
     drawn: 'Drawn',
     textSize: 'Text size',
     textSizeLine: 'Makes the text bigger on every screen in this browser.',
+    accessibility: 'Accessibility',
     motion: 'Reduce motion',
     motionLine: 'When on, reduces the animations on every screen.',
     study: 'Study',
@@ -158,7 +160,7 @@ function Toggle({ title, line, on, toggle }: { title: string; line: string; on: 
   )
 }
 
-/** The appearance: language, theme, contrast, the pupil's style, text size and motion. */
+/** The appearance: language, theme, contrast, the pupil's style and text size. */
 export function Appearance() {
   const [preferences, set] = usePreferences()
   const t = useText(TEXT)
@@ -223,6 +225,18 @@ export function Appearance() {
           value={preferences.text}
           choose={(text) => set({ text })}
         />
+      </div>
+    </Section>
+  )
+}
+
+/** Accessibility: reduced motion, over the system's own setting. */
+export function Accessibility() {
+  const [preferences, set] = usePreferences()
+  const t = useText(TEXT)
+  return (
+    <Section title={t.accessibility}>
+      <div className={styles.list}>
         <Toggle
           title={t.motion}
           line={t.motionLine}
