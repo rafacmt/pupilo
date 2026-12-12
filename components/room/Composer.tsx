@@ -65,7 +65,6 @@ export function Composer({
   pasted,
   setPasted,
   setSpokenDraft,
-  setWriting,
   drawing,
   setDrawing,
   drawingQuestion,
@@ -90,7 +89,6 @@ export function Composer({
   pasted: number
   setPasted: (pasted: number) => void
   setSpokenDraft: (spoken: boolean) => void
-  setWriting: (writing: boolean) => void
   drawing: string | null | undefined
   setDrawing: (next: string | null) => void
   drawingQuestion: Extract<Message, { text: string }> | null
@@ -144,8 +142,6 @@ export function Composer({
         )}
         <input
           ref={input}
-          onFocus={() => setWriting(true)}
-          onBlur={() => setWriting(false)}
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value)

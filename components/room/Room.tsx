@@ -194,7 +194,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [drawingOpen, setDrawingOpen] = useState(false)
   const [sketch, setSketch] = useState<{ strokes: Stroke[]; base?: string | null }>({ strokes: [] })
   const [choosing, setChoosing] = useState(false)
-  const [writing, setWriting] = useState(false)
   const [slots, setSlots] = useState<{ pupil: HTMLElement | null; actions: HTMLElement | null }>({ pupil: null, actions: null })
   // What the exam about to start changes on the pupil, merged onto the pupil as it is when the exam starts.
   const [starting, setStarting] = useState<Partial<PupilRecord> | null>(null)
@@ -718,7 +717,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const calm = introduced && !open && !exam.running && !busy && !starting && !choosing
   const offerSettings = calm && !preferences.settingsOffered && taught(pupil.notebook).length > 0
   const ways = !offerSettings && taught(pupil.notebook).length < 3 && !draft && calm
-  const big = welcome || ways
   const live = (className: string) => (
     <Pupil
       pokable
@@ -745,8 +743,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       data-offer={offering || undefined}
       data-ways={ways || undefined}
       data-exam={exam.running || undefined}
-      data-doubt={open ? true : undefined}
-      data-compact={writing || pupil.chat.length > 3 || undefined}
     >
       {slots.actions &&
         createPortal(
@@ -788,18 +784,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>,
           slots.pupil,
         )}
-      {big ? (
+      {welcome ? (
         <div className={styles.hero}>
           {live(styles.view)}
-          {welcome && (
-            <article className={styles.hello} aria-label={pupil.name} aria-live="polite">
-              {greeting(pupil, t).map((line, i) => (
-                <p key={line} data-shown={shown > i || undefined}>
-                  {line}
-                </p>
-              ))}
-            </article>
-          )}
+          <article className={styles.hello} aria-label={pupil.name} aria-live="polite">
+            {greeting(pupil, t).map((line, i) => (
+              <p key={line} data-shown={shown > i || undefined}>
+                {line}
+              </p>
+            ))}
+          </article>
         </div>
       ) : onStage ? (
         <div className={styles.stage}>{live(styles.onStage)}</div>
@@ -829,7 +823,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           }
         }}
       >
-        {!big && !onStage && <div ref={spacer} className={styles.spacer} aria-hidden="true" />}
+        {!welcome && !onStage && <div ref={spacer} className={styles.spacer} aria-hidden="true" />}
         <article className={styles.pupil} aria-label={pupil.name} data-tail={endsTurn('pupil', log_[0], busy) || undefined}>
           <p>{greeting(pupil, t).join(' ')}</p>
         </article>
@@ -978,7 +972,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         pasted={pasted}
         setPasted={setPasted}
         setSpokenDraft={setSpokenDraft}
-        setWriting={setWriting}
         drawing={drawing}
         setDrawing={setDrawing}
         drawingQuestion={drawingQuestion}

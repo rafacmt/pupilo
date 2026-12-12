@@ -561,11 +561,6 @@
   height: clamp(160px, 30vh, 300px);
 }
 
-.room[data-exam]:not([data-welcome]) .view,
-.room[data-doubt]:not([data-welcome]) .view {
-  height: clamp(110px, 18vh, 170px);
-}
-
 .hello {
   display: grid;
   justify-items: center;
@@ -739,26 +734,6 @@
   color: var(--muted);
   font-size: var(--text-xs);
   text-align: center;
-}
-
-@media (max-width: 480px) {
-  .room:not([data-welcome]) .view {
-    width: 120px;
-    height: 120px;
-  }
-
-  .room[data-compact]:not([data-welcome]) .hero {
-    grid-template-columns: auto minmax(0, 1fr);
-    justify-items: start;
-    align-items: center;
-    column-gap: var(--space-3);
-  }
-
-  .room[data-compact]:not([data-welcome]) .view {
-    grid-row: span 2;
-    width: 96px;
-    height: 96px;
-  }
 }
 
 /* With "Falando" the microphone's icon is 24px in its 56px button. */
