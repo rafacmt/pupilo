@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inked, paint, paintImage, paintLive, type Stroke, WHAT_IS_THIS } from './drawing'
+import { drawn, ERASER, inked, paint, paintImage, paintLive, type Stroke, WHAT_IS_THIS } from './drawing'
 
 function recorder() {
   const calls: string[] = []
@@ -50,7 +50,7 @@ describe('paint', () => {
     expect(curves(ink.calls)).toHaveLength(8)
     expect(bounds).toEqual([83, 83, 9, 9])
     expect(tip.calls).toContain('clearRect(73,73,9,9)')
-    expect(tip.calls.slice(-3)).toEqual(['moveTo(85,85)', 'lineTo(90,90)', 'stroke()'])
+    expect(tip.calls.slice(-4)).toEqual(['moveTo(85,85)', 'lineTo(90,90)', 'stroke()', 'globalCompositeOperation=source-over'])
 
     const resized = recorder()
     paintLive(resized.context, tip.context, stroke, 100, 100, 2, null, 1)
@@ -158,9 +158,54 @@ describe('paintImage', () => {
 
   it('paints white paper and the strokes only, as before the ruling existed: the ruling on screen never enters the image', () => {
     const image = recorder()
-    paintImage(image.context, [pen], 480, 360, 4, null)
+    const layer = recorder()
+    paintImage(image.context, [pen], 480, 360, 4, null, layer.context)
     const strokes = recorder()
     paint(strokes.context, [pen], 480, 360, 4)
-    expect(image.calls).toEqual(['fillStyle=#fff', 'fillRect(0,0,480,360)', ...strokes.calls])
+    expect(layer.calls).toEqual(strokes.calls)
+    expect(image.calls.slice(0, 2)).toEqual(['fillStyle=#fff', 'fillRect(0,0,480,360)'])
+    expect(image.calls.at(-1)).toMatch(/^drawImage\(/)
+  })
+
+  it("keeps the eraser on the strokes' own layer, so it never takes away the paper or the earlier drawing", () => {
+    const image = recorder()
+    const layer = recorder()
+    const rubbing: Stroke = { tool: 'eraser', color: '#1c1c1c', points: pen.points }
+    paintImage(image.context, [pen, rubbing], 480, 360, 4, {} as CanvasImageSource, layer.context)
+    expect(image.calls).not.toContain('globalCompositeOperation=destination-out')
+    expect(image.calls.filter((call) => call.startsWith('drawImage'))).toHaveLength(2)
+    expect(layer.calls).toContain('globalCompositeOperation=destination-out')
+  })
+})
+
+describe('eraser', () => {
+  const line = (tool: Stroke['tool']): Stroke => ({
+    tool,
+    color: '#f00',
+    points: [
+      [0, 0],
+      [1, 1],
+    ],
+  })
+
+  it('clears what is under it at its own width, after the pen strokes before it, and leaves the canvas drawing normally', () => {
+    const { calls, context } = recorder()
+    paint(context, [line('pen'), line('eraser'), line('pen')], 100, 100, 2)
+    const modes = calls.filter((call) => call.startsWith('globalCompositeOperation') || call.startsWith('lineWidth'))
+    expect(modes).toEqual([
+      'globalCompositeOperation=source-over',
+      'lineWidth=2',
+      'globalCompositeOperation=destination-out',
+      `lineWidth=${2 * ERASER}`,
+      'globalCompositeOperation=source-over',
+      'lineWidth=2',
+      'globalCompositeOperation=source-over',
+    ])
+  })
+
+  it('counts a drawing with only eraser strokes as empty', () => {
+    expect(drawn([])).toBe(false)
+    expect(drawn([line('eraser'), line('eraser')])).toBe(false)
+    expect(drawn([line('eraser'), line('circle')])).toBe(true)
   })
 })

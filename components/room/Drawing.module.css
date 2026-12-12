@@ -1,6 +1,7 @@
 .dialog {
   width: min(560px, calc(100% - 32px));
   max-height: calc(100% - 32px);
+  border-radius: var(--radius-lg);
   text-align: left;
 }
 
@@ -81,6 +82,23 @@
   position: relative;
 }
 
+/* The colour button is a palette with the current ink as a dot at its lower right, ringed in the sheet's surface. */
+.colors > .tool {
+  position: relative;
+}
+
+.dot {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    inset 0 0 0 1px var(--border);
+}
+
 .swatch {
   display: block;
   width: 28px;
@@ -111,6 +129,53 @@
 .palette .swatch {
   width: 36px;
   height: 36px;
+}
+
+/* The paper's choices: one row each, its ruling in a small square, its name, and a check on the one in use. */
+.options {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 1;
+  min-width: 220px;
+  display: grid;
+  margin: 0;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
+}
+
+.options button {
+  min-height: var(--control);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.options button[aria-pressed="true"] {
+  font-weight: var(--weight-medium);
+}
+
+.options svg {
+  width: 20px;
+  height: 20px;
+  margin-left: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .options button:hover {
+    background: var(--hover-wash);
+  }
 }
 
 .pickers {

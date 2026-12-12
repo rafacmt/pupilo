@@ -11,8 +11,22 @@ export type DrawingPart = z.infer<typeof drawingPart>
 /** A point, as a share of the canvas width and height, so a drawing redraws at any size. */
 export type Point = [number, number]
 
-/** A pen line through its points, or a rectangle or an ellipse inside the box of its first and last point. */
-export type Stroke = { tool: 'pen' | 'rect' | 'circle'; color: string; points: Point[] }
+/** A pen line through its points, an eraser line that takes away the strokes under it, or a rectangle or an ellipse inside the box of its first and last point. */
+export type Stroke = { tool: 'pen' | 'eraser' | 'rect' | 'circle'; color: string; points: Point[] }
+
+/** How many pen widths wide the eraser is. */
+export const ERASER = 6
+
+/** Whether the strokes leave anything on the paper: an eraser alone draws nothing. */
+export const drawn = (strokes: Stroke[]) => strokes.some((s) => s.tool !== 'eraser')
+
+/** Sets the context to draw `stroke`: its colour at `width`, or, for the eraser, clearing what is under it at its own width. */
+function brush(context: CanvasRenderingContext2D, stroke: Stroke, width: number) {
+  const erasing = stroke.tool === 'eraser'
+  context.globalCompositeOperation = erasing ? 'destination-out' : 'source-over'
+  context.strokeStyle = erasing ? '#000' : stroke.color
+  context.lineWidth = erasing ? width * ERASER : width
+}
 
 /** The largest drawing kept with a message, in characters of its data URL. The browser storage holds about 5 MB for every pupil together. */
 export const DRAWING_MAX = 200_000
@@ -29,14 +43,18 @@ function curve(context: CanvasRenderingContext2D, points: Point[], i: number, w:
   context.quadraticCurveTo(x * w, y * h, mx * w, my * h)
 }
 
-/** Draws the strokes as round lines of `width` pixels on a canvas of `w` by `h`. A pen line curves through the midpoints of its points, which smooths the jitter of a hand. */
+/**
+ * Draws the strokes as round lines of `width` pixels on a canvas of `w` by `h`. A pen line curves through the midpoints
+ * of its points, which smooths the jitter of a hand. An eraser clears what is already on this canvas, so the strokes
+ * belong on a canvas of their own, above the paper and any earlier drawing.
+ */
 export function paint(context: CanvasRenderingContext2D, strokes: Stroke[], w: number, h: number, width: number) {
   context.lineCap = 'round'
   context.lineJoin = 'round'
-  context.lineWidth = width
-  for (const { tool, color, points } of strokes) {
+  for (const stroke of strokes) {
+    const { tool, points } = stroke
     const [[x0, y0], [x1, y1]] = [points[0], points[points.length - 1]].map(([x, y]) => [x * w, y * h])
-    context.strokeStyle = color
+    brush(context, stroke, width)
     context.beginPath()
     if (tool === 'rect') context.rect(x0, y0, x1 - x0, y1 - y0)
     else if (tool === 'circle') context.ellipse((x0 + x1) / 2, (y0 + y1) / 2, Math.abs(x1 - x0) / 2, Math.abs(y1 - y0) / 2, 0, 0, 2 * Math.PI)
@@ -47,6 +65,7 @@ export function paint(context: CanvasRenderingContext2D, strokes: Stroke[], w: n
     }
     context.stroke()
   }
+  context.globalCompositeOperation = 'source-over'
 }
 
 /** The paper shown behind the strokes on screen only. The image a drawing is kept and sent as is always plain white paper. */
@@ -56,12 +75,33 @@ export type Ruling = (typeof RULINGS)[number]
 /** The paper of every drawing kept with a message: white in either theme, since the drawing is kept as an image. */
 export const PAPER = '#fff'
 
-/** The image a drawing is kept and sent as: white paper, the earlier drawing it goes on from, then the strokes. The ruling on screen is not part of it. */
-export function paintImage(context: CanvasRenderingContext2D, strokes: Stroke[], w: number, h: number, width: number, base: CanvasImageSource | null) {
+/** A blank canvas of `w` by `h` to paint strokes on apart from the paper. */
+function newLayer(w: number, h: number) {
+  const canvas = document.createElement('canvas')
+  canvas.width = w
+  canvas.height = h
+  return canvas.getContext('2d') as CanvasRenderingContext2D
+}
+
+/**
+ * The image a drawing is kept and sent as: white paper, the earlier drawing it goes on from, then the strokes, painted
+ * on their own `layer` first so the eraser takes away strokes and never the paper or the earlier drawing. The ruling on
+ * screen is not part of it.
+ */
+export function paintImage(
+  context: CanvasRenderingContext2D,
+  strokes: Stroke[],
+  w: number,
+  h: number,
+  width: number,
+  base: CanvasImageSource | null,
+  layer = newLayer(w, h),
+) {
   context.fillStyle = PAPER
   context.fillRect(0, 0, w, h)
   if (base) context.drawImage(base, 0, 0, w, h)
-  paint(context, strokes, w, h, width)
+  paint(layer, strokes, w, h, width)
+  context.drawImage(layer.canvas, 0, 0)
 }
 
 /** Extends the ink with newly settled curves; only the last pen tip or the shape being sized lives on the transparent preview. */
@@ -79,20 +119,20 @@ export function paintLive(
   const { points } = stroke
   const end = points[points.length - 1]
   let start = points[0]
-  if (stroke.tool === 'pen' && points.length >= 3) {
+  if ((stroke.tool === 'pen' || stroke.tool === 'eraser') && points.length >= 3) {
     const i = Math.max(1, from)
     const [x, y] = i === 1 ? start : midpoint(points[i - 1], points[i])
-    ink.strokeStyle = stroke.color
-    ink.lineWidth = width
+    brush(ink, stroke, width)
     ink.lineCap = ink.lineJoin = 'round'
     ink.beginPath()
     ink.moveTo(x * w, y * h)
     for (let j = i; j < points.length - 1; j++) curve(ink, points, j, w, h)
     ink.stroke()
+    ink.globalCompositeOperation = 'source-over'
     start = midpoint(points[points.length - 2], end)
     paint(preview, [{ ...stroke, points: [start, end] }], w, h, width)
   } else paint(preview, [stroke], w, h, width)
-  const pad = width / 2 + 1
+  const pad = (stroke.tool === 'eraser' ? width * ERASER : width) / 2 + 1
   const x = Math.floor(Math.min(start[0], end[0]) * w - pad)
   const y = Math.floor(Math.min(start[1], end[1]) * h - pad)
   return [x, y, Math.ceil(Math.max(start[0], end[0]) * w + pad) - x, Math.ceil(Math.max(start[1], end[1]) * h + pad) - y]

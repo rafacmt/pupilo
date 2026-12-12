@@ -45,7 +45,7 @@ export const DEFAULTS: Preferences = {
   teach: 'writing',
   settingsOffered: false,
   drawing: true,
-  ruling: 'plain',
+  ruling: 'ruled',
   sounds: true,
   turningShelf: false,
   pupilStyle: 'drawn',

@@ -1,7 +1,7 @@
 'use client'
 
 import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { DRAWING_MAX, DRAWING_WIDTH, PAPER, type Point, paint, paintImage, paintLive, RULINGS, type Ruling, type Stroke, trim } from '../../lib/drawing'
+import { DRAWING_MAX, DRAWING_WIDTH, drawn, PAPER, type Point, paint, paintImage, paintLive, RULINGS, type Ruling, type Stroke, trim } from '../../lib/drawing'
 import { useText } from '../../lib/i18n'
 import { COLORS } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
@@ -18,6 +18,7 @@ const SMOOTHING = 0.5
 
 const TOOLS: { tool: Stroke['tool']; icon: SymbolName }[] = [
   { tool: 'pen', icon: 'pencil' },
+  { tool: 'eraser', icon: 'eraser' },
   { tool: 'rect', icon: 'square' },
   { tool: 'circle', icon: 'ring' },
 ]
@@ -31,7 +32,7 @@ const INKS: { color: string; name: string }[] = [
 
 const TEXT = {
   pt: {
-    tools: { pen: 'Caneta', rect: 'Retângulo', circle: 'Círculo' } as Record<Stroke['tool'], string>,
+    tools: { pen: 'Caneta', eraser: 'Borracha', rect: 'Retângulo', circle: 'Círculo' } as Record<Stroke['tool'], string>,
     inks: { black: 'Preto', white: 'Branco', ...Object.fromEntries(COLORS.map(({ name, label }) => [name, label])) } as Record<string, string>,
     title: 'Desenhar',
     close: 'Fechar',
@@ -48,7 +49,7 @@ const TEXT = {
     attach: 'Anexar',
   },
   en: {
-    tools: { pen: 'Pen', rect: 'Rectangle', circle: 'Circle' },
+    tools: { pen: 'Pen', eraser: 'Eraser', rect: 'Rectangle', circle: 'Circle' },
     inks: { black: 'Black', white: 'White', ...Object.fromEntries(COLORS.map(({ name, en }) => [name, en])) },
     title: 'Draw',
     close: 'Close',
@@ -98,7 +99,7 @@ export function Drawing({
       saved.onload = null
     }
   }, [paper])
-  const hasDrawing = Boolean(paper || strokes.length)
+  const hasDrawing = Boolean(paper || drawn(strokes))
   const {
     dismiss,
     props,
@@ -107,6 +108,7 @@ export function Drawing({
     keep(strokes, paper)
     close()
   })
+  const under = useRef<HTMLCanvasElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const liveInk = useRef<HTMLCanvasElement>(null)
   const preview = useRef<HTMLCanvasElement>(null)
@@ -128,22 +130,26 @@ export function Drawing({
   const painted = useRef<{ strokes: Stroke[]; background: HTMLImageElement | null } | null>(null)
 
   useLayoutEffect(() => {
+    const b = under.current
     const c = canvas.current
     const live = liveInk.current
     const layer = preview.current
     const drawingInk = live?.getContext('2d')
+    const paperInk = b?.getContext('2d')
     const ink = c?.getContext('2d')
     const tip = layer?.getContext('2d')
-    if (!c || !live || !layer || !ink || !drawingInk || !tip) return
+    if (!b || !c || !live || !layer || !paperInk || !ink || !drawingInk || !tip) return
     const redraw = () => {
       const w = Math.round(c.clientWidth * devicePixelRatio)
       const h = Math.round(c.clientHeight * devicePixelRatio)
       if (c.width !== w || c.height !== h) {
-        c.width = live.width = layer.width = w
-        c.height = live.height = layer.height = h
+        b.width = c.width = live.width = layer.width = w
+        b.height = c.height = live.height = layer.height = h
       } else if (painted.current?.strokes === strokes && painted.current.background === background) return
+      // The earlier drawing sits on its own canvas under the strokes, so the eraser takes away strokes only.
+      paperInk.clearRect(0, 0, w, h)
+      if (background) paperInk.drawImage(background, 0, 0, w, h)
       ink.clearRect(0, 0, w, h)
-      if (background) ink.drawImage(background, 0, 0, w, h)
       paint(ink, strokes, w, h, LINE * w)
       drawingInk.clearRect(0, 0, w, h)
       tip.clearRect(0, 0, w, h)
@@ -157,7 +163,8 @@ export function Drawing({
   }, [background, strokes])
 
   function trace(stroke: Stroke) {
-    const c = liveInk.current
+    // The eraser works on the strokes' own canvas as it moves; the other tools draw on the live layer until released.
+    const c = stroke.tool === 'eraser' ? canvas.current : liveInk.current
     const ink = c?.getContext('2d')
     const tip = preview.current?.getContext('2d')
     if (c && ink && tip) previewBounds.current = paintLive(ink, tip, stroke, c.width, c.height, LINE * c.width, previewBounds.current)
@@ -187,7 +194,7 @@ export function Drawing({
     const stroke = drawing.current
     if (!stroke || !event.currentTarget.hasPointerCapture(event.pointerId)) return
     const [x, y] = at(event)
-    if (stroke.tool === 'pen') {
+    if (stroke.tool === 'pen' || stroke.tool === 'eraser') {
       const [px, py] = stroke.points[stroke.points.length - 1]
       stroke.points.push([px + (x - px) * SMOOTHING, py + (y - py) * SMOOTHING])
     } else stroke.points[1] = [x, y]
@@ -199,7 +206,7 @@ export function Drawing({
     const layer = event.currentTarget
     if (!stroke || !layer.hasPointerCapture(event.pointerId)) return
     drawing.current = null
-    const save = stroke.tool === 'pen' || stroke.points.length > 1
+    const save = stroke.tool === 'pen' || stroke.tool === 'eraser' || stroke.points.length > 1
     const bounds = previewBounds.current
     if (bounds) layer.getContext('2d')?.clearRect(...bounds)
     previewBounds.current = null
@@ -332,24 +339,24 @@ export function Drawing({
                 aria-controls="drawing-rulings"
                 onClick={() => setPicking(picking === 'ruling' ? null : 'ruling')}
               >
-                <span className={`${styles.swatch} ${styles.page} ${styles.lines}`} data-ruling={ruling} />
+                <Icon name="tune" />
               </button>
               {picking === 'ruling' && (
-                <fieldset id="drawing-rulings" className={styles.palette} aria-label={t.ruling}>
+                <fieldset id="drawing-rulings" className={styles.options} aria-label={t.ruling}>
                   {RULINGS.map((item) => (
                     <button
                       key={item}
                       type="button"
                       aria-pressed={ruling === item}
-                      aria-label={t.rulings[item]}
-                      title={t.rulings[item]}
-                      className={`${styles.swatch} ${styles.page} ${styles.lines}`}
-                      data-ruling={item}
                       onClick={() => {
                         setPreferences({ ruling: item })
                         setPicking(null)
                       }}
-                    />
+                    >
+                      <span className={`${styles.swatch} ${styles.page} ${styles.lines}`} data-ruling={item} />
+                      {t.rulings[item]}
+                      {ruling === item && <Icon name="check" />}
+                    </button>
                   ))}
                 </fieldset>
               )}
@@ -363,7 +370,8 @@ export function Drawing({
                 aria-controls="drawing-colors"
                 onClick={() => setPicking(picking === 'color' ? null : 'color')}
               >
-                <span className={styles.swatch} style={{ background: swatch(color) }} />
+                <Icon name="palette" />
+                <span className={styles.dot} style={{ background: swatch(color) }} />
               </button>
               {picking === 'color' && (
                 <fieldset id="drawing-colors" className={styles.palette} aria-label={t.color}>
@@ -388,6 +396,7 @@ export function Drawing({
           </div>
         </div>
         <div className={`${styles.paper} ${styles.lines}`} data-ruling={ruling}>
+          <canvas ref={under} inert />
           <canvas ref={canvas} inert />
           <canvas ref={liveInk} inert />
           <canvas
