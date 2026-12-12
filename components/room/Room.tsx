@@ -49,6 +49,7 @@ import { SourceSearch } from './SourceSearch'
 import { TeachWays } from './TeachWays'
 import { askOne, examAnswer, QUESTIONS, useExam } from './useExam'
 import { useIdle } from './useIdle'
+import { usePupilScroll } from './usePupilScroll'
 import { useVoice } from './useVoice'
 
 type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[]; look: Box | null }
@@ -213,6 +214,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const lessonTurns = useRef(0)
   const exam = useExam((id, change) => update((all) => all.map((p) => (p.id === id ? change(p) : p))), character)
   const log = useRef<HTMLDivElement>(null)
+  const { spacer, flight } = usePupilScroll(log)
   const input = useRef<HTMLInputElement>(null)
   const [shown, setShown] = useState(0)
   const pupil = pupils?.find((p) => p.id === id)
@@ -280,7 +282,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   useEffect(() => setSlots({ pupil: document.getElementById('lesson-pupil'), actions: document.getElementById('lesson-actions') }), [])
   // The pupil, its name and its topic in the bar open the notebook too, as a pointer shortcut; the notebook button stays the keyboard's way.
   useEffect(() => {
-    const open = () => setReading((now) => now || { section: 'facts', focus: true })
+    const open = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-chat-pupil]:not([data-docked])')) return
+      setReading((now) => now || { section: 'facts', focus: true })
+    }
     const places = [document.getElementById('lesson-pupil'), document.getElementById('lesson-who')]
     for (const place of places) place?.addEventListener('click', open)
     return () => {
@@ -290,6 +295,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
 
   const pinned = useRef(true)
   const lowest = useRef(0)
+  const logHeight = useRef(0)
   // A card under the conversation, or a line that settles its height, changes the sizes after the scroll above ran,
   // so while the user has not scrolled up, keep the newest line in view.
   // biome-ignore lint/correctness/useExhaustiveDependencies: observes the lines again whenever one is added
@@ -328,6 +334,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const open = doubt !== null && !exam.running ? misses[doubt] : undefined
   const openQuestion = open?.question
   useEffect(() => {
+    logHeight.current = log.current?.clientHeight ?? 0
     lowest.current = openQuestion && !folded ? (log.current?.scrollTop ?? 0) : 0
   }, [openQuestion, folded])
   // On a phone a doubt card opens folded when it would leave the conversation under a third of the screen.
@@ -791,7 +798,13 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       ) : onStage ? (
         <div className={styles.stage}>{live(styles.onStage)}</div>
       ) : (
-        slots.pupil && createPortal(live(styles.small), slots.pupil)
+        slots.pupil &&
+        createPortal(
+          <div ref={flight} data-chat-pupil="" className={styles.flight}>
+            {live(styles.fill)}
+          </div>,
+          slots.pupil,
+        )
       )}
       <div
         className={styles.log}
@@ -803,11 +816,14 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 8
           if (open && !explaining && !folded) {
             const top = Math.max(0, Math.min(box.scrollTop, box.scrollHeight - box.clientHeight))
-            lowest.current = Math.max(lowest.current, top)
+            // Resizing the card also moves the scroll anchor. Count only travel in a stable viewport.
+            lowest.current = logHeight.current === box.clientHeight ? Math.max(lowest.current, top) : top
+            logHeight.current = box.clientHeight
             if (lowest.current - top > 24) setFolded(true)
           }
         }}
       >
+        {!big && !onStage && <div ref={spacer} className={styles.spacer} aria-hidden="true" />}
         <article className={styles.pupil} aria-label={pupil.name} data-tail={endsTurn('pupil', log_[0], busy) || undefined}>
           <p>{greeting(pupil, t).join(' ')}</p>
         </article>
