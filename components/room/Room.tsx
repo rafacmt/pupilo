@@ -158,7 +158,15 @@ const markedRows = (q: Pick<ExamQuestion, 'alternatives' | 'marked'>) =>
 const verdictOf = (q: ExamQuestion): Verdict => (q.ungraded ? 'none' : q.right ? 'right' : q.learned ? 'learned' : 'wrong')
 
 /** The notebook sections an address can open, by the word in `?caderno=`. */
-const SECTIONS: Record<string, string> = { fatos: 'facts', palpites: 'facts', fontes: 'facts', provas: 'exams', diploma: 'exams', mapa: 'map' }
+const SECTIONS: Record<string, string> = {
+  fatos: 'facts',
+  palpites: 'facts',
+  fontes: 'facts',
+  vocabulario: 'words',
+  provas: 'exams',
+  diploma: 'exams',
+  mapa: 'map',
+}
 
 /** When each part of the first-visit introduction shows, in ms: the three lines of the greeting, then the message field. */
 /** Every this many lesson turns the pupil shows it is tired, as Vini set it. */

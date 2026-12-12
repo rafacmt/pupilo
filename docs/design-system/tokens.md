@@ -59,6 +59,7 @@ Rules:
 | `--section-guesses` | What the pupil concluded, each with the facts it came from. |
 | `--section-doubts` | Questions failed in the last exam. |
 | `--section-exam` | The last exam. |
+| `--section-words` | The notebook panel's "Vocabulário" tab: each word of the taught facts. Not on the character. |
 
 These are the colours of the four tabs on the character, and they are the same for every pupil. In the interface they appear only as the square in each tab of the lesson's notebook panel, as the 12px square before the title of a section card on a pupil's pages, and as the 8px marker of the noted chip. The name carries the meaning; the marker links it to the tab. Map node numbers and the shelf's doubt count use `--on-section` on their section colours in both themes. The character should read these four values from the token file, so the two cannot drift apart.
 

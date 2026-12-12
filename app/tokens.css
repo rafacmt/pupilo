@@ -54,6 +54,7 @@
   --section-guesses: #a892f5;
   --section-doubts: #ffcc40;
   --section-exam: #5fd3a0;
+  --section-words: #f59ac0;
 
   /* A dot beside an examiner's name, in the order of EXAMINERS. Muted on purpose: the pupil stays the only saturated colour. */
   --examiner-1: #4f8f8b;
