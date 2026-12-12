@@ -50,6 +50,7 @@ const NAMES = {
   archive: 'archive',
   unarchive: 'unarchive',
   trash: 'delete',
+  lock: 'lock',
 }
 
 const paths = Object.entries(NAMES).map(([name, symbol]) => {

@@ -2,11 +2,12 @@
 
 import { useRouter } from 'next/navigation'
 import { type ReactNode, useRef, useState } from 'react'
-import { type AchievementId, EXTRAS, GLASSES, MAX_STICKERS, stickersFor, TAB_SHAPES, type Wearing, wornBy } from '../../lib/badges'
+import { ACHIEVEMENTS, type AchievementId, type Choice, MAX_STICKERS, type Wearing, wardrobe, wornBy } from '../../lib/badges'
 import { useLocale, useText } from '../../lib/i18n'
 import { COLORS, type PupilColor, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName } from '../../lib/transfer'
+import { Icon } from '../icons'
 import { Pupil } from '../pupil/Pupil'
 import { Menu, type MenuItem } from '../shell/Menu'
 import styles from './PupilMenu.module.css'
@@ -27,7 +28,8 @@ const TEXT = {
     newName: 'Novo nome',
     cancel: 'Cancelar',
     save: 'Salvar',
-    accessoriesLine: 'A cor é livre. O resto é o que as suas insígnias liberaram, e novas insígnias liberam mais.',
+    accessoriesLine: 'A cor é livre. O resto, as suas insígnias liberam.',
+    earns: (title: string, how: string) => `Ganhe a insígnia “${title}”: ${how.charAt(0).toLowerCase()}${how.slice(1)}.`,
     tabs: 'Marcadores',
     glasses: 'Óculos',
     noGlasses: 'Sem óculos',
@@ -53,7 +55,8 @@ const TEXT = {
     newName: 'New name',
     cancel: 'Cancel',
     save: 'Save',
-    accessoriesLine: 'The colour is yours to pick. The rest is what your badges unlocked, and new badges unlock more.',
+    accessoriesLine: 'The colour is yours to pick. Your badges unlock the rest.',
+    earns: (title: string, how: string) => `Earn the “${title}” badge: ${how.charAt(0).toLowerCase()}${how.slice(1)}.`,
     tabs: 'Tabs',
     glasses: 'Glasses',
     noGlasses: 'No glasses',
@@ -97,19 +100,43 @@ export function PupilMenu({
   const [wearing, setWearing] = useState<Wearing>({})
   const [color, setColor] = useState<PupilColor>(pupil.color)
   const worn = wornBy({ ...pupil, wearing }, badges)
-  const glasses = GLASSES.filter((g) => badges.includes(g.badge))
-  const extras = EXTRAS.filter((e) => badges.includes(e.badge))
-  const stickers = stickersFor(badges)
-  const shapes = badges.includes('exams-1')
-  const chip = (label: string, on: boolean, change: Wearing) => (
-    <button key={label} type="button" className={styles.chip} aria-pressed={on} onClick={() => setWearing((w) => ({ ...w, ...change }))}>
-      {label}
-    </button>
-  )
-  const items = (legend: string, chips: ReactNode) => (
+  const closet = wardrobe(badges)
+  // What earns a locked item, said on hover, on keyboard focus, and under its section on a tap.
+  const [hint, setHint] = useState<{ section: string; text: string } | null>(null)
+  const earns = (badge: AchievementId) => {
+    const a = ACHIEVEMENTS.find((x) => x.id === badge)
+    return a ? t.earns(english ? a.en.title : a.title, english ? a.en.how : a.how) : ''
+  }
+  const chip = (c: Choice<string>, on: boolean, change: Wearing, section = '') => {
+    if (c.locked && c.badge) {
+      const text = earns(c.badge)
+      return (
+        <button
+          key={c.value}
+          type="button"
+          className={styles.chip}
+          aria-disabled="true"
+          aria-description={text}
+          title={text}
+          onFocus={() => setHint({ section, text })}
+          onClick={() => setHint({ section, text })}
+        >
+          <Icon name="lock" />
+          {english ? c.en : c.label}
+        </button>
+      )
+    }
+    return (
+      <button key={c.value || c.label} type="button" className={styles.chip} aria-pressed={on} onClick={() => setWearing((w) => ({ ...w, ...change }))}>
+        {english ? c.en : c.label}
+      </button>
+    )
+  }
+  const items = (legend: string, chips: ReactNode, section?: string) => (
     <fieldset className={styles.items}>
       <legend>{legend}</legend>
       <div>{chips}</div>
+      {section && hint?.section === section && <p className="muted small">{hint.text}</p>}
     </fieldset>
   )
 
@@ -144,6 +171,7 @@ export function PupilMenu({
             onSelect: () => {
               setWearing(pupil.wearing ?? {})
               setColor(pupil.color)
+              setHint(null)
               dressing.current?.showModal()
             },
           },
@@ -206,29 +234,32 @@ export function PupilMenu({
               />
             )),
           )}
-          {shapes &&
-            items(
-              t.tabs,
-              TAB_SHAPES.map((shape) => chip(english ? shape.en : shape.label, worn.tabs === shape.value, { tabs: shape.value })),
-            )}
-          {glasses.length > 0 &&
-            items(t.glasses, [
-              chip(t.noGlasses, !worn.glasses, { glasses: undefined }),
-              ...glasses.map((g) => chip(english ? g.en : g.label, worn.glasses === g.value, { glasses: g.value })),
-            ])}
-          {extras.length > 0 &&
-            items(
-              t.extras,
-              extras.map((e) => chip(english ? e.en : e.label, worn[e.key], { [e.key]: !worn[e.key] })),
-            )}
-          {stickers.length > 0 &&
-            items(
-              t.stickers(MAX_STICKERS),
-              stickers.map((emoji) => {
-                const on = worn.stickers.includes(emoji)
-                return chip(emoji, on, { stickers: on ? worn.stickers.filter((s) => s !== emoji) : [...worn.stickers, emoji].slice(-MAX_STICKERS) })
-              }),
-            )}
+          {items(
+            t.tabs,
+            closet.tabs.map((c) => chip(c, worn.tabs === c.value, { tabs: c.value }, 'tabs')),
+            'tabs',
+          )}
+          {items(
+            t.glasses,
+            [
+              chip({ value: '', label: t.noGlasses, en: t.noGlasses, locked: false }, !worn.glasses, { glasses: undefined }),
+              ...closet.glasses.map((c) => chip(c, worn.glasses === c.value, { glasses: c.value }, 'glasses')),
+            ],
+            'glasses',
+          )}
+          {items(
+            t.extras,
+            closet.extras.map((c) => chip(c, worn[c.value], { [c.value]: !worn[c.value] }, 'extras')),
+            'extras',
+          )}
+          {items(
+            t.stickers(MAX_STICKERS),
+            closet.stickers.map((c) => {
+              const on = worn.stickers.includes(c.value)
+              return chip(c, on, { stickers: on ? worn.stickers.filter((e) => e !== c.value) : [...worn.stickers, c.value].slice(-MAX_STICKERS) }, 'stickers')
+            }),
+            'stickers',
+          )}
           <div className={styles.actions}>
             <button type="button" className="quiet" onClick={() => dressing.current?.close()}>
               {t.cancel}

@@ -82,6 +82,18 @@
   font-size: var(--text-xs);
 }
 
+.chip[aria-disabled="true"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  opacity: 0.4;
+}
+
+.chip[aria-disabled="true"] svg {
+  width: 14px;
+  height: 14px;
+}
+
 .chip[aria-pressed="true"] {
   border-color: var(--ink);
   font-weight: var(--weight-medium);
