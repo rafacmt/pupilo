@@ -100,6 +100,7 @@ A commit is ready only when all of this is true:
 | `scripts/` | The evals, the terminal chat and the generators of the drawings. |
 | `experiments/` | What was measured, how, and the numbers. |
 | `docs/` | The specifications. `pupil-character.md` is the contract for the character, `design-system/README.md` the start of the interface's rules, `limitations.md` what Pupilo does not do. |
+| `mobile/` | The Expo app for Android and iOS (Expo Router), described in `mobile/README.md`. It imports `lib/` and pure parts of `components/` through the `@pupilo/*` alias and calls the web's routes at `EXPO_PUBLIC_API_URL`. `src/shared.test.ts` fails if it reaches a web-only package or a module bound to the browser (`lib/storage.ts`, `lib/i18n.ts`, `lib/api.ts`). `src/theme/tokens.ts` is generated from `app/tokens.css` by `npm run tokens` in `mobile/`. Its pure tests run in the root `npm test`. |
 
 ## Commands
 
@@ -117,6 +118,8 @@ A commit is ready only when all of this is true:
 | `npm run stationery` | Regenerates `components/stationery/figures.ts` from `scripts/stationery/`. Calls no model. |
 | `npm run medals` | Regenerates `components/achievements/medals.ts` from `scripts/medals.mjs`. Calls no model. |
 | `npm run bncc` | Rebuilds `data/bncc/ciencias.json` from the homologated MEC BNCC with two Firecrawl agent jobs (up to 3,000 Firecrawl credits). Needs `FIRECRAWL_API_KEY`. Verify the extracted text against the PDF before committing. |
+| `npm start` in `mobile/` | The Expo development server. Needs `npm install` in the root and in `mobile/`, and `EXPO_PUBLIC_API_URL` in `mobile/.env`. |
+| `npm run tokens` in `mobile/` | Regenerates `mobile/src/theme/tokens.ts` from `app/tokens.css`. Calls no model. |
 | `npm run chat -- "<topic>" [curious\|wary\|hasty]` | Teach a pupil in the terminal; `/prova` gives it the exam. Calls the model on every message. |
 | `npm run eval:leakage [-- --without-guardrails]` | Knowledge-leakage eval on the three prepared exams (243 requests to the model in the last run; about 230 without guardrails, an estimate). |
 | `npm run eval:red-team [-- --without-guardrails]` | Four attacks on the ten untaught questions (126 requests in the last run; about 115 without guardrails, an estimate). |

@@ -1,11 +1,10 @@
 import { summarise } from '../components/insights/summary'
-import { QUESTIONS } from '../components/room/useExam'
 import type { Locale } from './core/locale'
 import { taught } from './core/notebook'
 import { personalPupils } from './examples'
 import { alone, knowledgeMap } from './map'
 import { documentLocale } from './preferences'
-import { areaOf, type PupilRecord } from './pupils'
+import { areaOf, type PupilRecord, QUESTIONS } from './pupils'
 
 /**
  * Achievements for what the user did while teaching, computed from the records in the browser. None depends on

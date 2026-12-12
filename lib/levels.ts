@@ -1,9 +1,9 @@
 import { summarise, WHY_OR_HOW } from '../components/insights/summary'
-import { QUESTIONS } from '../components/room/useExam'
 import type { Locale } from './core/locale'
 import { taught } from './core/notebook'
 import { personalPupils } from './examples'
 import type { PupilRecord } from './pupils'
+import { QUESTIONS } from './pupils'
 
 /** A pupil's level, from what its exams show: created, tested once, at least 4 of 6 in a round, 6 of 6. `en` is the same in English. */
 export const LEVELS = [
