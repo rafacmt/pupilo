@@ -43,7 +43,7 @@ Two things are below the 3:1 guideline for non-text marks, on purpose:
 
 ## Targets
 
-Every control has a target of at least 44 by 44px (`--control`). Where the drawing is smaller, an empty `::before` reaches the target and the drawing keeps its size; the target never overlaps a neighbour's (WCAG 2.5.8). A browser test that measures the element's box sees the drawn size, not the target.
+Every control has a target of at least 44 by 44px (`--control`). Where the drawing is smaller, an empty `::before`, or for a swatch its invisible radio, reaches the target and the drawing keeps its size; the target never overlaps a neighbour's (WCAG 2.5.8). A browser test that measures the element's box sees the drawn size, not the target.
 
 | Control | Drawn | Target |
 | --- | --- | --- |
@@ -57,12 +57,13 @@ Every control has a target of at least 44 by 44px (`--control`). Where the drawi
 
 Left under 44px, and why:
 
-- The class pages' breadcrumbs (`Escola`): about 29px tall. The same empty `::before` would be its third copy across CSS modules, which the contract test on repeated rules forbids; it waits for a shared global class.
+- The class pages' brand link and breadcrumbs (`Escola`): about 24 and 29px tall. The same empty `::before` would be its third copy across CSS modules, which the contract test on repeated rules forbids; they wait for a shared global class.
+- The receipt line under a taught message (`ChatLine`, "noted"): as tall as its line; its target reaches 44px tall on a touch screen only. It sits 8px into the bubble above it, so a target on every pointer was not added without measuring the overlap.
 - The marks under an exam's result: 24px wide and 44px tall. They touch each other, so a wider target would overlap; the list of questions below them is the full-size way to the same pages.
 - The suggested topic chips when creating a pupil: 32px tall, 8px apart in a wrapping row, so a taller target would overlap the next row's. A chip is a shortcut for typing.
 - The nodes of the knowledge map (see Accepted exceptions).
 - A fact's text in the notebook (`NotebookSections`, "seen") and an open doubt's text on the exams page: buttons drawn as a line of text, as tall as the line. WCAG 2.5.8 exempts a target inside a sentence; these are whole lines, so they are listed here.
-- The progress dots of the tour: owned by the tour, not measured here.
+- The progress dots of the tour: 24 by 8px, 8px apart. They meet WCAG 2.5.8 only by its spacing exception; the tour's own module is changed elsewhere.
 
 ## Accepted exceptions
 
