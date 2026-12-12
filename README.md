@@ -133,7 +133,7 @@ The runs used `claude-haiku-5-5`, between 28 and 30 November 2026. Each is one s
   Nothing rewards a streak of days or whether a fact is true.
 - **Your data:** no account. Your pupils, notebooks and history are stored only in your browser. Each lesson message and the notebook are sent to Anthropic's model to write the reply, and a source search sends the question to Firecrawl. You can export or import a pupil as a file, or erase everything.
 - **Interface:**
-  - two pupil styles (3D and drawn), light and dark themes, and text size from 100% to 140%;
+  - two pupil styles (isometric 3D and 3D), light and dark themes, and text size from 100% to 140%;
   - reduced motion;
   - installable on a home screen.
 

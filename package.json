@@ -24,7 +24,8 @@
     "eval:tone": "tsx --env-file=.env.local scripts/eval-tone.ts",
     "eval:drawing": "tsx --env-file=.env.local scripts/eval-drawing.ts",
     "stationery": "node scripts/stationery.mjs",
-    "medals": "node scripts/medals.mjs"
+    "medals": "node scripts/medals.mjs",
+    "stickers": "node scripts/stickers.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.118",

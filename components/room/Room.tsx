@@ -690,7 +690,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const ways = !offerSettings && taught(pupil.notebook).length < 3 && !draft && calm
   const big = welcome || ways
   const live = (className: string) => (
-    <Pupil ref={character} color={coverColor(pupil.color)} sections={counts} seals={sealsOf(pupil)} worn={wornBy(pupil, badges)} className={className} />
+    <Pupil
+      pokable
+      ref={character}
+      color={coverColor(pupil.color)}
+      sections={counts}
+      seals={sealsOf(pupil)}
+      worn={wornBy(pupil, badges)}
+      className={className}
+    />
   )
   const pick = (start: string) => {
     setDraft(start)
