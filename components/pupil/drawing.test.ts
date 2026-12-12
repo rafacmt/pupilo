@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { BARE, faceMarkup, pupilMarkup, STILL, thoughtMarkup } from './drawing'
+import { LIVE, TABS } from '../stationery/figures'
+import { BARE, faceMarkup, pupilMarkup, STILL, tabsMarkup, thoughtMarkup } from './drawing'
 import { EXPRESSIONS, type Expression, NEUTRAL } from './reactions'
 
 const faceOf = (expression: Expression) => ({ ...NEUTRAL, ...EXPRESSIONS[expression] })
@@ -74,5 +75,25 @@ describe('thoughtMarkup', () => {
   it('turns the signs of a sum with time', () => {
     expect(thoughtMarkup('sum', 0)).toContain('>+<')
     expect(thoughtMarkup('sum', 0.7)).toContain('>−<')
+  })
+})
+
+describe('tabsMarkup', () => {
+  it('draws a tab of a defined length for every count, longer as the count grows', () => {
+    const lengths = Array.from({ length: 42 }, (_, facts) => tabsMarkup({ ...sections, facts }))
+    expect(lengths[0]).toBe('')
+    for (const markup of lengths.slice(1)) expect(markup).not.toMatch(/undefined|^$/)
+    expect(lengths[1]).not.toBe(lengths[40])
+    expect(lengths[40]).toBe(lengths[41])
+    expect(tabsMarkup({ ...sections, exam: 0 })).not.toBe('')
+  })
+  it("gives the shelf book and the front avatar the live pupil's tabs, at the same lengths", () => {
+    const picked = (markup: string, steps: readonly (readonly string[])[]) => steps.map((lengths) => lengths.findIndex((tab) => markup.includes(tab)))
+    for (const counts of [sections, { ...sections, facts: 3 }, { facts: 40, guesses: 2, doubts: 0, exam: 0 }, { facts: 12, guesses: 10, doubts: 6, exam: 4 }]) {
+      const live = picked(tabsMarkup(counts), LIVE.tabs)
+      expect(picked(tabsMarkup(counts, TABS.shelf), TABS.shelf)).toEqual(live)
+      expect(picked(tabsMarkup(counts, TABS.front), TABS.front)).toEqual(live)
+    }
+    expect(picked(tabsMarkup({ facts: 1, guesses: 0, doubts: 0, exam: null }, TABS.front), TABS.front)).toEqual([0, -1, -1, -1])
   })
 })

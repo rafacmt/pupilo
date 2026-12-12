@@ -8,9 +8,9 @@ import type { PupilRecord } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { Icon } from '../icons'
 import { FirstRun } from '../onboarding/FirstRun'
-import { PupilAvatar } from '../pupil/Still'
+import { PupilStill } from '../pupil/Still'
 import { CreatePupil } from '../shelf/CreatePupil'
-import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
+import { PupilGhost, Stationery, type StationeryName } from '../stationery/Stationery'
 import { Button, ButtonLink } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
 import styles from './AppShell.module.css'
@@ -54,11 +54,11 @@ const TEXT = {
 
 type Section = { href: string; label: 'shelf' | 'progress' | 'class' | 'help' | 'settings'; figure: StationeryName }
 
-const SHELF: Section = { href: '/app', label: 'shelf', figure: 'cards' }
+const SHELF: Section = { href: '/app', label: 'shelf', figure: 'bookcase' }
 const PROGRESS: Section = { href: '/progress', label: 'progress', figure: 'report' }
 const CLASS: Section = { href: '/teacher', label: 'class', figure: 'slate' }
-const HELP: Section = { href: '/about', label: 'help', figure: 'guide' }
-const SETTINGS: Section = { href: '/settings', label: 'settings', figure: 'eraser' }
+const HELP: Section = { href: '/about', label: 'help', figure: 'help' }
+const SETTINGS: Section = { href: '/settings', label: 'settings', figure: 'gear' }
 
 /** `page` on the link to this very URL, `true` on the row of the section it belongs to. */
 function current(path: string, href: string) {
@@ -76,7 +76,7 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
       current={path === href}
       leading={
         <span className={styles.cover} data-pupil={pupil.color} aria-hidden="true">
-          <PupilAvatar pupil={pupil} />
+          <PupilStill pupil={pupil} />
         </span>
       }
       title={
@@ -160,7 +160,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const place = (s: Section, phone = true) => (
     <li className={phone ? undefined : styles.wide}>
       <Link href={s.href} className={styles.row} aria-current={current(path, s.href)}>
-        <Stationery name={s.figure} size={32} className={styles.figure} seated />
+        <Stationery name={s.figure} size={32} className={styles.figure} />
         <span className={styles.label}>{t[s.label]}</span>
       </Link>
     </li>
@@ -183,7 +183,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <button type="button" className={`${styles.row} ${styles.create}`} onClick={() => setCreating(true)}>
           <span className={styles.cover} aria-hidden="true">
-            <PupilFront ghost />
+            <PupilGhost />
           </span>
           <span className={styles.label}>{t.create}</span>
         </button>
@@ -197,7 +197,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => sheet.current?.showModal()}
             >
               <span className={styles.stack} data-pupil={pupils[0]?.color} aria-hidden="true">
-                <PupilFront />
+                {pupils[0] ? <PupilStill pupil={pupils[0]} /> : <PupilGhost />}
               </span>
               {t.pupils}
             </button>

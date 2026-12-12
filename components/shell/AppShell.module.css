@@ -482,3 +482,13 @@
     padding: 0;
   }
 }
+
+.cover[data-pupil],
+.stack[data-pupil] {
+  aspect-ratio: 32 / 44;
+}
+
+.row > .stack[data-pupil] {
+  width: 24px;
+  margin-inline: var(--space-1);
+}

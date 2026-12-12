@@ -10,7 +10,7 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 - Every colour comes from a token. A face turned from the light is its colour mixed toward ink, never toward white; there are no gradients. In the dark theme, ink is light, so the faces, the shadow and a pupil's eyes mix toward the page instead and stay darker than the top; paper parts turn light. `stillOf` resolves these colours in the current theme before writing them into an image.
 - The pupil's front cover has a cloth spine band down its left edge (`pupilParts` in `scripts/stationery/figures.mjs`), so the notebook reads as a book on the shelf, in the menu and in the lesson.
 - The pupil is drawn in the stationery's soft style by default; "Estilo do pupilo" in "Ajustes › Aparência" switches every pupil on screen to Vini's 3D notebook instead. The shelf boards and the menu's figures stay stationery in both.
-- `PupilBook` and `PupilFront`, the pupil seen from the front, take the colour of the nearest `data-pupil` scope. `<PupilFront ghost />` is the empty place for a new pupil: the same front in `--pupil-blank` mixed 55% into `--page`, opaque, its tabs and pages grey too, with a "+" pressed in place of the face, like the shelf's empty place.
+- `PupilBook` and `PupilFront` take the colour of the nearest `data-pupil` scope. `PupilGhost` shows a blank isometric notebook with a plus sign. Tabs on the shelf and front avatar have eight lengths derived from the same section counts as the live notebook.
 - An object is the same for every topic and carries no meaning about it. Nothing about an object says whether something taught is right.
 - No object is drawn under 40px: below that the small parts blur. `PupilFront` has no small parts and is the one exception: 24px in the menu.
 - The pupil's faces and the items it wears are drawn in `components/pupil/drawing.ts`, on the cover's plane, in the cover's units; the held calculator is a stationery object from `pupilLive`. Heart and star eyes, the tear, the note, the Z's and the worn items are the only marks on a cover not derived from its colour, since none is pressed into it.
@@ -18,8 +18,8 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 
 | Place | Objects |
 | --- | --- |
-| Menu | Prateleira the card box, Progresso a report card standing in a blue folder on a small easel, with a star sticker, Turma a slate standing on two legs, in a wooden frame with chalk writing (both standing, as Vini asked, so they read at 32px), Ajustes the eraser, Como funciona an open guidebook with a question mark and a ribbon, at 40px and `seated`: each drawing moved down by its gap from `SEAT`, so they stand on one line. "Novo pupilo" is `<PupilFront ghost />`. |
-| "Pupilos" in the menu | Each pupil from the front, `PupilFront`, in its colour. |
+| Menu | A bookcase for the shelf, a report for progress, a slate for the class, a gear for settings and an open book for help. The new pupil uses `PupilGhost`. |
+| "Pupilos" in the menu | A perspective still of each pupil with its current tabs and accessories. |
 | The lesson's ways to teach | "Diga o que é" the card box, "Dê um exemplo" the eraser, "Conte por que acontece" the pencil, "Compare com outra coisa" the ruler, "Conte o passo a passo" a staircase of three blocks (`steps`) and "Ensine falando" a desk microphone (`mic`): six cards, six objects. |
 | Exam result | The star beside the score, and the card box before each question in the lists that offer a source. |
 | "Em números" | Facts and doubts solved the card box, topics and corrected facts the pencil, exams the ruler, open doubts the eraser. "Perguntas respondidas" keeps its bar and number, with the ruler beside the number. |
