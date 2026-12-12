@@ -39,7 +39,7 @@ import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { PupilAvatar } from '../pupil/Still'
 import { examAnnouncement } from './announce'
 import { ChatLine } from './ChatLine'
-import { Composer } from './Composer'
+import { Composer, MESSAGE_MAX } from './Composer'
 import { Drawing } from './Drawing'
 import { ExamPrompts } from './ExamPrompts'
 import { examLog, type LogItem } from './examLog'
@@ -207,7 +207,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }, [starting, choosing])
   const before = useRef('')
   const voice = useVoice((text) => {
-    setDraft(before.current ? `${before.current} ${text}` : text)
+    setDraft((before.current ? `${before.current} ${text}` : text).slice(0, MESSAGE_MAX))
     setSpokenDraft(true)
   })
   const character = useRef<PupilHandle>(null)

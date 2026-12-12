@@ -9,6 +9,11 @@ import { DrawingImage } from './Drawing'
 import styles from './Room.module.css'
 import type { useVoice } from './useVoice'
 
+/** The longest message the turn route takes. The field stops typing and pasting here, and dictation is cut here too. */
+export const MESSAGE_MAX = 500
+/** From this length the hint counts the characters, so a long message does not stop without warning. */
+const COUNT_FROM = 450
+
 const TEXT = {
   pt: {
     replyingToPart: 'Respondendo sobre esta parte',
@@ -32,6 +37,8 @@ const TEXT = {
     closedHint: 'O caderno e as fontes abrem depois que você enviar.',
     hint: 'Ele só aprende o que você explicar.',
     closedBookToggle: 'Sem consulta',
+    count: (n: number) => `${n} de ${MESSAGE_MAX} caracteres`,
+    full: `Chegou a ${MESSAGE_MAX} caracteres. Envie e continue na próxima mensagem.`,
   },
   en: {
     replyingToPart: 'Replying to this part',
@@ -55,6 +62,8 @@ const TEXT = {
     closedHint: 'The notebook and the sources open after you send.',
     hint: 'It only learns what you explain.',
     closedBookToggle: 'Closed book',
+    count: (n: number) => `${n} of ${MESSAGE_MAX} characters`,
+    full: `You reached ${MESSAGE_MAX} characters. Send this and go on in the next message.`,
   },
 }
 
@@ -165,7 +174,7 @@ export function Composer({
             }
           }}
           onPaste={(e) => setPasted(pasted + e.clipboardData.getData('text').length)}
-          maxLength={500}
+          maxLength={MESSAGE_MAX}
           autoComplete="off"
           placeholder={
             examRunning
@@ -232,7 +241,10 @@ export function Composer({
         )}
       </form>
       <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined} aria-live="polite">
-        {preparing ? t.preparing : (voice.stopped ?? (closedBook ? t.closedHint : t.hint))}{' '}
+        {preparing
+          ? t.preparing
+          : (voice.stopped ??
+            (draft.length >= MESSAGE_MAX ? t.full : draft.length >= COUNT_FROM ? t.count(draft.length) : closedBook ? t.closedHint : t.hint))}{' '}
         <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
           {t.closedBookToggle}
         </button>
