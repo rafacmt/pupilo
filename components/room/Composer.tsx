@@ -2,6 +2,7 @@
 
 import type { FormEvent, RefObject } from 'react'
 import { useText } from '../../lib/i18n'
+import { MESSAGE_MAX } from '../../lib/message'
 import type { Message, PupilRecord } from '../../lib/pupils'
 import { Icon } from '../icons'
 import { IconButton } from '../ui/IconButton'
@@ -9,8 +10,6 @@ import { DrawingImage } from './Drawing'
 import styles from './Room.module.css'
 import type { useVoice } from './useVoice'
 
-/** The longest message the turn route takes. The field stops typing and pasting here, and dictation is cut here too. */
-export const MESSAGE_MAX = 500
 /** From this length the hint counts the characters, so a long message does not stop without warning. */
 const COUNT_FROM = 450
 

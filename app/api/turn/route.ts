@@ -3,6 +3,7 @@ import { turnEvents } from '../../../lib/core/events'
 import { look } from '../../../lib/core/look'
 import { teach } from '../../../lib/core/turn'
 import { drawingPart, isDrawing, WHAT_IS_THIS } from '../../../lib/drawing'
+import { MESSAGE_MAX } from '../../../lib/message'
 import { guess, line, locale, notebook, streamed, topic } from '../input'
 
 export const maxDuration = 60
@@ -12,7 +13,7 @@ const NOTEBOOK_FULL = { pt: 'Ih, meu caderno encheu. Me ajuda a riscar alguma co
 const input = z.object({
   topic,
   notebook,
-  message: line(500).trim().min(1),
+  message: line(MESSAGE_MAX).trim().min(1),
   last: line(2000),
   turn: z.number().int().min(0).max(100_000),
   temperament: z.enum(['curious', 'wary', 'hasty']),

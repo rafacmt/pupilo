@@ -19,6 +19,7 @@ import { syncPupil } from '../../lib/escolaSync'
 import { withContext } from '../../lib/firstRun'
 import { useLocale } from '../../lib/i18n'
 import { type Mission, missionLine, missionOf } from '../../lib/levels'
+import { truncateMessage } from '../../lib/message'
 import { asksOwnWords, copiesSource, marked, originOf } from '../../lib/origin'
 import { reducedMotion } from '../../lib/preferences'
 import { type ExamQuestion, headOnlyOf, lastPupilTurn, localDay, type Message, type PupilRecord, sectionsOf, taughtAt, withDay } from '../../lib/pupils'
@@ -39,7 +40,7 @@ import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { PupilAvatar } from '../pupil/Still'
 import { examAnnouncement } from './announce'
 import { ChatLine } from './ChatLine'
-import { Composer, MESSAGE_MAX } from './Composer'
+import { Composer } from './Composer'
 import { Drawing } from './Drawing'
 import { ExamPrompts } from './ExamPrompts'
 import { examLog, type LogItem } from './examLog'
@@ -207,7 +208,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }, [starting, choosing])
   const before = useRef('')
   const voice = useVoice((text) => {
-    setDraft((before.current ? `${before.current} ${text}` : text).slice(0, MESSAGE_MAX))
+    setDraft(truncateMessage(before.current ? `${before.current} ${text}` : text))
     setSpokenDraft(true)
   })
   const character = useRef<PupilHandle>(null)
