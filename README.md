@@ -195,6 +195,11 @@ npm run dev                  # http://localhost:3000
 | `ANTHROPIC_API_KEY` | The model calls. Leave it empty for local use with the Claude Code CLI signed in on your machine. In production the build can succeed without it, but requests that need the model fail. |
 | `ANSWER_KEY_SECRET` | Seals the exam answer keys. Generate one with `openssl rand -hex 32`. |
 | `FIRECRAWL_API_KEY` | The source search. Leave it empty to turn the search off. |
+| `RESEND_API_KEY` | The class summary e-mail of Pupilo Escola. Leave it empty to turn the e-mail off. |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The Supabase project of Pupilo Escola and its publishable key, which is public by design. Leave both empty to turn the online class off. |
+| `ESCOLA_RECEIPT_SECRET` | Signs the exam results Pupilo Escola records. Leave it empty and class exams are not recorded. |
+
+Solo study runs with the first two variables alone. Pupilo Escola also needs a Supabase project with the migrations in `supabase/migrations/` applied in order and the dashboard settings listed in [docs/escola.md](docs/escola.md#settings-outside-the-migrations).
 
 | Command | What it does |
 | --- | --- |
