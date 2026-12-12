@@ -1,0 +1,28 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - button "Pupils"
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+- main:
+  - link "Pupilo":
+    - /url: /app
+  - heading "Class" [level=1]
+  - paragraph: One exam for the whole class, by link, with no account.
+  - paragraph: A link that gives the same 6 questions to everyone who opens it.
+  - heading "Topic" [level=2]
+  - text: Topic
+  - textbox "Topic":
+    - /placeholder: A topic that fits in one class
+  - button "Create the exam" [disabled]

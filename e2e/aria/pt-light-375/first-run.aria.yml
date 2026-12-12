@@ -1,0 +1,16 @@
+- alert
+- main:
+  - form "Este é um caderno em branco.":
+    - heading "Este é um caderno em branco." [level=1]
+    - paragraph: Você ensina um assunto com as suas palavras. O pupilo anota e só sabe o que você explicou.
+    - paragraph: Depois, três especialistas fazem 6 perguntas a ele. O que ele não souber volta para você.
+    - paragraph: "Ele não corrige você: se você ensinar algo errado, ele anota do mesmo jeito."
+    - button "Começar"
+    - paragraph: O pupilo é uma inteligência artificial. Sem cadastro. Fica neste navegador.
+    - navigation:
+      - link "Como funciona":
+        - /url: /about
+      - link "Ajustes":
+        - /url: /settings
+      - link "Privacidade":
+        - /url: /settings/privacy

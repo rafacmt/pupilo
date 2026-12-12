@@ -1,0 +1,70 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - button "Pupils"
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+- main:
+  - link "Settings":
+    - /url: /settings
+  - heading "Settings" [level=1]
+  - heading "Privacy" [level=2]
+  - paragraph: The pupil is an artificial intelligence. It uses a language model to write down what you teach and to answer based only on that.
+  - paragraph: For solo study, you do not need an account or give a name, email address or password.
+  - heading "What stays in your browser" [level=3]
+  - paragraph: Outside Pupilo Escola, your pupils, notebooks, conversations, exams, teaching days and achievements are kept only in this browser's local storage. They don't show up on another device or in another browser. Pupilo uses no cookies.
+  - paragraph: Your choices (the pupil’s voice, the theme, motion, text size, the areas you want to study, whether you prefer to teach by speaking or writing, drawing mode and whether the lesson’s settings card has already appeared) and your answer to “How much do you already know?” also stay only here. None of them goes to the server.
+  - paragraph: "The name you write on a pupil's diploma stays only on the open page: it is not kept or sent, and printing or saving the image makes no request."
+  - paragraph: A drawing you attach to a message is kept in the conversation, in this browser.
+  - heading "What leaves your browser" [level=3]
+  - paragraph: Your chosen language, Portuguese or English, goes to the server when you teach, take an exam or search for sources. It sets the language of the responses.
+  - paragraph: Each message you send goes to Pupilo's server together with the topic, the pupil's notebook, its last line, the guess it is waiting for you to confirm and the questions from the last exam. The whole conversation does not go. From there, that text goes to a language model from Anthropic, which writes the reply; Anthropic keeps what it receives under its own rules.
+  - paragraph: Rewriting the context in the notebook sends the new text, with the topic, to the server and from there to Anthropic's model, which writes down its facts.
+  - paragraph: If the message carries a drawing, the image goes with it, and Anthropic's model receives it once, to say which part of the drawing your text doesn't explain. It returns only the position of that part, no words; the pupil shows the crop and asks what it is. Pupilo's server does not store the image.
+  - paragraph: /Pupilo's server does not store your messages or the notebooks\. To limit abuse, it counts each IP address's requests per minute, in memory and in a database \(Supabase\); the database keeps only a SHA-\d+ digest of the address, not the address itself, with that minute's count, and deletes it within ten minutes\. When something goes wrong, it logs only which route failed and the type of error, never the text\. The company that hosts the site may log the address, the time and the route of each request, as on any site\./
+  - paragraph: In Pupilo Escola, teachers and coordinators use e-mail accounts; students join with a class code and first name, without an e-mail address or password. Supabase, with the database hosted in the United States, stores the class, the student's first name, assignments, the text of taught facts and how they were taught (typed, spoken or pasted), the open doubt count and each question’s exam verdict. The class teacher sees names, counts, results and class learning gaps, not the notebook text or answer key. Coordinators see class-level data, including totals, assignment questions and aggregate learning gaps, not student lists or individual results.
+  - paragraph: When you search for sources, only the term you typed and the pupil's topic go to Firecrawl, a search service. The notebook and the conversation do not.
+  - paragraph: Each source found shows the page's own image. To show it, your browser asks that page's site for the image directly, such as Wikipedia or Britannica, without saying which page the request came from; that site sees your IP address, as with any image on the web.
+  - heading "When you speak" [level=3]
+  - paragraph: "The microphone button uses the browser's own speech recognition. The browser decides where the audio turns into text: in Chrome, by default, the audio goes to a Google service, the company behind the browser, and comes back as text. Pupilo does not receive or store the audio, only the text that appears in the field, which you can fix before sending and which takes the same path as a typed message."
+  - paragraph: If that service doesn't answer, the microphone switches to the device's own speech recognition, when the browser has one. The browser may ask to download it once; with it, the audio does not leave the device.
+  - paragraph: The pupil's voice uses only voices installed on your device. If the browser has no English voice on the device, the pupil doesn't speak. The mute button keeps your choice in this browser.
+  - heading "For families and schools" [level=3]
+  - paragraph: Pupilo may be used by students who are minors. This part is for the people who look after them.
+  - paragraph: For solo study, you give no name, email address or password. To join a class, you give its code and your first name. Pupilo does not ask for the student’s age.
+  - paragraph: What the student writes or dictates goes to Pupilo's server and, from there, to a language model from Anthropic, which writes the reply. Pupilo's server does not store that text. Anthropic keeps what it receives under its own rules.
+  - paragraph: When the student uses the microphone, the browser turns the speech into text. In Chrome, by default, the audio goes to a Google service. Pupilo receives only the text.
+  - paragraph: On a shared computer, whoever opens the same browser later sees the pupils left there. Outside Pupilo Escola, notebooks and exams stay only in this browser. In Pupilo Escola, the text of taught facts, how they were taught, the open doubt count and each question’s exam verdict are also stored in Supabase.
+  - paragraph: The pupil is an artificial intelligence and does not correct what the student teaches. A wrong fact stays in the notebook until someone reads it. It's worth reading the notebook together with the student.
+  - paragraph: Pupilo has no streaks, rankings, points for time spent or notifications.
+  - paragraph: Ask the student not to write personal data, their own or anyone else’s.
+  - paragraph: This page describes what Pupilo does. It is not legal advice and does not claim that Pupilo complies with any law. Pupilo does not ask for a guardian’s consent.
+  - heading "Taking a pupil to another browser" [level=3]
+  - paragraph: "“Export” downloads a file with one pupil: the notebook, the conversation and the exams it took. The file does not pass through Pupilo's server and does not carry the sealed exams, so the next exam of the imported pupil is written anew. Whoever opens the file can read the notebook and the conversation: send it only to people you want to read it. “Import a pupil” reads one of these files and keeps the pupil in this browser, next to the ones already here."
+  - list "Export a pupil":
+    - listitem:
+      - text: Chlorophyll Photosynthesis
+      - button "Export Chlorophyll"
+    - listitem:
+      - text: Crescent Phases of the Moon
+      - button "Export Crescent"
+    - listitem:
+      - text: Penny Compound interest
+      - button "Export Penny"
+  - button "Import a pupil"
+  - heading "How to erase" [level=3]
+  - paragraph: “Delete”, in each pupil’s “…” menu, removes that pupil from this browser. If you have a Pupilo Escola session on this site, “Erase everything” asks Supabase to remove your class data before clearing the browser. If the request fails, nothing is erased from the browser. This removes your student memberships (with their class pupils and results), your staff memberships, any standalone demo classes you created and any demo schools you coordinate. Real classes and the Supabase sign-in account remain. For help with erasure, write to tech@usepupilo.com. Clearing site data in the browser settings does not erase data in Supabase.
+  - button "Erase everything in this browser"
+  - heading "One request" [level=3]
+  - paragraph: Don't write personal data in the conversations, neither yours nor anyone else's. Everything you write is sent to the language model.

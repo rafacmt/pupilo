@@ -1,0 +1,39 @@
+- banner:
+  - link "Pupilo":
+    - /url: /
+  - button "Switch to English"
+- main:
+  - heading "Política de privacidade" [level=1]
+  - paragraph: /Atualizada em \d+ de dezembro de \d+/
+  - paragraph: Este texto é um rascunho. Ele descreve o que o Pupilo faz com os dados hoje, mas ainda não foi revisado por um advogado. Ele não é orientação jurídica e não afirma que o Pupilo cumpre alguma lei.
+  - paragraph: O Pupilo é um projeto de Rafael Toledo e Vinicius Ramos. Esta página resume o que acontece com os dados de quem usa o Pupilo. O detalhe de cada dado está em “Privacidade”, nos Ajustes do aplicativo, em /settings/privacy.
+  - heading "1. O que o Pupilo não pede" [level=2]
+  - paragraph: Quem estuda não tem conta. O Pupilo não pede nome, e-mail, senha, idade nem escola ao aluno. Só professores e coordenadores do Pupilo Escola criam uma conta, com nome, e-mail e senha. Ele não usa cookies de rastreamento, não mostra anúncios e não vende dados.
+  - heading "2. O que fica no seu navegador" [level=2]
+  - paragraph: Os pupilos, os cadernos, as conversas, as provas e as suas preferências ficam guardados só no navegador do aparelho que você usa. O servidor do Pupilo não grava as mensagens nem os cadernos.
+  - heading "3. O que sai do seu navegador" [level=2]
+  - paragraph: Cada mensagem que você envia vai para o servidor do Pupilo com o assunto e o caderno do pupilo, e de lá para um modelo de linguagem da Anthropic, que gera a resposta. A Anthropic guarda o que recebe segundo as regras dela.
+  - paragraph: Quando você busca fontes, o termo digitado e o assunto do pupilo vão para o Firecrawl, um serviço de busca. Quando você usa o microfone, é o navegador que transforma a fala em texto, e o Pupilo recebe só o texto.
+  - paragraph: /Para limitar abusos, o servidor conta os pedidos de cada endereço IP por minuto, na memória e num banco de dados \(Supabase\), que guarda só um resumo SHA-\d+ do endereço\. A empresa que hospeda o site pode registrar o endereço, o horário e a rota de cada pedido\./
+  - heading "4. Turmas do Pupilo Escola" [level=2]
+  - paragraph: Se você entra numa turma com um código, o primeiro nome que você digita e o que o seu pupilo fez nas tarefas dessa turma, como o texto dos fatos ensinados, se foram digitados, ditados ou colados, a contagem de dúvidas e o resultado de cada questão da prova, ficam guardados num banco de dados da Supabase, hospedado nos Estados Unidos. O professor vê nomes, contagens, resultados e dificuldades da turma, não o texto dos fatos nem o gabarito. A coordenação vê dados da turma, como totais, questões das tarefas e dificuldades agregadas, sem lista de alunos nem resultados individuais. A turma não pede e-mail nem senha do aluno. O navegador envia os resultados para gravação, e o banco só aceita resultados com o comprovante de correção emitido pelo servidor.
+  - paragraph: Esses dados servem ao aluno e ao professor dele. Eles não são usados para anúncios nem vendidos.
+  - heading "5. Crianças e adolescentes" [level=2]
+  - paragraph: "O Pupilo pode ser usado por menores de idade. Por isso ele pede o mínimo: nenhum cadastro em casa e só o primeiro nome numa turma. Ele não tem sequência de dias, ranking nem notificações."
+  - paragraph: Hoje o Pupilo não pede autorização de um responsável. Antes de uma escola ou rede usar o Pupilo Escola com os seus alunos, o contrato com ela precisa definir quem responde pelos dados e como os responsáveis são informados e consentem, como pede a Lei Geral de Proteção de Dados para dados de crianças.
+  - heading "6. Os seus direitos" [level=2]
+  - paragraph: Você pode ver tudo o que o pupilo sabe no caderno dele. Para apagar os dados do navegador, use “Apagar” em cada pupilo ou “Apagar tudo”, nos Ajustes; quando há uma sessão do Pupilo Escola neste site, “Apagar tudo” também remove seus vínculos como aluno (com os pupilos e resultados dessas turmas) e como professor ou coordenador, suas turmas de demonstração avulsas e as escolas de demonstração que você coordena. Não apaga turmas reais nem a conta de acesso do Supabase. Para levar os dados, use “Exportar”.
+  - paragraph: Para ver, corrigir ou apagar os dados de uma turma, fale com o professor da turma ou escreva para tech@usepupilo.com.
+  - heading "7. Mudanças" [level=2]
+  - paragraph: Esta política pode mudar, e a data no topo mostra a última mudança.
+- contentinfo:
+  - navigation "Páginas":
+    - link "Demo":
+      - /url: /app
+    - link "Preços":
+      - /url: /precos
+    - link "Termos de uso":
+      - /url: /termos
+    - link "Privacidade":
+      - /url: /privacidade
+- alert

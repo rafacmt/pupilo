@@ -1,0 +1,83 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - link "Pupilo":
+    - /url: /app
+  - button "Recolher menu"
+  - button "Novo pupilo"
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+    - listitem:
+      - link "Turma":
+        - /url: /teacher
+  - text: Pupilos
+  - list:
+    - listitem:
+      - link "Clorofila , Fotossíntese":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 dúvida aberta"
+    - listitem:
+      - link "Minguante , Fases da Lua":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 dúvidas abertas"
+    - listitem:
+      - link "Centavo , Juros compostos":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+    - listitem:
+      - link "Como funciona":
+        - /url: /about
+  - link "Privacidade":
+    - /url: /settings/privacy
+  - button "Usar tema escuro"
+  - button "Switch to English"
+- main:
+  - heading "Progresso" [level=1]
+  - navigation "Progresso":
+    - list:
+      - listitem:
+        - link "Visão geral":
+          - /url: /progress/overview
+      - listitem:
+        - link "Conquistas":
+          - /url: /progress/achievements
+      - listitem:
+        - link "Insígnias":
+          - /url: /progress/badges
+      - listitem:
+        - link "Níveis e título":
+          - /url: /progress/levels
+      - listitem:
+        - link "Como você ensina":
+          - /url: /progress/teaching
+  - heading "Conquistas" [level=2]
+  - text: Nenhuma conquista ainda A primeira chega quando você ensinar o primeiro fato a um pupilo.
+  - region "Para conquistar":
+    - list:
+      - listitem: Primeira linha . Ainda não conquistada. Você ensinou o primeiro fato a um pupilo.
+      - listitem: /Caderno grosso \. Ainda não conquistada\. \d+ fatos no caderno de um mesmo pupilo\./
+      - listitem: Respondeu o porquê . Ainda não conquistada. Você respondeu a uma pergunta de “por quê” ou “como” do pupilo com um fato novo.
+      - listitem: Suas palavras . Ainda não conquistada. O pupilo pediu e você explicou de novo, com as suas palavras, uma vez.
+      - listitem: Aula falada . Ainda não conquistada. 5 fatos ensinados por voz.
+      - listitem: Tudo ligado . Ainda não conquistada. Um mapa com 6 fatos ou mais e nenhum fato solto.
+      - listitem: Segunda versão . Ainda não conquistada. Você mudou um fato que tinha ensinado.
+      - listitem: Dúvida resolvida . Ainda não conquistada. Uma dúvida voltou da prova e o pupilo aprendeu depois.
+      - listitem: Sem dúvidas abertas . Ainda não conquistada. Um pupilo fez prova e não tem nenhuma dúvida aberta.
+      - listitem: Primeira prova . Ainda não conquistada. Um pupilo seu fez a primeira prova.
+      - listitem: Segunda rodada . Ainda não conquistada. Um pupilo seu fez a segunda rodada.
+      - listitem: Nota subiu . Ainda não conquistada. Uma rodada teve nota maior que a anterior.
+      - listitem: Seis de seis . Ainda não conquistada. Um pupilo seu respondeu as 6 perguntas de uma rodada.
+      - listitem: Pegadinha . Ainda não conquistada. Você perguntou algo que o caderno não tinha e o pupilo disse que não sabia.
+      - listitem: Várias áreas . Ainda não conquistada. Pupilos em 2 áreas de estudo.
+      - listitem: Foi à fonte . Ainda não conquistada. Você abriu uma fonte e depois ensinou.
+      - listitem: No papel . Ainda não conquistada. Você imprimiu a folha de estudo.
+      - listitem: Ligou os pontos . Ainda não conquistada. O pupilo guardou uma conclusão tirada dos seus fatos.

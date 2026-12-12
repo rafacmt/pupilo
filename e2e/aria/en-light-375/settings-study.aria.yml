@@ -1,0 +1,34 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - button "Pupils"
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+- main:
+  - link "Settings":
+    - /url: /settings
+  - heading "Settings" [level=1]
+  - heading "Study" [level=2]
+  - group "What do you want to study?":
+    - text: ""
+    - paragraph: The topics suggested when you create a pupil come from the areas you choose. It can be more than one, or none.
+    - checkbox "Languages"
+    - text: Languages
+    - checkbox "Mathematics"
+    - text: Mathematics
+    - checkbox "Natural Sciences"
+    - text: Natural Sciences
+    - checkbox "Humanities"
+    - text: Humanities
+  - switch "Drawing mode Shows a drawing button in the lesson. The pupil may ask what a part of the drawing you didn't explain is." [checked]

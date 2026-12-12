@@ -1,0 +1,100 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - link "Pupilo":
+    - /url: /app
+  - button "Recolher menu"
+  - button "Novo pupilo"
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+    - listitem:
+      - link "Turma":
+        - /url: /teacher
+  - text: Pupilos
+  - list:
+    - listitem:
+      - link "Clorofila , Fotossíntese":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 dúvida aberta"
+    - listitem:
+      - link "Minguante , Fases da Lua":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 dúvidas abertas"
+    - listitem:
+      - link "Centavo , Juros compostos":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+    - listitem:
+      - link "Como funciona":
+        - /url: /about
+  - link "Privacidade":
+    - /url: /settings/privacy
+  - button "Usar tema escuro"
+  - button "Switch to English"
+- main:
+  - heading "Centavo" [level=1]
+  - text: Calouro Exemplo Juros compostos
+  - button "Testar" [disabled]
+  - button "Caderno, 3 anotações" [expanded]
+  - button "Mais opções de Centavo"
+  - status
+  - region "Prova de Centavo":
+    - list "Perguntas da prova":
+      - listitem:
+        - button "Pergunta 1"
+      - listitem:
+        - button "Pergunta 2" [disabled]
+      - listitem:
+        - button "Pergunta 3" [disabled]
+      - listitem:
+        - button "Pergunta 4" [disabled]
+      - listitem:
+        - button "Pergunta 5" [disabled]
+      - listitem:
+        - button "Pergunta 6" [disabled]
+    - list:
+      - listitem: Lendo a pergunta
+  - textbox "Campo de mensagem desativado durante a prova" [disabled]:
+    - /placeholder: Centavo está fazendo a prova. Você volta a ensinar no fim.
+  - button "Desenhar" [disabled]
+  - button "Falar" [disabled]
+  - paragraph: Preparando a prova…
+  - complementary "Caderno":
+    - heading "Caderno" [level=2]
+    - paragraph: 3 fatos · 0 palpites
+    - button "Fechar o caderno"
+    - tablist "Seções do caderno":
+      - tab "Fatos , 3" [selected]
+      - tab "Provas , 0"
+      - tab "Mapa"
+    - tabpanel "Fatos , 3":
+      - heading "Fatos" [level=3]
+      - heading "Primeira mensagem" [level=4]
+      - paragraph: Juros são o que você paga por usar o dinheiro de outra pessoa. Nos juros compostos, os juros de um mês entram na conta do mês seguinte.
+      - button "Reescrever"
+      - list:
+        - listitem:
+          - text: "1"
+          - paragraph:
+            - button "Juros são o que você paga por usar o dinheiro de outra pessoa."
+        - listitem:
+          - text: "2"
+          - paragraph:
+            - button "Nos juros compostos, os juros de um mês entram na conta do mês seguinte."
+        - listitem:
+          - text: "3"
+          - paragraph:
+            - button "Juros compostos também se chamam juros sobre juros."
+      - heading "Palpites" [level=4]
+      - paragraph: Nenhum ainda. Eles aparecem quando Centavo tira uma conclusão dos seus fatos e você confirma.
+      - heading "Fontes" [level=4]
+      - paragraph: Nenhuma. As fontes que você guardar numa busca aparecem aqui.

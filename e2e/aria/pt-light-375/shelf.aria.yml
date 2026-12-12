@@ -1,0 +1,34 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - link "Pupilo":
+    - /url: /app
+  - button "Buscar pupilo"
+  - button "Filtros"
+  - heading "Prateleira" [level=1]
+  - region "Hora de revisar":
+    - text: ""
+    - heading "Fases da Lua" [level=2]
+    - paragraph: Minguante voltou da prova com 3 dúvidas.
+    - link "Revisar com Minguante":
+      - /url: /pupils/exemplo-lua
+  - button "Abrir Clorofila, Fotossíntese, 1 dúvida aberta"
+  - button "Abrir Minguante, Fases da Lua, 3 dúvidas abertas"
+  - button "Abrir Centavo, Juros compostos"
+  - button "Criar um pupilo"
+  - text: Clorofila Fotossíntese Exemplo Minguante Fases da Lua Exemplo Centavo Juros compostos Exemplo Novo pupilo

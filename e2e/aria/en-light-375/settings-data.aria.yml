@@ -1,0 +1,37 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - button "Pupils"
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+- main:
+  - link "Settings":
+    - /url: /settings
+  - heading "Settings" [level=1]
+  - heading "Your data" [level=2]
+  - paragraph: The pupils, the conversations, the exams and these choices stay only in this browser. Nothing is kept on Pupilo's server.
+  - list "Export a pupil":
+    - listitem:
+      - text: Chlorophyll Photosynthesis
+      - button "Export Chlorophyll"
+    - listitem:
+      - text: Crescent Phases of the Moon
+      - button "Export Crescent"
+    - listitem:
+      - text: Penny Compound interest
+      - button "Export Penny"
+  - button "Import a pupil"
+  - button "Erase everything in this browser"
+  - link "How Pupilo handles your data":
+    - /url: /settings/privacy

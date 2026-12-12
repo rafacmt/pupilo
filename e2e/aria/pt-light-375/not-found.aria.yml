@@ -1,0 +1,24 @@
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - link "Pupilo":
+    - /url: /app
+  - heading "Esta página não existe" [level=1]
+  - paragraph: Este endereço não existe. Os seus pupilos continuam na prateleira.
+  - link "Ir para a prateleira":
+    - /url: /app
+- alert

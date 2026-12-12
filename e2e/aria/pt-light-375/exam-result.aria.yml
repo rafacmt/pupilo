@@ -1,0 +1,74 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- main:
+  - link "Ir para a prateleira":
+    - /url: /app
+  - heading "Centavo" [level=1]
+  - button "Testar"
+  - button "Caderno, 3 anotações"
+  - button "Mais opções de Centavo"
+  - log:
+    - article "Centavo":
+      - paragraph: Oi! Eu sou Centavo. Quero virar especialista em Juros compostos. Tudo o que eu sei veio de você. Me ensina mais?
+    - article "Você":
+      - paragraph: Juros são o que você paga por usar o dinheiro de outra pessoa. Nos juros compostos, os juros de um mês entram na conta do mês seguinte.
+    - 'button "Sistema: Anotado no caderno · fato 1, fato 2"'
+    - article "Centavo":
+      - paragraph: Anotei. Agora eu sei 2 coisas.
+    - article "Você":
+      - paragraph: por isso chamam de juros sobre juros
+    - 'button "Sistema: Anotado no caderno · fato 3"'
+    - article "Centavo":
+      - paragraph: Tá no caderno.
+    - article "Centavo":
+      - paragraph: E se os juros dobrassem, a conta do mês seguinte ficaria maior?
+    - article "Sistema":
+      - paragraph: A prova começou. Os especialistas perguntam e Centavo responde só com o que está no caderno.
+    - region "Prova de Centavo":
+      - text: 3 de 6
+      - paragraph: Rodada 1 · Juros compostos
+      - list "Perguntas da prova":
+        - listitem:
+          - button "Pergunta 1, certo"
+        - listitem:
+          - button "Pergunta 2, certo"
+        - listitem:
+          - button "Pergunta 3, certo"
+        - listitem:
+          - button "Pergunta 4, errado"
+        - listitem:
+          - button "Pergunta 5, errado"
+        - listitem:
+          - button "Pergunta 6, errado"
+      - button "Ver perguntas"
+      - paragraph: Terminei. Voltei com 3 dúvidas. Me explica?
+      - list "Dúvidas desta prova":
+        - listitem:
+          - text: Pergunta de teste 4?
+          - button "Explicar"
+        - listitem:
+          - text: Pergunta de teste 5?
+          - button "Explicar"
+        - listitem:
+          - text: Pergunta de teste 6?
+          - button "Explicar"
+  - status: "Resultado: 3 de 6"
+  - region "Dúvida 1 de 3":
+    - text: 1/3 Especialista de teste
+    - button "Recolher a dúvida" [expanded]
+    - button "Fechar as dúvidas"
+    - heading "Pergunta de teste 4?" [level=3]
+    - paragraph: Não achei nenhum fato do caderno para essa.
+    - list:
+      - listitem:
+        - button "Explicar 1"
+      - listitem:
+        - button "Buscar fontes 2"
+      - listitem:
+        - button "Pular 3"
+  - textbox "Sua mensagem":
+    - /placeholder: Explique com as suas palavras
+  - button "Desenhar"
+  - button "Falar"
+  - paragraph

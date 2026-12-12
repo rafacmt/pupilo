@@ -1,0 +1,23 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - button "Pupils"
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+- main:
+  - link "Settings":
+    - /url: /settings
+  - heading "Settings" [level=1]
+  - heading "Experimental" [level=2]
+  - switch "Turning shelf Experimental. Shows the pupils in a row that turns."

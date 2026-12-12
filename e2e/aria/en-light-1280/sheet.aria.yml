@@ -1,0 +1,119 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - link "Pupilo":
+    - /url: /app
+  - button "Collapse menu"
+  - button "New pupil"
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+    - listitem:
+      - link "Class":
+        - /url: /teacher
+  - text: Pupils
+  - list:
+    - listitem:
+      - link "Chlorophyll , Photosynthesis":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 open question"
+    - listitem:
+      - link "Crescent , Phases of the Moon":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 open questions"
+    - listitem:
+      - link "Penny , Compound interest":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+    - listitem:
+      - link "How it works":
+        - /url: /about
+  - link "Privacy":
+    - /url: /settings/privacy
+  - button "Use dark theme"
+  - button "Mudar para português"
+- main:
+  - heading "Crescent" [level=1]
+  - text: Apprentice Example Phases of the Moon
+  - link "Teach":
+    - /url: /pupils/exemplo-lua
+  - paragraph: "The notebook and exams of Crescent on one sheet. Nothing is sent: you print or save it and hand it in."
+  - text: Your name on the sheet (optional)
+  - textbox "Your name on the sheet (optional)"
+  - text: It shows only on this sheet. It is not stored.
+  - button "Print"
+  - article:
+    - paragraph: Teacher’s sheet
+    - 'heading "Pupil: Crescent · Topic: Phases of the Moon" [level=2]'
+    - paragraph: /Sheet made on Dec \d+, \d+/
+    - paragraph: The pupil keeps what was taught, right or wrong. Nobody corrected this notebook. Read the facts with the student.
+    - heading "Exams" [level=3]
+    - table:
+      - rowgroup:
+        - row "Exam Date Score Prediction Questions":
+          - columnheader "Exam"
+          - columnheader "Date"
+          - columnheader "Score"
+          - columnheader "Prediction"
+          - columnheader "Questions"
+      - rowgroup:
+        - row /Round 1 Nov \d+ 3 of 6 — questions by the Pupilo team/:
+          - cell "Round 1"
+          - cell /Nov \d+/
+          - cell "3 of 6"
+          - cell "—"
+          - cell "questions by the Pupilo team"
+    - heading "Questions of round 1" [level=3]
+    - table:
+      - rowgroup:
+        - row "Question Result Facts":
+          - columnheader "Question"
+          - columnheader "Result"
+          - columnheader "Facts"
+      - rowgroup:
+        - 'row "Does the Moon have its own light? Right facts used: 1"':
+          - cell "Does the Moon have its own light?"
+          - cell "Right"
+          - 'cell "facts used: 1"'
+        - 'row "How long does the Moon take to go through all the phases? Right facts used: 2"':
+          - cell "How long does the Moon take to go through all the phases?"
+          - cell "Right"
+          - 'cell "facts used: 2"'
+        - 'row "Why does the Moon seem to change shape? Wrong facts used: 5"':
+          - cell "Why does the Moon seem to change shape?"
+          - cell "Wrong"
+          - 'cell "facts used: 5"'
+        - 'row "Is the Earth''s shadow what causes the phases of the Moon? Wrong facts used: 5"':
+          - cell "Is the Earth's shadow what causes the phases of the Moon?"
+          - cell "Wrong"
+          - 'cell "facts used: 5"'
+        - 'row "At new moon, why can you barely see the Moon? Right facts used: 6"':
+          - cell "At new moon, why can you barely see the Moon?"
+          - cell "Right"
+          - 'cell "facts used: 6"'
+        - row "Where is the Moon at full moon? Wrong no fact used":
+          - cell "Where is the Moon at full moon?"
+          - cell "Wrong"
+          - cell "no fact used"
+    - heading "Notebook · 6 facts, in the student’s words" [level=3]
+    - list:
+      - listitem: The Moon doesn't have its own light. It reflects the light of the Sun. typed
+      - listitem: /The Moon takes about \d+ days to go through all the phases\. typed/
+      - listitem: The phases of the Moon are new, waxing, full and waning. typed
+      - listitem: After full comes waning. spoken
+      - listitem: The phases of the Moon happen because of the Earth's shadow, which keeps covering the Moon. spoken
+      - listitem: At new moon the Moon sits between the Earth and the Sun, so you can barely see it. typed
+    - heading "Open questions" [level=3]
+    - list:
+      - listitem: Why does the Moon seem to change shape?
+      - listitem: Is the Earth's shadow what causes the phases of the Moon?
+      - listitem: Where is the Moon at full moon?
+    - paragraph: Sheet put together in the student’s browser. Pupilo does not check this sheet.

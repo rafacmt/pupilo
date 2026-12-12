@@ -1,0 +1,56 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - button "Pupils"
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+- main:
+  - link "Pupilo":
+    - /url: /app
+  - heading "How it works" [level=1]
+  - paragraph: You teach a topic to a pupil that knows only what you explained.
+  - region "How it works":
+    - list:
+      - listitem:
+        - heading "You teach" [level=3]
+        - paragraph: "Explain the topic in your own words. The pupil writes each fact in a notebook, and that notebook is all it knows. It doesn't correct you: if you teach something wrong, it writes it down just the same."
+      - listitem:
+        - heading "The experts test" [level=3]
+        - paragraph: Three experts ask questions about the topic. The pupil answers only with what is in the notebook.
+      - listitem:
+        - heading "The questions come back" [level=3]
+        - paragraph: What it couldn't answer comes back to you as a question. These are the questions the notebook didn't answer. A wrong fact that no question touched stays in the notebook, the way you taught it.
+  - button "Watch the demo"
+  - link "Go to the shelf":
+    - /url: /app
+- dialog "How Pupilo works":
+  - banner:
+    - text: How Pupilo works
+    - button "Skip"
+  - contentinfo:
+    - paragraph: "Step 1 of 5: You teach"
+    - paragraph: You teach the pupil a topic, in your own words.
+    - button "Previous" [disabled]
+    - list:
+      - listitem:
+        - button "You teach"
+      - listitem:
+        - button "It takes notes"
+      - listitem:
+        - button "It asks"
+      - listitem:
+        - button "The exam"
+      - listitem:
+        - button "The questions"
+    - button "Next"

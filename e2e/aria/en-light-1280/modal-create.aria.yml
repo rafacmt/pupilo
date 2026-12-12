@@ -1,0 +1,76 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - link "Pupilo":
+    - /url: /app
+  - button "Collapse menu"
+  - button "New pupil"
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+    - listitem:
+      - link "Class":
+        - /url: /teacher
+  - text: Pupils
+  - list:
+    - listitem:
+      - link "Chlorophyll , Photosynthesis":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 open question"
+    - listitem:
+      - link "Crescent , Phases of the Moon":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 open questions"
+    - listitem:
+      - link "Penny , Compound interest":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+    - listitem:
+      - link "How it works":
+        - /url: /about
+  - link "Privacy":
+    - /url: /settings/privacy
+  - button "Use dark theme"
+  - button "Mudar para português"
+- main:
+  - heading "Shelf" [level=1]
+  - button "Search pupils"
+  - button "Filters"
+  - region "Time to review":
+    - text: ""
+    - heading "Phases of the Moon" [level=2]
+    - paragraph: Crescent came back from the exam with 3 questions.
+    - link "Review with Crescent":
+      - /url: /pupils/exemplo-lua
+  - button "Open Chlorophyll, Photosynthesis, 1 open question"
+  - button "Open Crescent, Phases of the Moon, 3 open questions"
+  - button "Open Penny, Compound interest"
+  - button "Create a pupil"
+  - text: Chlorophyll Photosynthesis Example Crescent Phases of the Moon Example Penny Compound interest Example New pupil
+  - dialog "New pupil":
+    - heading "New pupil" [level=2]
+    - paragraph: Step 1 of 3
+    - button "Close"
+    - progressbar "Step 1 of 3"
+    - paragraph: Hi! I don't have a name yet. What do you want to call me?
+    - text: Pupil's name
+    - textbox "Pupil's name":
+      - /placeholder: A short name
+    - group "Color":
+      - text: ""
+      - radio "Orange" [checked]
+      - radio "Yellow"
+      - radio "Pink"
+      - radio "Purple"
+      - radio "Blue"
+      - radio "Cyan"
+    - button "Cancel"
+    - button "Continue" [disabled]

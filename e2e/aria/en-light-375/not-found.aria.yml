@@ -1,0 +1,24 @@
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - button "Pupils"
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+- main:
+  - link "Pupilo":
+    - /url: /app
+  - heading "This page does not exist" [level=1]
+  - paragraph: This address does not exist. Your pupils are still on the shelf.
+  - link "Go to the shelf":
+    - /url: /app
+- alert
