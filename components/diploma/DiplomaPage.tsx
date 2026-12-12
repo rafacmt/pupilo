@@ -11,6 +11,7 @@ import { Diploma } from '../achievements/Diploma'
 import { LevelMark } from '../achievements/LevelMark'
 import { useStill } from '../pupil/Still'
 import { Empty } from '../shell/Card'
+import { Field } from '../ui/Field'
 import styles from './DiplomaPage.module.css'
 
 const TEXT = {
@@ -93,11 +94,9 @@ export function DiplomaPage({ id, person, setPerson }: { id: string; person: str
   return (
     <div className={styles.page}>
       <div className={styles.controls}>
-        <label className={styles.field}>
-          <span>{t.yourName}</span>
-          <input value={person} onChange={(e) => setPerson(e.target.value)} maxLength={40} autoComplete="off" />
-          <span className="muted small">{t.onlyHere}</span>
-        </label>
+        <div className={styles.field}>
+          <Field label={t.yourName} hint={t.onlyHere} value={person} onChange={(e) => setPerson(e.target.value)} maxLength={40} autoComplete="off" />
+        </div>
         <div className={styles.actions}>
           <button
             type="button"

@@ -6,6 +6,7 @@ import { useLocale, useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
 import { marked, type Source, siteName, siteNames } from '../../lib/sources'
 import { Stationery } from '../stationery/Stationery'
+import { Field } from '../ui/Field'
 import styles from './SourceSearch.module.css'
 
 const TEXT = {
@@ -103,7 +104,7 @@ export function SourceSearch({
           </button>
         </header>
         <form className={styles.query} onSubmit={search}>
-          <input value={query} onChange={(e) => setQuery(e.target.value)} maxLength={120} aria-label={t.query} aria-describedby="source-minimum" />
+          <Field label={t.query} hideLabel value={query} onChange={(e) => setQuery(e.target.value)} maxLength={120} aria-describedby="source-minimum" />
           <button type="submit" className="primary" disabled={!canSearch}>
             {t.search}
           </button>
