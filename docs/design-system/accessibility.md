@@ -53,11 +53,11 @@ Every control has a target of at least 44 by 44px (`--control`). Where the drawi
 | An ink swatch of the drawing sheet's palette (`Drawing`) | 36px | 44px: its invisible radio is 44px, into half of the 8px gap around it |
 | The colour button of the drawing sheet | A 28px disc in a 44px button | 44px, unchanged |
 | The voice button beside "Testar" (`LessonActions`) | 28px | 44px, into the 8px gap beside it; before, only on a touch screen |
+| The exam's button back to the result (`ExamCard`) | 44px tall, as every `Button`; it was 32px. In the head's row of 44px steps its height adds nothing; wrapped onto its own line, the head is 12px taller | 44px |
 
 Left under 44px, and why:
 
-- The exam's "back to the end" button: 32px tall.
-- The class pages' breadcrumbs (`Escola`): about 29px tall.
+- The class pages' breadcrumbs (`Escola`): about 29px tall. The same empty `::before` would be its third copy across CSS modules, which the contract test on repeated rules forbids; it waits for a shared global class.
 - The marks under an exam's result: 24px wide and 44px tall. They touch each other, so a wider target would overlap; the list of questions below them is the full-size way to the same pages.
 - The suggested topic chips when creating a pupil: 32px tall, 8px apart in a wrapping row, so a taller target would overlap the next row's. A chip is a shortcut for typing.
 - The nodes of the knowledge map (see Accepted exceptions).
