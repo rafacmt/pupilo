@@ -8,6 +8,7 @@ import { isObscene } from '../../lib/topic'
 import { Card } from '../shell/Card'
 import { Button } from '../ui/Button'
 import { Field } from '../ui/Field'
+import { Notice } from '../ui/Notice'
 import { classLink } from './link'
 import styles from './Teacher.module.css'
 
@@ -101,16 +102,8 @@ export function ClassExam() {
             {state === 'busy' ? t.busy : state === 'failed' ? t.retry : t.create}
           </Button>
         </form>
-        {isObscene(topic) && (
-          <p className="small" role="alert">
-            {t.refused}
-          </p>
-        )}
-        {state === 'failed' && (
-          <p className="small" role="alert">
-            {t.failed}
-          </p>
-        )}
+        {isObscene(topic) && <Notice className="small">{t.refused}</Notice>}
+        {state === 'failed' && <Notice className="small">{t.failed}</Notice>}
       </Card>
       {link && (
         <Card title={t.linkOf(made)} line={t.long}>
