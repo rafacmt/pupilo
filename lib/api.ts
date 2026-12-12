@@ -2,7 +2,11 @@ import type { Step } from './core/steps'
 import { currentLocale } from './storage'
 
 /** Posts JSON to one of the app's routes, with the language in use. Throws on any failure; the routes never explain why. */
-export async function post<T>(route: 'turn' | 'answer-key' | 'exam' | 'search' | 'notes', body: object, signal?: AbortSignal): Promise<T> {
+export async function post<T>(
+  route: 'turn' | 'answer-key' | 'exam' | 'search' | 'notes' | 'material' | 'assignment',
+  body: object,
+  signal?: AbortSignal,
+): Promise<T> {
   const timeout = AbortSignal.timeout(70_000)
   const response = await fetch(`/api/${route}`, {
     method: 'POST',

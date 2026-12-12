@@ -11,6 +11,11 @@
   color: var(--muted);
 }
 
+.materialRow > span {
+  flex-basis: 100%;
+  order: 1;
+}
+
 .row input,
 .link {
   flex: 1 1 14ch;

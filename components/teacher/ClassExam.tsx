@@ -11,6 +11,7 @@ import { Card } from '../shell/Card'
 import { Button } from '../ui/Button'
 import { Field } from '../ui/Field'
 import { Notice } from '../ui/Notice'
+import { FromMaterial } from './FromMaterial'
 import { classLink } from './link'
 import styles from './Teacher.module.css'
 
@@ -38,6 +39,7 @@ const TEXT = {
       'Nada volta para você por este link. O Pupilo não guarda quem abriu nem as notas. Para ver o resultado de um aluno, peça a folha para o professor.',
     team: 'Estas perguntas foram escritas pela equipe do Pupilo.',
     model: 'Estas perguntas foram escritas por IA. Ninguém revisou.',
+    material: 'Estas perguntas foram escritas por IA a partir do seu material. Ninguém revisou.',
     bncc: 'Códigos da BNCC deste assunto',
     bnccNote: 'Achados pelas palavras do assunto, em Ciências do 6º ao 9º ano e Ciências da Natureza do Ensino Médio. Confira antes de usar no seu plano.',
   },
@@ -64,6 +66,7 @@ const TEXT = {
       "Nothing comes back to you through this link. Pupilo doesn't keep who opened it or the scores. To see a student's result, ask for the Teacher's sheet.",
     team: 'These questions were written by the Pupilo team.',
     model: 'These questions were written by AI. No one reviewed them.',
+    material: 'These questions were written by AI from your material. No one reviewed them.',
     bncc: 'BNCC codes for this topic',
     bnccNote:
       "Found by the topic's words, in Brazil's Ciências for 6th to 9th grade and Natural Sciences for high school. Check them before using them in your plan.",
@@ -78,6 +81,7 @@ export function ClassExam() {
   const [topic, setTopic] = useState('')
   const [link, setLink] = useState('')
   const [made, setMade] = useState('')
+  const [fromMaterial, setFromMaterial] = useState(false)
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
   const t = useText(TEXT)
   const codes = link ? bnccFor(made) : []
@@ -88,6 +92,7 @@ export function ClassExam() {
       const { sealed } = await post<{ sealed: string }>('answer-key', { topic: topic.trim(), round: 1, previous: [] })
       setLink(classLink(location.origin, sealed, topic.trim()))
       setMade(topic.trim())
+      setFromMaterial(false)
       setState('idle')
     } catch {
       setState('failed')
@@ -113,6 +118,13 @@ export function ClassExam() {
         {isObscene(topic) && <Notice className="small">{t.refused}</Notice>}
         {state === 'failed' && <Notice className="small">{t.failed}</Notice>}
       </Card>
+      <FromMaterial
+        onReady={(exam) => {
+          setLink(classLink(location.origin, exam.sealed, exam.topic))
+          setMade(exam.topic)
+          setFromMaterial(true)
+        }}
+      />
       {link && (
         <Card title={t.linkOf(made)} line={t.long}>
           <CopyLink key={link} link={link} />
@@ -122,7 +134,7 @@ export function ClassExam() {
             <li>{t.site}</li>
             <li>{t.questions}</li>
             <li>{t.nothing}</li>
-            <li>{authorOf(made, 1) === 'team' ? t.team : t.model}</li>
+            <li>{fromMaterial ? t.material : authorOf(made, 1) === 'team' ? t.team : t.model}</li>
           </ul>
         </Card>
       )}

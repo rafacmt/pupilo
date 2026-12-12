@@ -123,7 +123,7 @@ The runs used `claude-haiku-5-5`, between 28 and 30 November 2026. Each is one s
 - **Teaching:** by typing or by dictation, in Brazilian Portuguese or English. With "Modo desenho" on, you attach a drawing, and the pupil points at a part and asks what it is.
 - **The notebook:** facts, guesses, sources and a knowledge map. You can rewrite the first message.
 - **Exams:** oral exams in rounds with a sealed key, doubt cards after each round, and an examiner who drops into the lesson to re-ask an open question.
-- **Class exam:** a teacher seals one exam for a topic and shares a link. Students open it with no account, and the questions are never shown in advance.
+- **Class exam:** a teacher seals one exam for a topic and shares a link. Students open it with no account, and the questions are never shown in advance. The teacher can paste the link to a page or a PDF of their own material instead: Firecrawl reads it, and the six questions come only from it. The pupil never reads the material.
 - **Pupilo Escola:** the school side. Teachers and coordinators sign in with e-mail, or open a demo school without an account. Students join a class with its code and their first name. The class panel shows progress and the questions the class misses most, never an answer. See [docs/escola.md](docs/escola.md).
 - **Source search:** search reference sites in your language. Sources are kept apart from facts, and the exam never sees them.
 - **Progress:**
@@ -132,7 +132,7 @@ The runs used `claude-haiku-5-5`, between 28 and 30 November 2026. Each is one s
   - a diploma at the top level.
 
   Nothing rewards a streak of days or whether a fact is true.
-- **Your data:** solo study needs no account. Your pupils, notebooks and history are stored in your browser. Pupilo Escola also stores class membership, tasks, taught fact text and input method, open doubt counts and per-question exam verdicts in Supabase. The teacher sees names, progress, results and class gaps, not raw notebooks or exam keys. Each lesson message and the notebook are sent to Anthropic's model to write the reply, and a source search sends the question to Firecrawl. You can export or import a pupil as a file. With a Pupilo Escola session on this site, “Erase everything” first removes your student memberships (with their class pupils and results), your staff memberships, standalone demo classes you created and demo schools you coordinate from Supabase; real classes and the sign-in account remain.
+- **Your data:** solo study needs no account. Your pupils, notebooks and history are stored in your browser. Pupilo Escola also stores class membership, tasks, taught fact text and input method, open doubt counts and per-question exam verdicts in Supabase. The teacher sees names, progress, results and class gaps, not raw notebooks or exam keys. Each lesson message and the notebook are sent to Anthropic's model to write the reply, and a source search sends the question to Firecrawl. A teacher's material link goes to Firecrawl, and the text it reads goes to Anthropic's model to write the exam. You can export or import a pupil as a file. With a Pupilo Escola session on this site, “Erase everything” first removes your student memberships (with their class pupils and results), your staff memberships, standalone demo classes you created and demo schools you coordinate from Supabase; real classes and the sign-in account remain.
 - **Interface:**
   - two pupil styles (isometric 3D and 3D), light and dark themes, and text size from 100% to 140%;
   - reduced motion;
@@ -195,10 +195,10 @@ npm run dev                  # http://localhost:3000
 | --- | --- |
 | `ANTHROPIC_API_KEY` | The model calls. Leave it empty for local use with the Claude Code CLI signed in on your machine. In production the build can succeed without it, but requests that need the model fail. |
 | `ANSWER_KEY_SECRET` | Seals the exam answer keys. Generate one with `openssl rand -hex 32`. |
-| `FIRECRAWL_API_KEY` | The source search. Leave it empty to turn the search off. |
+| `FIRECRAWL_API_KEY` | The source search and reading a teacher's material from a link. Leave it empty to turn both off. |
 | `RESEND_API_KEY` | The class summary e-mail of Pupilo Escola. Leave it empty to turn the e-mail off. |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The Supabase project of Pupilo Escola and its publishable key, which is public by design. Leave both empty to turn the online class off. |
-| `ESCOLA_RECEIPT_SECRET` | Signs the exam results Pupilo Escola records. Leave it empty and class exams are not recorded. |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The Supabase project and its publishable key, which is public by design. Used by Pupilo Escola and by the [daily caps for linked-material exams](docs/limitations.md#the-exam). |
+| `ESCOLA_RECEIPT_SECRET` | Server-only key that signs Pupilo Escola exam results and authorizes the daily cap check. Without it, Escola exam results are not recorded and linked-material requests are refused. |
 
 Solo study runs with the first two variables alone. Pupilo Escola also needs a Supabase project with the migrations in `supabase/migrations/` applied in order and the dashboard settings listed in [docs/escola.md](docs/escola.md#settings-outside-the-migrations).
 
