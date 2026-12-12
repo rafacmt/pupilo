@@ -5,7 +5,7 @@ language sql stable security definer set search_path = '' as $$
     where c.id = p_class and c.teacher_id = (select auth.uid())
       and (c.school_id is null or exists (
         select 1 from public.staff s
-        where s.school_id = c.school_id and s.user_id = c.teacher_id and s.role = 'teacher'
+        where s.school_id = c.school_id and s.user_id = c.teacher_id
       ))
   )
 $$;
