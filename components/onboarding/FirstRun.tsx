@@ -336,11 +336,11 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
 
         {step === 'name' && (
           <div className={styles.fields}>
-            <label className={create.field}>
+            <label className={styles.field}>
               <span>{t.pupilName}</span>
               <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} autoComplete="off" placeholder={t.namePlaceholder} />
             </label>
-            <fieldset className={create.field}>
+            <fieldset className={styles.field}>
               <legend>{t.color}</legend>
               <div className={create.swatches}>
                 {COLORS.map((c) => (
@@ -364,7 +364,7 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
 
         {step === 'topic' && (
           <div className={styles.fields}>
-            <div className={create.field}>
+            <div className={styles.field}>
               <label htmlFor="topic">{t.topic}</label>
               <fieldset className={styles.areas}>
                 <legend className="visually-hidden">{t.areas}</legend>
@@ -408,7 +408,7 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
               )}
             </div>
             {subject && !refused && (
-              <fieldset className={create.field}>
+              <fieldset className={styles.field}>
                 <legend>
                   {t.known(subject)} <span className="muted">{t.optional}</span>
                 </legend>
