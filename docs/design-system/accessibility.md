@@ -1,0 +1,57 @@
+# Accessibility
+
+The yardstick is WCAG 2.2 at level AA, plus one rule of Pupilo's own: every control has a target of at least 44 by 44px (`--control`), where WCAG 2.5.8 asks for 24. Nothing is measured against level AAA. A change made for accessibility names the success criterion it meets and, for a composite widget such as a menu, tabs or a dialog, the pattern of the WAI-ARIA Authoring Practices Guide (APG) it follows.
+
+Who announces what to a screen reader, screen by screen, is in [announcements.md](announcements.md).
+
+## Rules
+
+- Text meets 4.5:1 in every pairing listed under Contrast. The two exceptions for non-text marks are stated there.
+- Buttons and fields are 44px tall, on phones and on desktop. The two smaller controls, the swatch and the chip, are described in [components.md](components.md#controls).
+- Focus is always visible and always the same: a 2px ink ring.
+- Nothing is conveyed by colour alone. A selected swatch changes shape and has `aria-pressed`, a verdict has its word, a section has its name.
+- Text only for screen readers takes the global class `.visually-hidden` from `app/globals.css`: it stays in the accessibility tree and takes no space on screen. A module never copies that rule.
+- The character's drawing has no accessible name. The pupil's state is described in text next to it, as the character document requires.
+- An error is announced with `role="alert"`. The conversation is a polite live region. Which element announces what on each screen, and the rule that no live region sits inside another, are in [announcements.md](announcements.md).
+
+## Contrast
+
+Ratios are WCAG 2 contrast ratios computed from the token values. Text needs 4.5:1. The stage rows refer to the earlier global `.stage` scope, not the current exam.
+
+| Pair | Ratio |
+| --- | --- |
+| ink on page, on surface | 15.7, 16.4 |
+| muted on page, on surface, on subtle | 6.4, 6.7, 6.0 |
+| muted on the shelf board | 5.3 |
+| button label on each pupil colour | 4.5 (white on purple) to 10.1 (ink on yellow) |
+| `--on-section` on facts, guesses, doubts | 8.8, 6.3, 10.9 |
+| verdict text on success, on danger | 5.9, 6.2 |
+| danger on danger-soft | 5.4 |
+| stage: ink on page, on surface | 17.8, 15.0 |
+| stage: muted on page, on surface | 7.9, 6.7 |
+| stage: verdict text on success, on danger | 10.4, 8.3 |
+
+Two things are below the 3:1 guideline for non-text marks, on purpose:
+
+- The outline of a white control on the page (`--border`). The control is found by its label, its placeholder or its icon, and focus draws a 2px ink ring.
+- The section markers on a white surface (1.5 to 2.6). They are never the only carrier of meaning.
+
+## Accepted exceptions
+
+Besides the two contrast exceptions above, the design accepts these on purpose:
+
+- The colour swatch is 36px and the suggested topic chips are 32px tall; the swatch's touch area is extended to 44px, and a chip is a shortcut for typing ([components.md](components.md#controls)).
+- The nodes of the knowledge map are under the 44px target: the notebook list is the full-size way to read the same entries ([patterns/notebook-and-dialogs.md](patterns/notebook-and-dialogs.md#the-knowledge-map-and-the-origin-mark)).
+
+## Known not to conform yet
+
+Read in the code of this repository; each is a task of the design-system plan, not an accepted exception.
+
+- Live regions nest in the lesson: the conversation is `aria-live="polite"` and holds a `role="status"`, a `role="alert"` and exam components that declare their own `aria-live` (WCAG 4.1.3). The rule that replaces this is in [announcements.md](announcements.md).
+- The notebook panel is `role="dialog"` with no `aria-modal`, and it does not make the lesson inert while it covers it (APG "Dialog (Modal)").
+- Below the 44px rule, though above WCAG's 24px: the theme and language buttons in the menu's corner (36px) and "+ Guardar" in the source search (32px).
+- The drawing canvas takes pointer input only (WCAG 2.1.1). No exception has been written for it.
+
+## Never tested
+
+No screen reader, no real phone or touch device, no Safari and no Firefox; dictation was never tried with a microphone. Every check so far ran in headless Chromium; [history.md](history.md) says which, when and at what widths. [limitations.md](../limitations.md) keeps the same list for the whole product.

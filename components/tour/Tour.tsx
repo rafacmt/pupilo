@@ -278,7 +278,7 @@ export function Tour({ onClose, onStart }: { onClose: () => void; onStart: () =>
 
       <footer className={styles.foot}>
         <p className={styles.where}>
-          <span className={styles.hidden}>{text.step(step + 1, SCENES.length)}: </span>
+          <span className="visually-hidden">{text.step(step + 1, SCENES.length)}: </span>
           <span aria-hidden="true">{step + 1} · </span>
           {text.steps[step]}
         </p>

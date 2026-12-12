@@ -4,6 +4,8 @@ import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useState } from 'react'
 import { useText } from '../../lib/i18n'
 import { ensureSession, supabase } from '../../lib/supabase'
+import { Button } from '../ui/Button'
+import { Field } from '../ui/Field'
 import styles from './Escola.module.css'
 import { EscolaShell } from './EscolaShell'
 import { SchoolDashboard } from './SchoolDashboard'
@@ -134,9 +136,9 @@ export function EscolaHome() {
     <EscolaShell
       me={
         session && (
-          <button type="button" className="quiet" onClick={signOut}>
+          <Button variant="quiet" onClick={signOut}>
             {t.out}
-          </button>
+          </Button>
         )
       }
     >
@@ -149,9 +151,9 @@ export function EscolaHome() {
           <h2>{t.demo}</h2>
           <p className={styles.muted}>{t.demoLine}</p>
           <div>
-            <button type="button" className="primary" onClick={demo} disabled={busy} data-testid="demo-teacher">
+            <Button variant="primary" onClick={demo} disabled={busy} data-testid="demo-teacher">
               {busy ? t.demoBusy : t.demo}
-            </button>
+            </Button>
           </div>
           {problem && (
             <p className={styles.muted} role="alert">
@@ -196,13 +198,12 @@ function SignIn() {
             submit()
           }}
         >
-          <label className={styles.form}>
-            <span className={styles.muted}>{t.email}</span>
-            <input type="email" name="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          </label>
-          <label className={styles.form}>
-            <span className={styles.muted}>{t.password}</span>
-            <input
+          <div className={styles.form}>
+            <Field label={t.email} type="email" name="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div className={styles.form}>
+            <Field
+              label={t.password}
               type="password"
               name="password"
               autoComplete={mode === 'in' ? 'current-password' : 'new-password'}
@@ -211,14 +212,14 @@ function SignIn() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-          </label>
+          </div>
           <div className={styles.row}>
-            <button type="submit" className="primary" disabled={state === 'busy'}>
+            <Button type="submit" variant="primary" disabled={state === 'busy'}>
               {mode === 'in' ? t.signIn : t.signUp}
-            </button>
-            <button type="button" className="quiet" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
+            </Button>
+            <Button variant="quiet" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
               {mode === 'in' ? t.toSignUp : t.toSignIn}
-            </button>
+            </Button>
           </div>
           {state === 'failed' && (
             <p className={styles.muted} role="alert">
@@ -250,10 +251,9 @@ function Setup({ onDone }: { onDone: () => void }) {
   return (
     <section className={styles.panel}>
       <h2>{t.setup}</h2>
-      <label className={styles.form}>
-        <span className={styles.muted}>{t.yourName}</span>
-        <input name="display_name" autoComplete="name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
-      </label>
+      <div className={styles.form}>
+        <Field label={t.yourName} name="display_name" autoComplete="name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+      </div>
       <form
         className={styles.form}
         onSubmit={(e) => {
@@ -262,11 +262,19 @@ function Setup({ onDone }: { onDone: () => void }) {
         }}
       >
         <b>{t.create}</b>
-        <input name="school" aria-label={t.schoolName} placeholder={t.schoolName} maxLength={80} value={school} onChange={(e) => setSchool(e.target.value)} />
+        <Field
+          label={t.schoolName}
+          hideLabel
+          name="school"
+          placeholder={t.schoolName}
+          maxLength={80}
+          value={school}
+          onChange={(e) => setSchool(e.target.value)}
+        />
         <div>
-          <button type="submit" className="primary" disabled={!school.trim() || !name.trim()}>
+          <Button type="submit" variant="primary" disabled={!school.trim() || !name.trim()}>
             {t.createButton}
-          </button>
+          </Button>
         </div>
       </form>
       <form
@@ -277,11 +285,11 @@ function Setup({ onDone }: { onDone: () => void }) {
         }}
       >
         <b>{t.join}</b>
-        <input name="staff_code" aria-label={t.staffCode} placeholder="ESC-XXXXXX" maxLength={12} value={code} onChange={(e) => setCode(e.target.value)} />
+        <Field label={t.staffCode} hideLabel name="staff_code" placeholder="ESC-XXXXXX" maxLength={12} value={code} onChange={(e) => setCode(e.target.value)} />
         <div>
-          <button type="submit" disabled={!code.trim() || !name.trim()}>
+          <Button type="submit" variant="quiet" disabled={!code.trim() || !name.trim()}>
             {t.joinButton}
-          </button>
+          </Button>
         </div>
       </form>
       {failed && (

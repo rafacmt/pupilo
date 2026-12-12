@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useText } from '../../lib/i18n'
 import { eraseAll, usePupils } from '../../lib/storage'
 import { supabase } from '../../lib/supabase'
+import { Button } from '../ui/Button'
 import styles from './ManagePage.module.css'
 
 const TEXT = {
@@ -45,9 +46,9 @@ export function EraseAll() {
   if (!asking)
     return (
       <div>
-        <button type="button" className="quiet" onClick={() => setAsking(true)}>
+        <Button variant="quiet" onClick={() => setAsking(true)}>
           {t.open}
-        </button>
+        </Button>
       </div>
     )
 
@@ -57,9 +58,9 @@ export function EraseAll() {
         <b>{t.ask(n)}</b> {t.after} {t.escola}
       </p>
       {failed && <p>{t.failed}</p>}
-      <button type="button" className="quiet" onClick={() => setAsking(false)}>
+      <Button variant="quiet" onClick={() => setAsking(false)}>
         {t.cancel}
-      </button>
+      </Button>
       <button
         type="button"
         className={styles.danger}

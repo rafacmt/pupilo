@@ -9,6 +9,7 @@ import { usePupils } from '../../lib/storage'
 import { CodeJoin } from '../escola/CodeJoin'
 import { Card } from '../shell/Card'
 import { Page } from '../shell/Page'
+import { Field } from '../ui/Field'
 import { readClassLink } from './link'
 import styles from './Teacher.module.css'
 
@@ -104,7 +105,7 @@ function Join({ exam }: { exam: { sealed: string; topic: string } }) {
             if (name.trim()) start()
           }}
         >
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} aria-label={t.pupilName} placeholder={t.placeholder} />
+          <Field label={t.pupilName} hideLabel value={name} onChange={(e) => setName(e.target.value)} maxLength={16} placeholder={t.placeholder} />
           <button type="submit" className="primary" disabled={!name.trim()}>
             {t.start}
           </button>

@@ -6,6 +6,8 @@ import { post } from '../../lib/api'
 import { useText } from '../../lib/i18n'
 import { supabase } from '../../lib/supabase'
 import { isObscene } from '../../lib/topic'
+import { Button } from '../ui/Button'
+import { Field } from '../ui/Field'
 import styles from './Escola.module.css'
 
 const TEXT = {
@@ -66,7 +68,15 @@ export function NewClass({ schoolId }: { schoolId: string }) {
   }
 
   const field = (key: keyof typeof form, label: string, max: number) => (
-    <input name={key} aria-label={label} placeholder={label} maxLength={max} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
+    <Field
+      label={label}
+      hideLabel
+      name={key}
+      placeholder={label}
+      maxLength={max}
+      value={form[key]}
+      onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+    />
   )
 
   return (
@@ -88,9 +98,9 @@ export function NewClass({ schoolId }: { schoolId: string }) {
         {bad && <p className={styles.muted}>{t.obscene}</p>}
         {state === 'failed' && <p role="alert">{t.failed}</p>}
         <div>
-          <button type="submit" className="primary" disabled={!ready}>
+          <Button type="submit" variant="primary" disabled={!ready}>
             {state === 'creating' ? t.creating : t.create}
-          </button>
+          </Button>
         </div>
       </form>
     </section>

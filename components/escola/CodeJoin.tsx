@@ -10,6 +10,8 @@ import { ensureSession, supabase } from '../../lib/supabase'
 import { Card } from '../shell/Card'
 import { List, ListRow } from '../shell/ListRow'
 import { Page } from '../shell/Page'
+import { Button } from '../ui/Button'
+import { Field } from '../ui/Field'
 import styles from './Escola.module.css'
 
 const TEXT = {
@@ -113,9 +115,9 @@ export function CodeJoin() {
                   title={task.topic}
                   line={task.due_at ? t.due(task.due_at) : undefined}
                   trailing={
-                    <button type="button" className="primary" onClick={() => start(task)}>
+                    <Button variant="primary" onClick={() => start(task)}>
                       {t.start}
-                    </button>
+                    </Button>
                   }
                 />
               ))}
@@ -135,9 +137,9 @@ export function CodeJoin() {
             if (ready) join()
           }}
         >
-          <label className={styles.form}>
-            <span className="muted small">{t.code}</span>
-            <input
+          <div className={styles.form}>
+            <Field
+              label={t.code}
               name="code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
@@ -146,15 +148,14 @@ export function CodeJoin() {
               autoCapitalize="characters"
               maxLength={12}
             />
-          </label>
-          <label className={styles.form}>
-            <span className="muted small">{t.name}</span>
-            <input name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={40} />
-          </label>
+          </div>
+          <div className={styles.form}>
+            <Field label={t.name} name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={40} />
+          </div>
           <div>
-            <button type="submit" className="primary" disabled={!ready || state === 'busy'}>
+            <Button type="submit" variant="primary" disabled={!ready || state === 'busy'}>
               {state === 'busy' ? t.busy : t.join}
-            </button>
+            </Button>
           </div>
           {(state === 'notFound' || state === 'failed') && (
             <p className="muted" role="alert">

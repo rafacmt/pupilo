@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { cumulative, howShares, type SchoolOverview, shares } from '../../lib/escola'
 import { useLocale, useText } from '../../lib/i18n'
 import { supabase } from '../../lib/supabase'
+import { Button } from '../ui/Button'
 import { AreaChart, Donut, Legend, type Part, Sparkline, StackedBar } from './charts'
 import styles from './Escola.module.css'
 import { EscolaShell } from './EscolaShell'
@@ -130,9 +131,9 @@ export function SchoolDashboard({ schoolId, onSignOut }: { schoolId: string; onS
       me={
         <>
           {data.me.name} · {data.me.role === 'coordinator' ? t.coordinator : t.teacher} ·{' '}
-          <button type="button" className="quiet" onClick={onSignOut}>
+          <Button variant="quiet" onClick={onSignOut}>
             {t.out}
-          </button>
+          </Button>
         </>
       }
     >
