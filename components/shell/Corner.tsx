@@ -1,6 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 import { useLocale, useText } from '../../lib/i18n'
 import { usePreferences } from '../../lib/storage'
 import { Icon } from '../icons'
@@ -40,6 +41,27 @@ const subscribeDark = (listener: () => void) => {
 
 const TEXT = { pt: { light: 'Usar tema claro', dark: 'Usar tema escuro' }, en: { light: 'Use light theme', dark: 'Use dark theme' } }
 
+/** The new theme grows as a circle from the button (`::view-transition` in `globals.css`); at once under reduced motion. */
+function switchTheme(apply: () => void, from: Element, reduce: boolean) {
+  if (!document.startViewTransition || reduce || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply()
+  const root = document.documentElement
+  root.dataset.themeMove = ''
+  const move = document.startViewTransition(() => flushSync(apply))
+  move.ready
+    .then(() => {
+      const box = from.getBoundingClientRect()
+      const x = box.left + box.width / 2
+      const y = box.top + box.height / 2
+      const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
+      root.animate(
+        { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+        { duration: 480, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', pseudoElement: '::view-transition-new(root)' },
+      )
+    })
+    .catch(() => {})
+  move.finished.finally(() => delete root.dataset.themeMove)
+}
+
 /** Light or dark at once, over "Sistema": the same theme preference "Aparência" sets. */
 export function ThemeToggle({ className }: { className?: string }) {
   const [preferences, set] = usePreferences()
@@ -51,7 +73,11 @@ export function ThemeToggle({ className }: { className?: string }) {
   const dark = preferences.theme === 'dark' || (preferences.theme === 'system' && systemDark)
   const t = useText(TEXT)
   return (
-    <IconButton className={`${styles.button} ${className ?? ''}`} label={dark ? t.light : t.dark} onClick={() => set({ theme: dark ? 'light' : 'dark' })}>
+    <IconButton
+      className={`${styles.button} ${className ?? ''}`}
+      label={dark ? t.light : t.dark}
+      onClick={(e) => switchTheme(() => set({ theme: dark ? 'light' : 'dark' }), e.currentTarget, preferences.motion === 'reduce')}
+    >
       <Icon name={dark ? 'sun' : 'moon'} />
     </IconButton>
   )

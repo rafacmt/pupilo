@@ -239,6 +239,13 @@ dialog::backdrop {
   }
 }
 
+/* The theme switch: the new theme is revealed by the circle `switchTheme` animates, over the old one held still. */
+:root[data-theme-move]::view-transition-old(root),
+:root[data-theme-move]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 :root[data-motion="reduce"]::view-transition-old(.page),
 :root[data-motion="reduce"]::view-transition-new(.page) {
   animation: none;
