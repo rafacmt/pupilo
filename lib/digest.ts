@@ -137,5 +137,5 @@ export function renderDigest(digest: ClassDigest, link: string, locale: Locale =
     '',
     t.note,
   ].join('\n')
-  return { subject: t.subject(digest), html, text }
+  return { subject: t.subject(digest).replace(/[\p{Cc}\p{Zl}\p{Zp}]/gu, ''), html, text }
 }

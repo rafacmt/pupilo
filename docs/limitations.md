@@ -30,7 +30,7 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 ## Class summary e-mail
 
-- The send quota is per class, per server instance; it is not shared between instances. The recipient address is not verified. ([Security](../SECURITY.md#what-pupilo-protects))
+- The send quota is per class, per server instance; it is not shared between instances. ([Security](../SECURITY.md#what-pupilo-protects))
 
 ## The character and the interface
 
