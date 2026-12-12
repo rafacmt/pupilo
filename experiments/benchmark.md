@@ -28,7 +28,27 @@ When the `misconception` persona teaches both the right and the wrong fact for o
 
 ## Results
 
-Not run yet. The script writes `experiments/benchmark-results.json`, marked `"synthetic": true`, with one entry per session: the grade of each question, whether the pupil abstained, and the spend. It holds no criterion and no answer text.
+Run on 2026-12-12 through the API, at commit `3f091b5`, in 4 minutes 10 seconds. All fifteen sessions finished: 406 model calls, 148 in the lessons and 258 in the exams, with 457,555 input tokens and 92,392 output tokens in total. The raw output is `experiments/benchmark-results.json`, marked `"synthetic": true`, with one entry per session: the grade of each question, whether the pupil abstained, and the spend. It holds no criterion and no answer text.
+
+That version of the script wrote `usd` as 0 where the API reports no dollar cost, and counted only completed calls; none failed in this run. The dollar figures below are computed here from the tokens, at the list price of `claude-haiku-5-5` for prompts under 100,000 tokens: US$0.10 per million input tokens and US$0.50 per million output tokens, with no caching.
+
+| Persona | Messages | Calls | Input tokens | Output tokens | Cost (US$) | Exam score | Covered questions right |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `complete` | 5.3 | 30.7 | 35,078 | 7,308 | 0.0072 | 6.0 of 6 | 18/18 |
+| `partial` | 2.7 | 21.0 | 22,986 | 5,510 | 0.0051 | 2.7 of 6 | 8/8 |
+| `misconception` | 3.7 | 25.3 | 27,469 | 7,653 | 0.0066 | 2.7 of 6 | 7/7 |
+| `paster` | 1.0 | 20.0 | 19,985 | 2,837 | 0.0034 | 6.0 of 6 | 18/18 |
+| `chatty` | 10.7 | 38.3 | 47,000 | 7,489 | 0.0084 | 6.0 of 6 | 18/18 |
+| All fifteen | 4.7 | 27.1 | 30,504 | 6,159 | 0.0061 | | 69/69 |
+
+Each row is the mean of three sessions, one per topic. A session cost between US$0.0032 and US$0.0107, and the fifteen together US$0.092.
+
+- **Spend.** A lesson message took about two model calls (148 calls for 70 messages) and a six-question exam about seventeen (258 calls in fifteen exams). The session measured by hand on the same day was longer, a 20-turn lesson and a generated exam in 71 calls, so its cost is not comparable with these means; the cost per call is the figure to carry over.
+- **Score against teaching.** The three personas that taught everything scored 6 of 6 in every topic, the pasted one included. The `partial` persona scored exactly its covered questions (8 of 8) and nothing else.
+- **Untaught questions.** Of the 20 questions no script covered, none was graded right: the pupil abstained on 16 and gave a wrong answer on 4, all four in the `misconception` sessions of compound interest and the Moon's phases, the taught wrong fact's question among them.
+- **Agreement.** On the 89 questions with an expected grade, the grade matched every time: accuracy 1.0, no false accept, no false reject, Cohen's kappa 1.0. The one question without an expected grade (photosynthesis, where the persona taught the right fact and the wrong one) was graded right.
+
+This is one run of each session. Agreement of 89 in 89 says the grades followed these scripts; it is not a measure of the grader on answers a person would find hard to judge, since the scripts teach in clear sentences close to the criteria.
 
 `--max-calls N` (a non-negative integer, 600 by default) stops new sessions once N calls to the model wrapper have started, including attempts in failed and in-progress sessions. The total includes those attempts but excludes retries inside the provider SDK. Sessions already under way finish, so the total can exceed N. Failed and skipped sessions are reported separately; averages without samples are unavailable (`null`).
 
