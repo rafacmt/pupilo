@@ -131,6 +131,17 @@ const en = {
       { color: 'yellow', name: 'Lume', topic: 'Figures of speech' },
     ],
   },
+  testimonials: {
+    title: 'What students say',
+    caroline: {
+      topic: 'Macronutrients',
+      quote: 'Batata Doce started asking follow-up questions right away. The exam was a great way to see what it had learned.',
+    },
+    pedro: {
+      topic: 'Sports photography',
+      quote: 'It was so cool to see Abertura ask more advanced questions. Answering them made me go deeper into the topic.',
+    },
+  },
   school: {
     title: 'For teachers and schools',
     lead: "In Pupilo Escola a teacher has a class, and each student joins it with a code and a first name. The class panel shows the score of each student's pupil and the questions the class missed most.",
@@ -291,6 +302,17 @@ const pt: typeof en = {
       { color: 'purple', name: 'Jabuti', topic: 'Leis de Newton' },
       { color: 'yellow', name: 'Lume', topic: 'Figuras de linguagem' },
     ],
+  },
+  testimonials: {
+    title: 'O que os alunos dizem',
+    caroline: {
+      topic: 'Macronutrientes',
+      quote: 'O Batata Doce logo fez perguntas para ir mais a fundo. Achei a prova uma forma bacana de avaliar o que ele aprendeu.',
+    },
+    pedro: {
+      topic: 'Fotografia esportiva',
+      quote: 'Foi muito daora ver o Abertura fazer perguntas mais avançadas. Respondendo a elas, fui me aprofundando no assunto.',
+    },
   },
   school: {
     title: 'Para professores e escolas',
