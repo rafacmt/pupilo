@@ -9,6 +9,7 @@ import { usePreferences } from '../../lib/storage'
 import { isObscene } from '../../lib/topic'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
+import { Dialog } from '../ui/Dialog'
 import { Swatch } from '../ui/Swatch'
 import styles from './CreatePupil.module.css'
 
@@ -157,7 +158,7 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
   }
 
   return (
-    <dialog ref={dialog} className={styles.dialog} aria-labelledby="create-title" onClose={close}>
+    <Dialog ref={dialog} className={styles.dialog} labelledBy="create-title" onClose={close}>
       <form className={styles.sheet} onSubmit={submit}>
         <header>
           <div>
@@ -271,6 +272,6 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
           </button>
         </footer>
       </form>
-    </dialog>
+    </Dialog>
   )
 }

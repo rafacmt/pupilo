@@ -4,9 +4,10 @@ import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 
 import { DRAWING_MAX, DRAWING_WIDTH, type Point, paint, paintLive, type Stroke, trim } from '../../lib/drawing'
 import { useText } from '../../lib/i18n'
 import { COLORS } from '../../lib/pupils'
-import { useDialog } from '../dialog/useDialog'
 import { type ICONS, Icon } from '../icons'
+import { Dialog } from '../ui/Dialog'
 import { Swatch } from '../ui/Swatch'
+import { useDialog } from '../ui/useDialog'
 import styles from './Drawing.module.css'
 
 // The drawing is kept as an image and shown in either theme, so its paper and ink stay fixed instead of following the page tokens.
@@ -284,10 +285,10 @@ export function Drawing({
   }
 
   return (
-    <dialog
+    <Dialog
       {...props}
       className={styles.dialog}
-      aria-labelledby="drawing-title"
+      labelledBy="drawing-title"
       onPointerDown={(e) => {
         props.onPointerDown(e)
         pullFrom(e)
@@ -386,7 +387,7 @@ export function Drawing({
           </button>
         </div>
       </div>
-    </dialog>
+    </Dialog>
   )
 }
 

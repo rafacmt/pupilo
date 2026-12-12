@@ -4,7 +4,7 @@ The index of the components that exist today, then the rules shared by every con
 
 ## Index
 
-Each line points to the pattern file that describes the component in full. Hooks and pure modules beside the components are left out, except `useDialog`, which a primitive will build on.
+Each line points to the pattern file that describes the component in full. Hooks and pure modules beside the components are left out, except `useDialog`, the hook that goes with the `Dialog` primitive.
 
 | Component | File | What it is for |
 | --- | --- | --- |
@@ -69,7 +69,8 @@ Each line points to the pattern file that describes the component in full. Hooks
 | `Landing`, `LivePupil`, `Reveal` | `components/site/Landing.tsx`, `components/site/LivePupil.tsx`, `components/site/Reveal.tsx` | The public page at `/`. [pupil](patterns/pupil-stationery-landing.md) |
 | `Button`, `ButtonLink` | `components/ui/Button.tsx` | A pill button with a visible label, and the same look on a link to another page: primary, quiet or ghost, rendering the global class of that name. [primitives](primitives.md) |
 | `Swatch` | `components/ui/Swatch.tsx` | One colour to pick, a native radio in a named group: the cover colour in the create dialog and the first run, the ink in the drawing sheet. [primitives](primitives.md) |
-| `useDialog` | `components/dialog/useDialog.ts` | Opens and closes a native `<dialog>`; used by `Drawing`. [notebook](patterns/notebook-and-dialogs.md) |
+| `Dialog` | `components/ui/Dialog.tsx` | A modal dialog, the native `<dialog>` named by its title; the drawing sheet, the create dialog and the pupil menu's rename, accessories and delete. [primitives](primitives.md) |
+| `useDialog` | `components/ui/useDialog.ts` | Opens a `Dialog` when it mounts, plays its exit, closes it on Escape and on a click outside; used by `Drawing`. [notebook](patterns/notebook-and-dialogs.md) |
 | `Field` | `components/ui/Field.tsx` | A primitive: a real `<label>` tied to an input or a textarea, with an optional hint and error; the label can be hidden from the screen only. Used by `ResultSheet`, `DiplomaPage`, `ClassExam`, `ClassJoin` and `SourceSearch`. [primitives](primitives.md) |
 | `Notice` | `components/ui/Notice.tsx` | A primitive: an error notice with `role="alert"`, in the screen's own notice class. Used by `SourceSearch` when a search fails. [primitives](primitives.md) |
 
@@ -86,6 +87,7 @@ Every interactive component takes `:focus-visible` as a 2px ink ring with a 2px 
 | Chip | A suggestion that fills a field. | Hover, pressed, focus. |
 | Colour swatch | `Swatch`: picks the cover colour or the drawing's ink. A native radio in a named group, drawn invisible over the colour and named by it; the arrow keys move the choice (APG "Radio Group"). | Cover: default (round), selected (rounded square with an ink ring), focus. Ink: default (round, 1px `--border` ring), selected (ink ring 2px out), focus. |
 | Notice | Something went wrong and the user can act on it. `Notice`, announced with `role="alert"`. | Error. |
+| Dialog | `Dialog`: a modal overlay opened with `showModal()`, which keeps focus inside, makes the page inert and closes on Escape; named by its visible title through `aria-labelledby`; focus returns where it was on close (APG "Dialog (Modal)"). Its shape comes from the caller: centred, or a sheet from the bottom edge on a phone. | Closed, open, closing (`data-closing`, with `useDialog`). |
 
 Notes that are easy to get wrong:
 
