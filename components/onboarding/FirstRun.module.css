@@ -126,7 +126,6 @@
   padding: 0;
 }
 
-.field > span,
 .field > label,
 .field legend {
   font-size: var(--text-xs);
