@@ -147,9 +147,9 @@ What is worth asking a learner and adapting to. Used in [preferences.md](prefere
 
 ### MEC. Base Nacional Comum Curricular (BNCC), Ciências (Ensino Fundamental) and Ciências da Natureza e suas Tecnologias (Ensino Médio).
 
-<https://basenacionalcomum.mec.gov.br/images/BNCC_EI_EF_110518_versaofinal_site.pdf>, <https://basenacionalcomum.mec.gov.br/images/historico/BNCC_EnsinoMedio_embaixa_site_110518.pdf> · read: the skill tables, by Firecrawl's agent, on 2026-12-12
+<https://basenacionalcomum.mec.gov.br/images/BNCC_EI_EF_110518_versaofinal_site.pdf>, <https://piracicaba.sp.gov.br/wp-content/uploads/2024/10/BNCC.pdf> · read: the Ensino Fundamental skill tables by Firecrawl, and the Ensino Médio skill tables (printed pages 555 and 557–560) with `pdftotext`, on 2026-12-12
 
-- 63 skills of Ciências from the 6th to the 9th year (EF06CI01–EF09CI17) and 23 of Ciências da Natureza in Ensino Médio (EM13CNT101–EM13CNT310), with their text, in `data/bncc/ciencias.json`. Two extraction errors (EF07CI14, EF09CI16) were corrected to the official wording, checked against state education portals that quote it.
+- 63 skills of Ciências from the 6th to the 9th year (EF06CI01–EF09CI17) and 26 of Ciências da Natureza in Ensino Médio (EM13CNT101–107, EM13CNT201–209, EM13CNT301–310), with their text, in `data/bncc/ciencias.json`. Two Ensino Fundamental extraction errors (EF07CI14, EF09CI16) were corrected to the official wording, checked against state education portals that quote it. The Ensino Médio text comes from the homologated MEC document hosted by Piracicaba, not the preliminary Ensino Médio PDF.
 - Supports: the BNCC codes on the teacher's sheet and the class exam.
 
 ## Brazilian law

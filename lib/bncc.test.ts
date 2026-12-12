@@ -3,10 +3,23 @@ import data from '../data/bncc/ciencias.json'
 import { bnccGaps, bnccFor as codes } from './bncc'
 
 describe('the BNCC dataset', () => {
-  it('holds the 63 skills of Ciências 6º–9º ano and the 23 of Ciências da Natureza in Ensino Médio, once each', () => {
-    expect(data.skills.filter((s) => s.stage === 'EF')).toHaveLength(63)
-    expect(data.skills.filter((s) => s.stage === 'EM')).toHaveLength(23)
-    expect(new Set(data.skills.map((s) => s.code)).size).toBe(86)
+  it('holds every official science code in the covered grades, once each', () => {
+    const codesFor = (prefix: string, count: number) => Array.from({ length: count }, (_, i) => `${prefix}${String(i + 1).padStart(2, '0')}`)
+    const ef = [14, 16, 16, 17].flatMap((count, i) => codesFor(`EF0${i + 6}CI`, count))
+    const em = [7, 9, 10].flatMap((count, i) => codesFor(`EM13CNT${i + 1}`, count))
+    expect(
+      data.skills
+        .filter((s) => s.stage === 'EF')
+        .map((s) => s.code)
+        .sort(),
+    ).toEqual(ef)
+    expect(
+      data.skills
+        .filter((s) => s.stage === 'EM')
+        .map((s) => s.code)
+        .sort(),
+    ).toEqual(em)
+    expect(data.skills).toHaveLength(ef.length + em.length)
   })
 
   it('gives every code the official shape, its year in the code, and a text', () => {
@@ -20,7 +33,7 @@ describe('the BNCC dataset', () => {
   })
 
   it('names its official sources and the day it was read', () => {
-    expect(data.sources.every((u) => u.startsWith('https://basenacionalcomum.mec.gov.br/'))).toBe(true)
+    expect(data.sources).toContain('https://piracicaba.sp.gov.br/wp-content/uploads/2024/10/BNCC.pdf')
     expect(data.extracted).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 })

@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import data from '../data/bncc/ciencias.json'
 
 vi.mock('node:fs', () => ({ writeFileSync: vi.fn() }))
 vi.mock('node:timers/promises', () => ({ setTimeout: vi.fn().mockResolvedValue(undefined) }))
@@ -36,5 +37,17 @@ it('aborts pending requests without writing when the extraction deadline expires
   vi.stubGlobal('fetch', fetch)
   await expect(import('./bncc')).rejects.toThrow('firecrawl extraction timed out')
   expect(fetch.mock.calls.every(([, init]) => init.signal?.aborted)).toBe(true)
+  expect(writeFileSync).not.toHaveBeenCalled()
+})
+
+it('does not overwrite the dataset when a completed extraction omits an expected code', async () => {
+  const jobs = ['ef', 'em']
+  const fetch = vi.fn((url: string, init: RequestInit) => {
+    if (init.method === 'POST') return Promise.resolve(Response.json({ id: jobs.shift() }))
+    const skills = url.endsWith('/ef') ? data.skills.filter((s) => s.stage === 'EF') : data.skills.filter((s) => s.stage === 'EM' && s.code !== 'EM13CNT209')
+    return Promise.resolve(Response.json({ status: 'completed', data: { skills } }))
+  })
+  vi.stubGlobal('fetch', fetch)
+  await expect(import('./bncc')).rejects.toThrow('firecrawl returned an incomplete or invalid EM code set')
   expect(writeFileSync).not.toHaveBeenCalled()
 })

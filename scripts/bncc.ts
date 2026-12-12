@@ -1,12 +1,12 @@
-// Rebuilds data/bncc/ciencias.json from the MEC's official BNCC PDFs with Firecrawl's agent: two agent jobs, one per stage.
+// Rebuilds data/bncc/ciencias.json from the homologated BNCC with Firecrawl's agent, one job per stage.
 import { writeFileSync } from 'node:fs'
 import { setTimeout } from 'node:timers/promises'
+import data from '../data/bncc/ciencias.json'
 
 const KEY = process.env.FIRECRAWL_API_KEY
 if (!KEY) throw new Error('FIRECRAWL_API_KEY is not set')
 
-const EF_PDF = 'https://basenacionalcomum.mec.gov.br/images/BNCC_EI_EF_110518_versaofinal_site.pdf'
-const EM_PDF = 'https://basenacionalcomum.mec.gov.br/images/historico/BNCC_EnsinoMedio_embaixa_site_110518.pdf'
+const PDF = 'https://piracicaba.sp.gov.br/wp-content/uploads/2024/10/BNCC.pdf'
 const AGENT = 'https://api.firecrawl.dev/v2/agent'
 
 const skill = (extra: Record<string, unknown>, required: string[]) => ({
@@ -23,15 +23,13 @@ const skill = (extra: Record<string, unknown>, required: string[]) => ({
 
 const JOBS = {
   EF: {
-    url: EF_PDF,
     prompt:
       'Extract EVERY habilidade of the BNCC for the component Ciências, Ensino Fundamental Anos Finais (EF06CI01..EF06CI14, EF07CI01..EF07CI16, EF08CI01..EF08CI16, EF09CI01..EF09CI17). For each: the exact code, the year (6-9), the unidade temática, the objetos de conhecimento, and the full official text in Portuguese, verbatim, without the code. Use only the official MEC source.',
     schema: skill({ year: { type: 'integer' }, unit: { type: 'string' }, object: { type: 'string' } }, ['year', 'unit', 'object']),
   },
   EM: {
-    url: EM_PDF,
     prompt:
-      'Extract EVERY habilidade of the BNCC for Ensino Médio, Ciências da Natureza e suas Tecnologias (EM13CNT101 to EM13CNT310). For each: the exact code, the competência específica (1, 2 or 3), and the full official text in Portuguese, verbatim, without the code. Use only the official MEC source.',
+      'Extract EVERY habilidade of the BNCC for Ensino Médio, Ciências da Natureza e suas Tecnologias (EM13CNT101–107, EM13CNT201–209, EM13CNT301–310, on printed pages 555 and 557–560). For each: the exact code, the competência específica (1, 2 or 3), and the full official text in Portuguese, verbatim, without the code. Use only the linked MEC document.',
     schema: skill({ competence: { type: 'integer' } }, ['competence']),
   },
 }
@@ -44,12 +42,12 @@ const CORRECTIONS: [string, string, string][] = [
 
 type Raw = { code: string; text: string; year?: number; unit?: string; object?: string; competence?: number }
 
-async function extract({ url, prompt, schema }: (typeof JOBS)['EF'], signal: AbortSignal): Promise<Raw[]> {
+async function extract({ prompt, schema }: (typeof JOBS)['EF'], signal: AbortSignal): Promise<Raw[]> {
   const headers = { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' }
   const start = await fetch(AGENT, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ prompt, urls: [url], schema, maxCredits: 1500 }),
+    body: JSON.stringify({ prompt, urls: [PDF], schema, maxCredits: 1500 }),
     signal,
   })
   if (!start.ok) throw new Error(`firecrawl start: HTTP ${start.status}`)
@@ -74,6 +72,16 @@ const [ef, em] = await Promise.all([extract(JOBS.EF, signal), extract(JOBS.EM, s
     throw error
   })
   .finally(() => stop.abort())
+for (const [stage, extracted] of [
+  ['EF', ef],
+  ['EM', em],
+] as const) {
+  const expected = data.skills.filter((s) => s.stage === stage)
+  const codes = new Set(extracted.map((s) => s.code))
+  if (extracted.length !== expected.length || expected.some((s) => !codes.has(s.code))) {
+    throw new Error(`firecrawl returned an incomplete or invalid ${stage} code set`)
+  }
+}
 const fixed = (s: Raw) => CORRECTIONS.reduce((text, [code, from, to]) => (code === s.code ? text.replace(from, to) : text), s.text)
 const skills = [
   ...ef.map((s) => ({ code: s.code, stage: 'EF', year: s.year, unit: s.unit, objects: s.object, text: fixed(s) })),
@@ -86,9 +94,9 @@ writeFileSync(
     {
       name: 'BNCC · Ciências (Ensino Fundamental, anos finais) e Ciências da Natureza e suas Tecnologias (Ensino Médio)',
       publisher: 'Ministério da Educação (MEC), Base Nacional Comum Curricular',
-      sources: [EF_PDF, EM_PDF],
+      sources: [PDF],
       extracted: today,
-      method: `Firecrawl agent (/v2/agent) with the JSON schema in scripts/bncc.ts, seeded with the two official PDFs. Corrections applied by the script: ${CORRECTIONS.map((c) => c[0]).join(', ')}.`,
+      method: `Firecrawl agent (/v2/agent) with the JSON schema in scripts/bncc.ts, seeded with the homologated MEC PDF. Corrections applied by the script: ${CORRECTIONS.map((c) => c[0]).join(', ')}.`,
       skills,
     },
     null,
