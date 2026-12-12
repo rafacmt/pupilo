@@ -27,3 +27,7 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 ## The blank notebook
 
 - **Blank notebook.** Before it wakes it stands still: no breathing and no lean toward the pointer, so its first movement is the waking.
+
+## The landing page
+
+- **Links.** The three links to the demo are `ButtonLink` in the primary variant. "See how it works" stays a plain `<a class="quiet">`: it jumps to `#how` on the same page, and `ButtonLink` is a `next/link` for going to another page.
