@@ -12,10 +12,10 @@ export type Motion = { look: { x: number; y: number }; talk: number; t: number; 
 export const STILL: Motion = { look: { x: 0, y: 0 }, talk: 0, t: 0 }
 
 const COVER = { width: 42, height: 58 }
-/** The two eyes' centres on the front cover, in its units: left, then right. */
-export const EYES = [11, 25] as const
+/** The two eyes' centres on the front cover, in its units: left, then right. The face is centred on the cover between the spine band and the elastic, 6.7 to 34.5. */
+export const EYES = [13.6, 27.6] as const
 export const EYE_Y = 24
-const MOUTH = [18, 33.5] as const
+const MOUTH = [20.6, 33.5] as const
 const UNIT = 3 / 23
 /** One px of the 3D pupil's 512 px face in cover units: its eyes sat 228 px apart, the drawn ones 14 units. */
 const PX = 14 / 228
@@ -240,7 +240,7 @@ function mouth(face: Face, gaze: { x: number; y: number }, motion: Motion, teeth
  */
 function brows(face: Face, gaze: { x: number; y: number }) {
   if (face.brow < 0.02) return ''
-  const p = (x: number, y: number) => `${f(18 + (x - 256) * PX + gaze.x)} ${f(EYE_Y + (y - 246) * PX + gaze.y)}`
+  const p = (x: number, y: number) => `${f(MOUTH[0] + (x - 256) * PX + gaze.x)} ${f(EYE_Y + (y - 246) * PX + gaze.y)}`
   const one = (cx: number, side: -1 | 1, lift: number, arch: number, tilt: number, width: number) => {
     const base = 172 - lift * 26
     const half = 38 * width
@@ -478,7 +478,7 @@ function snore(amount: number, t: number) {
       const phase = (t / 3 + i / 3) % 1
       const size = 2 + phase * 2
       const d = `M0 0h${f(size)}L0 ${f(size)}h${f(size)}`
-      const at = `translate(${f(27 + phase * 12)} ${f(30 - phase * 18)})`
+      const at = `translate(${f(29.6 + phase * 12)} ${f(30 - phase * 18)})`
       const style = (color: string, w: number) => `fill:none;stroke:${color};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round`
       return `<g transform="${at}" style="opacity:${f(Math.sin(Math.PI * (0.15 + phase * 0.85)) * amount)}"><path d="${d}" style="${style(LIGHT, 2.6)}"/><path d="${d}" style="${style('var(--section-guesses)', 1.2)}"/></g>`
     })
