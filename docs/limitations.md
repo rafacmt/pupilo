@@ -32,6 +32,8 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 - **Grounding an exam in a teacher's material relies on prompts alone.** The prompts tell the model to use only the source for both initial and replacement questions and criteria. No independent check compares the generated exam with the material, and no eval has measured whether the model stays within it. The existing hint check tests whether a model can infer a correct answer from the questions; it does not independently verify that the visible question text contains no answer or grading criterion. Sealing the criteria does not prevent that kind of disclosure. Firecrawl scans the source for hidden instructions, and the prompts mark the material as data, not instructions. ([exam](../lib/core/exam.ts), [material](../lib/material.ts))
 
+- **Linked-material routes have shared daily request caps.** Supabase allows up to 50 material reads and 10 exam creations per day, across all callers and server instances for the same project. The counters reset at midnight Brasília time. An admitted request uses a slot even if the scrape or model later fails. If Supabase cannot confirm a slot, the route refuses the request without calling Firecrawl or the model. ([spend gate](../app/api/spend.ts))
+
 - The API sends exam keys sealed, but the three prepared exams and their grading criteria are public in the repository. ([Security](../SECURITY.md#what-pupilo-protects), [prepared exams](../data/exams))
 
 ## Class summary e-mail

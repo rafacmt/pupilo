@@ -197,8 +197,8 @@ npm run dev                  # http://localhost:3000
 | `ANSWER_KEY_SECRET` | Seals the exam answer keys. Generate one with `openssl rand -hex 32`. |
 | `FIRECRAWL_API_KEY` | The source search and reading a teacher's material from a link. Leave it empty to turn both off. |
 | `RESEND_API_KEY` | The class summary e-mail of Pupilo Escola. Leave it empty to turn the e-mail off. |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The Supabase project of Pupilo Escola and its publishable key, which is public by design. Leave both empty to turn the online class off. |
-| `ESCOLA_RECEIPT_SECRET` | Signs the exam results Pupilo Escola records. Leave it empty and class exams are not recorded. |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The Supabase project and its publishable key, which is public by design. Used by Pupilo Escola and by the [daily caps for linked-material exams](docs/limitations.md#the-exam). |
+| `ESCOLA_RECEIPT_SECRET` | Server-only key that signs Pupilo Escola exam results and authorizes the daily cap check. Without it, Escola exam results are not recorded and linked-material requests are refused. |
 
 Solo study runs with the first two variables alone. Pupilo Escola also needs a Supabase project with the migrations in `supabase/migrations/` applied in order and the dashboard settings listed in [docs/escola.md](docs/escola.md#settings-outside-the-migrations).
 

@@ -76,6 +76,8 @@ Body: `{ query, topic?, locale }` with `query` of 2–120 characters. Answer: `{
 
 Reads a teacher's link, a web page or a PDF, with Firecrawl's scrape and suggests the topic of an exam on it. Answers `404` when the server has no `FIRECRAWL_API_KEY`.
 
+Both linked-material routes are public. Before calling Firecrawl or a model, each must reserve a slot in its own [shared daily cap](limitations.md#the-exam). A refusal, a timeout, or missing Supabase configuration gets a generic `429`.
+
 Body: `{ url, locale }` with `url` of up to 2000 characters. Answer: `{ title, words, pdf, topic }`, never the material's text.
 
 The link must be `http` or `https`, on the default port, with no user name or password, and its host a public address or a name whose every address is public; anything else is refused before Firecrawl is called. Firecrawl reads the main content as markdown (`onlyMainContent`), converts up to the first 12 pages of a PDF (`parsers: [{ "type": "pdf", "maxPages": 12 }]`), may serve a copy up to two days old from its cache (`maxAge`), and checks the page for hidden instructions (`checkPromptInjection`). A link that cannot be used answers `{ "problem": … }`, one of `url` (refused), `unreachable` (no page, or an error status), `short` (fewer than 80 words), `large` (Firecrawl response exceeds 256 KiB), `refused` (hidden instructions found or a scrape warning), `slow` (Firecrawl timed out) or `busy` (Firecrawl rate limit, credits or server error).
@@ -88,7 +90,7 @@ Writes and seals an exam of six questions whose questions and criteria come from
 
 Body: `{ url, topic, locale }`. The link is read again, from Firecrawl's cache when `/api/material` just read it, so the material never passes through the browser. Answer: `{ topic, sealed, questions }`, where `questions` is the text of the six questions, for the teacher, and the criteria stay inside `sealed`. The problems are those of `/api/material`.
 
-The scrape and exam generation share the route's 55-second deadline. Exam generation uses the time remaining after the scrape, up to 40 seconds.
+The spend check, scrape and exam generation share the route's 55-second deadline. Exam generation uses the time remaining after the scrape, up to 40 seconds.
 
 ## `POST /api/digest`
 

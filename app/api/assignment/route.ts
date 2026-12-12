@@ -3,10 +3,13 @@ import { generateAnswerKey } from '../../../lib/core/exam'
 import { seal } from '../../../lib/core/seal'
 import { MaterialError, readMaterial } from '../../../lib/material'
 import { answerKeySecret, line, locale, route, topic } from '../input'
+import { spendRefusal } from '../spend'
 
 export const maxDuration = 60
 
 const create = route(z.object({ url: line(2000).trim().min(4), topic, locale }), async ({ url, topic, locale }, deadline) => {
+  const refused = await spendRefusal('assignment', locale)
+  if (refused) return refused
   try {
     const material = await readMaterial(url, process.env.FIRECRAWL_API_KEY ?? '', deadline)
     const key = await generateAnswerKey(topic, [], locale, material.markdown, deadline)
@@ -19,7 +22,7 @@ const create = route(z.object({ url: line(2000).trim().min(4), topic, locale }),
 
 /**
  * Writes and seals an exam of six questions from a teacher's link, for a class assignment: the topic, the sealed
- * exam and the questions' text, for the teacher only. The criteria stay inside the seal. The link is read again
+ * exam and the questions' text. The criteria stay inside the seal. The link is read again
  * from Firecrawl's cache, so the material never passes through the browser. Off, with 404, without FIRECRAWL_API_KEY.
  */
 export const POST = (request: Request) =>

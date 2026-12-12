@@ -87,6 +87,7 @@ const logged = (request: Request, error: unknown) => console.error(new URL(reque
 /**
  * Wraps a stateless JSON route: validates the body, limits the rate and the time, and answers any failure
  * with a fixed message. Error details are logged by name only, so nothing from an answer key reaches a client or a log.
+ * A handler may return a Response to set its own status.
  */
 export function route<T>(input: z.ZodType<T>, handle: (data: T, deadline: number) => Promise<unknown>) {
   return async (request: Request) => {
@@ -94,7 +95,8 @@ export function route<T>(input: z.ZodType<T>, handle: (data: T, deadline: number
     if (accepted instanceof Response) return accepted
     const deadline = Date.now() + DEADLINE_MS
     try {
-      return Response.json(await inTime(handle(accepted.data, deadline), deadline))
+      const result = await inTime(handle(accepted.data, deadline), deadline)
+      return result instanceof Response ? result : Response.json(result)
     } catch (error) {
       logged(request, error)
       return Response.json({ error: FAILED }, { status: 500 })
