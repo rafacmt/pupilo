@@ -289,6 +289,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }, [])
 
   const pinned = useRef(true)
+  const lowest = useRef(0)
   // A card under the conversation, or a line that settles its height, changes the sizes after the scroll above ran,
   // so while the user has not scrolled up, keep the newest line in view.
   // biome-ignore lint/correctness/useExhaustiveDependencies: observes the lines again whenever one is added
@@ -326,6 +327,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const back = pupil ? returningDoubts(pupil) : null
   const open = doubt !== null && !exam.running ? misses[doubt] : undefined
   const openQuestion = open?.question
+  useEffect(() => {
+    lowest.current = openQuestion && !folded ? (log.current?.scrollTop ?? 0) : 0
+  }, [openQuestion, folded])
   // On a phone a doubt card opens folded when it would leave the conversation under a third of the screen.
   useEffect(() => {
     if (!openQuestion || !log.current || !matchMedia('(max-width: 899px)').matches) return
@@ -797,6 +801,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         onScroll={(e) => {
           const box = e.currentTarget
           pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 8
+          if (open && !explaining && !folded) {
+            const top = Math.max(0, Math.min(box.scrollTop, box.scrollHeight - box.clientHeight))
+            lowest.current = Math.max(lowest.current, top)
+            if (lowest.current - top > 24) setFolded(true)
+          }
         }}
       >
         <article className={styles.pupil} aria-label={pupil.name} data-tail={endsTurn('pupil', log_[0], busy) || undefined}>
