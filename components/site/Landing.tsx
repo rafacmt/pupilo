@@ -10,6 +10,7 @@ import { type ICONS, Icon as SharedIcon } from '../icons'
 import { LanguageToggle } from '../shell/Corner'
 import { SHELF } from '../stationery/figures'
 import { PupilBook, PupilFront, ShelfBoard, ShelfBook, Stationery } from '../stationery/Stationery'
+import { ButtonLink } from '../ui/Button'
 import { COPY } from './copy'
 import styles from './Landing.module.css'
 import { LivePupil } from './LivePupil'
@@ -177,7 +178,7 @@ const moments = (t: Copy) => [
       </span>
     </div>
   </Piece>,
-  <div key="blank" className={styles.awake} role="img" aria-label={t.blank}>
+  <div key="blank" className={styles.awake}>
     <LivePupil asleep />
   </div>,
   <Piece key="medals" label={t.medals.label}>
@@ -295,9 +296,9 @@ export function Landing() {
           </a>
         </nav>
         <LanguageToggle className={styles.language} />
-        <Link className="primary" href="/app" prefetch={false}>
+        <ButtonLink variant="primary" href="/app" prefetch={false}>
           {t.nav.try}
-        </Link>
+        </ButtonLink>
       </header>
 
       <main>
@@ -306,9 +307,9 @@ export function Landing() {
           <h1>{t.title}</h1>
           <p className={styles.lead}>{t.lead}</p>
           <div className={styles.actions}>
-            <Link className="primary" href="/app" prefetch={false}>
+            <ButtonLink variant="primary" href="/app" prefetch={false}>
               {t.nav.try}
-            </Link>
+            </ButtonLink>
             <a className="quiet" href="#how">
               {t.seeHow}
               <Icon name="down" />
@@ -459,9 +460,9 @@ export function Landing() {
         <section className={`${styles.launch} ruled`} aria-labelledby="soon-title" data-reveal>
           <h2 id="soon-title">{t.soon}</h2>
           <p className={styles.lead}>{t.launch.text}</p>
-          <Link className="primary" href="/app" prefetch={false}>
+          <ButtonLink variant="primary" href="/app" prefetch={false}>
             {t.nav.try}
-          </Link>
+          </ButtonLink>
           <p className="muted small">
             {t.launch.fine} <Link href="/settings/privacy">{t.launch.privacy}</Link>
           </p>

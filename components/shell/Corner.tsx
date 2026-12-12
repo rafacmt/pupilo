@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 import { useLocale, useText } from '../../lib/i18n'
 import { usePreferences } from '../../lib/storage'
 import { Icon } from '../icons'
+import { IconButton } from '../ui/IconButton'
 import styles from './Corner.module.css'
 
 /** The flags are national colours, the one place a fixed colour stands for something no token covers. */
@@ -50,14 +51,9 @@ export function ThemeToggle({ className }: { className?: string }) {
   const dark = preferences.theme === 'dark' || (preferences.theme === 'system' && systemDark)
   const t = useText(TEXT)
   return (
-    <button
-      type="button"
-      className={`icon ${styles.button} ${className ?? ''}`}
-      aria-label={dark ? t.light : t.dark}
-      onClick={() => set({ theme: dark ? 'light' : 'dark' })}
-    >
+    <IconButton className={`${styles.button} ${className ?? ''}`} label={dark ? t.light : t.dark} onClick={() => set({ theme: dark ? 'light' : 'dark' })}>
       <Icon name={dark ? 'sun' : 'moon'} />
-    </button>
+    </IconButton>
   )
 }
 
@@ -67,14 +63,13 @@ export function LanguageToggle({ className }: { className?: string }) {
   const [, set] = usePreferences()
   const other = locale === 'pt' ? 'en' : 'pt'
   return (
-    <button
-      type="button"
-      className={`icon ${styles.button} ${className ?? ''}`}
+    <IconButton
+      className={`${styles.button} ${className ?? ''}`}
       lang={other === 'pt' ? 'pt-BR' : 'en'}
-      aria-label={other === 'pt' ? 'Mudar para português' : 'Switch to English'}
+      label={other === 'pt' ? 'Mudar para português' : 'Switch to English'}
       onClick={() => set({ locale: other })}
     >
       <Flag locale={locale} />
-    </button>
+    </IconButton>
   )
 }

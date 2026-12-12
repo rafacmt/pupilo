@@ -28,6 +28,10 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 - The API sends exam keys sealed, but the three prepared exams and their grading criteria are public in the repository. ([Security](../SECURITY.md#what-pupilo-protects), [prepared exams](../data/exams))
 
+## Class summary e-mail
+
+- The send quota is per class, per server instance; it is not shared between instances. The recipient address is not verified. ([Security](../SECURITY.md#what-pupilo-protects))
+
 ## The character and the interface
 
 - The drawn pupil has recorded limits, among them that the drawing has no accessible name of its own. ([pupil character](pupil-character.md#limitations))
@@ -35,6 +39,7 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 - The pupil learns nothing from a drawing itself. The look step only points at a part the text did not explain, and the pupil asks what it is; the facts come from the text. The look step was measured on ten clean diagrams and on a cropped screenshot of one freehand Moon sketch. This gives no accuracy estimate for student handwriting. Drawing was checked in headless Chromium with a mouse, not with a finger or a pen on a touch device. ([drawing](../experiments/drawing.md))
 - The knowledge map was not checked with a screen reader or on a touch device. ([design system](design-system/patterns/notebook-and-dialogs.md#the-knowledge-map-and-the-origin-mark))
 - The screens were measured in one headless browser, Chromium, at two widths. The exam while it runs, a real touch device, Safari, Firefox and a screen reader were not checked, and there is no automated visual regression check. ([design system](design-system/history.md#what-was-checked))
+- Pupilo Escola stores the taught facts as the student's browser sends them (`sync_pupil`), so the student can change what their own row says they taught. An exam receipt proves that the server graded one question, not that it belonged to the assigned task. The question texts of a class come from the first round a student records and are not covered by the receipt. ([escola](escola.md))
 
 ## The business and the legal text
 
