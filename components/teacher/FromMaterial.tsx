@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { post } from '../../lib/api'
 import { useText } from '../../lib/i18n'
 import type { Problem } from '../../lib/material'
@@ -71,34 +71,55 @@ export function FromMaterial({ onReady }: { onReady: (exam: MaterialExam) => voi
   const [read, setRead] = useState<Read & { url: string }>()
   const [topic, setTopic] = useState('')
   const [state, setState] = useState<'idle' | 'reading' | 'creating' | 'failed' | Problem>('idle')
+  const pending = useRef<AbortController | null>(null)
+  useEffect(() => () => pending.current?.abort(), [])
   const t = useText(TEXT)
   const busy = state === 'reading' || state === 'creating'
 
-  async function readLink() {
-    setState('reading')
-    setRead(undefined)
+  async function run<T extends Read | Omit<MaterialExam, 'url'>>(
+    activity: 'reading' | 'creating',
+    work: (signal: AbortSignal) => Promise<T | { problem: Problem }>,
+    done: (answer: T) => void,
+  ) {
+    if (pending.current) return
+    const request = new AbortController()
+    pending.current = request
+    const { signal } = request
+    setState(activity)
     try {
-      const answer = await post<Read | { problem: Problem }>('material', { url: url.trim() })
+      const answer = await work(signal)
+      if (signal.aborted) return
       if ('problem' in answer) return setState(answer.problem)
-      setRead({ ...answer, url: url.trim() })
-      setTopic(answer.topic)
       setState('idle')
+      done(answer)
     } catch {
-      setState('failed')
+      if (!signal.aborted) setState('failed')
+    } finally {
+      if (pending.current === request) pending.current = null
     }
   }
 
-  async function create() {
+  function readLink() {
+    if (pending.current) return
+    const link = url.trim()
+    setRead(undefined)
+    return run(
+      'reading',
+      (signal) => post<Read | { problem: Problem }>('material', { url: link }, signal),
+      (answer) => {
+        setRead({ ...answer, url: link })
+        setTopic(answer.topic)
+      },
+    )
+  }
+
+  function create() {
     if (!read) return
-    setState('creating')
-    try {
-      const answer = await post<Omit<MaterialExam, 'url'> | { problem: Problem }>('assignment', { url: read.url, topic: topic.trim() })
-      if ('problem' in answer) return setState(answer.problem)
-      setState('idle')
-      onReady({ ...answer, url: read.url })
-    } catch {
-      setState('failed')
-    }
+    return run(
+      'creating',
+      (signal) => post<Omit<MaterialExam, 'url'> | { problem: Problem }>('assignment', { url: read.url, topic: topic.trim() }, signal),
+      (answer) => onReady({ ...answer, url: read.url }),
+    )
   }
 
   const message = state === 'failed' ? t.failed : state in t.problems ? t.problems[state as Problem] : ''
@@ -117,8 +138,11 @@ export function FromMaterial({ onReady }: { onReady: (exam: MaterialExam) => voi
           inputMode="url"
           value={url}
           onChange={(e) => {
+            pending.current?.abort()
+            pending.current = null
             setUrl(e.target.value)
             setRead(undefined)
+            setState('idle')
           }}
           maxLength={2000}
           aria-label={t.link}
