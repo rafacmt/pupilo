@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { spawn } from 'node:child_process'
 import { tmpdir } from 'node:os'
 import { anthropic } from '@ai-sdk/anthropic'
@@ -6,6 +7,23 @@ import { z } from 'zod'
 
 const MODEL = 'claude-haiku-5-5'
 const model = anthropic(MODEL)
+
+/** What a piece of work spent on the model. `usd` is the CLI's own figure and stays zero on the API. */
+export type Spend = { calls: number; inputTokens: number; outputTokens: number; usd: number }
+
+const meters = new AsyncLocalStorage<Spend>()
+
+/** Runs `work` and adds every model call it makes to `spend`. Used by the benchmark script; the routes never meter. */
+export const metered = <T>(spend: Spend, work: () => Promise<T>) => meters.run(spend, work)
+
+function count(inputTokens = 0, outputTokens = 0, usd = 0) {
+  const spend = meters.getStore()
+  if (!spend) return
+  spend.calls++
+  spend.inputTokens += inputTokens
+  spend.outputTokens += outputTokens
+  spend.usd += usd
+}
 
 /**
  * One structured call to the model. Every model call in the app goes through here, with the same output and time limits.
@@ -20,7 +38,7 @@ export async function ask<T>(schema: z.ZodType<T>, system: string, prompt: strin
     const { $schema, ...json } = z.toJSONSchema(schema)
     return schema.parse(await viaCli(json, system, prompt, picture))
   }
-  const { output } = await generateText({
+  const { output, usage } = await generateText({
     model,
     output: Output.object({ schema }),
     system,
@@ -41,6 +59,7 @@ export async function ask<T>(schema: z.ZodType<T>, system: string, prompt: strin
     maxRetries: 1,
     abortSignal: AbortSignal.timeout(25_000),
   })
+  count(usage.inputTokens, usage.outputTokens)
   return output
 }
 
@@ -66,6 +85,8 @@ function viaCli(schema: unknown, system: string, prompt: string, image: { data: 
       try {
         const result = JSON.parse(out.trim().split('\n').at(-1) ?? '')
         if (code !== 0 || result.type !== 'result' || result.is_error) throw new Error('cli')
+        const { input_tokens = 0, cache_creation_input_tokens = 0, cache_read_input_tokens = 0, output_tokens = 0 } = result.usage ?? {}
+        count(input_tokens + cache_creation_input_tokens + cache_read_input_tokens, output_tokens, result.total_cost_usd)
         resolve(result.structured_output)
       } catch (error) {
         reject(error)
