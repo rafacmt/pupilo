@@ -16,7 +16,7 @@ function walk(dir: string): string[] {
   })
 }
 
-const docs = walk(here)
+const docs = [join(root, 'docs', 'design-system.md'), ...walk(here)]
   .filter((path) => path.endsWith('.md'))
   .map((path) => ({ path, name: relative(root, path), lines: readFileSync(path, 'utf8').split('\n') }))
 
