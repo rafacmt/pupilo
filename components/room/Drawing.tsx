@@ -115,6 +115,7 @@ export function Drawing({
   const [color, setColor] = useState(INK)
   const [picking, setPicking] = useState(false)
   const colors = useRef<HTMLDivElement>(null)
+  const colorButton = useRef<HTMLButtonElement>(null)
   const current = INKS.find((ink) => ink.color === color) ?? INKS[0]
   const [tooBig, setTooBig] = useState(false)
   const drawing = useRef<Stroke | null>(null)
@@ -324,6 +325,7 @@ export function Drawing({
           </fieldset>
           <div className={styles.colors} ref={colors}>
             <button
+              ref={colorButton}
               type="button"
               className={styles.tool}
               aria-label={`${t.color}: ${t.inks[current.name]}`}
@@ -347,7 +349,12 @@ export function Drawing({
                     checked={color === ink.color}
                     onChange={() => setColor(ink.color)}
                     onClick={(e) => e.detail && setPicking(false)}
-                    onKeyDown={(e) => e.key === 'Enter' && setPicking(false)}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return
+                      e.preventDefault()
+                      setPicking(false)
+                      colorButton.current?.focus()
+                    }}
                   />
                 ))}
               </fieldset>

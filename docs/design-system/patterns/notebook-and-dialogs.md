@@ -19,6 +19,8 @@ The "…" menu (`PupilMenu` in `components/room/`) is the design system's `Menu`
 
 - With "Modo desenho" on, a round button with a squiggle sits in the composer before the microphone, "Desenhar". It opens `Drawing`, a dialog (a sheet from the bottom edge up to 480px) with a pen, a rectangle and a circle, ink, the six pupil colours and white, "Limpar", undo, redo and "Anexar". Each pen movement adds one segment to the preview. Releasing the pointer adds the finished stroke to the drawing. The paper stays white and the ink black in either theme, since the drawing is kept as an image. An attached drawing shows as a square thumbnail at the start of the field with a button to take it off, and the placeholder reads "Explique o desenho para {name}…". In the conversation the drawing sits above the message, at most 320px wide; when the look step finds a part the text did not explain, the pupil's reply ends with that crop and "O que é isto aqui?".
 
+- The colour button opens a group of ink radios. Tab moves to the selected radio, with a focus ring outside its selection ring. The arrow keys change the colour and Space selects without closing. Enter closes the palette and returns focus to the colour button; clicking a swatch selects it and closes the palette.
+
 ## The knowledge map and the origin mark
 
 Presentational pieces, driven by props. Neither calls a route or reads the browser's storage.
