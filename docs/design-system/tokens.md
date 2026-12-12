@@ -84,12 +84,13 @@ Contrast ratios computed from the token values are in [accessibility.md](accessi
 
 ## Type
 
-One family, six sizes, three weights, two line heights. Five sizes form a scale; the sixth, `--text-speech`, is named for its one use.
+One family, six sizes, three weights, two line heights. Four sizes form a scale; `--text-speech` is named for its one use, and `--text-display` is the landing page's display size, which grows with the width of the window.
 
 | Token | Use |
 | --- | --- |
 | `--font` | Everything. Provisional: the system font stack. |
-| `--text-xl`, `--text-display` | Screen titles, exam questions and display text on the landing page. |
+| `--text-display` | Display text on the landing page only. |
+| `--text-xl` | Screen titles, exam questions. |
 | `--text-lg` | The product name, dialog and drawer titles, the pupil's name. |
 | `--text-speech` | What the pupil says, in the classroom and in the exam. |
 | `--text-md` | Body, fields, buttons, the user's bubble. The default. |
