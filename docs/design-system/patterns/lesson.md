@@ -1,6 +1,6 @@
 # The lesson
 
-Front 2A. Folders: in `components/room/`, `Room.tsx`, `TeachWays.tsx`, `useExam.ts`, `examLog.ts`, `useIdle.ts`, `useVoice.ts` and their CSS modules. Announcements follow [announcements.md](../announcements.md).
+Front 2A. Folders: in `components/room/`, `Room.tsx`, `ChatLine.tsx` (one line of the conversation: a bubble or the note chip), `Composer.tsx` (the field and the hint under it), `ExamPrompts.tsx` (the round choice and the guess card before an exam), `LessonActions.tsx` (the lesson's actions in the pupil's bar), `TeachWays.tsx`, `useExam.ts`, `examLog.ts`, `useIdle.ts`, `useVoice.ts` and their CSS modules. Announcements follow [announcements.md](../announcements.md).
 
 ## Conversation and composer
 

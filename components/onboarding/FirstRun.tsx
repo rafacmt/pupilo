@@ -18,6 +18,7 @@ import { WAKE_SECONDS } from '../pupil/reactions'
 import { useVoice } from '../room/useVoice'
 import create from '../shelf/CreatePupil.module.css'
 import { Pill } from '../shell/Pill'
+import { Swatch } from '../ui/Swatch'
 import { OriginMark } from '../voice/OriginMark'
 import styles from './FirstRun.module.css'
 
@@ -343,14 +344,14 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
               <legend>{t.color}</legend>
               <div className={create.swatches}>
                 {COLORS.map((c) => (
-                  <button
+                  <Swatch
                     key={c.name}
-                    type="button"
-                    className={create.swatch}
-                    style={{ background: `var(--pupil-${c.name})` }}
-                    aria-label={locale === 'pt' ? c.label : c.en}
-                    aria-pressed={color === c.name}
-                    onClick={() => {
+                    variant="cover"
+                    name="color"
+                    color={`var(--pupil-${c.name})`}
+                    label={locale === 'pt' ? c.label : c.en}
+                    checked={color === c.name}
+                    onChange={() => {
                       setColor(c.name)
                       pupil.current?.play(['fact.added'])
                     }}

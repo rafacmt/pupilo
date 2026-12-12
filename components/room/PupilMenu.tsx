@@ -8,6 +8,7 @@ import type { PupilRecord } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName } from '../../lib/transfer'
 import { Menu, type MenuItem } from '../shell/Menu'
+import { Dialog } from '../ui/Dialog'
 import styles from './PupilMenu.module.css'
 
 const TEXT = {
@@ -154,7 +155,7 @@ export function PupilMenu({
           { label: t.erase, danger: true, onSelect: () => removing.current?.showModal() },
         ]}
       />
-      <dialog ref={renaming} className={styles.dialog} aria-labelledby="rename-title">
+      <Dialog ref={renaming} className={styles.dialog} labelledBy="rename-title">
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -175,8 +176,8 @@ export function PupilMenu({
             </button>
           </div>
         </form>
-      </dialog>
-      <dialog ref={dressing} className={styles.dialog} aria-labelledby="dress-title">
+      </Dialog>
+      <Dialog ref={dressing} className={styles.dialog} labelledBy="dress-title">
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -218,8 +219,8 @@ export function PupilMenu({
             </button>
           </div>
         </form>
-      </dialog>
-      <dialog ref={removing} className={styles.dialog} aria-labelledby="remove-title">
+      </Dialog>
+      <Dialog ref={removing} className={styles.dialog} labelledBy="remove-title">
         <h2 id="remove-title">{t.eraseTitle(pupil.name)}</h2>
         <p className="muted">{t.eraseLine(pupil.name)}</p>
         <div className={styles.actions}>
@@ -237,7 +238,7 @@ export function PupilMenu({
             {t.eraseButton(pupil.name)}
           </button>
         </div>
-      </dialog>
+      </Dialog>
     </>
   )
 }
