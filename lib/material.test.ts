@@ -133,4 +133,11 @@ describe('readMaterial', () => {
     expect(await problemOf(readMaterial('http://127.0.0.1/admin', 'fc-test'))).toBe('url')
     expect(fetch).not.toHaveBeenCalled()
   })
+
+  it('reports a timeout reading the response body as slow', async () => {
+    const response = new Response()
+    vi.spyOn(response, 'json').mockRejectedValue(new DOMException('time elapsed', 'TimeoutError'))
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response))
+    expect(await problemOf(readMaterial(link, 'fc-test'))).toBe('slow')
+  })
 })

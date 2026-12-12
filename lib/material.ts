@@ -105,13 +105,18 @@ type Scraped = {
   data?: { markdown?: string; warning?: string; metadata?: { title?: string | string[]; statusCode?: number; contentType?: string; numPages?: number } }
 }
 
+const timedOut = (error: unknown, signal: AbortSignal) => signal.aborted || (error instanceof Error && error.name === 'TimeoutError')
+
 /**
  * Reads a teacher's link with Firecrawl's scrape: the main content as markdown, a PDF through its PDF parser, a copy
  * up to two days old from Firecrawl's cache when there is one, and Firecrawl's check for instructions hidden in the
  * page. Material is refused when the check finds instructions or returns a warning. Throws a `MaterialError`.
  */
-export async function readMaterial(link: string, key: string): Promise<Material> {
+export async function readMaterial(link: string, key: string, deadline = Infinity): Promise<Material> {
   const url = await checkLink(link)
+  const timeout = Math.min(25_000, deadline - Date.now())
+  if (timeout <= 0) throw new MaterialError('slow')
+  const signal = AbortSignal.timeout(timeout)
   const response = await fetch('https://api.firecrawl.dev/v2/scrape', {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
@@ -123,13 +128,16 @@ export async function readMaterial(link: string, key: string): Promise<Material>
       maxAge: CACHE_MS,
       checkPromptInjection: true,
       blockAds: true,
-      timeout: 20_000,
+      timeout: Math.min(20_000, timeout),
     }),
-    signal: AbortSignal.timeout(25_000),
+    signal,
   }).catch((error: unknown) => {
-    throw new MaterialError(error instanceof Error && error.name === 'TimeoutError' ? 'slow' : 'busy')
+    throw new MaterialError(timedOut(error, signal) ? 'slow' : 'busy')
   })
-  const body = (await response.json().catch(() => ({}))) as Scraped
+  const body = (await response.json().catch((error: unknown) => {
+    if (timedOut(error, signal)) throw new MaterialError('slow')
+    return {}
+  })) as Scraped
   if (response.status === 403 && body.code === 'SCRAPE_PROMPT_INJECTION_DETECTED') throw new MaterialError('refused')
   if (response.status === 408 || body.code === 'SCRAPE_TIMEOUT') throw new MaterialError('slow')
   if (response.status === 402 || response.status === 429 || response.status >= 500) throw new MaterialError('busy')

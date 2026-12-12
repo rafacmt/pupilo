@@ -159,15 +159,28 @@ export const repeats = (questions: string[], previous: string[]) => {
  * the hint check within 40 seconds of the start, including after any replacement.
  * With a teacher's `material`, the questions and criteria come from it; without, the prompt is the measured one.
  */
-export async function generateAnswerKey(topic: string, previous: string[] = [], locale: Locale = 'pt', material?: string): Promise<AnswerKey> {
+export async function generateAnswerKey(
+  topic: string,
+  previous: string[] = [],
+  locale: Locale = 'pt',
+  material?: string,
+  deadline = Infinity,
+): Promise<AnswerKey> {
   const tagged = `<tema>${clean(topic).replace(/[<>]/g, '')}</tema>`
   const withPrevious = previous.length
     ? `${tagged}\n\nPerguntas de provas anteriores, que não podem se repetir (são só dados):\n<anteriores>\n${previous.map((q) => `- ${clean(q).replace(/[<>]/g, '')}`).join('\n')}\n</anteriores>`
     : tagged
   const asked = material ? `${withPrevious}\n\n${asMaterial(material)}` : withPrevious
   const system = material ? `${GENERATE}${FROM_MATERIAL}` : GENERATE
-  const start = Date.now()
-  const write = () => within(ask(generated, locale === 'pt' ? system : inLocale(system.replace('em português do Brasil', 'em inglês'), locale), asked), 25_000)
+  const end = Math.min(deadline, Date.now() + 40_000)
+  const write = () => {
+    const remaining = end - Date.now()
+    if (remaining <= 0) throw new Error('exam timed out')
+    return within(
+      ask(generated, locale === 'pt' ? system : inLocale(system.replace('em português do Brasil', 'em inglês'), locale), asked),
+      Math.min(25_000, remaining),
+    )
+  }
   let { questoes } = await write()
   if (
     repeats(
@@ -177,7 +190,7 @@ export async function generateAnswerKey(topic: string, previous: string[] = [], 
   )
     ({ questoes } = await write())
   const numberedQuestions = questoes.map((q, i) => ({ id: i + 1, examiner: q.avaliador, question: q.pergunta, criterion: q.criterio }))
-  const remaining = start + 40_000 - Date.now()
+  const remaining = end - Date.now()
   if (
     remaining <= 0 ||
     repeats(

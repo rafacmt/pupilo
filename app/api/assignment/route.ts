@@ -6,10 +6,10 @@ import { answerKeySecret, line, locale, route, topic } from '../input'
 
 export const maxDuration = 60
 
-const create = route(z.object({ url: line(2000).trim().min(4), topic, locale }), async ({ url, topic, locale }) => {
+const create = route(z.object({ url: line(2000).trim().min(4), topic, locale }), async ({ url, topic, locale }, deadline) => {
   try {
-    const material = await readMaterial(url, process.env.FIRECRAWL_API_KEY ?? '')
-    const key = await generateAnswerKey(topic, [], locale, material.markdown)
+    const material = await readMaterial(url, process.env.FIRECRAWL_API_KEY ?? '', deadline)
+    const key = await generateAnswerKey(topic, [], locale, material.markdown, deadline)
     return { topic, sealed: seal(key, answerKeySecret()), questions: key.questions.map((q) => q.question) }
   } catch (error) {
     if (error instanceof MaterialError) return { problem: error.problem }

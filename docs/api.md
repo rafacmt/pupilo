@@ -85,3 +85,5 @@ The link must be `http` or `https`, on the default port, with no user name or pa
 Writes and seals an exam of six questions whose questions and criteria come from a teacher's link, for a class assignment. Answers `404` without `FIRECRAWL_API_KEY`.
 
 Body: `{ url, topic, locale }`. The link is read again, from Firecrawl's cache when `/api/material` just read it, so the material never passes through the browser. Answer: `{ topic, sealed, questions }`, where `questions` is the text of the six questions, for the teacher, and the criteria stay inside `sealed`. The problems are those of `/api/material`.
+
+The scrape and exam generation share the route's 55-second deadline. Exam generation uses the time remaining after the scrape, up to 40 seconds.

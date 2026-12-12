@@ -31,10 +31,32 @@ it('writes the exam from the material and returns the questions without their cr
   const key = { topic: 'Fotossíntese', questions: [{ id: 1, examiner: 'Professora Exata', question: 'O que a planta produz?', criterion: 'Glicose.' }] }
   generateAnswerKey.mockResolvedValue(key)
   const answer = await (await POST(post({ url: 'https://8.8.8.8/aula', topic: 'Fotossíntese' }, '10.3.0.2'))).json()
-  expect(generateAnswerKey).toHaveBeenCalledWith('Fotossíntese', [], 'pt', words)
+  expect(generateAnswerKey).toHaveBeenCalledWith('Fotossíntese', [], 'pt', words, expect.any(Number))
   expect(answer.questions).toEqual(['O que a planta produz?'])
   expect(JSON.stringify(answer)).not.toContain('Glicose')
   expect(unseal(answer.sealed, SECRET)).toEqual(key)
+})
+
+it('includes the scrape time in the generation deadline', async () => {
+  vi.stubEnv('FIRECRAWL_API_KEY', 'fc-test')
+  vi.stubEnv('ANSWER_KEY_SECRET', SECRET)
+  vi.useFakeTimers({ toFake: ['Date'] })
+  const started = Date.now()
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(async () => {
+      vi.setSystemTime(started + 20_000)
+      return Response.json({ success: true, data: { markdown: words } })
+    }),
+  )
+  generateAnswerKey.mockResolvedValue({ topic: 'Fotossíntese', questions: [] })
+  try {
+    const response = await POST(post({ url: 'https://8.8.8.8/aula', topic: 'Fotossíntese' }, '10.3.0.5'))
+    expect(response.status).toBe(200)
+    expect(generateAnswerKey).toHaveBeenCalledWith('Fotossíntese', [], 'pt', words, started + 55_000)
+  } finally {
+    vi.useRealTimers()
+  }
 })
 
 it('names the problem and writes nothing when the material is too short', async () => {

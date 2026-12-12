@@ -41,6 +41,11 @@ describe('generateAnswerKey', () => {
   })
   const noHints = () => model.mockImplementation(async (_, system) => (String(system).includes('aluno esperto') ? { resposta: null } : { nota: 'errado' }))
 
+  it('does not start a model call when the shared deadline is already exhausted', async () => {
+    await expect(generateAnswerKey('Lua', [], 'pt', 'A Lua reflete a luz do Sol.', Date.now())).rejects.toThrow('exam timed out')
+    expect(model).not.toHaveBeenCalled()
+  })
+
   it('writes from a teacher material as data, and leaves the prompt as it was without one', async () => {
     noHints()
     model.mockResolvedValueOnce(exam('Por que a Lua brilha?'))

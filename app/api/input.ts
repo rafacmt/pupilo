@@ -41,10 +41,10 @@ async function accept<T>(request: Request, input: z.ZodType<T>): Promise<{ data:
   return parsed.success ? { data: parsed.data } : Response.json({ error: 'Pedido inválido.' }, { status: 400 })
 }
 
-async function inTime<T>(work: Promise<T>): Promise<T> {
+async function inTime<T>(work: Promise<T>, deadline = Date.now() + DEADLINE_MS): Promise<T> {
   let timer: NodeJS.Timeout | undefined
   const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error('deadline')), DEADLINE_MS)
+    timer = setTimeout(() => reject(new Error('deadline')), deadline - Date.now())
   })
   try {
     return await Promise.race([work, late])
@@ -59,12 +59,13 @@ const logged = (request: Request, error: unknown) => console.error(new URL(reque
  * Wraps a stateless JSON route: validates the body, limits the rate and the time, and answers any failure
  * with a fixed message. Error details are logged by name only, so nothing from an answer key reaches a client or a log.
  */
-export function route<T>(input: z.ZodType<T>, handle: (data: T) => Promise<unknown>) {
+export function route<T>(input: z.ZodType<T>, handle: (data: T, deadline: number) => Promise<unknown>) {
   return async (request: Request) => {
     const accepted = await accept(request, input)
     if (accepted instanceof Response) return accepted
+    const deadline = Date.now() + DEADLINE_MS
     try {
-      return Response.json(await inTime(handle(accepted.data)))
+      return Response.json(await inTime(handle(accepted.data, deadline), deadline))
     } catch (error) {
       logged(request, error)
       return Response.json({ error: FAILED }, { status: 500 })

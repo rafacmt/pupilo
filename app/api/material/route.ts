@@ -5,9 +5,9 @@ import { line, locale, route } from '../input'
 
 export const maxDuration = 60
 
-const read = route(z.object({ url: line(2000).trim().min(4), locale }), async ({ url, locale }) => {
+const read = route(z.object({ url: line(2000).trim().min(4), locale }), async ({ url, locale }, deadline) => {
   try {
-    const material = await readMaterial(url, process.env.FIRECRAWL_API_KEY ?? '')
+    const material = await readMaterial(url, process.env.FIRECRAWL_API_KEY ?? '', deadline)
     return { title: material.title, words: material.words, pdf: material.pdf, topic: await topicOf(material.markdown, locale) }
   } catch (error) {
     if (error instanceof MaterialError) return { problem: error.problem }
