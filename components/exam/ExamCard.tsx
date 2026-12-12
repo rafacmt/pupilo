@@ -22,7 +22,7 @@ export type ExamPage = {
   working?: string[]
 }
 
-const TEXT = {
+export const TEXT = {
   pt: {
     exam: (name: string) => `Prova de ${name}`,
     questions: 'Perguntas da prova',

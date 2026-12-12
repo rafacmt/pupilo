@@ -37,6 +37,7 @@ import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { PupilAvatar } from '../pupil/Still'
+import { examAnnouncement } from './announce'
 import { ChatLine } from './ChatLine'
 import { Composer } from './Composer'
 import { Drawing } from './Drawing'
@@ -173,6 +174,8 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState(false)
   const [onStage, setOnStage] = useState(false)
+  // Whether an exam started in this visit, so the announcer can say its result once it ends.
+  const [examined, setExamined] = useState(false)
   const [failed, setFailed] = useState<'turn' | 'retry' | null>(null)
   /** The notebook panel: closed, or open at a section, moving focus to it only when the user opened it. */
   const [reading, setReading] = useState<false | { section: string; focus: boolean }>(false)
@@ -573,6 +576,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   async function testPupil(next: PupilRecord, predicted?: number) {
     setDoubt(null)
     setOnStage(true)
+    setExamined(true)
     const missed = await exam.run({ ...next, drawingQuestion: undefined }, predicted)
     if (missed === undefined) return
     setTimeout(() => setOnStage(false), RESULT_HOLD_MS)
@@ -856,6 +860,9 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
         )}
       </div>
+      <p className="visually-hidden" role="status">
+        {examAnnouncement(examined ? log_.at(-1) : undefined, exam.live, locale)}
+      </p>
       {running?.kind === 'exam' && examCard(running, true, true)}
 
       {open && doubt !== null && !explaining && (
