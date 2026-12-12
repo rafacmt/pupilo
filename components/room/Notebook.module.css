@@ -158,7 +158,8 @@
   margin-bottom: var(--space-2);
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  box-shadow: inset 0 0 0 1px var(--border);
+  outline: var(--ring);
+  outline-offset: -1px;
 }
 
 .context h4 {
@@ -211,9 +212,8 @@
     max-height: 85dvh;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
-    box-shadow:
-      0 0 0 1px var(--border),
-      var(--shadow-overlay);
+    outline: var(--ring);
+    box-shadow: var(--shadow-overlay);
   }
 
   .handle {
@@ -286,6 +286,7 @@
     max-height: none;
     border-radius: 0;
     box-shadow: none;
+    outline-color: transparent;
     overflow: visible;
     animation: none;
   }
