@@ -4,9 +4,9 @@ import { useEffect } from 'react'
 import { reducedMotion } from '../../lib/preferences'
 
 /**
- * Turns on the page's scroll reveals. Every `[data-reveal]` block is visible by default; with motion allowed, the
- * ones still below the screen are hidden and marked `data-seen` as they come into view, which plays their entrance
- * once. With reduced motion, or before this runs, the page reads in full.
+ * Turns on the page's scroll reveals. With motion allowed, the `[data-reveal]` blocks still below the screen sit a
+ * little lower and are marked `data-seen` as they come into view, which plays their entrance once. No block is ever
+ * invisible, so a capture of the whole page taken without scrolling shows all of it.
  */
 export function Reveal() {
   useEffect(() => {

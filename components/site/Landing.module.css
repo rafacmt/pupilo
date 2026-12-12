@@ -984,14 +984,11 @@
   }
 
   .site[data-ready] [data-reveal] {
-    transition:
-      opacity var(--enter) var(--ease-out),
-      translate var(--enter) var(--ease-out);
+    transition: translate var(--enter) var(--ease-out);
     transition-delay: calc(var(--i, 0) * var(--stagger) * 1.5);
   }
 
   .site[data-ready] [data-reveal]:not([data-seen]) {
-    opacity: 0;
     translate: 0 16px;
   }
 
