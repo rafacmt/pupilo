@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BARE, faceMarkup, pupilMarkup, STILL, thoughtMarkup } from './drawing'
+import { BARE, faceMarkup, pupilMarkup, STILL, tabsMarkup, thoughtMarkup } from './drawing'
 import { EXPRESSIONS, type Expression, NEUTRAL } from './reactions'
 
 const faceOf = (expression: Expression) => ({ ...NEUTRAL, ...EXPRESSIONS[expression] })
@@ -58,5 +58,16 @@ describe('thoughtMarkup', () => {
   it('turns the signs of a sum with time', () => {
     expect(thoughtMarkup('sum', 0)).toContain('>+<')
     expect(thoughtMarkup('sum', 0.7)).toContain('>−<')
+  })
+})
+
+describe('tabsMarkup', () => {
+  it('draws a tab of a defined length for every count, longer as the count grows', () => {
+    const lengths = Array.from({ length: 42 }, (_, facts) => tabsMarkup({ ...sections, facts }))
+    expect(lengths[0]).toBe('')
+    for (const markup of lengths.slice(1)) expect(markup).not.toMatch(/undefined|^$/)
+    expect(lengths[1]).not.toBe(lengths[40])
+    expect(lengths[40]).toBe(lengths[41])
+    expect(tabsMarkup({ ...sections, exam: 0 })).not.toBe('')
   })
 })

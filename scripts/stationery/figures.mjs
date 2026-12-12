@@ -139,38 +139,69 @@ function steps(P) {
     .join('')
 }
 
+/**
+ * The spine as a curved band as thick as a cover (1.4): its outer side bows `outer` past the covers' left edge, its inner
+ * side `outer - 1.4`, and each end meets a cover's square end face to face. `pagesEdge` is that inner side, where the pages
+ * begin, so the page block follows the curve.
+ */
+const SPINE = { x: -21, half: 4.2, inner: 2.8, outer: 1.8, steps: 12 }
+const arcOf = (radiusY, bulge, from, to) =>
+  Array.from({ length: SPINE.steps + 1 }, (_, n) => {
+    const angle = from + ((to - from) * n) / SPINE.steps
+    return [SPINE.x - bulge * Math.cos(angle), radiusY * Math.sin(angle)]
+  })
+function spineRing() {
+  const thick = SPINE.half - SPINE.inner
+  return [...arcOf(SPINE.half, SPINE.outer, Math.PI / 2, -Math.PI / 2), ...arcOf(SPINE.inner, SPINE.outer - thick, -Math.PI / 2, Math.PI / 2)]
+}
+const pagesEdge = () => arcOf(SPINE.inner, SPINE.outer - (SPINE.half - SPINE.inner), Math.PI / 2, -Math.PI / 2)
+/** The page block: its right side a rounded rectangle's, its left side the spine's inner curve. */
+function pagesRing(right = 19.8, r = 0.6) {
+  const y = SPINE.inner
+  const corner = (cx, cy, start) =>
+    Array.from({ length: 3 }, (_, n) => {
+      const angle = ((start + 45 * n) * Math.PI) / 180
+      return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)]
+    })
+  return [...corner(right - r, -y + r, -90), ...corner(right - r, y - r, 0), ...pagesEdge()]
+}
+
 /** The pupil as a standing notebook in the stationery style: two covers in its colour, the block of pages, the four section tabs, an elastic and its face. */
 /** The notebook's parts, back to front: the back cover and pages, the four section tabs, the front cover with its cloth spine band down the left edge, and the transform of the front cover's plane. */
-function pupilParts(P, token = '--pupil-orange', pages = '--card') {
+function pupilParts(P, token = '--pupil-orange', pages = '--card', reach = 1) {
   const COVER = { x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }
   const H = 58
   const flat = (svg) => colored(token, svg)
   const back =
-    flat(S(k.slabOf({ ...COVER, d: 1.4 }, 0, H, P, 3), { tone: 'hi' })) +
+    flat(S(k.slabOf({ ...COVER, d: 1.4, r: 0 }, 0, H, P, 3), { tone: 'hi' })) +
+    // The spine: a curved band as thick as a cover, joining the back cover's end to the front cover's. The camera never
+    // sees its outer side, only its top.
+    flat(S(k.extrude(spineRing(), 0, H, P, { convex: false }), { tone: 'hi' })) +
     colored(
       pages,
-      S(k.slabOf({ x: -19.6, y: -2.8, w: 39.4, d: 5.6, r: 0.6 }, 1.2, H - 2.4, P, 2), {
+      S(k.extrude(pagesRing(), 1.2, H - 2.4, P), {
         tone: 'hi',
         crease: 'lo',
         inner: L([-1.4, 0, 1.4].map((y) => k.sideSeam({ x: -19.6, y: -2.8, w: 39.4, d: 5.6 + y, r: 0.6 }, H - 1.2, P, 2)).join(''), { tone: 'faint' }),
       }),
     )
-  const tabs = ['--section-facts', '--section-guesses', '--section-doubts', '--section-exam'].map((tab, i) =>
-    colored(tab, S(k.slabOf({ x: 19, y: -1.2 + i * 0.5, w: 4.6 + i * 0.9, d: 1, r: 0.3 }, 44 - i * 9, 5.6, P, 2), { tone: 'hi' })),
-  )
-  const FRONT = { x: COVER.x, y: 2.8, w: COVER.w, d: 1.4, r: 1.6 }
+  // `reach` is how far a tab stands out past the cover's edge, from 0 to 1 of its full length.
+  const tabs = ['--section-facts', '--section-guesses', '--section-doubts', '--section-exam'].map((tab, i) => {
+    const end = COVER.x + COVER.w + (19 + 4.6 + i * 0.9 - COVER.x - COVER.w) * reach
+    return colored(tab, S(k.slabOf({ x: 19, y: -1.2 + i * 0.5, w: end - 19, d: 1, r: 0.3 }, 44 - i * 9, 5.6, P, 2), { tone: 'hi' }))
+  })
+  const FRONT = { x: COVER.x, y: 2.8, w: COVER.w, d: 1.4, r: 0 }
   const y = FRONT.y + FRONT.d
   const band = k.segment([13.5, y, 0], [13.5, y, H], P) + k.segment([16, y, 0], [16, y, H], P)
   const plane = k.sideMatrix([COVER.x, y], H, P, 'left')
-  const c = token.startsWith('--') ? `var(${token})` : token
-  const shade = (n) => `color-mix(in oklch, ${c} ${100 - n}%, var(--deep))`
-  const spine = `<g transform="${plane}"><rect x="0" y="0" width="6" height="${H}" style="fill:${shade(18)}"/><rect x="6" y="0" width="0.7" height="${H}" style="fill:color-mix(in oklch, ${c} 80%, var(--card))"/>${[
+  // Ink and paper laid over the cover at an opacity, never a colour of its own, so whatever tints the cover shows through.
+  const spine = `<g transform="${plane}"><rect x="0" y="0" width="6" height="${H}" style="fill:var(--deep);fill-opacity:0.1"/><rect x="6" y="0" width="0.7" height="${H}" style="fill:var(--card);fill-opacity:0.2"/>${[
     5,
     H - 7,
   ]
-    .map((at) => `<rect x="0" y="${at}" width="6" height="1.6" rx="0.5" style="fill:${shade(30)}"/>`)
+    .map((at) => `<rect x="0" y="${at}" width="6" height="1.6" rx="0.5" style="fill:var(--deep);fill-opacity:0.08"/>`)
     .join('')}</g>`
-  const front = flat(S(k.slabOf(FRONT, 0, H, P, 3), { tone: 'hi', inner: L(band, { tone: 'mid' }) })) + spine
+  const front = flat(S(k.slabOf(FRONT, 0, H, P, 3), { tone: 'hi', inner: L(band, { tone: 'lo' }) })) + spine
   return { back, tabs, front, plane }
 }
 
@@ -189,13 +220,18 @@ function pupilBook(P, token = '--pupil-orange') {
  * The live pupil's static parts in a 128 by 172 box, for `components/pupil/Pupil.tsx` to draw its face, tabs and seals
  * on: each part is SVG markup without its root, and `plane` maps the front cover's 42 by 58 units to the box.
  */
+const TAB_STEPS = 8
+
 export function pupilLive() {
   const P = k.fitProjection(k.boxCorners({ x: -21, y: -4.2, w: 47, d: 8.4 }, 0, 58), 128, 172, { pad: 128 / 14, azimuth: 58 })
   const halo = `<path class="iso-halo" style="filter:blur(${128 / 24}px)" d="${k.haloOf({ x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }, 0, 0.1, P)}"/>`
-  const { back, tabs, front, plane } = pupilParts(P, '--pupil')
+  const { back, front, plane } = pupilParts(P, '--pupil')
   const svg = (body) => k.figureSvg({ width: 128, height: 172, label: '', body: [body] })
   const { calculator, foot } = heldCalculator(P)
-  return { back: svg(halo + back), tabs: tabs.map(svg), front: svg(front), plane, calculator: svg(calculator), calculatorFoot: foot }
+  // Each tab at TAB_STEPS lengths, from the shortest a tab shows at (0.42 of its reach) to full, for the live pupil to pick by its section's count.
+  const steps = Array.from({ length: TAB_STEPS }, (_, n) => pupilParts(P, '--pupil', '--card', 0.42 + (0.58 * n) / (TAB_STEPS - 1)).tabs)
+  const tabs = steps[0].map((_, i) => steps.map((step) => svg(step[i])))
+  return { back: svg(halo + back), tabs, front: svg(front), plane, calculator: svg(calculator), calculatorFoot: foot }
 }
 
 /** A calculator held up in front of the notebook, low and to one side: a paper body with a screen and nine keys on its face. `foot` is the point it pops up from. */

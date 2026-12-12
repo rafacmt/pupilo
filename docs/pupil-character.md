@@ -17,7 +17,7 @@ Every visible part carries one piece of state. Nothing is decoration.
 | Part | Shows | Driven by |
 | --- | --- | --- |
 | Cover colour | Which pupil this is | `setColor` |
-| Spine band | Nothing: a cloth band down the cover's left edge, in the cover colour mixed toward ink with a ridge at the head and the foot, so the notebook reads as a book | fixed |
+| Spine | Nothing: a curved band as thick as a cover joins the back cover to the front one, with the pages following its curve inside, and a cloth band down the front cover's left edge with a ridge at the head and the foot, ink and paper laid over the cover at a low opacity so the cover colour shows through; the notebook reads as a book | fixed |
 | Four side tabs | Which sections of the notebook have content | `sections` |
 | Face | What the pupil is feeling right now, and where it looks | `react`, `setExpression`, `look`, `talk` |
 | Calculator, note, Z's | A sum in progress, a whistle, sleep | the expression |
@@ -31,7 +31,7 @@ Anything pressed into the cover is drawn in shades of the cover colour mixed tow
 
 ## The four tabs
 
-A tab exists only when its section has content. Its length grows with the amount.
+A tab exists only when its section has content. Its length grows with the amount: the drawn pupil has each tab at eight lengths, from 0.42 of its reach to full (`LIVE.tabs`), and shows the one nearest the count. The shelf's notebooks show every tab at full length.
 
 | Tab | Colour | Appears when | Full length at | Source in the app |
 | --- | --- | --- | --- | --- |

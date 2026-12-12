@@ -91,7 +91,7 @@ const inner = (svg) =>
 const live = F.pupilLive()
 const LIVE = {
   back: inner(live.back),
-  tabs: live.tabs.map(inner),
+  tabs: live.tabs.map((lengths) => lengths.map(inner)),
   front: inner(live.front),
   plane: live.plane,
   calculator: inner(live.calculator),

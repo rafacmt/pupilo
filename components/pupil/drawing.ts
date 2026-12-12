@@ -336,8 +336,15 @@ export function sealsMarkup(seals: Seal[]) {
     .join('')
 }
 
-/** The tabs of the sections that hold something, as the 3D pupil showed them. */
-export const tabsMarkup = (sections: Sections) => SECTIONS.map((s, i) => (tabLength(s.key, sections) > 0.02 ? LIVE.tabs[i] : '')).join('')
+/** The four side tabs, each drawn at the length its section's count gives, from the lengths `LIVE.tabs` holds. */
+export function tabsMarkup(sections: Sections) {
+  return SECTIONS.map((s, i) => {
+    const length = tabLength(s.key, sections)
+    if (length <= 0.02) return ''
+    const steps = LIVE.tabs[i]
+    return steps[Math.round(((length - 0.42) / 0.58) * (steps.length - 1))]
+  }).join('')
+}
 
 /** The calculator held up in front of the notebook during a sum, in the 128 by 172 box; it pops up with `amount`. */
 export function calculatorMarkup(amount: number) {
