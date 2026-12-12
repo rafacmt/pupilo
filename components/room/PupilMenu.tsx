@@ -1,13 +1,15 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { type ReactNode, useRef, useState } from 'react'
-import { ACHIEVEMENTS, type AchievementId, type Choice, MAX_STICKERS, type Wearing, wardrobe, wornBy } from '../../lib/badges'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ACHIEVEMENTS, type AchievementId, type Choice, MAX_STICKERS, type TabShape, type Wearing, wardrobe, wornBy } from '../../lib/badges'
 import { useLocale, useText } from '../../lib/i18n'
 import { COLORS, type PupilColor, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
 import { exportPupil, fileName } from '../../lib/transfer'
 import { Icon } from '../icons'
+import { coverColor } from '../pupil/color'
+import { ItemSnap } from '../pupil/iso/ItemSnap'
 import { Pupil } from '../pupil/Pupil'
 import { Menu, type MenuItem } from '../shell/Menu'
 import styles from './PupilMenu.module.css'
@@ -16,7 +18,7 @@ const TEXT = {
   pt: {
     findSources: 'Buscar fontes',
     more: (name: string) => `Mais opções de ${name}`,
-    rename: 'Renomear',
+    name: 'Nome',
     customize: 'Personalizar',
     color: 'Cor',
     export: 'Exportar',
@@ -24,17 +26,15 @@ const TEXT = {
     sheet: 'Folha para o professor',
     archive: (archived: boolean): string => (archived ? 'Desarquivar' : 'Arquivar'),
     erase: 'Apagar',
-    renameLine: 'Até 16 caracteres. O caderno, as provas e as conquistas continuam os mesmos.',
-    newName: 'Novo nome',
     cancel: 'Cancelar',
+    close: 'Fechar',
     save: 'Salvar',
-    accessoriesLine: 'A cor é livre. O resto, as suas insígnias liberam.',
     earns: (title: string, how: string) => `Ganhe a insígnia “${title}”: ${how.charAt(0).toLowerCase()}${how.slice(1)}.`,
     tabs: 'Marcadores',
     glasses: 'Óculos',
     noGlasses: 'Sem óculos',
     extras: 'Extras',
-    stickers: (max: number) => `Adesivos na contracapa, até ${max}`,
+    stickers: 'Adesivos na capa',
     eraseTitle: (name: string) => `Apagar ${name}?`,
     eraseLine: (name: string) =>
       `O caderno, a conversa, as provas e o diploma de ${name} somem deste navegador. As conquistas que vieram só de ${name} também saem, e o seu título pode mudar. Não tem volta.`,
@@ -43,7 +43,7 @@ const TEXT = {
   en: {
     findSources: 'Find sources',
     more: (name: string) => `More options for ${name}`,
-    rename: 'Rename',
+    name: 'Name',
     customize: 'Customize',
     color: 'Colour',
     export: 'Export',
@@ -51,17 +51,15 @@ const TEXT = {
     sheet: "Teacher's sheet",
     archive: (archived: boolean) => (archived ? 'Unarchive' : 'Archive'),
     erase: 'Delete',
-    renameLine: 'Up to 16 characters. The notebook, the exams and the achievements stay the same.',
-    newName: 'New name',
     cancel: 'Cancel',
+    close: 'Close',
     save: 'Save',
-    accessoriesLine: 'The colour is yours to pick. Your badges unlock the rest.',
     earns: (title: string, how: string) => `Earn the “${title}” badge: ${how.charAt(0).toLowerCase()}${how.slice(1)}.`,
     tabs: 'Tabs',
     glasses: 'Glasses',
     noGlasses: 'No glasses',
     extras: 'Extras',
-    stickers: (max: number) => `Stickers on the back cover, up to ${max}`,
+    stickers: 'Stickers on the cover',
     eraseTitle: (name: string) => `Delete ${name}?`,
     eraseLine: (name: string) =>
       `${name}'s notebook, conversation, exams and diploma disappear from this browser. Achievements that came only from ${name} go too, and your title may change. There is no undo.`,
@@ -70,9 +68,9 @@ const TEXT = {
 }
 
 /**
- * The "…" menu in a pupil's header, for what is done once in a while: the source search, rename,
- * customise (its colour and the accessories its badges released, with a live preview), export, print the study sheet, the
- * teacher's sheet, archive and delete. Renaming, customising and deleting open a dialog; deleting says it cannot be undone and returns to the
+ * The "…" menu in a pupil's header, for what is done once in a while: the source search,
+ * customise (its name, its colour and the accessories its badges released, with a live preview), export, print the study sheet, the
+ * teacher's sheet, archive and delete. Customising and deleting open a dialog; deleting says it cannot be undone and returns to the
  * shelf. The menu is the design system's `Menu`.
  */
 export function PupilMenu({
@@ -93,21 +91,37 @@ export function PupilMenu({
   const [, update] = usePupils()
   const router = useRouter()
   const [name, setName] = useState(pupil.name)
-  const renaming = useRef<HTMLDialogElement>(null)
   const removing = useRef<HTMLDialogElement>(null)
   const dressing = useRef<HTMLDialogElement>(null)
   const next = name.trim()
   const [wearing, setWearing] = useState<Wearing>({})
   const [color, setColor] = useState<PupilColor>(pupil.color)
+  // The live pupil draws its body in three.js, which needs the colour itself, not the token's name.
+  const [cover, setCover] = useState('')
+  useEffect(() => setCover(coverColor(color)), [color])
   const worn = wornBy({ ...pupil, wearing }, badges)
   const closet = wardrobe(badges)
-  // What earns a locked item, said on hover, on keyboard focus, and under its section on a tap.
-  const [hint, setHint] = useState<{ section: string; text: string } | null>(null)
+  // What earns a locked item, in a tooltip over it on hover, on keyboard focus and on a tap.
+  const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null)
+  const tipRef = useRef<HTMLSpanElement>(null)
+  const showTip = (button: HTMLElement, text: string) => {
+    const r = button.getBoundingClientRect()
+    setTip({ text, x: r.left + r.width / 2, y: r.top })
+  }
+  // Centred over its pill, kept inside the dialog.
+  useLayoutEffect(() => {
+    const el = tipRef.current
+    const box = dressing.current?.getBoundingClientRect()
+    if (!el || !box || !tip) return
+    const half = el.offsetWidth / 2
+    const x = Math.min(Math.max(tip.x, box.left + half + 8), box.right - half - 8)
+    el.style.left = `${x}px`
+  }, [tip])
   const earns = (badge: AchievementId) => {
     const a = ACHIEVEMENTS.find((x) => x.id === badge)
     return a ? t.earns(english ? a.en.title : a.title, english ? a.en.how : a.how) : ''
   }
-  const chip = (c: Choice<string>, on: boolean, change: Wearing, section = '') => {
+  const chip = (c: Choice<string>, on: boolean, change: Wearing, icon?: ReactNode, badge?: ReactNode) => {
     if (c.locked && c.badge) {
       const text = earns(c.badge)
       return (
@@ -117,26 +131,32 @@ export function PupilMenu({
           className={styles.chip}
           aria-disabled="true"
           aria-description={text}
-          title={text}
-          onFocus={() => setHint({ section, text })}
-          onClick={() => setHint({ section, text })}
+          onPointerEnter={(e) => showTip(e.currentTarget, text)}
+          onPointerLeave={() => setTip(null)}
+          onFocus={(e) => showTip(e.currentTarget, text)}
+          onBlur={() => setTip(null)}
+          onClick={(e) => showTip(e.currentTarget, text)}
         >
-          <Icon name="lock" />
-          {english ? c.en : c.label}
+          {icon}
+          <span>{english ? c.en : c.label}</span>
+          <i className={styles.lock}>
+            <Icon name="lock" />
+          </i>
         </button>
       )
     }
     return (
       <button key={c.value || c.label} type="button" className={styles.chip} aria-pressed={on} onClick={() => setWearing((w) => ({ ...w, ...change }))}>
+        {icon}
         {english ? c.en : c.label}
+        {badge}
       </button>
     )
   }
-  const items = (legend: string, chips: ReactNode, section?: string) => (
+  const items = (legend: string, chips: ReactNode) => (
     <fieldset className={styles.items}>
       <legend>{legend}</legend>
       <div>{chips}</div>
-      {section && hint?.section === section && <p className="muted small">{hint.text}</p>}
     </fieldset>
   )
 
@@ -158,20 +178,13 @@ export function PupilMenu({
           ...tools,
           ...(tools.length ? [null] : []),
           {
-            label: t.rename,
-            icon: 'pencil',
-            onSelect: () => {
-              setName(pupil.name)
-              renaming.current?.showModal()
-            },
-          },
-          {
             label: t.customize,
             icon: 'palette',
             onSelect: () => {
+              setName(pupil.name)
               setWearing(pupil.wearing ?? {})
               setColor(pupil.color)
-              setHint(null)
+              setTip(null)
               dressing.current?.showModal()
             },
           },
@@ -187,39 +200,26 @@ export function PupilMenu({
           { label: t.erase, icon: 'trash', danger: true, onSelect: () => removing.current?.showModal() },
         ]}
       />
-      <dialog ref={renaming} className={styles.dialog} aria-labelledby="rename-title">
+      <dialog ref={dressing} className={`${styles.dialog} ${styles.wide}`} aria-labelledby="dress-title" onScroll={() => setTip(null)}>
         <form
           onSubmit={(e) => {
             e.preventDefault()
             if (!next) return
-            update((all) => all.map((p) => (p.id === pupil.id ? { ...p, name: next } : p)))
-            renaming.current?.close()
-          }}
-        >
-          <h2 id="rename-title">{t.rename}</h2>
-          <p className="muted small">{t.renameLine}</p>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} aria-label={t.newName} />
-          <div className={styles.actions}>
-            <button type="button" className="quiet" onClick={() => renaming.current?.close()}>
-              {t.cancel}
-            </button>
-            <button type="submit" className="primary" disabled={!next || next === pupil.name}>
-              {t.save}
-            </button>
-          </div>
-        </form>
-      </dialog>
-      <dialog ref={dressing} className={styles.dialog} aria-labelledby="dress-title">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            update((all) => all.map((p) => (p.id === pupil.id ? { ...p, color, wearing } : p)))
+            update((all) => all.map((p) => (p.id === pupil.id ? { ...p, name: next, color, wearing } : p)))
             dressing.current?.close()
           }}
         >
-          <h2 id="dress-title">{t.customize}</h2>
-          <Pupil color={color} sections={sectionsOf(pupil)} worn={worn} className={styles.preview} />
-          <p className="muted small">{t.accessoriesLine}</p>
+          <div className={styles.head}>
+            <h2 id="dress-title">{t.customize}</h2>
+            <button type="button" className="close" aria-label={t.close} onClick={() => dressing.current?.close()}>
+              <Icon name="close" />
+            </button>
+          </div>
+          {cover ? <Pupil color={cover} sections={sectionsOf(pupil)} worn={worn} className={styles.preview} /> : <div className={styles.preview} />}
+          <label className={styles.field}>
+            <span>{t.name}</span>
+            <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} required />
+          </label>
           {items(
             t.color,
             COLORS.map((c) => (
@@ -236,29 +236,46 @@ export function PupilMenu({
           )}
           {items(
             t.tabs,
-            closet.tabs.map((c) => chip(c, worn.tabs === c.value, { tabs: c.value }, 'tabs')),
-            'tabs',
+            closet.tabs.map((c) =>
+              chip(
+                c,
+                worn.tabs === c.value,
+                { tabs: c.value as TabShape },
+                <ItemSnap item={{ tab: c.value as TabShape }} cover={cover} locked={c.locked} className={styles.tab} />,
+              ),
+            ),
           )}
-          {items(
-            t.glasses,
-            [
-              chip({ value: '', label: t.noGlasses, en: t.noGlasses, locked: false }, !worn.glasses, { glasses: undefined }),
-              ...closet.glasses.map((c) => chip(c, worn.glasses === c.value, { glasses: c.value }, 'glasses')),
-            ],
-            'glasses',
-          )}
+          {items(t.glasses, [
+            chip({ value: '', label: t.noGlasses, en: t.noGlasses, locked: false }, !worn.glasses, { glasses: undefined }),
+            ...closet.glasses.map((c) =>
+              chip(c, worn.glasses === c.value, { glasses: c.value }, <ItemSnap item={c.value} cover={cover} locked={c.locked} className={styles.tab} />),
+            ),
+          ])}
           {items(
             t.extras,
-            closet.extras.map((c) => chip(c, worn[c.value], { [c.value]: !worn[c.value] }, 'extras')),
-            'extras',
+            closet.extras.map((c) =>
+              chip(
+                c,
+                worn[c.value],
+                { [c.value]: !worn[c.value] },
+                <ItemSnap item={c.value as Exclude<typeof c.value, 'leather'>} cover={cover} locked={c.locked} className={styles.tab} />,
+              ),
+            ),
           )}
           {items(
-            t.stickers(MAX_STICKERS),
+            // The count shows once a set of stickers is released.
+            closet.stickers.some((c) => !c.locked) ? `${t.stickers} (${worn.stickers.length}/${MAX_STICKERS})` : t.stickers,
             closet.stickers.map((c) => {
-              const on = worn.stickers.includes(c.value)
-              return chip(c, on, { stickers: on ? worn.stickers.filter((e) => e !== c.value) : [...worn.stickers, c.value].slice(-MAX_STICKERS) }, 'stickers')
+              const order = worn.stickers.indexOf(c.value)
+              const on = order >= 0
+              return chip(
+                c,
+                on,
+                { stickers: on ? worn.stickers.filter((e) => e !== c.value) : [...worn.stickers, c.value].slice(-MAX_STICKERS) },
+                undefined,
+                on ? <i className={styles.lock}>{order + 1}</i> : undefined,
+              )
             }),
-            'stickers',
           )}
           <div className={styles.actions}>
             <button type="button" className="quiet" onClick={() => dressing.current?.close()}>
@@ -269,6 +286,11 @@ export function PupilMenu({
             </button>
           </div>
         </form>
+        {tip && (
+          <span ref={tipRef} role="tooltip" className={styles.tip} style={{ left: tip.x, top: tip.y }}>
+            {tip.text}
+          </span>
+        )}
       </dialog>
       <dialog ref={removing} className={styles.dialog} aria-labelledby="remove-title">
         <h2 id="remove-title">{t.eraseTitle(pupil.name)}</h2>

@@ -68,7 +68,13 @@
   font-weight: var(--weight-medium);
   color: var(--muted);
   padding: 0;
-  margin-bottom: var(--space-2);
+  /* A label is part of its field: 4px to it, while the field's other parts keep the grid's 8px. */
+  margin-bottom: calc(var(--space-1) - var(--space-2));
+}
+
+/* A legend sits outside its fieldset's grid, so its margin is the whole 4px. */
+.field legend {
+  margin-bottom: var(--space-1);
 }
 
 .field input:not([type="radio"]) {
@@ -243,4 +249,12 @@
   .progress i {
     transition: none;
   }
+}
+
+/* Focus turns the field's own border ink and 2px thick, as the lesson's field does, with no ring outside it. */
+.field input:not([type="radio"]):focus-visible,
+.field textarea:focus-visible {
+  outline: 0;
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
 }

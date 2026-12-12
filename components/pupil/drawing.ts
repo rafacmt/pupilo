@@ -2,7 +2,7 @@ import type { AchievementId } from '../../lib/achievements'
 import { GLYPHS } from '../achievements/glyphs'
 import { coverSlots, GLYPH_TRANSFORM, RINGS, SEAL, type Tier } from '../achievements/seal'
 import { LIVE } from '../stationery/figures'
-import { type Face, SECTIONS, type Sections, tabLength } from './reactions'
+import { type Face, NEUTRAL, SECTIONS, type Sections, tabLength } from './reactions'
 
 /** An earned achievement pressed into a cover. */
 export type Seal = { id: AchievementId; tier: Tier }
@@ -326,6 +326,17 @@ export function faceMarkup(face: Face, lid = 0, worn: Worn = BARE, motion: Motio
     patch(worn.patch, look, rightX) +
     glasses(worn.glasses, look, [leftX, rightX])
   )
+}
+
+/** An item of the face, worn alone. */
+export type Item = 'teeth' | 'patch' | NonNullable<Worn['glasses']>
+
+/** One item of the face alone, in the cover's units, as the face draws it at rest: the fangs under the closed mouth, the patch, a pair of glasses. */
+export function itemMarkup(item: Item) {
+  const still = { x: 0, y: 0 }
+  if (item === 'teeth') return mouth(NEUTRAL, still, STILL, true)
+  if (item === 'patch') return patch(true, still, EYES[1])
+  return glasses(item, still, EYES)
 }
 
 /** What the pupil wears, with the field names of the 3D pupil's items so the badges' choices map straight onto it. */

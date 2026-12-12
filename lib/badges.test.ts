@@ -111,7 +111,7 @@ it('ignores stored badges that are not badges', () => {
 it('names the badges an exam brings and puts their items on the pupil that earned them', () => {
   const after = pupil({ notebook: facts(20), scores: [6], wearing: { tabs: 'round' } })
   expect(award(after, ['facts-1', 'exams-1'])).toEqual({
-    lines: ['Insígnia · Caderno recheado · Óculos de grau', 'Insígnia · Passou de ano · Adesivos na contracapa'],
+    lines: ['Insígnia · Caderno recheado · Óculos de grau', 'Insígnia · Passou de ano · Adesivos na capa'],
     wearing: { tabs: 'round', glasses: 'reading', stickers: ['⭐'] },
   })
   expect(award(after, ALL)).toEqual({ lines: [], wearing: { tabs: 'round' } })
@@ -163,10 +163,7 @@ it('gives no point and no badge for repeating a round, as levels count only its 
 
 it('names the badges an exam brings in English, each with its own English name and item', () => {
   const after = pupil({ notebook: facts(20), scores: [6] })
-  expect(award(after, ['facts-1', 'exams-1'], 'en').lines).toEqual([
-    'Badge · Packed notebook · Reading glasses',
-    'Badge · Moved up a grade · Back cover stickers',
-  ])
+  expect(award(after, ['facts-1', 'exams-1'], 'en').lines).toEqual(['Badge · Packed notebook · Reading glasses', 'Badge · Moved up a grade · Cover stickers'])
   expect(new Set(ACHIEVEMENTS.map((a) => a.en.title)).size).toBe(ACHIEVEMENTS.length)
   expect(new Set(ACHIEVEMENTS.map((a) => a.en.reward)).size).toBe(ACHIEVEMENTS.length)
   expect(tierName('silver', 'en')).toBe('Silver')

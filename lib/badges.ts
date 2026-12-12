@@ -13,7 +13,7 @@ export const TAB_SHAPES = [
 ] as const
 export type TabShape = (typeof TAB_SHAPES)[number]['value']
 
-/** How many stickers fit on the back cover. */
+/** How many stickers fit on the cover. */
 export const MAX_STICKERS = 3
 
 /** The items the user put on one pupil. */
@@ -183,14 +183,14 @@ export const ACHIEVEMENTS = [
     tier: 'bronze',
     how: `Acertar ${PASS} de ${QUESTIONS} em uma prova`,
     did: `Acertou ${PASS} de ${QUESTIONS} em uma prova`,
-    reward: 'Adesivos na contracapa',
+    reward: 'Adesivos na capa',
     wear: { stickers: ['⭐'] },
     earned: (p) => p.passed >= 1,
     en: {
       title: 'Moved up a grade',
       how: `Get ${PASS} of ${QUESTIONS} right in an exam`,
       did: `Got ${PASS} of ${QUESTIONS} right in an exam`,
-      reward: 'Back cover stickers',
+      reward: 'Cover stickers',
     },
   },
   {
@@ -336,7 +336,8 @@ export function wardrobe(badges: AchievementId[]) {
   return {
     tabs: sort(TAB_SHAPES.map((t) => ({ ...t, badge: t.value === 'flag' ? undefined : ('exams-1' as const) }))),
     glasses: sort(GLASSES.map((g) => ({ ...g }))),
-    extras: sort(EXTRAS.map((e) => ({ ...e, value: e.key }))),
+    // ponytail: the leather cover is drawn only by the 3D style, which the app no longer offers, so it is not offered.
+    extras: sort(EXTRAS.filter((e) => e.key !== 'leather').map((e) => ({ ...e, value: e.key }))),
     stickers: sort(STICKER_SETS.flatMap((set) => set.emoji.map((emoji) => ({ value: emoji, label: emoji, en: emoji, badge: set.badge })))),
   }
 }

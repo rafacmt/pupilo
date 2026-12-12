@@ -314,6 +314,7 @@ export function createBody(resolve: (css: string) => string): IsoBody {
   const knuckle = solid(prism(circle(PIVOT, KNUCKLE), 0, H))
   const pages = solid(prism(pagesRing(), 1.2, H - 1.2))
   const tabs = TABS.map(() => solid(prism([], 0, 0)))
+  for (const tab of tabs) tab.mesh.name = 'tab'
   const hinge = new THREE.Group()
   hinge.position.set(PIVOT[0], PIVOT[1], 0)
   group.add(hinge)
@@ -332,7 +333,10 @@ export function createBody(resolve: (css: string) => string): IsoBody {
   const hatCloth = solid(hat.cone)
   const hatFur = [solid(hat.fur), solid(hat.ball)]
   hatFur[1].mesh.position.set(...hat.tipAt(0))
-  for (const part of [hatCloth, ...hatFur]) part.mesh.visible = false
+  for (const part of [hatCloth, ...hatFur]) {
+    part.mesh.visible = false
+    part.mesh.name = 'hat'
+  }
   let open = 0
   let flush = 0
   const paintCover = () => {
