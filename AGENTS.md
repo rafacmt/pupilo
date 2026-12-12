@@ -27,7 +27,7 @@ If a task seems to need breaking one of these, stop and ask.
 
 - **Propose first.** Say what you will change and why, then wait for the owner's go-ahead. This includes read-only investigations that cost money or time.
 - **Commits stay local until the owner reviews them.** Every commit meets the standard in [Commits](#commits). Never push; the owner pushes after reading the history.
-- **The repository is frozen from 2026-11-30 23:59 (UTC-3) until 2026-12-12.** Hack Brasil evaluates the last commit pushed before the deadline, and a commit made during the freeze can disqualify the project. Do not commit, push, merge, tag or run anything that writes to the remote in that window.
+- **No push after 2026-12-12 14:25 (UTC-3).** Hack Brasil has two phases. The first ended on 2026-11-30 23:59 (UTC-3), and the repository stayed frozen until the second began on 2026-12-12, at the in-person final. In the second phase, commits and pushes are allowed until 14:25 (UTC-3) that day. After that time, do not commit, push, merge, tag or run anything that writes to the remote.
 - **No tool credits.** Do not add "generated with" lines, co-author trailers or any credit to an AI tool in commits, code or documentation.
 - **No visible browser.** Verify with the type checker, the test suite, `curl` or a headless browser. Do not open a browser window on the owner's machine.
 - **Secrets never enter the repository.** Keys live only in `.env.local`, which is ignored by git. Never read, print or commit it; scripts load it themselves. `.env.example` lists the variable names with empty values.
