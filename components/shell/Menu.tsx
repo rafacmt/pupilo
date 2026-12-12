@@ -2,11 +2,12 @@
 
 import Link from 'next/link'
 import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from 'react'
-import { type ICONS, Icon } from '../icons'
+import { Icon } from '../icons'
+import type { SymbolName } from '../symbols'
 import { IconButton } from '../ui/IconButton'
 import styles from './Menu.module.css'
 
-export type MenuItem = { label: string; icon?: keyof typeof ICONS; danger?: boolean } & ({ onSelect: () => void } | { href: string })
+export type MenuItem = { label: string; icon?: SymbolName; danger?: boolean } & ({ onSelect: () => void } | { href: string })
 
 /**
  * The "…" menu of one object. `label` names it for a screen reader ("Mais opções de Fubá"). `items` are actions or

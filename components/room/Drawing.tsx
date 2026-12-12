@@ -4,7 +4,8 @@ import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 
 import { DRAWING_MAX, DRAWING_WIDTH, type Point, paint, paintLive, type Stroke, trim } from '../../lib/drawing'
 import { useText } from '../../lib/i18n'
 import { COLORS } from '../../lib/pupils'
-import { type ICONS, Icon } from '../icons'
+import { Icon } from '../icons'
+import type { SymbolName } from '../symbols'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { IconButton } from '../ui/IconButton'
@@ -19,7 +20,7 @@ const LINE = 0.008
 // How far each new point moves toward the pointer: lower is smoother and lags more.
 const SMOOTHING = 0.5
 
-const TOOLS: { tool: Stroke['tool']; icon: keyof typeof ICONS }[] = [
+const TOOLS: { tool: Stroke['tool']; icon: SymbolName }[] = [
   { tool: 'pen', icon: 'pencil' },
   { tool: 'rect', icon: 'square' },
   { tool: 'circle', icon: 'ring' },

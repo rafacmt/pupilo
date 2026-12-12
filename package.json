@@ -25,7 +25,8 @@
     "eval:drawing": "tsx --env-file=.env.local scripts/eval-drawing.ts",
     "stationery": "node scripts/stationery.mjs",
     "medals": "node scripts/medals.mjs",
-    "bncc": "tsx --env-file=.env.local scripts/bncc.ts"
+    "bncc": "tsx --env-file=.env.local scripts/bncc.ts",
+    "symbols": "node scripts/symbols.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.118",
@@ -40,6 +41,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
+    "@material-symbols/svg-400": "^0.50.0",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

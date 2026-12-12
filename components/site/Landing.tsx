@@ -6,10 +6,11 @@ import type { PupilEvent } from '../../lib/core/events'
 import { useLocale, usePageTitle } from '../../lib/i18n'
 import { reducedMotion } from '../../lib/preferences'
 import { Medal } from '../achievements/Medal'
-import { type ICONS, Icon as SharedIcon } from '../icons'
+import { Icon as SharedIcon } from '../icons'
 import { LanguageToggle } from '../shell/Corner'
 import { SHELF } from '../stationery/figures'
 import { PupilBook, PupilFront, ShelfBoard, ShelfBook, Stationery } from '../stationery/Stationery'
+import type { SymbolName } from '../symbols'
 import { ButtonLink } from '../ui/Button'
 import { COPY } from './copy'
 import styles from './Landing.module.css'
@@ -18,7 +19,7 @@ import { Reveal } from './Reveal'
 
 const REPOSITORY = 'https://github.com/rafacmt/pupilo'
 
-function Icon({ name }: { name: keyof typeof ICONS }) {
+function Icon({ name }: { name: SymbolName }) {
   return <SharedIcon name={name} className={styles.icon} />
 }
 
