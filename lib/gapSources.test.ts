@@ -83,3 +83,18 @@ it('does not reuse sources for a different locale or assignment topic', () => {
   expect(cachedSources(cache, QUESTION, 'Fotossíntese', 'en', NOW)).toBeUndefined()
   expect(cachedSources(cache, QUESTION, 'Respiração', 'pt', NOW)).toBeUndefined()
 })
+
+it('only returns cached links that pass the fresh source URL rules', () => {
+  const row = cached('2026-12-12T12:00:00Z', 'Fotossíntese')
+  const valid = { title: 'Fotossíntese', url: 'https://pt.wikipedia.org/wiki/Fotoss%C3%ADntese', snippet: '' }
+  row.payload.sources = [
+    { ...valid, url: 'http://pt.wikipedia.org/wiki/Fotoss%C3%ADntese' },
+    { ...valid, url: 'https://example.com/fotossintese' },
+    { ...valid, url: 'https://en.wikipedia.org/wiki/Photosynthesis' },
+    { ...valid, url: 'https://pt.wikipedia.org/wiki/Ficheiro:Planta.jpg' },
+    { ...valid, url: 'https://pt.wikipedia.org/wiki/%' },
+    null,
+    valid,
+  ]
+  expect(cachedSources([row], QUESTION, 'Fotossíntese', 'pt', NOW)).toEqual([valid])
+})

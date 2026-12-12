@@ -1,7 +1,7 @@
 import type { Locale } from './core/locale'
 import { FACT_TEXT_LIMIT, NOTEBOOK_LIMIT } from './core/notebook'
 import { contentWords, rootOf } from './core/vocabulary'
-import type { Source } from './sources'
+import { isSourceArticle, type Source } from './sources'
 
 /** A question of a class's latest round, with how many students' pupils answered it and how many were not accepted. */
 export type Gap = { assignment_id: string; question_no: number; question: string | null; missed: number; answered: number }
@@ -79,6 +79,19 @@ export type CachedSearch = {
   payload: { question_no?: unknown; question?: unknown; topic?: unknown; locale?: unknown; sources?: unknown }
 }
 
+function isCachedSource(source: unknown, locale: Locale): source is Source {
+  if (!source || typeof source !== 'object' || !('url' in source) || typeof source.url !== 'string') return false
+  return (
+    'title' in source &&
+    typeof source.title === 'string' &&
+    !!source.title &&
+    'snippet' in source &&
+    typeof source.snippet === 'string' &&
+    (!('image' in source) || typeof source.image === 'string') &&
+    isSourceArticle(source.url, locale)
+  )
+}
+
 /** The sources found for this question in the last day, newest first, or undefined when it has to be searched again. */
 export function cachedSources(cache: CachedSearch[], gap: Gap & { question: string }, topic: string, locale: Locale, now = Date.now()): Source[] | undefined {
   const hit = cache
@@ -93,5 +106,6 @@ export function cachedSources(cache: CachedSearch[], gap: Gap & { question: stri
         now - Date.parse(c.created_at) < DAY_MS,
     )
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0]
-  return hit && (hit.payload.sources as Source[]).slice(0, SOURCES_SHOWN)
+  const sources = hit?.payload.sources
+  if (Array.isArray(sources)) return sources.filter((source) => isCachedSource(source, locale)).slice(0, SOURCES_SHOWN)
 }
