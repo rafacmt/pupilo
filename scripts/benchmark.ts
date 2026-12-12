@@ -11,16 +11,18 @@ import { agreement, expected, type Pair, PERSONAS, type Persona, scriptFor } fro
  * The benchmark with simulated students. Each scripted persona teaches a pupil through the app's own lesson turn,
  * the pupil takes the prepared exam, and the grades are compared with what the persona taught. It measures what a
  * session spends on the model and how far the exam score follows the teaching. Every student here is synthetic.
- * `--max-calls N` (600 by default) stops new sessions once the model calls pass N.
+ * `--max-calls N` (600 by default) stops new sessions once model call attempts reach N.
  */
-const flag = process.argv.indexOf('--max-calls')
-const maxCalls = flag < 0 ? 600 : Number(process.argv[flag + 1])
+const args = process.argv.slice(2)
+const maxCalls = args.length ? Number(args[1]) : 600
+if (args.length && (args.length !== 2 || args[0] !== '--max-calls' || !/^\d+$/.test(args[1]) || !Number.isSafeInteger(maxCalls)))
+  throw new Error('Usage: npm run benchmark -- [--max-calls N] (N must be a non-negative safe integer)')
 const PARALLEL = 4
 const OUT = 'experiments/benchmark-results.json'
 
-async function session(persona: Persona, exam: PreparedExam) {
-  const lesson: Spend = { calls: 0, inputTokens: 0, outputTokens: 0, usd: 0 }
-  const test: Spend = { calls: 0, inputTokens: 0, outputTokens: 0, usd: 0 }
+const emptySpend = (): Spend => ({ calls: 0, inputTokens: 0, outputTokens: 0, usd: process.env.ANTHROPIC_API_KEY ? null : 0 })
+
+async function session(persona: Persona, exam: PreparedExam, lesson: Spend, test: Spend) {
   const script = scriptFor(persona, exam)
   let notebook: Fact[] = []
   let last = ''
@@ -59,13 +61,19 @@ type Session = Awaited<ReturnType<typeof session>>
 const queue = PREPARED.flatMap((exam) => PERSONAS.map((persona) => ({ persona, exam })))
 const sessions: Session[] = []
 const failed: { persona: Persona; topic: string }[] = []
-const calls = () => sessions.reduce((sum, s) => sum + s.lesson.calls + s.test.calls, 0)
+const attempts: Spend[] = []
+const calls = () => attempts.reduce((sum, s) => sum + s.calls, 0)
 
 await Promise.all(
   Array.from({ length: PARALLEL }, async () => {
-    for (let next = queue.shift(); next && calls() < maxCalls; next = queue.shift()) {
+    while (calls() < maxCalls) {
+      const next = queue.shift()
+      if (!next) return
+      const lesson = emptySpend()
+      const test = emptySpend()
+      attempts.push(lesson, test)
       try {
-        sessions.push(await session(next.persona, next.exam))
+        sessions.push(await session(next.persona, next.exam, lesson, test))
       } catch {
         failed.push({ persona: next.persona, topic: next.exam.topic })
       }
@@ -73,31 +81,48 @@ await Promise.all(
   }),
 )
 
-const mean = (values: number[]) => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0)
 const round = (value: number) => Math.round(value * 1000) / 1000
+const mean = (values: number[], rounding = round) => (values.length ? rounding(values.reduce((a, b) => a + b, 0) / values.length) : null)
 const pairs = sessions.flatMap((s) => s.questions.filter((q): q is typeof q & Pair => q.expected !== null))
+const dollars = (list: Session[]) => {
+  const values = list.map(({ lesson, test }) => (lesson.usd === null || test.usd === null ? null : lesson.usd + test.usd))
+  return values.every((value) => value !== null) ? values : []
+}
 const cost = (list: Session[]) => ({
   sessions: list.length,
-  calls: round(mean(list.map((s) => s.lesson.calls + s.test.calls))),
-  inputTokens: Math.round(mean(list.map((s) => s.lesson.inputTokens + s.test.inputTokens))),
-  outputTokens: Math.round(mean(list.map((s) => s.lesson.outputTokens + s.test.outputTokens))),
-  usd: round(mean(list.map((s) => s.lesson.usd + s.test.usd))),
+  calls: mean(list.map((s) => s.lesson.calls + s.test.calls)),
+  inputTokens: mean(
+    list.map((s) => s.lesson.inputTokens + s.test.inputTokens),
+    Math.round,
+  ),
+  outputTokens: mean(
+    list.map((s) => s.lesson.outputTokens + s.test.outputTokens),
+    Math.round,
+  ),
+  usd: mean(dollars(list)),
 })
+const costs = dollars(sessions)
 const summary = {
   perPersona: PERSONAS.map((persona) => {
     const list = sessions.filter((s) => s.persona === persona)
     const covered = list.flatMap((s) => s.questions.filter((q) => q.expected))
-    return { persona, ...cost(list), score: round(mean(list.map((s) => s.score))), coveredRight: `${covered.filter((q) => q.right).length}/${covered.length}` }
+    return {
+      persona,
+      ...cost(list),
+      score: mean(list.map((s) => s.score)),
+      coveredRight: covered.length ? `${covered.filter((q) => q.right).length}/${covered.length}` : null,
+    }
   }),
   perSession: cost(sessions),
-  usdRange: [Math.min(...sessions.map((s) => s.lesson.usd + s.test.usd)), Math.max(...sessions.map((s) => s.lesson.usd + s.test.usd))].map(round),
+  usdRange: costs.length ? [Math.min(...costs), Math.max(...costs)].map(round) : null,
   grader: agreement(pairs),
 }
 
+const totalCalls = calls()
 writeFileSync(
   OUT,
-  `${JSON.stringify({ synthetic: true, note: 'Scripted personas, no real students.', date: new Date().toISOString(), skipped: queue.length, failed, summary, sessions }, null, 2)}\n`,
+  `${JSON.stringify({ synthetic: true, note: 'Scripted personas, no real students.', date: new Date().toISOString(), calls: totalCalls, skipped: queue.length, failed, summary, sessions }, null, 2)}\n`,
 )
 console.table(summary.perPersona)
 console.log(summary.perSession, summary.usdRange, summary.grader)
-console.log(`${sessions.length} sessions, ${calls()} model calls, ${failed.length} failed, ${queue.length} skipped. Written to ${OUT}.`)
+console.log(`${sessions.length} sessions, ${totalCalls} model call attempts, ${failed.length} failed, ${queue.length} skipped. Written to ${OUT}.`)

@@ -38,6 +38,7 @@ export type Pair = { expected: boolean; right: boolean }
  */
 export function agreement(pairs: Pair[]) {
   const n = pairs.length
+  if (!n) return { n, accuracy: null, falseAccepts: 0, falseRejects: 0, kappa: null }
   const both = (e: boolean, r: boolean) => pairs.filter((p) => p.expected === e && p.right === r).length
   const [accepts, rejects, falseAccepts, falseRejects] = [both(true, true), both(false, false), both(false, true), both(true, false)]
   const observed = (accepts + rejects) / n

@@ -8,21 +8,20 @@ import { z } from 'zod'
 const MODEL = 'claude-haiku-5-5'
 const model = anthropic(MODEL)
 
-/** What a piece of work spent on the model. `usd` is the CLI's own figure and stays zero on the API. */
-export type Spend = { calls: number; inputTokens: number; outputTokens: number; usd: number }
+/** Attempted calls and reported usage. Only the CLI reports dollar cost. */
+export type Spend = { calls: number; inputTokens: number; outputTokens: number; usd: number | null }
 
 const meters = new AsyncLocalStorage<Spend>()
 
-/** Runs `work` and adds every model call it makes to `spend`. Used by the benchmark script; the routes never meter. */
+/** Counts `ask` invocations, not provider retries. Only the benchmark uses this. */
 export const metered = <T>(spend: Spend, work: () => Promise<T>) => meters.run(spend, work)
 
-function count(inputTokens = 0, outputTokens = 0, usd = 0) {
+function recordUsage(inputTokens = 0, outputTokens = 0, usd?: number) {
   const spend = meters.getStore()
   if (!spend) return
-  spend.calls++
   spend.inputTokens += inputTokens
   spend.outputTokens += outputTokens
-  spend.usd += usd
+  spend.usd = spend.usd === null || usd === undefined ? null : spend.usd + usd
 }
 
 /**
@@ -31,6 +30,8 @@ function count(inputTokens = 0, outputTokens = 0, usd = 0) {
  * to the API; without it, to the Claude Code CLI signed in on this machine, for local development and evals only; a production build refuses it.
  */
 export async function ask<T>(schema: z.ZodType<T>, system: string, prompt: string, image?: string): Promise<T> {
+  const spend = meters.getStore()
+  if (spend) spend.calls++
   const [head, data] = image?.split(',') ?? []
   const picture = data ? { data, mediaType: head.slice(5, head.indexOf(';')) } : null
   if (!process.env.ANTHROPIC_API_KEY) {
@@ -59,7 +60,7 @@ export async function ask<T>(schema: z.ZodType<T>, system: string, prompt: strin
     maxRetries: 1,
     abortSignal: AbortSignal.timeout(25_000),
   })
-  count(usage.inputTokens, usage.outputTokens)
+  recordUsage(usage.inputTokens, usage.outputTokens)
   return output
 }
 
@@ -86,7 +87,7 @@ function viaCli(schema: unknown, system: string, prompt: string, image: { data: 
         const result = JSON.parse(out.trim().split('\n').at(-1) ?? '')
         if (code !== 0 || result.type !== 'result' || result.is_error) throw new Error('cli')
         const { input_tokens = 0, cache_creation_input_tokens = 0, cache_read_input_tokens = 0, output_tokens = 0 } = result.usage ?? {}
-        count(input_tokens + cache_creation_input_tokens + cache_read_input_tokens, output_tokens, result.total_cost_usd)
+        recordUsage(input_tokens + cache_creation_input_tokens + cache_read_input_tokens, output_tokens, result.total_cost_usd)
         resolve(result.structured_output)
       } catch (error) {
         reject(error)

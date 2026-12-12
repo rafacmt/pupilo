@@ -20,7 +20,7 @@ Five personas on three topics make fifteen sessions. The personas are scripts be
 
 ## What it measures
 
-- **Model spend per session:** calls and input and output tokens, for the lesson and for the exam, counted in `lib/core/model.ts` by `metered`. Through the Claude Code CLI it also records the cost the CLI reports; through the API it records tokens only.
+- **Model spend per completed session:** call attempts and reported input and output tokens, for the lesson and for the exam, counted in `lib/core/model.ts` by `metered`. Through the Claude Code CLI it also records the cost the CLI reports; through the API dollar cost is unavailable (`null`), not zero.
 - **Score against teaching:** the exam score per persona, and how many covered questions were graded right.
 - **Agreement with the ground truth:** accuracy and Cohen's kappa (agreement beyond what chance would give) between the grade and the expected grade. A false accept is a right grade on a question the persona did not teach: knowledge leakage or a grader error. A false reject is a wrong grade on a taught question: the pupil did not find the fact, or the grader refused a correct answer. The number does not separate the two causes.
 
@@ -29,6 +29,8 @@ When the `misconception` persona teaches both the right and the wrong fact for o
 ## Results
 
 Not run yet. The script writes `experiments/benchmark-results.json`, marked `"synthetic": true`, with one entry per session: the grade of each question, whether the pupil abstained, and the spend. It holds no criterion and no answer text.
+
+`--max-calls N` (a non-negative integer, 600 by default) stops new sessions once N calls to the model wrapper have started, including attempts in failed and in-progress sessions. The total includes those attempts but excludes retries inside the provider SDK. Sessions already under way finish, so the total can exceed N. Failed and skipped sessions are reported separately; averages without samples are unavailable (`null`).
 
 ## Limits
 
