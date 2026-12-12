@@ -15,22 +15,34 @@ The backend is a Supabase project (Postgres with row level security, RLS: every 
 
 | Table | One row is | Who reads it | Who writes it |
 | --- | --- | --- | --- |
-| `classes` | a class, with its `join_code` (`PUP-` and 6 characters) | its teacher, its members | its teacher |
+| `classes` | a class, with its `join_code` (`PUP-` and 6 characters) | its teacher, the school's coordinator, its members | `create_class()` and `seed_demo()` only; its teacher may delete it |
 | `members` | a student in a class, by first name; `user_id` is null for the demo's fictional students | the student themself, the teacher | `join_class()` only; the teacher may remove one |
 | `assignments` | a topic to teach, with a due date, the sealed exam and the question list | the class (without `questions`) | the teacher |
-| `pupils` | one student's pupil for one assignment: facts as taught (with how: typed, spoken, pasted, and when, `at`), `stats`, level | the student, the teacher | `start_task()` and `sync_pupil()` only (at most 40 facts) |
-| `attempts` | one exam question of one round: accepted, wrong, or abstained (the pupil said it was never taught), and the score the student predicted | the student, the teacher | `record_exam()` only, once per question; no update |
+| `pupils` | one student's pupil for one assignment: facts as taught (with how: typed, spoken, pasted, and when, `at`), `stats`, level | the owning student only; staff through `class_overview` | `start_task()` and `sync_pupil()` only (at most 40 facts) |
+| `attempts` | one exam question of one round: accepted, wrong, or abstained (the pupil said it was never taught), and the score the student predicted | the owning student only; staff through `class_overview` | `record_exam()` only, once per question (1 to 6); no update |
 | `insights` | an aggregate kept for the e-mail summary | the teacher | the teacher |
 | `schools` | a school, with its `staff_code` | its staff | its coordinator (name only) |
 | `staff` | a coordinator or teacher of a school, by name | the school's staff | `create_school()`, `join_school()`; the coordinator may remove one |
 
 No table holds a grading criterion or a right answer. `assignments.sealed_exam` is the AES-GCM text that only the exam route can open with `ANSWER_KEY_SECRET`. `assignments.questions` is question text only, and the `authenticated` role has no column privilege on it: the teacher gets it through `class_overview`, and a student sees a question only when their pupil is asked it. Nobody signed out (`anon`) has any privilege on any table, and signed-in users have no TRUNCATE, REFERENCES or TRIGGER. Students write no table directly. Exam results go in only through `record_exam`, which checks a receipt for each question: `/api/exam` signs `pupil|round|question|accepted|abstained` (booleans as 1 or 0) with HMAC-SHA256 under `ESCOLA_RECEIPT_SECRET`, and the database holds the same key in `private.secrets`, generated there and never in a migration. A browser that changes a verdict has no receipt for it, and the round is refused. A teacher sees each student; the school's coordinator sees a class's totals only.
 
+## Settings outside the migrations
+
+The migrations in `supabase/migrations/` carry the same version numbers as the ones applied to the project, so the repository and the database match. These settings live in the Supabase dashboard and are listed here by name only:
+
+- Authentication › Sign In / Providers: anonymous sign-ins on; e-mail sign-ins on with "Confirm email" on.
+- Authentication › SMTP: custom SMTP through Resend, sender `no-reply@usepupilo.com`.
+- Authentication › URL Configuration: site URL and the redirect URL `https://escola.usepupilo.com/**`.
+- Authentication › Rate limits: the default 300 anonymous sign-ins per hour per IP address.
+- Database: the row `receipt` in `private.secrets`, created by the receipts migration with a random value. The deployment's `ESCOLA_RECEIPT_SECRET` must hold the same value; to rotate it, change both.
+
+The deployment's variables are in `.env.example`: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `ESCOLA_RECEIPT_SECRET`. No service-role key is used.
+
 ## Functions
 
 | Call | Does |
 | --- | --- |
-| `join_class(p_code, p_name)` | Adds the caller to the class with that code under that first name (1 to 40 characters; at most 60 per class), or renames them if they already joined. Returns `class_id`, `member_id`, `class_name`, `subject`. |
+| `join_class(p_code, p_name)` | Adds the caller to the class with that code under that first name (1 to 40 characters; at most 60 per class), or renames them if they already joined. After five malformed or unknown codes in a minute, the same session gets HTTP 429 until the minute ends. Returns `class_id`, `member_id`, `class_name`, `subject`. |
 | `seed_demo()` | Makes the caller coordinator of "Escola Demonstração": 4 classes (6º to 9º ano, Ciências, topics of their year in the BNCC), 8 fictional students each, with 8 weeks of facts and a first exam. Calling it again returns the same school. Returns `school_id`, `class_id`, `join_code`, `class_name`. |
 | `create_school(p_name, p_display_name)` | An e-mail account becomes coordinator of a new school. Returns `school_id`, `staff_code`. |
 | `join_school(p_code, p_display_name)` | An e-mail account joins a school as a teacher. |
