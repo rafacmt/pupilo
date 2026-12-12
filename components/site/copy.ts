@@ -8,7 +8,7 @@ const en = {
   title: 'Learn by teaching: the pupil is a virtual student that only knows what you taught it.',
   lead: 'Research on learning by teaching finds that the learning comes from explaining and from answering the questions of the one you teach. In Pupilo you teach a virtual student, the pupil, that starts knowing nothing and knows only what you teach it. Then examiners test it.',
   seeHow: 'See how it works',
-  note: 'No sign-up is required. Your history is saved in this browser. Pupilo sends each lesson message and the notebook to a language model from Anthropic to generate the reply. The demo is in English and Brazilian Portuguese.',
+  note: 'Solo study needs no sign-up, and its history is saved in this browser. Pupilo sends each lesson message and the notebook to a language model from Anthropic to generate the reply. The demo is in English and Brazilian Portuguese.',
   lesson: {
     label: 'A lesson, as an example',
     you: 'The Moon has no light of its own. It reflects the light of the Sun.',
@@ -113,7 +113,6 @@ const en = {
   map: 'A knowledge map, as an example: five numbered facts joined by lines, one guess joined to the two facts it came from, and two open questions with no line.',
   listening: 'Listening…',
   speaking: 'The message field while the microphone listens, as an example.',
-  blank: 'A grey notebook with no face, which becomes an orange pupil with open eyes.',
   medals: {
     label: 'Three medals, as an example: one in each finish.',
     tiers: ['Pencil', 'Pen', 'Ink'],
@@ -146,8 +145,8 @@ const en = {
         text: 'The teacher sees the question a pupil missed. The right answer and the grading criterion appear on no screen.',
       },
     ],
-    demo: 'See the demo class',
-    fine: 'The demo class has eight fictional students. Class data is kept on Supabase, on servers in the United States.',
+    demo: 'See the demo school',
+    fine: 'The demo school has four classes with eight fictional students each. Class data is kept on Supabase, on servers in the United States.',
   },
   launch: {
     title: 'Try it now',
@@ -161,7 +160,7 @@ const en = {
     link: 'See the code on GitHub',
     contact: 'Contact:',
   },
-  foot: { label: 'Footer', demo: 'Demo' },
+  foot: { label: 'Footer', demo: 'Demo', pricing: 'Pricing', terms: 'Terms' },
 }
 
 const pt: typeof en = {
@@ -170,7 +169,7 @@ const pt: typeof en = {
   title: 'Aprenda ensinando: o pupilo é um aluno virtual que só sabe o que você ensinou.',
   lead: 'As pesquisas sobre aprender ensinando mostram que o aprendizado vem de explicar e de responder às perguntas de quem você ensina. No Pupilo você ensina um aluno virtual, o pupilo, que começa sem saber nada e só sabe o que você ensina. Depois, examinadores fazem uma prova com ele.',
   seeHow: 'Ver como funciona',
-  note: 'Você pode usar o Pupilo sem cadastro. O histórico fica neste navegador. A cada mensagem da aula, o Pupilo envia o texto e o caderno a um modelo de linguagem da Anthropic para gerar a resposta. A demonstração está em português e em inglês.',
+  note: 'Para estudar sozinho, você não precisa de cadastro, e o histórico fica neste navegador. A cada mensagem da aula, o Pupilo envia o texto e o caderno a um modelo de linguagem da Anthropic para gerar a resposta. A demonstração está em português e em inglês.',
   lesson: {
     label: 'Uma aula, como exemplo',
     you: 'A Lua não tem luz própria. Ela reflete a luz do Sol.',
@@ -275,7 +274,6 @@ const pt: typeof en = {
   map: 'Um mapa do conhecimento, como exemplo: cinco fatos numerados ligados por linhas, um palpite ligado aos dois fatos de onde veio e duas perguntas em aberto, sem linha.',
   listening: 'Ouvindo…',
   speaking: 'O campo de mensagem enquanto o microfone escuta, como exemplo.',
-  blank: 'Um caderno cinza sem rosto, que vira um pupilo laranja de olhos abertos.',
   medals: {
     label: 'Três medalhas, como exemplo: uma de cada acabamento.',
     tiers: ['Lápis', 'Caneta', 'Nanquim'],
@@ -308,8 +306,8 @@ const pt: typeof en = {
         text: 'O professor vê a pergunta que o pupilo errou. A resposta certa e o critério de correção não aparecem em nenhuma tela.',
       },
     ],
-    demo: 'Ver a turma de demonstração',
-    fine: 'A turma de demonstração tem oito alunos fictícios. Os dados da turma ficam no Supabase, em servidores nos Estados Unidos.',
+    demo: 'Ver a escola de demonstração',
+    fine: 'A escola de demonstração tem quatro turmas com oito alunos fictícios cada. Os dados da turma ficam no Supabase, em servidores nos Estados Unidos.',
   },
   launch: {
     title: 'Experimente agora',
@@ -323,7 +321,7 @@ const pt: typeof en = {
     link: 'Ver o código no GitHub',
     contact: 'Contato:',
   },
-  foot: { label: 'Rodapé', demo: 'Demo' },
+  foot: { label: 'Rodapé', demo: 'Demo', pricing: 'Preços', terms: 'Termos' },
 }
 
 export const COPY = { en, pt }

@@ -466,15 +466,6 @@
   font-size: var(--text-xs);
 }
 
-.hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .grade {
   display: flex;
   align-items: center;

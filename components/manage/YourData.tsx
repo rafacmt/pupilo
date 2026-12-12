@@ -1,8 +1,8 @@
 'use client'
 
-import Link from 'next/link'
 import { useText } from '../../lib/i18n'
 import { Section } from '../shell/Section'
+import { ButtonLink } from '../ui/Button'
 import { EraseAll } from './EraseAll'
 import { Transfer } from './Transfer'
 
@@ -27,9 +27,9 @@ export function YourData() {
       <Transfer />
       <EraseAll />
       <div>
-        <Link className="quiet" href="/settings/privacy">
+        <ButtonLink variant="quiet" href="/settings/privacy">
           {t.how}
-        </Link>
+        </ButtonLink>
       </div>
     </Section>
   )

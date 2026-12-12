@@ -22,6 +22,7 @@
 - [How it works](#how-it-works)
 - [The rule the product stands on](#the-rule-the-product-stands-on)
 - [What we measured](#what-we-measured)
+- [How it was built](#how-it-was-built)
 - [Features](#features)
 - [Architecture](#architecture)
 - [Run it locally](#run-it-locally)
@@ -61,6 +62,12 @@ Asking a language model to *play* a student does not work for this. The model st
 2. **You can read what it knows.** The notebook opens at any time: the facts, the guesses it drew from them with the facts each came from, the sources you saved, and a map of how the facts connect.
 3. **Examiners test it.** Three examiners ask six questions in an oral exam with a sealed answer key. The pupil answers only from the notebook, and says "I don't know that yet" when the notebook has no answer.
 4. **The doubts come back to you.** A question it could not answer returns as a doubt, with the facts it tried to use. Never the right answer, never the criterion.
+
+<p align="center">
+  <img src="docs/images/tour.webp" alt="The scripted demo from the app's help page, in Portuguese. The student types that the Moon has no light of its own and reflects the Sun's; the pupil, Bolota, notes two numbered facts, asks a question and draws a guess from facts 1 and 2; in the exam it answers from fact 2; then a question it could not answer comes back as a doubt, the student explains, and it notes a third fact." width="860">
+  <br>
+  <sub>The demo that "Ver a demonstração" plays on the help page, recorded in a headless browser. Its lines are written in <code>components/tour/script.ts</code>; it calls no route and no model.</sub>
+</p>
 
 <table>
   <tr>
@@ -117,7 +124,7 @@ The runs used `claude-haiku-5-5`, between 28 and 30 November 2026. Each is one s
 - **The notebook:** facts, guesses, sources and a knowledge map. You can rewrite the first message.
 - **Exams:** oral exams in rounds with a sealed key, doubt cards after each round, and an examiner who drops into the lesson to re-ask an open question.
 - **Class exam:** a teacher seals one exam for a topic and shares a link. Students open it with no account, and the questions are never shown in advance.
-- **Pupilo Escola:** the school side. A teacher opens a demo class with one button, students join with the class code and a first name, and the class panel shows each student's latest score and the questions the class misses most, never an answer. It runs on Supabase with anonymous sessions: no e-mail and no password. See [docs/escola.md](docs/escola.md).
+- **Pupilo Escola:** the school side. Teachers and coordinators sign in with e-mail, or open a demo school without an account. Students join a class with its code and their first name. The class panel shows progress and the questions the class misses most, never an answer. See [docs/escola.md](docs/escola.md).
 - **Source search:** search reference sites in your language. Sources are kept apart from facts, and the exam never sees them.
 - **Progress:**
   - levels, a title, achievements and badges;
@@ -125,7 +132,7 @@ The runs used `claude-haiku-5-5`, between 28 and 30 November 2026. Each is one s
   - a diploma at the top level.
 
   Nothing rewards a streak of days or whether a fact is true.
-- **Your data:** the app needs no account. Your pupils, notebooks and history are stored only in your browser. Pupilo Escola is the exception: the class, the student's first name and the task they started are kept on Supabase, where the class's teacher sees them. Each lesson message and the notebook are sent to Anthropic's model to write the reply, and a source search sends the question to Firecrawl. You can export or import a pupil as a file, or erase everything.
+- **Your data:** solo study needs no account. Your pupils, notebooks and history are stored in your browser. Pupilo Escola also stores class membership, tasks, taught fact text and input method, open doubt counts and per-question exam verdicts in Supabase. The teacher sees names, progress, results and class gaps, not raw notebooks or exam keys. Each lesson message and the notebook are sent to Anthropic's model to write the reply, and a source search sends the question to Firecrawl. You can export or import a pupil as a file. With a Pupilo Escola session on this site, “Erase everything” first removes your student memberships (with their class pupils and results), your staff memberships, standalone demo classes you created and demo schools you coordinate from Supabase; real classes and the sign-in account remain.
 - **Interface:**
   - two pupil styles (3D and drawn), light and dark themes, and text size from 100% to 140%;
   - reduced motion;
@@ -176,7 +183,7 @@ flowchart LR
 
 ## Run it locally
 
-Requires Node.js 24.
+Requires Node.js 22 or later. CI runs Node.js 24.
 
 ```sh
 npm ci
@@ -207,7 +214,7 @@ The app needs no account, sign-up or login. An agent, like a person, opens <http
 
 - [`/llms.txt`](public/llms.txt) is a short map of the app and its routes.
 - [docs/api.md](docs/api.md) gives each route's body, answer and a `curl` example.
-- [docs/escola.md](docs/escola.md) gives the Pupilo Escola flow over HTTP: an anonymous session, `seed_demo` as a teacher and `join_class` as a student. In the browser it starts at <https://usepupilo.com/escola>.
+- [docs/escola.md](docs/escola.md) gives the Pupilo Escola flow over HTTP: an anonymous session, `seed_demo` for the demo school and `join_class` for students. In the browser the demo starts at <https://escola.usepupilo.com>.
 - [SECURITY.md](SECURITY.md) describes what is protected and how.
 - [AGENTS.md](AGENTS.md) holds the rules for changing the code.
 

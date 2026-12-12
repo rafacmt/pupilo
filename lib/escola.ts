@@ -17,19 +17,33 @@ export type ClassStudent = {
   predicted: number | null
 }
 
-export type ClassGap = { assignment_id: string; question_no: number; question: string | null; missed: number; answered: number }
+export type ClassGap = {
+  assignment_id: string
+  question_no: number
+  question: string | null
+  missed: number
+  answered: number
+  /** Answers where the pupil said it was never taught this. */
+  untaught: number
+}
 
 export type ClassOverview = {
-  class: { id: string; name: string; subject: string; grade: string; join_code: string; is_demo: boolean }
+  class: { id: string; name: string; subject: string; grade: string; join_code: string; is_demo: boolean; school_id: string | null }
+  weeks: Week[]
+  how: How
+  outcomes: Outcomes
   assignments: { id: string; topic: string; kind: 'teach' | 'project'; due_at: string | null; questions: string[]; sealed: boolean }[]
+  totals: { students: number; active: number; facts: number; doubts: number; exams: number }
+  /** Empty unless the caller is the class's own teacher: the coordinator sees the totals only. */
   students: ClassStudent[]
   gaps: ClassGap[]
 }
 
 /** A class code as typed: spaces dropped, upper case, and the `PUP-` prefix added when it was left out. */
 export function normalizeCode(typed: string): string {
-  const bare = typed.toUpperCase().replace(/[^A-Z0-9]/g, '')
-  const body = bare.startsWith('PUP') ? bare.slice(3) : bare
+  const entered = typed.toUpperCase().replace(/\s/g, '')
+  const bare = entered.replace(/[^A-Z0-9]/g, '')
+  const body = /^PUP-/.test(entered) || bare.length > 6 ? bare.replace(/^PUP/, '') : bare
   return `PUP-${body}`
 }
 
@@ -63,4 +77,58 @@ export function attention(student: ClassStudent, now: number): Attention[] {
 /** The share of the latest round's answers that were not accepted, 0 to 1. */
 export function missRate(gap: ClassGap): number {
   return gap.answered ? gap.missed / gap.answered : 0
+}
+
+export type Outcomes = { knows: number; wrong: number; untaught: number }
+export type Week = { week: string; facts: number }
+export type How = { typed: number; spoken: number; pasted: number; drawn: number }
+
+export type SchoolClass = {
+  id: string
+  name: string
+  subject: string
+  join_code: string
+  topic: string | null
+  students: number
+  active: number
+  outcomes: Outcomes
+  weeks: Week[]
+  /** Share of all exam answers in the class that were not accepted, 0 to 1. */
+  stuck: number
+}
+
+export type SchoolOverview = {
+  school: { id: string; name: string; is_demo: boolean; staff_code: string | null }
+  me: { name: string; role: 'coordinator' | 'teacher' }
+  totals: { students: number; active: number; facts: number; doubts: number; exams: number }
+  weeks: Week[]
+  how: How
+  classes: SchoolClass[]
+}
+
+/** Each outcome as a share of all answers, 0 to 1; all zero when nothing was answered. */
+export function shares(o: Outcomes): Outcomes {
+  const total = o.knows + o.wrong + o.untaught
+  return total ? { knows: o.knows / total, wrong: o.wrong / total, untaught: o.untaught / total } : { knows: 0, wrong: 0, untaught: 0 }
+}
+
+/** Facts taught up to the end of each week: the running total of `weeks`. */
+export function cumulative(weeks: Week[]): number[] {
+  let sum = 0
+  return weeks.map((w) => {
+    sum += w.facts
+    return sum
+  })
+}
+
+/** The gaps with the most missed first, ties by question number. */
+export function worstFirst(gaps: ClassGap[]): ClassGap[] {
+  return [...gaps].sort((a, b) => missRate(b) - missRate(a) || a.question_no - b.question_no)
+}
+
+/** The share of a teaching style in all taught facts, 0 to 1. */
+export function howShares(how: How): How {
+  const total = how.typed + how.spoken + how.pasted + how.drawn
+  if (!total) return { typed: 0, spoken: 0, pasted: 0, drawn: 0 }
+  return { typed: how.typed / total, spoken: how.spoken / total, pasted: how.pasted / total, drawn: how.drawn / total }
 }

@@ -6,7 +6,7 @@ Open a private report through GitHub's "Report a vulnerability" on this reposito
 
 ## What Pupilo protects
 
-The app has no accounts and no database of its own: pupils, notebooks and exams are stored in the browser's `localStorage`, not on Pupilo's server. Pupilo Escola, the class side, is the exception: it keeps classes on Supabase under anonymous sessions ([docs/escola.md](docs/escola.md)). Requests can still send data to Anthropic or Firecrawl for processing. See [Privacy → For families and schools](https://usepupilo.com/settings/privacy) for what leaves the browser.
+Personal pupils, notebooks and exams are stored in the browser's `localStorage` and do not need an account. Pupilo Escola uses Supabase: teachers and coordinators use e-mail accounts, and students join with a class code and first name in an anonymous session. Supabase stores class membership, tasks, taught fact text and input method, open doubt counts and per-question exam verdicts. Class teachers see names, progress counts, exam outcomes and class learning gaps, not raw notebooks or exam keys. Coordinators see class information, assignment questions and aggregate results, not individual student reports or raw notebooks. Row-level security restricts direct reads of pupil and attempt rows to their owning student. With a local school session, “Erase everything” calls `delete_my_data()` before clearing the browser: it removes student and staff memberships, standalone demo classes owned by the caller and demo schools they coordinate, not real classes or the Supabase Auth identity. Requests can still send data to Anthropic or Firecrawl for processing. See [Privacy → For families and schools](https://usepupilo.com/settings/privacy) and [Pupilo Escola](docs/escola.md).
 
 | Asset | Threat | How it is handled |
 | --- | --- | --- |
@@ -16,13 +16,12 @@ The app has no accounts and no database of its own: pupils, notebooks and exams 
 | Error details | A stack trace or model output reaches a client | Every route answers a failure with one fixed message and logs only the error's name. |
 | API keys | A key is committed or reaches the browser | Local keys live in `.env.local`, which git ignores, and are read by server code only. In production, requests that need the model fail without `ANTHROPIC_API_KEY`; they never fall back to the local CLI. |
 | The page | Framing, injected scripts, sniffed content types | The Content-Security-Policy in `next.config.ts` blocks off-origin script loads but allows inline scripts for preferences and Next.js. The headers also block framing and content sniffing, restrict referrers and enable HSTS. |
-| Class data (Pupilo Escola) | A student, or another teacher, reads or changes a class that is not theirs | Every table has row level security: a student reads only their own rows, their class and its assignments, and a teacher only the classes they own. A signed-out caller has no privilege on any table. No table holds a criterion or a right answer, and students cannot read the question list ([`supabase/migrations/`](supabase/migrations)). |
 | Web search | Server-side request forgery | The server calls only `api.firecrawl.dev`. Result pages come from a fixed list of sites (`lib/sources.ts`); their images are loaded by the browser, with no referrer, never by the server. |
+| Class summary e-mail | The route mails a class's data to any address, or is used to send spam | `app/api/digest` verifies that the caller's Supabase session belongs to the class owner. It sends the recipient address and the server-written summary to Resend: class numbers and question text, with no student name, answer or criterion. Three sends per class every ten minutes, per instance. The recipient address is typed by the teacher and is not verified. |
 
 ## Known limits
 
 - The rate limit is kept in memory, so each serverless instance counts on its own and a cold start resets it.
 - A sealed exam has no expiry and is not bound to a topic, so it can be graded again with a different notebook. Grading says only right or wrong, never the criterion.
-- In Pupilo Escola the student's browser writes its own rows, so a student who calls the API directly can record exam results the exam did not give. An anonymous session cannot be recovered once the browser's storage is cleared.
 
 More limits, measured and not, are in [docs/limitations.md](docs/limitations.md).

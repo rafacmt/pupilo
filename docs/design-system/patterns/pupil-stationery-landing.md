@@ -1,0 +1,36 @@
+# The pupil, the stationery and the landing page
+
+Front 2G. Folders: `components/pupil/`, `components/stationery/`, `components/voice/`, `components/icons.tsx`, `components/site/`. The character's own contract is [pupil-character.md](../../pupil-character.md).
+
+## Stationery
+
+The app's icons and illustrations are objects of school stationery drawn in isometric view: a card box, a pencil, a ruler, an eraser, a rubber stamp, a report card, a slate (`slate`), a desk microphone (`mic`), a staircase of three blocks (`steps`) and an open guidebook (`guide`), plus the pupil itself as a standing notebook. They are drawn in `scripts/stationery/figures.mjs` with the Anatomy kit and written by `npm run stationery` as SVG markup to `components/stationery/figures.ts`; `Stationery` and `PupilBook` (`components/stationery/Stationery.tsx`) draw them inline, so they read the tokens. Rules:
+
+- There are no ink outlines (Rafa's and Vini's choice, "soft"). An object's shape comes from its lit top, which is its colour mixed 16% toward paper, from the kit's four flat side tones and from a soft contact shadow under it. Thin lines stay only inside an object, where they carry meaning: ruled rows, chalk, the guidebook's leaves, the elastic. Dashed outlines stay for empty places.
+- Every colour comes from a token. A face turned from the light is its colour mixed toward ink, never toward white; there are no gradients. In the dark theme, ink is light, so the faces, the shadow and a pupil's eyes mix toward the page instead and stay darker than the top; paper parts turn light. `stillOf` resolves these colours in the current theme before writing them into an image.
+- The pupil's front cover has a cloth spine band down its left edge (`pupilParts` in `scripts/stationery/figures.mjs`), so the notebook reads as a book on the shelf, in the menu and in the lesson.
+- The pupil is drawn in the stationery's soft style by default; "Estilo do pupilo" in "Ajustes › Aparência" switches every pupil on screen to Vini's 3D notebook instead. The shelf boards and the menu's figures stay stationery in both.
+- `PupilBook` and `PupilFront`, the pupil seen from the front, take the colour of the nearest `data-pupil` scope. `<PupilFront ghost />` is the empty place for a new pupil: the same front in `--pupil-blank` mixed 55% into `--page`, opaque, its tabs and pages grey too, with a "+" pressed in place of the face, like the shelf's empty place.
+- An object is the same for every topic and carries no meaning about it. Nothing about an object says whether something taught is right.
+- No object is drawn under 40px: below that the small parts blur. `PupilFront` has no small parts and is the one exception: 24px in the menu.
+- The pupil's faces and the items it wears are drawn in `components/pupil/drawing.ts`, on the cover's plane, in the cover's units; the held calculator is a stationery object from `pupilLive`. Heart and star eyes, the tear, the note, the Z's and the worn items are the only marks on a cover not derived from its colour, since none is pressed into it.
+- `star`, a star sticker in the pupil's colour with a die-cut paper edge, appears only on an exam result; it is the same at any score, so it never rewards one. The stamp is drawn but no screen uses it.
+
+| Place | Objects |
+| --- | --- |
+| Menu | Prateleira the card box, Progresso a report card standing in a blue folder on a small easel, with a star sticker, Turma a slate standing on two legs, in a wooden frame with chalk writing (both standing, as Vini asked, so they read at 32px), Ajustes the eraser, Como funciona an open guidebook with a question mark and a ribbon, at 40px and `seated`: each drawing moved down by its gap from `SEAT`, so they stand on one line. "Novo pupilo" is `<PupilFront ghost />`. |
+| "Pupilos" in the menu | Each pupil from the front, `PupilFront`, in its colour. |
+| The lesson's ways to teach | "Diga o que é" the card box, "Dê um exemplo" the eraser, "Conte por que acontece" the pencil, "Compare com outra coisa" the ruler, "Conte o passo a passo" a staircase of three blocks (`steps`) and "Ensine falando" a desk microphone (`mic`): six cards, six objects. |
+| Exam result | The star beside the score, and the card box before each question in the lists that offer a source. |
+| "Em números" | Facts and doubts solved the card box, topics and corrected facts the pencil, exams the ruler, open doubts the eraser. "Perguntas respondidas" keeps its bar and number, with the ruler beside the number. |
+
+## The blank notebook
+
+- **Blank notebook.** Before it wakes it stands still: no breathing and no lean toward the pointer, so its first movement is the waking.
+
+## The landing page
+
+- **Links.** The three links to the study demo and the link to the school demo are `ButtonLink` in the primary variant. "See how it works" stays a plain `<a class="quiet">`: it jumps to `#how` on the same page, and `ButtonLink` is a `next/link` for going to another page.
+- **The pupil's drawing has no accessible name** (WCAG 1.1.1, as [pupil-character.md](../../pupil-character.md) requires). `DrawnPupil`, the `Pupil3D` canvas, the stationery SVGs and `PupilAvatar`'s still (`alt=""`) are hidden from assistive technology. On the landing, the blank notebook in "It starts blank" is said by the moment's own title and text beside it, not by a label on the drawing.
+- **Example pieces.** Each piece of the interface drawn as an example is a `<figure>` whose name says it is an example, holding only text, lists and marks: no element is focusable and none has a control's role, so nothing is read as a real control (WCAG 4.1.2). Its text stays readable. The knowledge map is one `role="img"` with a description.
+- **Motion.** The entrances, the reveals and the hero lesson's lines play only under `prefers-reduced-motion: no-preference`; `Lesson` and `Reveal` also stop when `reducedMotion()` is true at mount, so "Reduzir" leaves the page complete and still. The microphone's ring plays three times, under five seconds. The hero lesson replays every 10.2 s while it is in view and has no pause control (WCAG 2.2.2): an open question for the owner.

@@ -10,6 +10,8 @@ import { ensureSession, supabase } from '../../lib/supabase'
 import { Card } from '../shell/Card'
 import { List, ListRow } from '../shell/ListRow'
 import { Page } from '../shell/Page'
+import { Button } from '../ui/Button'
+import { Field } from '../ui/Field'
 import styles from './Escola.module.css'
 
 const TEXT = {
@@ -23,7 +25,10 @@ const TEXT = {
     off: 'A turma online não está ligada neste site.',
     notFound: 'Nenhuma turma tem este código. Confira com o professor.',
     failed: 'Não deu para entrar agora. Tente de novo.',
-    privacy: 'O professor vê seu primeiro nome, o que você ensinou ao pupilo e as notas das provas. Sem e-mail e sem senha.',
+    tasksFailed: 'Não deu para carregar as tarefas. Tente de novo.',
+    startFailed: 'Não deu para abrir a tarefa. Tente de novo.',
+    privacy:
+      'O Pupilo Escola guarda no Supabase seu primeiro nome, a tarefa, os fatos ensinados e os resultados das provas. O professor da turma vê seu primeiro nome, contagens e resultados, além das dificuldades da turma. A coordenação vê só dados agregados. Sem e-mail e sem senha para entrar na turma. “Apagar tudo” nos Ajustes remove seus dados da turma antes de limpar este navegador.',
     tasks: 'Tarefas da turma',
     tasksLine: 'Escolha uma para criar o pupilo e começar a ensinar.',
     none: 'A turma ainda não tem tarefas.',
@@ -40,7 +45,10 @@ const TEXT = {
     off: 'The online class is not turned on for this site.',
     notFound: 'No class has this code. Check it with your teacher.',
     failed: "Couldn't join now. Try again.",
-    privacy: 'Your teacher sees your first name, what you taught your pupil and your exam scores. No e-mail and no password.',
+    tasksFailed: "Couldn't load the tasks. Try again.",
+    startFailed: "Couldn't open the task. Try again.",
+    privacy:
+      'Pupilo Escola stores your first name, assignment, taught facts and exam results in Supabase. Your teacher sees your first name, counts and scores, as well as class learning gaps. Coordinators see only aggregate data. No e-mail or password is needed to join the class. “Erase everything” in Settings removes your class data before clearing this browser.',
     tasks: "The class's tasks",
     tasksLine: 'Pick one to create the pupil and start teaching.',
     none: 'The class has no tasks yet.',
@@ -56,11 +64,12 @@ export function CodeJoin() {
   const t = useText(TEXT)
   const db = supabase()
   const router = useRouter()
-  const [, update] = usePupils()
+  const [pupils, update] = usePupils()
   const [code, setCode] = useState('')
   const [name, setName] = useState('')
-  const [state, setState] = useState<'idle' | 'busy' | 'notFound' | 'failed'>('idle')
-  const [joined, setJoined] = useState<{ class_name: string; member_id: string; tasks: Task[] } | null>(null)
+  const [state, setState] = useState<'idle' | 'busy' | 'notFound' | 'failed' | 'tasksFailed'>('idle')
+  const [joined, setJoined] = useState<{ class_name: string; tasks: Task[] } | null>(null)
+  const [taskState, setTaskState] = useState<'idle' | 'busy' | 'startFailed'>('idle')
 
   const normalized = normalizeCode(code)
   const ready = isCode(normalized) && firstName(name) !== null
@@ -72,28 +81,37 @@ export function CodeJoin() {
     try {
       await ensureSession(db)
       const { data, error } = await db.rpc('join_class', { p_code: normalized, p_name: student })
-      if (error) return setState(error.code === 'P0002' ? 'notFound' : 'failed')
-      const { data: tasks } = await db.from('assignments').select('id, topic, due_at, sealed_exam').eq('class_id', data.class_id).order('created_at')
-      setJoined({ class_name: data.class_name, member_id: data.member_id, tasks: tasks ?? [] })
-      setState('idle')
+      if (error?.code === 'PT404' || error?.code === 'P0002') return setState('notFound')
+      if (error || !data) return setState('failed')
+      try {
+        const { data: tasks, error } = await db.from('assignments').select('id, topic, due_at, sealed_exam').eq('class_id', data.class_id).order('created_at')
+        if (error || !tasks) return setState('tasksFailed')
+        setJoined({ class_name: data.class_name, tasks })
+        setState('idle')
+      } catch {
+        setState('tasksFailed')
+      }
     } catch {
       setState('failed')
     }
   }
 
   async function start(task: Task) {
-    if (!db || !joined) return
-    await db
-      .from('pupils')
-      .upsert(
-        { member_id: joined.member_id, assignment_id: task.id, topic: task.topic, name: 'Pupilo' },
-        { onConflict: 'member_id,assignment_id', ignoreDuplicates: true },
-      )
-    const color = COLORS[Math.floor(Math.random() * COLORS.length)].name
-    const pupil = newPupil(crypto.randomUUID(), 'Pupilo', task.topic, color)
-    const sealed = task.sealed_exam ? { sealed: task.sealed_exam, round: 1, author: 'teacher' as const } : {}
-    update((all) => [...all, { ...pupil, ...sealed }])
-    router.push(`/pupils/${pupil.id}`)
+    if (!db || !pupils || taskState === 'busy') return
+    setTaskState('busy')
+    try {
+      const { data: row, error } = await db.rpc('start_task', { p_assignment: task.id })
+      if (error || typeof row !== 'string') return setTaskState('startFailed')
+      const existing = pupils.find((pupil) => pupil.escola?.pupil === row)
+      if (existing) return router.push(`/pupils/${existing.id}`)
+      const color = COLORS[Math.floor(Math.random() * COLORS.length)].name
+      const pupil = newPupil(crypto.randomUUID(), 'Pupilo', task.topic, color)
+      const sealed = task.sealed_exam ? { sealed: task.sealed_exam, round: 1, author: 'teacher' as const } : {}
+      update((all) => [...all, { ...pupil, ...sealed, escola: { pupil: row } }])
+      router.push(`/pupils/${pupil.id}`)
+    } catch {
+      setTaskState('startFailed')
+    }
   }
 
   if (!db)
@@ -107,6 +125,11 @@ export function CodeJoin() {
     return (
       <Page title={joined.class_name}>
         <Card title={t.tasks} line={t.tasksLine}>
+          {taskState === 'startFailed' && (
+            <p className="muted" role="alert">
+              {t.startFailed}
+            </p>
+          )}
           {joined.tasks.length === 0 ? (
             <p className="muted">{t.none}</p>
           ) : (
@@ -117,9 +140,9 @@ export function CodeJoin() {
                   title={task.topic}
                   line={task.due_at ? t.due(task.due_at) : undefined}
                   trailing={
-                    <button type="button" className="primary" onClick={() => start(task)}>
+                    <Button variant="primary" disabled={!pupils || taskState === 'busy'} onClick={() => start(task)}>
                       {t.start}
-                    </button>
+                    </Button>
                   }
                 />
               ))}
@@ -139,9 +162,9 @@ export function CodeJoin() {
             if (ready) join()
           }}
         >
-          <label className={styles.form}>
-            <span className="muted small">{t.code}</span>
-            <input
+          <div className={styles.form}>
+            <Field
+              label={t.code}
               name="code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
@@ -150,19 +173,18 @@ export function CodeJoin() {
               autoCapitalize="characters"
               maxLength={12}
             />
-          </label>
-          <label className={styles.form}>
-            <span className="muted small">{t.name}</span>
-            <input name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={40} />
-          </label>
-          <div>
-            <button type="submit" className="primary" disabled={!ready || state === 'busy'}>
-              {state === 'busy' ? t.busy : t.join}
-            </button>
           </div>
-          {(state === 'notFound' || state === 'failed') && (
+          <div className={styles.form}>
+            <Field label={t.name} name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={40} />
+          </div>
+          <div>
+            <Button type="submit" variant="primary" disabled={!ready || state === 'busy'}>
+              {state === 'busy' ? t.busy : t.join}
+            </Button>
+          </div>
+          {state !== 'idle' && state !== 'busy' && (
             <p className="muted" role="alert">
-              {state === 'notFound' ? t.notFound : t.failed}
+              {t[state]}
             </p>
           )}
           <p className="muted small">{t.privacy}</p>
