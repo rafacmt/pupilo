@@ -1,21 +1,13 @@
 import { z } from 'zod'
 import type { Locale } from '../../../../lib/core/locale'
-import {
-  type CachedSearch,
-  type ClassPupil,
-  cachedSources,
-  factsBehind,
-  type Gap,
-  type GapSources,
-  gapsToLookUp,
-  SOURCES_SHOWN,
-} from '../../../../lib/gapSources'
+import type { ClassGap } from '../../../../lib/escola'
+import { type CachedSearch, type ClassPupil, cachedSources, factsBehind, type GapSources, gapsToLookUp, SOURCES_SHOWN } from '../../../../lib/gapSources'
 import { searchSources } from '../../../../lib/sources'
 import { locale, route } from '../../input'
 
 export const maxDuration = 60
 
-type Overview = { assignments: { id: string; topic: string }[]; gaps: Gap[] }
+type Overview = { assignments: { id: string; topic: string }[]; gaps: ClassGap[] }
 
 /** A call to the class backend as the teacher: their session decides, through row level security, what can be read or written. */
 async function asTeacher<T>(path: string, token: string, init: { method?: string; body?: unknown } = {}): Promise<T> {

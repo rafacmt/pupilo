@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import type { GapSources as Gap } from '../../lib/gapSources'
 import { useLocale, useText } from '../../lib/i18n'
 import { siteName } from '../../lib/sources'
+import { supabase } from '../../lib/supabase'
 import styles from './GapSources.module.css'
 
 const TEXT = {
@@ -39,7 +40,7 @@ const TEXT = {
  * For the teacher's panel: the questions the class missed most, the facts taught to the pupils that missed them, and
  * pages from trusted school sites to correct the idea in class. Students never see it, so it gives no answer to them.
  */
-export function GapSources({ classId, accessToken }: { classId: string; accessToken: string }) {
+export function GapSources({ classId }: { classId: string }) {
   const t = useText(TEXT)
   const locale = useLocale()
   const [gaps, setGaps] = useState<Gap[] | 'loading' | 'failed'>('loading')
@@ -47,17 +48,22 @@ export function GapSources({ classId, accessToken }: { classId: string; accessTo
   useEffect(() => {
     const controller = new AbortController()
     setGaps('loading')
-    fetch('/api/escola/sources', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: `Bearer ${accessToken}` },
-      body: JSON.stringify({ classId, locale }),
-      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(70_000)]),
-    })
+    Promise.resolve(supabase()?.auth.getSession())
+      .then((session) => {
+        const token = session?.data.session?.access_token
+        if (!token) throw new Error('session')
+        return fetch('/api/escola/sources', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${token}` },
+          body: JSON.stringify({ classId, locale }),
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(70_000)]),
+        })
+      })
       .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
       .then((body: { gaps: Gap[] }) => setGaps(body.gaps))
       .catch(() => !controller.signal.aborted && setGaps('failed'))
     return () => controller.abort()
-  }, [classId, accessToken, locale])
+  }, [classId, locale])
 
   if (gaps === 'loading')
     return (

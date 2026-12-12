@@ -7,6 +7,7 @@ const gap = (question_no: number, missed: number, answered = 8, question: string
   question,
   missed,
   answered,
+  untaught: 0,
 })
 
 it('looks up the three most missed questions with text, most missed first', () => {

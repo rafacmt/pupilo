@@ -1,9 +1,7 @@
 import type { Locale } from './core/locale'
 import { contentWords, rootOf } from './core/vocabulary'
+import { type ClassGap as Gap, worstFirst } from './escola'
 import type { Source } from './sources'
-
-/** A question of a class's latest round, with how many students' pupils answered it and how many were not accepted. */
-export type Gap = { assignment_id: string; question_no: number; question: string | null; missed: number; answered: number }
 
 /** One student's pupil for one assignment: its notebook as stored, and its answers to the latest round. */
 export type ClassPupil = {
@@ -30,9 +28,8 @@ const normal = (text: string) => text.toLowerCase().normalize('NFD').replace(/[Ì
 
 /** The questions worth a search: missed by at least one pupil and with their text known, most missed first, at most three. */
 export function gapsToLookUp(gaps: Gap[]): (Gap & { question: string })[] {
-  return gaps
+  return worstFirst(gaps)
     .filter((g): g is Gap & { question: string } => g.missed > 0 && !!g.question?.trim())
-    .sort((a, b) => b.missed / b.answered - a.missed / a.answered || a.question_no - b.question_no)
     .slice(0, GAPS_LOOKED_UP)
 }
 

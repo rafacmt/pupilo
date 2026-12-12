@@ -6,8 +6,11 @@ import { useEffect, useState } from 'react'
 import { useText } from '../../lib/i18n'
 import { COLORS, newPupil } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
+import { CodeJoin } from '../escola/CodeJoin'
 import { Card } from '../shell/Card'
 import { Page } from '../shell/Page'
+import { Button } from '../ui/Button'
+import { Field } from '../ui/Field'
 import { readClassLink } from './link'
 import styles from './Teacher.module.css'
 
@@ -42,7 +45,10 @@ const TEXT = {
   },
 }
 
-/** What a student sees on opening a class link: the fixed topic and a name, then the lesson with the class's exam. */
+/**
+ * What a student sees on opening a class link: the fixed topic and a name, then the lesson with the class's exam.
+ * With no link at all, the way into a Pupilo Escola class by its code.
+ */
 export function ClassJoin() {
   const [exam, setExam] = useState<ReturnType<typeof readClassLink> | undefined>(undefined)
   useEffect(() => {
@@ -52,6 +58,12 @@ export function ClassJoin() {
     return () => window.removeEventListener('hashchange', read)
   }, [])
   if (exam === undefined) return null
+  if (exam === null && !location.hash)
+    return (
+      <div className={styles.alone}>
+        <CodeJoin />
+      </div>
+    )
   return <div className={styles.alone}>{exam ? <Join exam={exam} /> : <NoExam />}</div>
 }
 
@@ -94,10 +106,10 @@ function Join({ exam }: { exam: { sealed: string; topic: string } }) {
             if (name.trim()) start()
           }}
         >
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={16} aria-label={t.pupilName} placeholder={t.placeholder} />
-          <button type="submit" className="primary" disabled={!name.trim()}>
+          <Field label={t.pupilName} hideLabel value={name} onChange={(e) => setName(e.target.value)} maxLength={16} placeholder={t.placeholder} />
+          <Button variant="primary" type="submit" disabled={!name.trim()}>
             {t.start}
-          </button>
+          </Button>
         </form>
       </Card>
     </Page>

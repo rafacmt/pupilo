@@ -10,6 +10,7 @@ import { type ICONS, Icon as SharedIcon } from '../icons'
 import { LanguageToggle } from '../shell/Corner'
 import { SHELF } from '../stationery/figures'
 import { PupilBook, PupilFront, ShelfBoard, ShelfBook, Stationery } from '../stationery/Stationery'
+import { ButtonLink } from '../ui/Button'
 import { COPY } from './copy'
 import styles from './Landing.module.css'
 import { LivePupil } from './LivePupil'
@@ -73,7 +74,7 @@ const pieces = (t: Copy) => [
           <li key={row} data-marked={i === 0 || undefined}>
             <span className={styles.box}>{i === 0 && <Icon name="check" />}</span>
             {row}
-            {i === 0 && <span className={styles.hidden}> ({t.exam.marked})</span>}
+            {i === 0 && <span className="visually-hidden"> ({t.exam.marked})</span>}
           </li>
         ))}
       </ul>
@@ -92,7 +93,7 @@ const pieces = (t: Copy) => [
         {MARKS.map((mark, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: a fixed list of six marks
           <li key={i} data-mark={mark} style={nth(i)}>
-            <span className={styles.hidden}>{t.result.marks[mark]}</span>
+            <span className="visually-hidden">{t.result.marks[mark]}</span>
           </li>
         ))}
       </ul>
@@ -177,7 +178,7 @@ const moments = (t: Copy) => [
       </span>
     </div>
   </Piece>,
-  <div key="blank" className={styles.awake} role="img" aria-label={t.blank}>
+  <div key="blank" className={styles.awake}>
     <LivePupil asleep />
   </div>,
   <Piece key="medals" label={t.medals.label}>
@@ -306,9 +307,9 @@ export function Landing() {
           </a>
         </nav>
         <LanguageToggle className={styles.language} />
-        <Link className="primary" href="/app">
+        <ButtonLink variant="primary" href="/app">
           {t.nav.try}
-        </Link>
+        </ButtonLink>
       </header>
 
       <main>
@@ -321,9 +322,9 @@ export function Landing() {
             {t.lead}
           </p>
           <div className={styles.actions} style={nth(3)}>
-            <Link className="primary" href="/app">
+            <ButtonLink variant="primary" href="/app">
               {t.nav.try}
-            </Link>
+            </ButtonLink>
             <a className="quiet" href="#how">
               {t.seeHow}
               <Icon name="down" />
@@ -476,9 +477,9 @@ export function Landing() {
         <section className={`${styles.launch} ruled`} aria-labelledby="soon-title" data-reveal>
           <h2 id="soon-title">{t.soon}</h2>
           <p className={styles.lead}>{t.launch.text}</p>
-          <Link className="primary" href="/app">
+          <ButtonLink variant="primary" href="/app">
             {t.nav.try}
-          </Link>
+          </ButtonLink>
           <p className="muted small">
             {t.launch.fine} <Link href="/settings/privacy">{t.launch.privacy}</Link>
           </p>
@@ -500,7 +501,9 @@ export function Landing() {
         <nav aria-label={t.foot.label}>
           <Link href="/app">{t.foot.demo}</Link>
           <Link href="/about">{t.nav.how}</Link>
-          <Link href="/settings/privacy">{t.nav.privacy}</Link>
+          <Link href="/precos">{t.foot.pricing}</Link>
+          <Link href="/termos">{t.foot.terms}</Link>
+          <Link href="/privacidade">{t.nav.privacy}</Link>
           <a href={REPOSITORY}>
             GitHub
             <Icon name="out" />

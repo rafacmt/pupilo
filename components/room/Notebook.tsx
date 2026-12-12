@@ -243,7 +243,7 @@ export function Notebook({
             >
               {s.mark && <i style={{ '--mark': s.mark } as CSSProperties} aria-hidden="true" />}
               {s.label}
-              {s.count !== undefined && <span className={styles.hidden}>, {s.count}</span>}
+              {s.count !== undefined && <span className="visually-hidden">, {s.count}</span>}
             </button>
           ))}
         </div>
