@@ -105,7 +105,8 @@ export function Donut({ parts, centre, caption }: { parts: Part[]; centre: strin
 }
 
 /** A column per item, the tallest in the danger colour, with a dashed line at the mean. */
-export function Columns({ values, labels, label, mean }: { values: number[]; labels: string[]; label: string; mean: string }) {
+export function Columns({ items, label, mean }: { items: { id: string; value: number; label: string }[]; label: string; mean: string }) {
+  const values = items.map((item) => item.value)
   const max = Math.max(0.01, ...values)
   const avg = values.reduce((a, b) => a + b, 0) / Math.max(1, values.length)
   const top = values.indexOf(Math.max(...values))
@@ -115,16 +116,16 @@ export function Columns({ values, labels, label, mean }: { values: number[]; lab
         <span className={styles.mean} style={{ bottom: `${(avg / max) * 100}%` }}>
           {mean} {Math.round(avg * 100)}%
         </span>
-        {values.map((v, i) => (
-          <div key={labels[i]} className={styles.column} data-top={i === top || undefined}>
-            {i === top && <b>{Math.round(v * 100)}%</b>}
-            <i style={{ height: `${Math.max(4, (v / max) * 100)}%` }} />
+        {items.map((item, i) => (
+          <div key={item.id} className={styles.column} data-top={i === top || undefined}>
+            {i === top && <b>{Math.round(item.value * 100)}%</b>}
+            <i style={{ height: `${Math.max(4, (item.value / max) * 100)}%` }} />
           </div>
         ))}
       </div>
       <figcaption>
-        {labels.map((l) => (
-          <span key={l}>{l}</span>
+        {items.map((item) => (
+          <span key={item.id}>{item.label}</span>
         ))}
       </figcaption>
     </figure>

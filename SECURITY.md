@@ -6,7 +6,7 @@ Open a private report through GitHub's "Report a vulnerability" on this reposito
 
 ## What Pupilo protects
 
-Pupilo has no accounts and no database. Pupils, notebooks and exams are stored in the browser's `localStorage`, not on Pupilo's server. Requests can still send data to Anthropic or Firecrawl for processing. See [Privacy → For families and schools](https://usepupilo.com/settings/privacy) for what leaves the browser.
+Personal pupils, notebooks and exams are stored in the browser's `localStorage` and do not need an account. Pupilo Escola uses Supabase: teachers and coordinators use e-mail accounts, and students join with a class code and first name in an anonymous session. Supabase stores class membership, tasks, taught facts, progress counts and exam results. Class teachers see names, progress counts, exam outcomes and class learning gaps, not raw notebooks or exam keys. Coordinators see aggregate data only. “Erase everything” calls `delete_my_data()` for the local session before clearing the browser. Requests can still send data to Anthropic or Firecrawl for processing. See [Privacy → For families and schools](https://usepupilo.com/settings/privacy) and [Pupilo Escola](docs/escola.md).
 
 | Asset | Threat | How it is handled |
 | --- | --- | --- |

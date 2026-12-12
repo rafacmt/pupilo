@@ -41,8 +41,9 @@ export type ClassOverview = {
 
 /** A class code as typed: spaces dropped, upper case, and the `PUP-` prefix added when it was left out. */
 export function normalizeCode(typed: string): string {
-  const bare = typed.toUpperCase().replace(/[^A-Z0-9]/g, '')
-  const body = bare.startsWith('PUP') ? bare.slice(3) : bare
+  const entered = typed.toUpperCase().replace(/\s/g, '')
+  const bare = entered.replace(/[^A-Z0-9]/g, '')
+  const body = /^PUP-/.test(entered) || bare.length > 6 ? bare.replace(/^PUP/, '') : bare
   return `PUP-${body}`
 }
 

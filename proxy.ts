@@ -4,7 +4,7 @@ import { type NextRequest, NextResponse } from 'next/server'
 export function proxy(request: NextRequest) {
   const host = request.headers.get('host') ?? ''
   const { pathname } = request.nextUrl
-  if (!host.startsWith('escola.') || pathname.startsWith('/escola')) return
+  if (!host.startsWith('escola.') || pathname === '/escola' || pathname.startsWith('/escola/')) return
   return NextResponse.rewrite(new URL(`/escola${pathname === '/' ? '' : pathname}`, request.url))
 }
 

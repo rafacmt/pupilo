@@ -30,6 +30,13 @@ describe('normalizeCode', () => {
     expect(isCode(normalizeCode('7k3qx9'))).toBe(true)
     expect(isCode(normalizeCode('7k3'))).toBe(false)
   })
+  it('preserves PUP within a six-character code and strips a complete prefix', () => {
+    expect(normalizeCode('PUP7K3')).toBe('PUP-PUP7K3')
+    expect(normalizeCode('7PUPK3')).toBe('PUP-7PUPK3')
+    expect(normalizeCode('PUPPUP7K3')).toBe('PUP-PUP7K3')
+    expect(normalizeCode('PUP-PUP7K3')).toBe('PUP-PUP7K3')
+    expect(isCode(normalizeCode('PUP-7K3'))).toBe(false)
+  })
 })
 
 describe('firstName', () => {

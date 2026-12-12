@@ -14,6 +14,8 @@ const TEXT = {
   pt: {
     off: 'A escola online não está ligada neste site.',
     loading: 'Abrindo…',
+    loadFailed: 'Não deu para abrir a escola.',
+    retry: 'Tentar de novo',
     title: 'O painel da escola',
     line: 'Veja o que cada turma ensinou aos pupilos, onde ela trava e quem pede sua atenção. Sem gabarito: o painel mostra a pergunta, nunca a resposta.',
     demo: 'Entrar como professor demo',
@@ -41,6 +43,8 @@ const TEXT = {
   en: {
     off: 'The online school is not turned on for this site.',
     loading: 'Opening…',
+    loadFailed: "Couldn't open the school.",
+    retry: 'Try again',
     title: "The school's panel",
     line: 'See what each class taught their pupils, where it gets stuck and who needs your attention. No answer key: the panel shows the question, never the answer.',
     demo: 'Enter as a demo teacher',
@@ -73,26 +77,42 @@ type School = { id: string; name: string; role: string; is_demo: boolean }
 export function EscolaHome() {
   const t = useText(TEXT)
   const db = supabase()
-  const [session, setSession] = useState<Session | null | undefined>(undefined)
-  const [schools, setSchools] = useState<School[] | undefined>(undefined)
+  const [session, setSession] = useState<Session | null | 'failed' | undefined>(undefined)
+  const [schools, setSchools] = useState<School[] | 'failed' | undefined>(undefined)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState(false)
 
   const loadSchools = useCallback(async () => {
     if (!db) return
-    const { data } = await db.rpc('my_schools')
-    setSchools((data as School[]) ?? [])
+    setSchools(undefined)
+    try {
+      const { data, error } = await db.rpc('my_schools')
+      setSchools(error || !Array.isArray(data) ? 'failed' : (data as School[]))
+    } catch {
+      setSchools('failed')
+    }
+  }, [db])
+
+  const loadSession = useCallback(async () => {
+    if (!db) return
+    setSession(undefined)
+    try {
+      const { data, error } = await db.auth.getSession()
+      setSession(error ? 'failed' : data.session)
+    } catch {
+      setSession('failed')
+    }
   }, [db])
 
   useEffect(() => {
     if (!db) return
-    db.auth.getSession().then(({ data }) => setSession(data.session))
     const { data } = db.auth.onAuthStateChange((_event, next) => setSession(next))
+    loadSession()
     return () => data.subscription.unsubscribe()
-  }, [db])
+  }, [db, loadSession])
 
   useEffect(() => {
-    if (session) loadSchools()
+    if (session && session !== 'failed') loadSchools()
     else setSchools(undefined)
   }, [session, loadSchools])
 
@@ -122,13 +142,29 @@ export function EscolaHome() {
         <p className={styles.muted}>{t.off}</p>
       </EscolaShell>
     )
+  if (session === 'failed' || (session && schools === 'failed'))
+    return (
+      <EscolaShell>
+        <p className={styles.muted} role="alert">
+          {t.loadFailed}
+        </p>
+        <Button variant="quiet" onClick={session === 'failed' ? loadSession : loadSchools}>
+          {t.retry}
+        </Button>
+        {session !== 'failed' && (
+          <Button variant="quiet" onClick={signOut}>
+            {t.out}
+          </Button>
+        )}
+      </EscolaShell>
+    )
   if (session === undefined || (session && schools === undefined))
     return (
       <EscolaShell>
         <p className={styles.muted}>{t.loading}</p>
       </EscolaShell>
     )
-  if (session && schools?.length) return <SchoolDashboard schoolId={schools[0].id} onSignOut={signOut} />
+  if (session && Array.isArray(schools) && schools.length) return <SchoolDashboard schoolId={schools[0].id} onSignOut={signOut} />
 
   const anonymous = !session || session.user.is_anonymous
 

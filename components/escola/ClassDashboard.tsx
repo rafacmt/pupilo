@@ -13,6 +13,8 @@ const TEXT = {
   pt: {
     loading: 'Abrindo a turma…',
     denied: 'Só o professor da turma ou a coordenação da escola veem este painel.',
+    failed: 'Não deu para abrir o painel da turma.',
+    retry: 'Tentar de novo',
     school: 'Escola',
     cls: 'Turma',
     line: (s: number, topic: string) => `${s} alunos · tarefa: ${topic}`,
@@ -58,6 +60,8 @@ const TEXT = {
   en: {
     loading: 'Opening the class…',
     denied: "Only the class's teacher or the school's coordination see this panel.",
+    failed: "Couldn't open the class panel.",
+    retry: 'Try again',
     school: 'School',
     cls: 'Class',
     line: (s: number, topic: string) => `${s} students · task: ${topic}`,
@@ -109,25 +113,39 @@ const pct = (v: number) => `${Math.round(v * 100)}%`
 export function ClassDashboard({ id }: { id: string }) {
   const t = useText(TEXT)
   const locale = useLocale()
-  const [data, setData] = useState<ClassOverview | null | 'denied'>(null)
+  const [data, setData] = useState<ClassOverview | null | 'denied' | 'failed'>(null)
   const [now, setNow] = useState(0)
 
   const load = useCallback(async () => {
-    const db = supabase()
-    if (!db) return setData('denied')
-    const { data, error } = await db.rpc('class_overview', { p_class: id })
-    setNow(Date.now())
-    setData(error ? 'denied' : (data as ClassOverview))
+    setData(null)
+    try {
+      const db = supabase()
+      if (!db) return setData('failed')
+      const { data, error } = await db.rpc('class_overview', { p_class: id })
+      if (error?.code === '42501') return setData('denied')
+      if (error || !data) return setData('failed')
+      setNow(Date.now())
+      setData(data as ClassOverview)
+    } catch {
+      setData('failed')
+    }
   }, [id])
 
   useEffect(() => {
     load()
   }, [load])
 
-  if (data === null || data === 'denied')
+  if (data === null || typeof data === 'string')
     return (
       <EscolaShell>
-        <p className={styles.muted}>{data === 'denied' ? t.denied : t.loading}</p>
+        <p className={styles.muted} role={data ? 'alert' : 'status'}>
+          {data ? t[data] : t.loading}
+        </p>
+        {data === 'failed' && (
+          <Button variant="quiet" onClick={load}>
+            {t.retry}
+          </Button>
+        )}
       </EscolaShell>
     )
 
@@ -252,7 +270,13 @@ export function ClassDashboard({ id }: { id: string }) {
             <h2>{t.stuck}</h2>
             <p>{t.stuckLine}</p>
           </div>
-          {gaps.length > 0 && <Columns values={gaps.map(missRate)} labels={gaps.map((g) => String(g.question_no))} label={t.stuck} mean={t.mean} />}
+          {gaps.length > 0 && (
+            <Columns
+              items={gaps.map((g) => ({ id: `${g.assignment_id}:${g.question_no}`, value: missRate(g), label: String(g.question_no) }))}
+              label={t.stuck}
+              mean={t.mean}
+            />
+          )}
           {worst && (
             <blockquote className={styles.quote}>
               <p>{worst.question ?? `#${worst.question_no}`}</p>

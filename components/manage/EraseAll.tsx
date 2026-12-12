@@ -66,11 +66,19 @@ export function EraseAll() {
         className={styles.danger}
         onClick={async () => {
           const db = supabase()
-          const { data } = db ? await db.auth.getSession() : { data: { session: null } }
-          if (db && data.session) {
-            const { error } = await db.rpc('delete_my_data')
-            if (error) return setFailed(true)
-            await db.auth.signOut({ scope: 'local' })
+          setFailed(false)
+          try {
+            if (db) {
+              const { data, error } = await db.auth.getSession()
+              if (error) return setFailed(true)
+              if (data.session) {
+                const { error } = await db.rpc('delete_my_data')
+                if (error) return setFailed(true)
+                await db.auth.signOut({ scope: 'local' })
+              }
+            }
+          } catch {
+            return setFailed(true)
           }
           router.push('/app')
           eraseAll()
