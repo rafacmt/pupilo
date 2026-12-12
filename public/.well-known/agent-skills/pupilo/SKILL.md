@@ -73,12 +73,3 @@ curl -sN https://usepupilo.com/api/exam -H 'content-type: application/json' -d '
 
 - `/api/notes` with `{ topic, text }` (text up to 1000 characters) notes a first message as facts and returns `{ "notebook": [...] }`.
 - `/api/search` with `{ query, topic?, locale }` finds sources on a fixed list of sites. It answers `404` when search is off on the server. Sources are not facts: the pupil and the exam never see them.
-
-## Accounts
-
-The student side above needs no account. The school side, Pupilo Escola, is at <https://escola.usepupilo.com>: a teacher sees each class's panel and students join a class by code.
-
-An agent should not sign up by e-mail, because a real teacher account confirms its e-mail first. Use the demo instead:
-
-- In the browser: open <https://escola.usepupilo.com> and press the button with `data-testid="demo-teacher"`. It signs in anonymously and creates a demo school.
-- By HTTP: start an anonymous Supabase session, then call `seed_demo`, `school_overview`, `class_overview` or, as a student, `join_class`. The other calls are `create_school`, `join_school`, `my_schools`, `delete_class` and `delete_my_data`. Each one is in <https://usepupilo.com/openapi.json> under the "Pupilo Escola" tag. The steps, with curl, are in [docs/escola.md, "Use it over HTTP, as an agent"](https://github.com/rafacmt/pupilo/blob/main/docs/escola.md#use-it-over-http-as-an-agent).
