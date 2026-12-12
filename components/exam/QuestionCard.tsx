@@ -70,7 +70,7 @@ export function QuestionBody({
               </span>
               <span className={styles.text}>
                 {row.text}
-                {marked.includes(i) && <span className={styles.hidden}>{t.marked}</span>}
+                {marked.includes(i) && <span className="visually-hidden">{t.marked}</span>}
               </span>
               {row.number !== null && <span className={styles.number}>{row.number}</span>}
             </li>

@@ -2,7 +2,6 @@ import type { AchievementId } from '../../lib/achievements'
 import { useText } from '../../lib/i18n'
 import styles from './Badge.module.css'
 import { Medal } from './Medal'
-import seal from './SealMark.module.css'
 import type { Tier } from './seal'
 
 export type BadgeProps = {
@@ -46,13 +45,13 @@ export function Badge({ id, label, description, tier, progress, compact }: Badge
       <div className={styles.disc}>
         <Medal id={id} tier={tier} progress={state === 'progress' && progress ? progress.value / progress.next : undefined} />
       </div>
-      <div className={compact ? seal.hidden : styles.text}>
+      <div className={compact ? 'visually-hidden' : styles.text}>
         <b>{label}</b>
-        <span className={seal.hidden}>{tier > 0 ? t.earned : state === 'progress' ? t.progress : t.locked}</span>
+        <span className="visually-hidden">{tier > 0 ? t.earned : state === 'progress' ? t.progress : t.locked}</span>
         <span className={styles.description}>{description}</span>
         {count && (
           <span className={styles.count}>
-            <span className={seal.hidden}>{t.progressLabel}</span>
+            <span className="visually-hidden">{t.progressLabel}</span>
             {count}
           </span>
         )}

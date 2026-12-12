@@ -10,6 +10,7 @@ import { Icon } from '../icons'
 import { Card, Empty } from '../shell/Card'
 import { List, ListRow } from '../shell/ListRow'
 import { Section } from '../shell/Section'
+import { ButtonLink } from '../ui/Button'
 import styles from './Levels.module.css'
 
 const TEXT = {
@@ -50,9 +51,9 @@ export function Levels() {
         title={t.emptyTitle}
         text={t.emptyText}
         action={
-          <Link className="primary" href="/app">
+          <ButtonLink variant="primary" href="/app">
             {t.create}
-          </Link>
+          </ButtonLink>
         }
       />
     )
