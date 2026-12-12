@@ -43,9 +43,9 @@
   gap: var(--space-3);
 }
 
-/* A failed search's notice sits outside the live region, where the empty region would add a gap. */
+/* A failed search's notice sits outside the live region; the empty region leaves the flow so it adds no gap, and stays mounted for the next search. */
 .failed + .results {
-  display: none;
+  position: absolute;
 }
 
 .count {
