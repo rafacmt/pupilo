@@ -28,6 +28,7 @@ The settings are in "Ajustes" in the app menu, linked from the first run's welco
 | Setting | Values | What it changes |
 | --- | --- | --- |
 | Voz do pupilo | Ligada, Desligada; off until the user turns it on | Whether the pupil's replies are read aloud with a voice installed on the device. It is the same mute choice as the button in the room. |
+| Som | Ligado, Desligado; on by default | A short synthesised sound when the pupil notes a fact (the same for every fact), for the pupil's right or wrong answer in an exam, for a medal or badge and for the diploma. In "Voz e microfone". It is also silent while the lesson's mute button is pressed, and with reduced motion, whether chosen here or asked by the system. |
 | Movimento | Seguir o sistema, Reduzir | "Reduzir" stops the animations of the pupil and of the screens even when the system does not ask for reduced motion. |
 | Tema | Sistema, Claro, Escuro | "Sistema" follows the device's light or dark setting; the other two hold one. Every colour token has a light and a dark value, and the drawings read the tokens, so they follow too. |
 | Estilo do pupilo | Desenhado, 3D; Desenhado by default, also for anyone whose stored preferences predate the choice | How every pupil on screen is drawn: the drawn notebook in the soft style, with its spine band and Vini's faces, items and bubbles, or Vini's 3D notebook. The notebook, the exams and the badges stay the same. |
