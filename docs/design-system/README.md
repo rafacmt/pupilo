@@ -18,7 +18,7 @@ The application's screens are in `components/`, built from the flow prototype wi
 2. **One layer of tokens, named by role.** A token says what it is for (`--muted`, `--surface`, `--shelf`), not what it looks like. No token has two meanings.
 3. **Components hold no raw values of a kind a token covers.** Colour, type size, weight, spacing, radius, shadow and duration always come from a token. A size that belongs to one component, such as a 128px shelf slot or a 36px swatch, stays in that component.
 4. **Space separates, lines do not.** There are no dividers. The system has one outline, at 8% ink, and it is used only where a white control sits on a near-white page.
-5. **Theming is done by scope, not by variants.** A screen takes a pupil's colour when `data-pupil` is set on it. The exam is darkened by the `.stage` class. Components do not know which scope they are in.
+5. **Theming is done by scope, not by variants.** A screen takes a pupil's colour when `data-pupil` is set on it. The classroom uses `--page-dim` while an exam runs. Components do not know which scope they are in.
 
 ## Need X, read Y
 

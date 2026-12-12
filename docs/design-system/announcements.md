@@ -1,6 +1,6 @@
 # Announcements
 
-A screen reader reads a change on the screen only when it happens inside a live region. This file says which element is the live region of each screen and which elements never are. It applies WCAG 2.2 success criterion 4.1.3, Status Messages, with the live-region roles of WAI-ARIA 1.2.
+A live region lets a screen reader announce a change without moving focus. This file says which elements are live regions on each screen. It applies WCAG 2.2 success criterion 4.1.3, Status Messages, with the live-region roles of WAI-ARIA 1.2.
 
 ## What counts as a live region
 
@@ -12,7 +12,7 @@ An element with `aria-live`, or with the role `log`, `status`, `alert`, `timer` 
 2. **The screen owns its live regions; a component does not.** A component that can render inside another screen's live region never declares one: no `aria-live`, no `role="status"`, `role="alert"` or `role="log"` in `components/exam/`, in cards, in rows or in the pupil. The screen that places it decides what is said, and where.
 3. **A dialog is a screen of its own.** It may hold its own live regions while open. They are never inside the screen behind it.
 4. **Polite by default.** `role="alert"` is only for an error the user has to act on, and only through the `Notice` primitive. A `Notice` is a sibling of a screen's log, never a child of it.
-5. **The region is there before the change.** Render the live element empty on mount and change its text afterwards; a live region that mounts with its text already inside is not read.
+5. **Mount ordinary status regions before updating them.** Render the region empty, then change its text. A newly inserted `role="alert"` can be announced with its initial text.
 6. **Short text, both languages.** An announcement is one sentence, picked with `useText` like any other string, and says the same as the screen. Nothing is read that the screen does not show, apart from a word the screen shows by shape or colour (a "(marcada)" for a ticked box, for example).
 7. **The product's rules hold for what is heard.**
    - A fact the user teaches is announced the same way whether it is right or wrong: the receipt line and the note chip the screen shows, nothing more.

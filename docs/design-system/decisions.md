@@ -12,5 +12,5 @@ What is still open, and what was left out on purpose, with the reasons.
 ## Left out on purpose
 
 - A second layer of primitive tokens under the semantic ones. With five screens, it would add names without adding choices.
-- Components no screen uses: toggles, segmented controls, tooltips. The menu has no icon-only rail, which would need tooltips and would tell pupils apart by colour alone.
+- Reusable primitives for toggles, segmented controls and tooltips. The lesson has its own toggle, and the sidebar can collapse to an icon rail.
 - Utility classes, CSS-in-JS and an external component library. The primitives in `components/ui/` are not one: they are the app's own markup, extracted once it repeats three times ([primitives.md](primitives.md)).

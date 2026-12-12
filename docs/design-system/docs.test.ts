@@ -16,7 +16,7 @@ function walk(dir: string): string[] {
   })
 }
 
-const docs = walk(here)
+const docs = [join(root, 'docs', 'design-system.md'), ...walk(here)]
   .filter((path) => path.endsWith('.md'))
   .map((path) => ({ path, name: relative(root, path), lines: readFileSync(path, 'utf8').split('\n') }))
 
@@ -51,9 +51,9 @@ const ui = join(root, 'components', 'ui')
 describe('design-system docs', () => {
   it('keeps every file under 16,000 characters', () => {
     const errors = docs
-      .map(({ path, name }) => ({ name, size: Buffer.byteLength(readFileSync(path, 'utf8')) }))
+      .map(({ path, name }) => ({ name, size: [...readFileSync(path, 'utf8')].length }))
       .filter(({ size }) => size > MAX)
-      .map(({ name, size }) => `${name}: ${size} bytes, over ${MAX}. Fix: move a section into its own file and link it from README.md.`)
+      .map(({ name, size }) => `${name}: ${size} characters, over ${MAX}. Fix: move a section into its own file and link it from README.md.`)
     expect(errors).toEqual([])
   })
 
@@ -77,7 +77,7 @@ describe('design-system docs', () => {
         for (const [, cited] of line.matchAll(/`([^`\s]+)`/g)) {
           const path = cited.replace(/\/$/, '')
           if (!ROOTS.includes(path.split('/')[0]) || !path.includes('/') || path.includes('<')) continue
-          if (path.startsWith('components/ui') && !existsSync(ui)) continue
+          if (path === 'components/ui' && !existsSync(ui)) continue
           seen++
           if (!EXTENSIONS.some((extension) => existsSync(join(root, path + extension)))) {
             errors.push(`${at}: path \`${cited}\` does not exist. Fix: correct it, or drop the citation if the file is gone.`)
