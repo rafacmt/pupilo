@@ -25,6 +25,7 @@
     "eval:drawing": "tsx --env-file=.env.local scripts/eval-drawing.ts",
     "stationery": "node scripts/stationery.mjs",
     "medals": "node scripts/medals.mjs",
+    "stickers": "node scripts/stickers.mjs",
     "bncc": "tsx --env-file=.env.local scripts/bncc.ts"
   },
   "dependencies": {

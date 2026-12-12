@@ -9,7 +9,12 @@ export const NEUTRAL = {
   eyeX: 0,
   eyeY: 0,
   lid: 0,
-  rightLid: 0,
+  /** One eye's top lid lowered further than `lid` lowers both, from 0 to 1 of the eye's height. */
+  lidL: 0,
+  lidR: 0,
+  /** Each eye's bottom lid raised, from 0 to 1 of the eye's height. */
+  lowL: 0,
+  lowR: 0,
   lidTilt: 0,
   cheek: 0,
   glint: 1,
@@ -22,12 +27,30 @@ export const NEUTRAL = {
   mouthX: 0,
   mouthY: 0,
   tear: 0,
-  /** One brow raised over the right eye and the other level over the left, from 0 (no brows) to 1. */
+  /** How much the brows show, from 0 (no brows) to 1. */
   brow: 0,
+  /** How far each eye moves out from its place (in), in px of the 512 px face: the space between the eyes. */
+  eyeGap: 0,
+  /** How high each brow sits over its eye, -1 lowered to 1 raised. */
+  browL: 0,
+  browR: 0,
+  /** How much each brow bows up in the middle: 0 straight, negative bows it down. A brow at rest bows a little. */
+  browArchL: 0.2,
+  browArchR: 0.2,
+  /** Each brow's tilt: positive brings its inner end down (cross), negative lifts it (worried). */
+  browTiltL: 0,
+  browTiltR: 0,
+  /** Each brow's length, as a share of its usual one. */
+  browWidthL: 1,
+  browWidthR: 1,
   /** Asleep: the eyes become closed arcs bowing down and the mouth a round one. */
   asleep: 0,
   /** Shut in joy: the eyes become closed arcs bowing up. */
   happy: 0,
+  /** Eyes shut as a single line each, 0 open or 1 shut, bowed by `closedCurve`. */
+  closed: 0,
+  /** How a shut eye's line bows: positive up (content), negative down (asleep), 0 straight. */
+  closedCurve: 0.6,
   /** The mouth as an O, from 0 (the usual curve) to 1. */
   round: 0,
   /** Both eyes looking from one side to the other, as if searching. */
@@ -42,35 +65,72 @@ export const NEUTRAL = {
   calculator: 0,
   /** One note floating beside the mouth. */
   note: 0,
+  /** A wide open smile showing a white row of teeth, from 0 (the usual mouth) to 1. */
+  grin: 0,
+  /** Laughing: the open smile opens and closes quickly, as in a laugh. */
+  laugh: 0,
+  /** The tip of the tongue poking up from the mouth's outer corner, as when concentrating. */
+  tongue: 0,
 }
 export type Face = typeof NEUTRAL
 
-// Both eyes share the same lid, except in `confused`: one narrowed eye reads as a facial droop. Lids tilt inward (that
-// reads as angry) only in `annoyed` and `angry`, which come from the user poking an eye, never from what was taught.
+// Both eyes share the same lid. Lids tilt inward (that reads as angry) only in `annoyed` and `angry`, which come from the
+// user poking an eye, never from what was taught; `reasoning` and `calculating` draw the brows in a little, as effort,
+// with the lids level. `veryHappy`, `laughing` and `concentrating` are drawn but no event shows them yet.
 // `unsure` never droops (not knowing is a pupil's normal state). Heights are the 3D pupil's, scaled to the drawn oval eye.
 export const EXPRESSIONS = {
-  attentive: {},
+  attentive: { mouthWidth: 16, smile: 0.29 },
   understood: { cheek: 0.62, lid: 1, glint: 0, happy: 1, smile: 1, mouthWidth: 28 },
   curious: { smile: 0, mouthOpen: 1, mouthWidth: 10, mouthX: 49.5, round: 1, scan: 1 },
-  confused: { rightLid: 0.5, lidTilt: -0.18, smile: -0.35, mouthWidth: 22, mouthX: 8 },
+  confused: { brow: 1, browR: 0.9, browArchR: 1.0, browL: -0.45, smile: -0.35, mouthWidth: 22, mouthX: 8 },
   unsure: { width: 44, height: 56, eyeX: -8, eyeY: 8, lid: 0.1, lidTilt: -0.12, smile: -0.18, mouthWidth: 13, mouthX: -8 },
-  thinking: { eyeX: -6, eyeY: -20, smile: 0.25, mouthWidth: 12, mouthX: 14 },
-  pondering: { brow: 1, rightScale: 1.12, glintX: 12, glintY: -10, smile: 0, mouthWidth: 12, mouthX: 12 },
-  proud: { cheek: 0.5, lid: 1, glint: 0, happy: 1, eyeX: 10, eyeY: -40, smile: -0.15, mouthOpen: 0.4, mouthWidth: 18, mouthX: 10, mouthY: -63 },
-  annoyed: { lid: 0.2, lidTilt: 0.1, smile: -0.35, mouthWidth: 16, mouthX: 6 },
-  angry: { lid: 0.32, lidTilt: 0.34, glint: 0.5, smile: -0.9, mouthWidth: 22, flush: 1 },
-  reasoning: { eyeX: 8, eyeY: -8, lid: 0.22, smile: 0, mouthWidth: 14, mouthX: 10 },
-  calculating: { eyeX: 8, eyeY: -20, smile: 0.1, mouthWidth: 9, mouthX: -10, calculator: 1 },
+  thinking: { eyeX: -6, eyeY: -20, brow: 0.9, browL: 1, smile: 0.25, mouthWidth: 12, mouthX: 14, browR: 0.08, browTiltL: 0.03, browTiltR: 0.03 },
+  pondering: { brow: 1, browR: 1, browArchR: 1.2, rightScale: 1.12, glintX: 12, glintY: -10, smile: 0, mouthWidth: 12, mouthX: -41 },
+  proud: { cheek: 0.5, lid: 1, glint: 0, happy: 1, eyeX: 10, eyeY: -40, smile: -0.15, mouthOpen: 0.78, mouthWidth: 20, mouthX: 10, mouthY: -63 },
+  annoyed: { lid: 0.2, lidTilt: 0.1, brow: 0.85, browL: -0.2, browR: -0.2, browTiltL: 0.7, browTiltR: 0.7, smile: -0.2, mouthWidth: 16, mouthX: 6 },
+  angry: { lid: 0.32, lidTilt: 0.34, browL: -0.49, browR: -0.45, browTiltL: 1.5, browTiltR: 1.5, glint: 0.5, smile: -0.28, mouthWidth: 22, flush: 1, brow: 1 },
+  reasoning: { eyeX: 8, eyeY: -8, lid: 0.22, brow: 0.9, browL: -0.1, browR: 0.1, browTiltL: 0.35, browTiltR: 0.35, smile: 0, mouthWidth: 14, mouthX: 10 },
+  // Eyes down on the calculator it holds low and right, the mouth pulled to one side in effort, both brows drawn in.
+  calculating: {
+    eyeX: 38,
+    eyeY: 82,
+    brow: 1,
+    browL: 1,
+    browTiltL: 0.55,
+    browTiltR: 0.55,
+    smile: 0.13,
+    mouthWidth: 16,
+    mouthX: -22,
+    calculator: 1,
+    browR: -0.14,
+  },
   upset: { lid: 0.32, smile: -0.3, mouthWidth: 20, mouthX: 6 },
-  frustrated: { height: 50, eyeY: 4, lid: 0.36, smile: -0.12, mouthWidth: 27 },
-  sad: { height: 56, eyeY: 8, lid: 0.14, lidTilt: -0.3, smile: -0.6, mouthWidth: 16 },
-  verySad: { height: 53, eyeY: 10, lid: 0.2, lidTilt: -0.36, smile: -1, mouthWidth: 18, tear: 1 },
-  tired: { eyeY: 6, lid: 0.46, smile: -0.1, mouthWidth: 14 },
+  frustrated: { height: 54, eyeY: 4, lid: 0.36, smile: -0.01, mouthWidth: 27 },
+  sad: { height: 56, eyeY: 8, lid: 0.14, lidTilt: -0.3, brow: 0.9, browL: 0.15, browR: 0.15, browTiltL: -1, browTiltR: -1, smile: -0.2, mouthWidth: 16 },
+  verySad: {
+    height: 53,
+    eyeY: 10,
+    lid: 0.2,
+    lidTilt: -0.36,
+    brow: 1,
+    browL: -0.8,
+    browR: -0.77,
+    browTiltL: -1.3,
+    browTiltR: -1.3,
+    smile: -0.55,
+    mouthWidth: 18,
+    tear: 1,
+  },
+  tired: { eyeY: 6, lid: 0.46, smile: -0.05, mouthWidth: 14 },
   sleepy: { lid: 1, glint: 0, smile: 0, mouthOpen: 0.5, mouthWidth: 9, asleep: 1 },
-  whistling: { eyeX: -6, eyeY: -20, smile: 0, mouthOpen: 1, mouthWidth: 7, mouthX: 40, round: 1, note: 1 },
-  smitten: { eyeY: -28, mouthY: -28, heart: 1 },
-  starry: { eyeY: -24, smile: -0.15, mouthOpen: 0.72, mouthWidth: 32, mouthY: -26, star: 1 },
+  whistling: { eyeX: -6, eyeY: -20, smile: 0, mouthOpen: 1, mouthWidth: 4, mouthX: 62, round: 1, note: 1 },
+  smitten: { eyeY: -28, mouthY: -28, heart: 1, eyeX: -10, width: 32, height: 47, eyeGap: 42 },
+  starry: { eyeY: -24, smile: -0.15, mouthOpen: 0.72, mouthWidth: 32, mouthY: -26, star: 1, eyeGap: 14 },
   dizzy: { smile: -0.15, mouthOpen: 0.4, mouthWidth: 18, mouthX: 6, swirl: 1 },
+  veryHappy: { eyeY: -12, mouthY: -4, mouthWidth: 36, grin: 1 },
+  laughing: { cheek: 0.1, lid: 1, glint: 0, happy: 1, eyeY: -12, mouthY: -46, mouthWidth: 30, grin: 1, laugh: 1 },
+  // Thinking hard: eyes up and aside, brows raised, the mouth pulled to one side with the tongue tip poking up.
+  concentrating: { eyeX: -6, eyeY: -20, browL: -0.58, browArchR: 0.5, smile: -0.32, mouthWidth: 12, mouthX: 100, tongue: 1, brow: 1, browR: 1, mouthY: 4 },
 } satisfies Record<string, Partial<Face>>
 export type Expression = keyof typeof EXPRESSIONS
 

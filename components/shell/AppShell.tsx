@@ -2,15 +2,15 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
 import { useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { Icon } from '../icons'
 import { FirstRun } from '../onboarding/FirstRun'
-import { PupilAvatar } from '../pupil/Still'
+import { PupilStill } from '../pupil/Still'
 import { CreatePupil } from '../shelf/CreatePupil'
-import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
+import { PupilGhost, Stationery, type StationeryName } from '../stationery/Stationery'
 import { Button, ButtonLink } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { IconButton } from '../ui/IconButton'
@@ -55,11 +55,11 @@ const TEXT = {
 
 type Section = { href: string; label: 'shelf' | 'progress' | 'class' | 'help' | 'settings'; figure: StationeryName }
 
-const SHELF: Section = { href: '/app', label: 'shelf', figure: 'cards' }
+const SHELF: Section = { href: '/app', label: 'shelf', figure: 'bookcase' }
 const PROGRESS: Section = { href: '/progress', label: 'progress', figure: 'report' }
 const CLASS: Section = { href: '/teacher', label: 'class', figure: 'slate' }
-const HELP: Section = { href: '/about', label: 'help', figure: 'guide' }
-const SETTINGS: Section = { href: '/settings', label: 'settings', figure: 'eraser' }
+const HELP: Section = { href: '/about', label: 'help', figure: 'help' }
+const SETTINGS: Section = { href: '/settings', label: 'settings', figure: 'gear' }
 
 /** `page` on the link to this very URL, `true` on the row of the section it belongs to. */
 function current(path: string, href: string) {
@@ -77,7 +77,7 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
       current={path === href}
       leading={
         <span className={styles.cover} data-pupil={pupil.color} aria-hidden="true">
-          <PupilAvatar pupil={pupil} />
+          <PupilStill pupil={pupil} />
         </span>
       }
       title={
@@ -95,6 +95,71 @@ function PupilRow({ pupil, path }: { pupil: PupilRecord; path: string }) {
         )
       }
     />
+  )
+}
+
+type Tip = { text: string; key?: string; x: number; y: number }
+
+/**
+ * The name of a rail item, in a bubble to its right, on hover or keyboard focus: the row's label, or a button's own name,
+ * with its shortcut. It waits 400ms, then follows from item to item at once while it shows. Fixed to the window, so the
+ * rail's clipping does not cut it.
+ */
+function RailTip({ menu, on }: { menu: RefObject<HTMLElement | null>; on: boolean }) {
+  const [tip, setTip] = useState<Tip | null>(null)
+  useEffect(() => {
+    const nav = menu.current
+    if (!on || !nav) return setTip(null)
+    let timer = 0
+    let shown = false
+    const hide = () => {
+      clearTimeout(timer)
+      shown = false
+      setTip(null)
+    }
+    const show = (target: EventTarget | null) => {
+      const item = target instanceof Element ? target.closest<HTMLElement>('a, button') : null
+      if (!item || !nav.contains(item)) return hide()
+      const text = item.querySelector(`.${styles.label}`)?.textContent || item.getAttribute('aria-label')
+      if (!text) return hide()
+      const key = item.hasAttribute('aria-keyshortcuts') ? (/Mac|iP/.test(navigator.platform) ? '⌘\\' : 'Ctrl+\\') : undefined
+      const place = () => {
+        const box = item.getBoundingClientRect()
+        shown = true
+        setTip({ text, key, x: box.right + 8, y: box.top + box.height / 2 })
+      }
+      clearTimeout(timer)
+      if (shown) place()
+      else timer = window.setTimeout(place, 400)
+    }
+    const over = (e: PointerEvent) => e.pointerType !== 'touch' && show(e.target)
+    const out = (e: PointerEvent) => !nav.contains(e.relatedTarget as Node) && hide()
+    const focus = (e: FocusEvent) => (e.target as Element).matches(':focus-visible') && show(e.target)
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && hide()
+    nav.addEventListener('pointerover', over)
+    nav.addEventListener('pointerout', out)
+    nav.addEventListener('focusin', focus)
+    nav.addEventListener('focusout', hide)
+    nav.addEventListener('click', hide)
+    nav.addEventListener('scroll', hide, true)
+    addEventListener('keydown', key)
+    return () => {
+      clearTimeout(timer)
+      nav.removeEventListener('pointerover', over)
+      nav.removeEventListener('pointerout', out)
+      nav.removeEventListener('focusin', focus)
+      nav.removeEventListener('focusout', hide)
+      nav.removeEventListener('click', hide)
+      nav.removeEventListener('scroll', hide, true)
+      removeEventListener('keydown', key)
+    }
+  }, [menu, on])
+  if (!tip) return null
+  return (
+    <span className={styles.tip} style={{ left: tip.x, top: tip.y }} aria-hidden="true">
+      {tip.text}
+      {tip.key && <kbd>{tip.key}</kbd>}
+    </span>
   )
 }
 
@@ -117,6 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const section = path.split('/')[1]
   const entered = useRef(section)
   const [preferences, setPreferences] = usePreferences()
+  const menu = useRef<HTMLElement>(null)
   const rail = preferences.sidebar === 'rail'
   const toggle = () => {
     setPreferences({ sidebar: rail ? 'open' : 'rail' })
@@ -161,7 +227,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const place = (s: Section, phone = true) => (
     <li className={phone ? undefined : styles.wide}>
       <Link href={s.href} className={styles.row} aria-current={current(path, s.href)}>
-        <Stationery name={s.figure} size={32} className={styles.figure} seated />
+        <Stationery name={s.figure} size={32} className={styles.figure} />
         <span className={styles.label}>{t[s.label]}</span>
       </Link>
     </li>
@@ -173,7 +239,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#content" className={`quiet ${styles.skip}`}>
         {t.skip}
       </a>
-      <nav className={styles.menu} aria-label={t.main} data-app-menu>
+      <nav ref={menu} className={styles.menu} aria-label={t.main} data-app-menu>
         <div className={styles.top}>
           <Link href="/app" className={styles.brand}>
             Pupilo
@@ -184,7 +250,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
         <button type="button" className={`${styles.row} ${styles.create}`} onClick={() => setCreating(true)}>
           <span className={styles.cover} aria-hidden="true">
-            <PupilFront ghost />
+            <PupilGhost />
           </span>
           <span className={styles.label}>{t.create}</span>
         </button>
@@ -198,7 +264,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => sheet.current?.showModal()}
             >
               <span className={styles.stack} data-pupil={pupils[0]?.color} aria-hidden="true">
-                <PupilFront />
+                {pupils[0] ? <PupilStill pupil={pupils[0]} /> : <PupilGhost />}
               </span>
               {t.pupils}
             </button>
@@ -271,6 +337,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </div>
       </Dialog>
+      <RailTip menu={menu} on={rail} />
       <div className={styles.content}>{children}</div>
       {creating && (
         <CreatePupil

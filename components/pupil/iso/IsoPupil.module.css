@@ -1,0 +1,103 @@
+.stage {
+  position: relative;
+}
+
+.stage > svg,
+.layer,
+.layer > svg {
+  position: absolute;
+  inset: 0;
+}
+
+/* The canvas reaches past the drawing by MARGIN on every side (placed by IsoPupil's repaint), so an open cover is not cut. */
+.layer > canvas {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+/*
+ * The breath moves whole layers, never their svgs one by one (Pupil.module.css breathes every svg of a drawn pupil):
+ * the body with its cover drawing, then the face a beat later, so the face reads as standing off the cover.
+ */
+.stage.stage svg {
+  animation: none;
+}
+
+.stage:not([data-asleep]) > .layer {
+  transform-origin: 50% 92%;
+  animation: breathe var(--breath) ease-in-out infinite;
+}
+
+.stage:not([data-asleep]) > .face {
+  animation-delay: calc(var(--breath) / 30);
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.008, 1.016);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage:not([data-asleep]) > .layer {
+    animation: none;
+  }
+}
+
+/* The spot round each eye that takes a poke: invisible, but it takes the pointer though the figure does not. */
+.eye {
+  fill: transparent;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+/*
+ * A sticker's die-cut edge and its shadow: the emoji's own shapes, stroked thick in white, and in ink below. The edge is
+ * wide enough that the small shapes inside the emoji merge into one smooth outline; the shadow is stroked thinner, so
+ * it shows only where it is offset and never rings the white edge's soft border with a dark fringe.
+ */
+.stickerEdge *,
+.stickerShadow * {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  shape-rendering: geometricPrecision;
+}
+
+.stickerEdge * {
+  fill: var(--stationery-card);
+  stroke: var(--stationery-card);
+  stroke-width: 7px;
+}
+
+.stickerShadow {
+  opacity: 0.16;
+}
+
+.stickerShadow * {
+  fill: var(--stationery-deep);
+  stroke: var(--stationery-deep);
+  stroke-width: 5px;
+}
+
+/* The strip round the elastic that takes the pointer: invisible, wider than the band so it is easy to grab. */
+.grab {
+  fill: transparent;
+  pointer-events: all;
+  cursor: grab;
+  touch-action: none;
+}
+.grab:active {
+  cursor: grabbing;
+}
+
+.stage[data-turnable] {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.stage[data-turnable]:active {
+  cursor: grabbing;
+}

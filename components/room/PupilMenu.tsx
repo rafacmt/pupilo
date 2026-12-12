@@ -4,9 +4,11 @@ import { useRouter } from 'next/navigation'
 import { type ReactNode, useRef, useState } from 'react'
 import { type AchievementId, EXTRAS, GLASSES, MAX_STICKERS, stickersFor, TAB_SHAPES, type Wearing, wornBy } from '../../lib/badges'
 import { useLocale, useText } from '../../lib/i18n'
-import type { PupilRecord } from '../../lib/pupils'
-import { usePupils } from '../../lib/storage'
+import { type PupilRecord, sectionsOf } from '../../lib/pupils'
+import { usePreferences, usePupils } from '../../lib/storage'
 import { exportPupil, fileName } from '../../lib/transfer'
+import { coverColor } from '../pupil/color'
+import { IsoPupil } from '../pupil/iso/IsoPupil'
 import { Menu, type MenuItem } from '../shell/Menu'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
@@ -18,6 +20,8 @@ const TEXT = {
     findSources: 'Buscar fontes',
     more: (name: string) => `Mais opções de ${name}`,
     rename: 'Renomear',
+    openCover: 'Abrir capa',
+    closeCover: 'Fechar capa',
     accessories: 'Acessórios',
     export: 'Exportar',
     print: 'Imprimir folha de estudo',
@@ -33,13 +37,15 @@ const TEXT = {
     glasses: 'Óculos',
     noGlasses: 'Sem óculos',
     extras: 'Extras',
-    stickers: (max: number) => `Adesivos na contracapa, até ${max}`,
+    stickers: (max: number) => `Adesivos, até ${max}`,
     eraseTitle: (name: string) => `Apagar ${name}?`,
     eraseLine: (name: string) =>
       `O caderno, a conversa, as provas e o diploma de ${name} somem deste navegador. As conquistas que vieram só de ${name} também saem, e o seu título pode mudar. Não tem volta.`,
     eraseButton: (name: string) => `Apagar ${name}`,
   },
   en: {
+    openCover: 'Open cover',
+    closeCover: 'Close cover',
     findSources: 'Find sources',
     more: (name: string) => `More options for ${name}`,
     rename: 'Rename',
@@ -58,7 +64,7 @@ const TEXT = {
     glasses: 'Glasses',
     noGlasses: 'No glasses',
     extras: 'Extras',
-    stickers: (max: number) => `Stickers on the back cover, up to ${max}`,
+    stickers: (max: number) => `Stickers, up to ${max}`,
     eraseTitle: (name: string) => `Delete ${name}?`,
     eraseLine: (name: string) =>
       `${name}'s notebook, conversation, exams and diploma disappear from this browser. Achievements that came only from ${name} go too, and your title may change. There is no undo.`,
@@ -92,6 +98,10 @@ export function PupilMenu({
   const renaming = useRef<HTMLDialogElement>(null)
   const removing = useRef<HTMLDialogElement>(null)
   const dressing = useRef<HTMLDialogElement>(null)
+  const [{ pupilStyle }] = usePreferences()
+  const [preview, setPreview] = useState(false)
+  const [opened, setOpened] = useState(false)
+  const [unavailable, setUnavailable] = useState(false)
   const next = name.trim()
   const [wearing, setWearing] = useState<Wearing>({})
   const worn = wornBy({ ...pupil, wearing }, badges)
@@ -141,6 +151,8 @@ export function PupilMenu({
                   label: t.accessories,
                   onSelect: () => {
                     setWearing(pupil.wearing ?? {})
+                    setOpened(false)
+                    setPreview(true)
                     dressing.current?.showModal()
                   },
                 },
@@ -179,7 +191,7 @@ export function PupilMenu({
           </div>
         </form>
       </Dialog>
-      <Dialog ref={dressing} className={styles.dialog} labelledBy="dress-title">
+      <Dialog onClose={() => setPreview(false)} ref={dressing} className={styles.dialog} labelledBy="dress-title">
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -189,6 +201,22 @@ export function PupilMenu({
         >
           <h2 id="dress-title">{t.accessories}</h2>
           <p className="muted small">{t.accessoriesLine}</p>
+          {preview && !unavailable && pupilStyle === 'drawn' && (
+            <div className={styles.preview}>
+              <IsoPupil
+                color={coverColor(pupil.color)}
+                sections={sectionsOf(pupil)}
+                worn={worn}
+                pupilName={pupil.name}
+                open={opened ? 2.8 : 0}
+                onUnavailable={setUnavailable}
+                className={styles.model}
+              />
+              <Button variant="quiet" onClick={() => setOpened((v) => !v)}>
+                {opened ? t.closeCover : t.openCover}
+              </Button>
+            </div>
+          )}
           {shapes &&
             items(
               t.tabs,

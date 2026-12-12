@@ -19,7 +19,7 @@ export function useIdle(character: RefObject<PupilHandle | null>, paused: boolea
     let timers: ReturnType<typeof setTimeout>[] = []
     const arm = (e?: Event) => {
       // A poke on the pupil while it is idle is answered by the scene; any other input wakes it.
-      if (idle && e?.target instanceof HTMLCanvasElement) return
+      if (idle && e?.target instanceof Element && e.target.closest('canvas, [data-poke]')) return
       for (const timer of timers) clearTimeout(timer)
       if (idle) character.current?.play(['rest'])
       idle = false

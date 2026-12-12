@@ -37,7 +37,7 @@
   font-weight: var(--weight-semibold);
 }
 
-/* The slot shrinks, down to 80px, so a row of up to seven fits the page with the board's end and its bookend in view after the last slot; a longer row scrolls. */
+/* The slot shrinks, down to 80px, so a row of up to seven fits the page with the board's end in view after the last slot; a longer row scrolls. */
 .shelf {
   container-type: inline-size;
   position: relative;
@@ -63,7 +63,8 @@
   align-items: flex-end;
   min-width: 100%;
   width: max-content;
-  padding-top: var(--space-2);
+  /* Room above the books for a thought bubble, which the row's scrolling would clip. */
+  padding-top: var(--space-6);
   padding-right: calc(var(--space-4) + var(--unit) * var(--cap));
   padding-bottom: calc(var(--unit) * var(--below));
 }
@@ -92,12 +93,38 @@
   border: 0;
   background: none;
   border-radius: var(--radius-md);
+  /* z-index holds until the bubble's way out has ended. */
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    z-index 0s linear var(--shelf-settle);
+}
+
+/* A book's shadow ends where the board's front edge is, 3.4% of the book's height under its box (the board's edge is
+   6 depth units in front of the cover, 2.2 of the box's 64 units in the shelf's view): the board's face never takes it. */
+.slot svg,
+.new svg {
+  clip-path: inset(-50% -50% -3.4% -50%);
+  transition: clip-path var(--duration-base) var(--ease-out);
+}
+
+.slot path[style*="stationery-halo"],
+.new path[style*="stationery-halo"] {
   transition: translate var(--duration-base) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .slot:hover {
     translate: 0 -4px;
+  }
+
+  .slot:hover path[style*="stationery-halo"],
+  .new:hover path[style*="stationery-halo"] {
+    translate: 0 calc(4px * var(--to-units, 0));
+  }
+
+  .slot:hover svg,
+  .new:hover svg {
+    clip-path: inset(-50% -50% calc(-3.4% - 4px) -50%);
   }
 
   .new:hover {
@@ -107,6 +134,91 @@
 
 .slot > span {
   width: 100%;
+}
+
+/* The thought bubble with a question mark, over the cover's top right corner while the pupil shows its open doubts. */
+.slot {
+  position: relative;
+}
+
+/* A slot with its bubble out sits above the next book, which the bubble reaches over. */
+.slot:has(> .bubble[data-on]) {
+  z-index: 1;
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    z-index 0s;
+}
+
+.slot > .bubble {
+  position: absolute;
+  bottom: 66%;
+  left: 58%;
+  width: 56%;
+  pointer-events: none;
+}
+
+/* The bubble comes in as a cascade, from the smallest puff by the cover to the cloud, each fading and sharpening in, and
+   leaves the other way round, the cloud first. */
+.bubble svg > * {
+  --step: 0;
+  opacity: 0;
+  filter: blur(3px);
+  scale: 0.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity var(--bubble-fade) var(--ease-out),
+    filter var(--bubble-fade) var(--ease-out),
+    scale var(--bubble-fade) var(--ease-out);
+  transition-delay: calc((3 - var(--step)) * var(--bubble-step));
+}
+
+.bubble svg > :nth-child(2) {
+  --step: 1;
+}
+
+.bubble svg > :nth-child(3) {
+  --step: 2;
+}
+
+.bubble svg > :nth-child(4) {
+  --step: 3;
+}
+
+.bubble[data-on] svg > * {
+  opacity: 1;
+  filter: blur(0);
+  scale: 1;
+  transition-delay: calc(var(--step) * var(--bubble-step));
+  animation: float var(--bubble-float) ease-in-out calc(var(--step) * var(--bubble-offset)) infinite alternate;
+}
+
+/* While it is out, each part drifts a little up and down, out of step with the next, as if it floated. */
+@keyframes float {
+  from {
+    translate: 0 1.2px;
+  }
+
+  to {
+    translate: 0 -1.2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble[data-on] svg > * {
+    animation: none;
+  }
+}
+
+:global(:root[data-motion="reduce"]) .bubble[data-on] svg > * {
+  animation: none;
+}
+
+.bubble svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
 .new {
@@ -126,12 +238,22 @@
   translate: 0 -4px;
 }
 
+.new:focus-visible path[style*="stationery-halo"] {
+  translate: 0 calc(4px * var(--to-units, 0));
+}
+
+.new:focus-visible svg {
+  clip-path: inset(-50% -50% calc(-3.4% - 4px) -50%);
+}
+
 .new > span {
   width: 100%;
 }
 
 .label {
   flex: 0 0 var(--slot);
+  /* Centred under the cover, which sits left of the slot's middle: the book's thickness and tabs stand to its right. */
+  translate: calc(var(--slot) * -0.07) 0;
   min-width: 0;
   text-align: center;
   line-height: var(--leading-tight);
@@ -145,11 +267,6 @@
   white-space: nowrap;
 }
 
-.label b > span {
-  display: inline-flex;
-  margin-right: var(--space-1);
-}
-
 .label span.topic {
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -161,13 +278,22 @@
   font-weight: var(--weight-medium);
 }
 
-.label span.mission {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+/* An example pupil's "Exemplo" tag under its topic, in its reserved row: shown on hover or focus of the pupil or its
+   label where the pointer can hover, always on a touch screen. */
+.label .example {
   margin-top: var(--space-1);
-  color: var(--ink);
-  white-space: normal;
+  overflow: visible;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.label .example > span {
+  display: inline-flex;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .label:not([data-hover]) .example {
+    opacity: 0;
+  }
 }
 
 /* "Novo pupilo" has no level mark; an empty strut as tall as the mark puts its text on the names' baseline. */
@@ -175,16 +301,6 @@
   display: inline-flex;
   height: 20px;
   vertical-align: middle;
-}
-
-.label .doubt {
-  display: inline-block;
-  max-width: 100%;
-  margin-top: var(--space-2);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--section-doubts);
-  color: var(--on-section);
 }
 
 @media (max-width: 899px) {
@@ -215,13 +331,23 @@
     transition: none;
   }
 
-  .new:is(:hover, :focus-visible) {
+  .new:is(:hover, :focus-visible),
+  .new:is(:hover, :focus-visible) path[style*="stationery-halo"] {
     translate: none;
+  }
+
+  .new:is(:hover, :focus-visible) svg {
+    clip-path: inset(-50% -50% -3.4% -50%);
   }
 }
 
-:global(:root[data-motion="reduce"]) .new:is(:hover, :focus-visible) {
+:global(:root[data-motion="reduce"]) .new:is(:hover, :focus-visible),
+:global(:root[data-motion="reduce"]) .new:is(:hover, :focus-visible) path[style*="stationery-halo"] {
   translate: none;
+}
+
+:global(:root[data-motion="reduce"]) .new:is(:hover, :focus-visible) svg {
+  clip-path: inset(-50% -50% -3.4% -50%);
 }
 
 /* The archive: a second board under the main one, quieter, without "Novo pupilo". */
@@ -236,6 +362,14 @@
 }
 
 .archive .shelf {
-  margin-top: var(--space-3);
+  margin-top: calc(-1 * var(--space-4));
   opacity: 0.8;
+}
+
+/* With nothing matching the search or the filters: one line and the way back to every pupil. */
+.none {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding-block: var(--space-6);
 }
