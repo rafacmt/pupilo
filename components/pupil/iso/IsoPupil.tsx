@@ -204,23 +204,23 @@ function Elastic({ color, plane, grabbable }: { color?: string; plane: RefObject
 /** A sticker's size on the cover, in its units. The drawing is Twemoji's 36 by 36 box scaled to it. */
 const STICKER_SIZE = 8
 
-/** The bookplate inside the front cover: a printed line, and the owner's name signed over a rule, in the cover's ink. */
-function Bookplate({ owner }: { owner: string }) {
-  const size = Math.min(6.5, 30 / Math.max(1, owner.length * 0.45))
+/** The bookplate inside the front cover: a printed line, and the pupil's name signed over a rule, in the cover's ink. */
+function Bookplate({ pupilName }: { pupilName: string }) {
+  const size = Math.min(6.5, 30 / Math.max(1, pupilName.length * 0.45))
   // The name sits on the rule, as a hand signs on a line: its baseline is the rule, tilted a little about its middle.
   const rule = 19
   return (
     <>
       <text x="21" y="11" textAnchor="middle" style={{ font: `600 2.3px var(--font)`, ...SHADE(0.58) }}>
-        {useText({ pt: 'Este pupilo pertence a', en: 'This pupil belongs to' })}
+        {useText({ pt: 'Nome do pupilo', en: 'Pupil name' })}
       </text>
       <path
         d={`M7 ${rule}H35`}
         vectorEffect="non-scaling-stroke"
         style={{ fill: 'none', stroke: 'var(--stationery-deep)', strokeOpacity: 0.45, strokeWidth: 1, strokeLinecap: 'round' }}
       />
-      <text x="21" y={rule - 0.3} textAnchor="middle" transform={`rotate(-2 21 ${rule})`} style={{ font: `${size}px 'Caveat', cursive`, ...SHADE(0.78) }}>
-        {owner}
+      <text x="21" y={rule - 0.3} textAnchor="middle" transform={`rotate(-2 21 ${rule})`} style={{ font: `${size}px cursive`, ...SHADE(0.78) }}>
+        {pupilName}
       </text>
     </>
   )
@@ -255,7 +255,7 @@ export function IsoPupil({
   seals = NONE,
   worn = BARE,
   open = 0,
-  owner = '',
+  pupilName = '',
   stickerPlaces = [],
   elastic,
   onUnavailable,
@@ -270,7 +270,7 @@ export function IsoPupil({
   worn?: Worn
   open?: number
   /** The name signed inside the front cover, seen once it opens. */
-  owner?: string
+  pupilName?: string
   /** Where each sticker sits on the cover, in its 42 by 58 units, by its place in `worn.stickers`; unset uses the slot. */
   stickerPlaces?: ({ x: number; y: number } | undefined)[]
   /** The colour of the bookmark ribbon's elastic band; unset, the band darkens the cover. */
@@ -446,7 +446,7 @@ export function IsoPupil({
   useEffect(() => {
     book.current?.body.setHat(worn.hat)
     repaint()
-    if (!worn.hat) return
+    if (!worn.hat || reducedMotion()) return
     // The hat's soft top sways with the breath, a beat behind it, as cloth that settles after the body moves: the same
     // 3.6 s as the breath in IsoPupil.module.css, at 30 frames a second, and still under reduced motion.
     let frame = 0
@@ -479,7 +479,7 @@ export function IsoPupil({
     const [from, start] = [a.now, performance.now()]
     const step = () => {
       const t = Math.min(1, (performance.now() - start) / OPEN_MS)
-      // ponytail: ease-out quint, close to cubic-bezier(0.23, 1, 0.32, 1) without solving the bezier
+      // Ease out as the cover reaches its stop.
       set(from + (open - from) * (1 - (1 - t) ** 5))
       if (t < 1) a.frame = requestAnimationFrame(step)
     }
@@ -736,9 +736,23 @@ export function IsoPupil({
           <canvas ref={canvas} />
           <svg viewBox="0 0 128 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
             <g ref={inside} display="none">
-              <Bookplate owner={owner} />
+              <Bookplate pupilName={pupilName} />
             </g>
             <g ref={cover} transform={LIVE.plane}>
+              {worn.leather && (
+                <rect
+                  x="1"
+                  y="1"
+                  width="40"
+                  height="56"
+                  rx="1"
+                  fill="none"
+                  stroke="var(--stationery-deep)"
+                  strokeOpacity=".38"
+                  strokeWidth=".35"
+                  strokeDasharray=".8 .5"
+                />
+              )}
               {BAND}
               {worn.stickers.slice(0, STICKER_SLOTS.length).map((emoji, i) => {
                 const slot = { ...STICKER_SLOTS[i], ...stickerPlaces[i] }
