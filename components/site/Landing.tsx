@@ -1,6 +1,6 @@
 'use client'
 
-import Image, { type StaticImageData } from 'next/image'
+import Image from 'next/image'
 import Link from 'next/link'
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 import type { PupilEvent } from '../../lib/core/events'
@@ -16,8 +16,6 @@ import { ButtonLink } from '../ui/Button'
 import { COPY } from './copy'
 import styles from './Landing.module.css'
 import { LivePupil } from './LivePupil'
-import carolinePortrait from './photos/caroline.webp'
-import pedroPortrait from './photos/pedro.webp'
 import { Reveal } from './Reveal'
 
 const REPOSITORY = 'https://github.com/rafacmt/pupilo'
@@ -50,10 +48,10 @@ const TESTIMONIALS: readonly {
   student: string
   pupil: string
   color: PupilColor
-  portrait: StaticImageData
+  portrait: string
 }[] = [
-  { id: 'caroline', student: 'Caroline Agostini', pupil: 'Batata Doce', color: 'yellow', portrait: carolinePortrait },
-  { id: 'pedro', student: 'Pedro Zacheu', pupil: 'Abertura', color: 'pink', portrait: pedroPortrait },
+  { id: 'caroline', student: 'Caroline Agostini', pupil: 'Batata Doce', color: 'yellow', portrait: '/testimonials/caroline.webp' },
+  { id: 'pedro', student: 'Pedro Zacheu', pupil: 'Abertura', color: 'pink', portrait: '/testimonials/pedro.webp' },
 ]
 const MARKS = ['right', 'right', 'wrong', 'wrong', 'right', 'right'] as const
 
