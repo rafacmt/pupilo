@@ -15,6 +15,7 @@ import { type Fact, taught } from '../../lib/core/notebook'
 import { isReaction } from '../../lib/core/vocabulary'
 import { returningDoubts, returningLine, usedFacts } from '../../lib/doubts'
 import { crop, type Stroke, WHAT_IS_THIS } from '../../lib/drawing'
+import { syncPupil } from '../../lib/escolaSync'
 import { withContext } from '../../lib/firstRun'
 import { useLocale } from '../../lib/i18n'
 import { type Mission, missionLine, missionOf } from '../../lib/levels'
@@ -213,6 +214,15 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const input = useRef<HTMLInputElement>(null)
   const [shown, setShown] = useState(0)
   const pupil = pupils?.find((p) => p.id === id)
+  const escolaPupil = pupil?.escola?.pupil
+  const escolaFacts = pupil ? JSON.stringify(taught(pupil.notebook)) : ''
+  const escolaDoubts = pupil?.doubts?.length ?? 0
+  // A pupil started from a class task sends its taught facts to the class a moment after they settle.
+  useEffect(() => {
+    if (!escolaPupil) return
+    const timer = setTimeout(() => void syncPupil(escolaPupil, JSON.parse(escolaFacts), escolaDoubts).catch(() => {}), 1500)
+    return () => clearTimeout(timer)
+  }, [escolaPupil, escolaFacts, escolaDoubts])
   const hasPupil = Boolean(pupil)
   const welcome = pupil?.chat.length === 0
   const introduced = shown === INTRO.length
