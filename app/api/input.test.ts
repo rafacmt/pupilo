@@ -38,9 +38,9 @@ describe('route', () => {
     expect(await response.text()).not.toContain('folhas')
   })
 
-  it('limits each client to 30 requests a minute', async () => {
+  it('limits each client to 120 requests a minute', async () => {
     const statuses = []
-    for (let i = 0; i < 31; i++) statuses.push((await echo(post({ a: 1 }, '10.0.0.5'))).status)
+    for (let i = 0; i < 121; i++) statuses.push((await echo(post({ a: 1 }, '10.0.0.5'))).status)
     expect(statuses.at(-2)).toBe(200)
     expect(statuses.at(-1)).toBe(429)
   })

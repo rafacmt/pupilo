@@ -8,6 +8,11 @@ const en = {
   title: 'Learn by teaching: the pupil is a virtual student that only knows what you taught it.',
   lead: 'Research on learning by teaching finds that the learning comes from explaining and from answering the questions of the one you teach. In Pupilo you teach a virtual student, the pupil, that starts knowing nothing and knows only what you teach it. Then examiners test it.',
   seeHow: 'See how it works',
+  sources: {
+    label: 'Research cited:',
+    measured: 'Measured by us: in 40 attempts to make the pupil answer what nobody taught it, the grader accepted none.',
+    experiment: 'Read the experiment',
+  },
   note: 'Solo study needs no sign-up, and its history is saved in this browser. Pupilo sends each lesson message and the notebook to a language model from Anthropic to generate the reply. Pupilo is in English and Brazilian Portuguese.',
   lesson: {
     label: 'A lesson, as an example',
@@ -181,6 +186,11 @@ const pt: typeof en = {
   title: 'Aprenda ensinando: o pupilo é um aluno virtual que só sabe o que você ensinou.',
   lead: 'As pesquisas sobre aprender ensinando mostram que o aprendizado vem de explicar e de responder às perguntas de quem você ensina. No Pupilo você ensina um aluno virtual, o pupilo, que começa sem saber nada e só sabe o que você ensina. Depois, examinadores fazem uma prova com ele.',
   seeHow: 'Ver como funciona',
+  sources: {
+    label: 'Pesquisas citadas:',
+    measured: 'Medido por nós: em 40 tentativas de fazer o pupilo responder o que ninguém ensinou, o avaliador não aceitou nenhuma resposta.',
+    experiment: 'Ler o experimento',
+  },
   note: 'Para estudar sozinho, você não precisa de cadastro, e o histórico fica neste navegador. A cada mensagem da aula, o Pupilo envia o texto e o caderno a um modelo de linguagem da Anthropic para gerar a resposta. O Pupilo está em português e em inglês.',
   lesson: {
     label: 'Uma aula, como exemplo',

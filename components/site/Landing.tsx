@@ -20,6 +20,11 @@ import { Reveal } from './Reveal'
 
 const REPOSITORY = 'https://github.com/rafacmt/pupilo'
 const SCHOOL = 'https://escola.usepupilo.com'
+/** The two reviews the hero's first sentence rests on, both in `docs/sources.md`. */
+const STUDIES = [
+  { name: 'Roscoe & Chi (2007)', href: 'https://journals.sagepub.com/doi/abs/10.3102/0034654307309920' },
+  { name: 'Lachner et al. (2022)', href: 'https://link.springer.com/article/10.1007/s10648-021-09643-4' },
+]
 
 function Icon({ name }: { name: keyof typeof ICONS }) {
   return <SharedIcon name={name} className={styles.icon} />
@@ -318,6 +323,10 @@ export function Landing() {
         <section className={styles.hero}>
           <h1>{t.title}</h1>
           <p className={styles.lead}>{t.lead}</p>
+          <p className="muted small">
+            {t.sources.label} <a href={STUDIES[0].href}>{STUDIES[0].name}</a>, <a href={STUDIES[1].href}>{STUDIES[1].name}</a>. {t.sources.measured}{' '}
+            <a href={`${REPOSITORY}/blob/main/experiments/red-team.md`}>{t.sources.experiment}</a>.
+          </p>
           <div className={styles.actions}>
             <ButtonLink variant="primary" href="/app" prefetch={false}>
               {t.nav.try}
