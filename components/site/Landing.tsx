@@ -57,7 +57,6 @@ const TESTIMONIALS: readonly {
 }[] = [
   { id: 'caroline', name: 'Caroline Agostini', pupil: { name: 'Batata Doce', color: 'yellow' }, portrait: '/testimonials/caroline.webp' },
   { id: 'pedro', name: 'Pedro Zacheu', pupil: { name: 'Abertura', color: 'pink' }, portrait: '/testimonials/pedro.webp' },
-  { id: 'jucimara', name: 'Jucimara Medeiros', portrait: '/testimonials/jucimara.webp' },
 ]
 const MARKS = ['right', 'right', 'wrong', 'wrong', 'right', 'right'] as const
 
