@@ -9,7 +9,7 @@ import { isExample } from '../../lib/examples'
 import { useLocale, useText } from '../../lib/i18n'
 import { LEVELS, levelOf } from '../../lib/levels'
 import { reducedMotion } from '../../lib/preferences'
-import type { PupilRecord } from '../../lib/pupils'
+import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
 import { summarise } from '../insights/summary'
@@ -218,7 +218,7 @@ function Book({ pupil, open, act }: { pupil: PupilRecord; open: () => void; act?
       onClick={open}
       aria-label={`${t.open(pupil.name, pupil.topic)}${pupil.doubts.length ? `, ${t.openDoubts(pupil.doubts.length)}` : ''}`}
     >
-      <ShelfBook />
+      <ShelfBook sections={sectionsOf(pupil)} />
     </button>
   )
 }

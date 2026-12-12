@@ -487,13 +487,13 @@ export function sealsMarkup(seals: Seal[]) {
     .join('')
 }
 
-/** The four side tabs, each drawn at the length its section's count gives, from the lengths `LIVE.tabs` holds. */
-export function tabsMarkup(sections: Sections) {
+/** The four side tabs, each drawn at the length its section's count gives, from the lengths `steps` holds, `LIVE.tabs` by default. */
+export function tabsMarkup(sections: Sections, steps: readonly (readonly string[])[] = LIVE.tabs) {
   return SECTIONS.map((s, i) => {
     const length = tabLength(s.key, sections)
     if (length <= 0.02) return ''
-    const steps = LIVE.tabs[i]
-    return steps[Math.round(((length - 0.42) / 0.58) * (steps.length - 1))]
+    const lengths = steps[i]
+    return lengths[Math.round(((length - 0.42) / 0.58) * (lengths.length - 1))]
   }).join('')
 }
 

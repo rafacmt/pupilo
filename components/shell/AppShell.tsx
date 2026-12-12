@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useText } from '../../lib/i18n'
-import type { PupilRecord } from '../../lib/pupils'
+import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { Icon } from '../icons'
 import { FirstRun } from '../onboarding/FirstRun'
@@ -195,7 +195,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => sheet.current?.showModal()}
             >
               <span className={styles.stack} data-pupil={pupils[0]?.color} aria-hidden="true">
-                <PupilFront />
+                <PupilFront sections={pupils[0] && sectionsOf(pupils[0])} />
               </span>
               {t.pupils}
             </button>

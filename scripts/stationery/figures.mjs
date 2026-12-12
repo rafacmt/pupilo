@@ -221,6 +221,8 @@ function pupilBook(P, token = '--pupil-orange') {
  * on: each part is SVG markup without its root, and `plane` maps the front cover's 42 by 58 units to the box.
  */
 const TAB_STEPS = 8
+const TAB_REACHES = Array.from({ length: TAB_STEPS }, (_, n) => 0.42 + (0.58 * n) / (TAB_STEPS - 1))
+const SECTION_TABS = ['--section-facts', '--section-guesses', '--section-doubts', '--section-exam']
 
 export function pupilLive() {
   const P = k.fitProjection(k.boxCorners({ x: -21, y: -4.2, w: 47, d: 8.4 }, 0, 58), 128, 172, { pad: 128 / 14, azimuth: 58 })
@@ -229,7 +231,7 @@ export function pupilLive() {
   const svg = (body) => k.figureSvg({ width: 128, height: 172, label: '', body: [body] })
   const { calculator, foot } = heldCalculator(P)
   // Each tab at TAB_STEPS lengths, from the shortest a tab shows at (0.42 of its reach) to full, for the live pupil to pick by its section's count.
-  const steps = Array.from({ length: TAB_STEPS }, (_, n) => pupilParts(P, '--pupil', '--card', 0.42 + (0.58 * n) / (TAB_STEPS - 1)).tabs)
+  const steps = TAB_REACHES.map((reach) => pupilParts(P, '--pupil', '--card', reach).tabs)
   const tabs = steps[0].map((_, i) => steps.map((step) => svg(step[i])))
   return { back: svg(halo + back), tabs, front: svg(front), plane, calculator: svg(calculator), calculatorFoot: foot }
 }
@@ -414,12 +416,8 @@ export function pupilFront(c = 'var(--pupil, var(--stationery-hi))', ghost = fal
   const at = (x) => (x0 + x * s).toFixed(2)
   // The face's middle, 28 of the cover's 58 units down, keeps its place on the shorter cover.
   const faceY = y0 + 28 * (h / 58 - s)
-  const tabs = ['--section-facts', '--section-guesses', '--section-doubts', '--section-exam']
-    .map(
-      (t, i) =>
-        `<rect x="${(x0 + w - 0.6).toFixed(2)}" y="${(y0 + (5 + i * 6.5) * (h / 35.4)).toFixed(2)}" width="3.4" height="4.6" rx="0.8" style="fill:${ghost ? shade(8) : `var(${t})`};${edge}"/>`,
-    )
-    .join('')
+  // The tabs are drawn by the app at its sections' lengths, from `pupilFrontTabs`, into this empty group; a new pupil has none.
+  const tabs = ghost ? '' : '<g data-tabs></g>'
   const face = ghost
     ? [pressedPlus(Number(at((6.7 + 34.45) / 2)), y0 + h / 2, 4, 1.4, c)]
     : [
@@ -435,6 +433,19 @@ export function pupilFront(c = 'var(--pupil, var(--stationery-hi))', ghost = fal
     ...face,
     '</svg>',
   ].join('')
+}
+
+/** `pupilFront`'s four tabs, each at TAB_STEPS lengths, standing out from 0.42 of their reach to all of it, for the app to pick by its sections' counts. */
+export function pupilFrontTabs() {
+  const s = 35.4 / 58
+  const [x0, y0, w] = [2, 3, 42 * s]
+  const h = w / 0.78
+  return SECTION_TABS.map((t, i) =>
+    TAB_REACHES.map(
+      (reach) =>
+        `<rect x="${(x0 + w - 0.6).toFixed(2)}" y="${(y0 + (5 + i * 6.5) * (h / 35.4)).toFixed(2)}" width="${(0.6 + 2.8 * reach).toFixed(2)}" height="4.6" rx="0.8" style="fill:var(${t});stroke:none"/>`,
+    ),
+  )
 }
 
 /** The empty place for a new pupil, from the front: `pupilFront` in the blank notebook's grey, faint, with a "+" pressed where the face is. */
@@ -470,10 +481,16 @@ const BOOK_BOX = { minX: -21 - OBLIQUE.c * FRONT - 2, maxX: 27 + OBLIQUE.c * FRO
 /** A pupil standing on the shelf, in the shelf's view, with a contact shadow under it. Its box ends at the cover's bottom edge. */
 export function shelfBook() {
   const P = OBLIQUE.P
-  const { back, tabs, front, plane } = pupilParts(P, '--pupil')
+  const { back, front, plane } = pupilParts(P, '--pupil')
   const shadow = `<path class="iso-halo" style="filter:blur(2.4px);opacity:calc(var(--stationery-halo-opacity) * 1.6)" d="${k.haloOf({ x: -22, y: -4.6, w: 47, d: 9.6, r: 2 }, 0, 0.1, P)}"/>`
   const face = `<g class="face" transform="${plane}"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`
-  return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), shadow + back + tabs.join('') + front + face)
+  return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), shadow + back + '<g data-tabs></g>' + front + face)
+}
+
+/** `shelfBook`'s four tabs, each at TAB_STEPS lengths, in the shelf's view, for the app to draw into its `data-tabs` group by its sections' counts. */
+export function shelfTabs() {
+  const steps = TAB_REACHES.map((reach) => pupilParts(OBLIQUE.P, '--pupil', '--card', reach).tabs)
+  return steps[0].map((_, i) => steps.map((step) => step[i]))
 }
 
 /** The empty place for a new pupil: the blank notebook's grey mixed toward the page, a little paler for the pages, so it is faint and still opaque. */

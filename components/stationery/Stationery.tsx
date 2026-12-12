@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
-import { faceMarkup, type Motion } from '../pupil/drawing'
-import { EXPRESSIONS, type Expression, NEUTRAL } from '../pupil/reactions'
-import { FIGURES, SEAT, SHELF } from './figures'
+import { faceMarkup, type Motion, tabsMarkup } from '../pupil/drawing'
+import { EXPRESSIONS, type Expression, NEUTRAL, SECTIONS, type Sections } from '../pupil/reactions'
+import { FIGURES, SEAT, SHELF, TABS } from './figures'
 import styles from './Stationery.module.css'
 
 export type StationeryName = Exclude<
@@ -32,6 +32,13 @@ export function Stationery({ name, size, className, seated }: { name: Stationery
 const withFace = (svg: string, expression: Expression, motion?: Motion) =>
   svg.replace(/(<g data-face[^>]*>).*?(<\/g>)/, `$1${faceMarkup({ ...NEUTRAL, ...EXPRESSIONS[expression] }, 0, undefined, motion)}$2`)
 
+/** Every tab at full length, for a pupil drawn without a record of its own. */
+const FULL = Object.fromEntries(SECTIONS.map((s) => [s.key, s.full])) as Sections
+
+/** A generated figure with its tabs drawn into its `data-tabs` group at the lengths `sections` gives, as the live pupil's are. */
+const withTabs = (svg: string, sections: Sections, steps: readonly (readonly string[])[]) =>
+  svg.replace('<g data-tabs></g>', `<g>${tabsMarkup(sections, steps)}</g>`)
+
 /** The front avatar looks to its right, toward the conversation beside it. */
 const TOWARD_CHAT: Motion = { look: { x: 0.7, y: 0.1 }, talk: 0, t: 0 }
 
@@ -47,24 +54,30 @@ export function PupilBook({ className, face = 'attentive' }: { className?: strin
   )
 }
 
-/** The pupil from the front, cover, pages, tabs and face looking right, in the colour of the nearest `data-pupil` scope; `ghost` is the dashed outline with a plus, for a new pupil. */
-export function PupilFront({ ghost, className }: { ghost?: boolean; className?: string }) {
+/**
+ * The pupil from the front, cover, pages, tabs at the lengths of its `sections` and face looking right, in the colour of
+ * the nearest `data-pupil` scope; `ghost` is the faint notebook with a plus and no tabs, for a new pupil.
+ */
+export function PupilFront({ ghost, sections = FULL, className }: { ghost?: boolean; sections?: Sections; className?: string }) {
   return (
     <span
       className={`${styles.figure} ${className ?? ''}`}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts and the face drawing, no user text
-      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.frontGhost : withFace(FIGURES.front, 'attentive', TOWARD_CHAT) }}
+      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.frontGhost : withFace(withTabs(FIGURES.front, sections, TABS.front), 'attentive', TOWARD_CHAT) }}
     />
   )
 }
 
-/** A pupil standing on the shelf, in the shelf's view, in the colour of the nearest `data-pupil` scope; `ghost` is the dashed outline of the empty place. */
-export function ShelfBook({ ghost, className }: { ghost?: boolean; className?: string }) {
+/**
+ * A pupil standing on the shelf, in the shelf's view, in the colour of the nearest `data-pupil` scope, its tabs at the
+ * lengths of its `sections`; `ghost` is the empty place.
+ */
+export function ShelfBook({ ghost, sections = FULL, className }: { ghost?: boolean; sections?: Sections; className?: string }) {
   return (
     <span
       className={`${styles.figure} ${className ?? ''}`}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
-      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.shelfGhost : FIGURES.shelfBook }}
+      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.shelfGhost : withTabs(FIGURES.shelfBook, sections, TABS.shelf) }}
     />
   )
 }

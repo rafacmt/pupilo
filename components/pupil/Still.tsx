@@ -43,5 +43,5 @@ function Still3D({ pupil, className }: { pupil: PupilRecord; className?: string 
 /** A pupil's small picture in lists and bars: the stationery front in the drawn style, Vini's notebook in 3D. */
 export function PupilAvatar({ pupil, className }: { pupil: PupilRecord; className?: string }) {
   const [{ pupilStyle }] = usePreferences()
-  return pupilStyle === 'drawn' ? <PupilFront className={className} /> : <Still3D pupil={pupil} className={className} />
+  return pupilStyle === 'drawn' ? <PupilFront sections={sectionsOf(pupil)} className={className} /> : <Still3D pupil={pupil} className={className} />
 }
