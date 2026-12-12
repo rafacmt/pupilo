@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inked, paint, paintLive, type Stroke, WHAT_IS_THIS } from './drawing'
+import { inked, paint, paintImage, paintLive, type Stroke, WHAT_IS_THIS } from './drawing'
 
 function recorder() {
   const calls: string[] = []
@@ -142,5 +142,25 @@ describe('inked', () => {
 
   it('finds nothing on blank paper', () => {
     expect(inked(sheet(4, 4, []), 4, 4, 1)).toBeNull()
+  })
+})
+
+describe('paintImage', () => {
+  const pen: Stroke = {
+    tool: 'pen',
+    color: '#1c1c1c',
+    points: [
+      [0.1, 0.1],
+      [0.5, 0.2],
+      [0.9, 0.8],
+    ],
+  }
+
+  it('paints white paper and the strokes only, as before the ruling existed: the ruling on screen never enters the image', () => {
+    const image = recorder()
+    paintImage(image.context, [pen], 480, 360, 4, null)
+    const strokes = recorder()
+    paint(strokes.context, [pen], 480, 360, 4)
+    expect(image.calls).toEqual(['fillStyle=#fff', 'fillRect(0,0,480,360)', ...strokes.calls])
   })
 })

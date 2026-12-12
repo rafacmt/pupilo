@@ -1,4 +1,5 @@
 import { type Locale, localeOf } from './core/locale'
+import { RULINGS, type Ruling } from './drawing'
 import { AREAS, type Area } from './pupils'
 
 export const PREFERENCES_KEY = 'pupilo.preferences'
@@ -26,6 +27,8 @@ export type Preferences = {
   drawing: boolean
   /** "Som": short sounds when a fact is noted, for the pupil's exam answers, a medal or badge and the diploma. */
   sounds: boolean
+  /** The paper behind a drawing on screen: plain, ruled, grid, dotted or a music staff. The drawing kept and sent is plain either way. */
+  ruling: Ruling
   /** "Prateleira giratória", off unless the user turned it on in Em teste: the shelf as a row that turns toward the chosen pupil. Stored as `turningShelf`, so the `coverFlow` written while it was the default is not read. */
   turningShelf: boolean
   /** "Estilo do pupilo": the drawn notebook, the default, or Vini's 3D one. Every pupil on screen follows it. */
@@ -46,6 +49,7 @@ export const DEFAULTS: Preferences = {
   settingsOffered: false,
   drawing: true,
   sounds: true,
+  ruling: 'plain',
   turningShelf: false,
   pupilStyle: 'drawn',
   sidebar: 'open',
@@ -68,6 +72,7 @@ export function parsePreferences(raw: string | null, language = 'pt-BR'): Prefer
       settingsOffered: stored.settingsOffered === true,
       drawing: typeof stored.drawing === 'boolean' ? stored.drawing : DEFAULTS.drawing,
       sounds: typeof stored.sounds === 'boolean' ? stored.sounds : DEFAULTS.sounds,
+      ruling: RULINGS.includes(stored.ruling) ? stored.ruling : DEFAULTS.ruling,
       turningShelf: typeof stored.turningShelf === 'boolean' ? stored.turningShelf : DEFAULTS.turningShelf,
       pupilStyle: stored.pupilStyle === '3d' || stored.pupilStyle === 'drawn' ? stored.pupilStyle : DEFAULTS.pupilStyle,
       sidebar: stored.sidebar === 'rail' ? 'rail' : 'open',

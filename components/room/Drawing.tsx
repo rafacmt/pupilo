@@ -1,9 +1,10 @@
 'use client'
 
 import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { DRAWING_MAX, DRAWING_WIDTH, type Point, paint, paintLive, type Stroke, trim } from '../../lib/drawing'
+import { DRAWING_MAX, DRAWING_WIDTH, PAPER, type Point, paint, paintImage, paintLive, RULINGS, type Ruling, type Stroke, trim } from '../../lib/drawing'
 import { useText } from '../../lib/i18n'
 import { COLORS } from '../../lib/pupils'
+import { usePreferences } from '../../lib/storage'
 import { type ICONS, Icon } from '../icons'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
@@ -13,7 +14,6 @@ import { useDialog } from '../ui/useDialog'
 import styles from './Drawing.module.css'
 
 // The drawing is kept as an image and shown in either theme, so its paper and ink stay fixed instead of following the page tokens.
-const PAPER = '#fff'
 const INK = '#1c1c1c'
 const LINE = 0.008
 // How far each new point moves toward the pointer: lower is smoother and lags more.
@@ -40,6 +40,8 @@ const TEXT = {
     close: 'Fechar',
     tool: 'Ferramenta',
     color: 'Cor',
+    ruling: 'Folha',
+    rulings: { plain: 'Lisa', ruled: 'Pautada', grid: 'Quadriculada', dotted: 'Pontilhada', staff: 'Pauta musical' } as Record<Ruling, string>,
     yours: 'Seu desenho',
     blank: 'Folha em branco para desenhar',
     tooBig: 'Este desenho ficou grande demais para guardar. Simplifique e tente de novo.',
@@ -55,6 +57,8 @@ const TEXT = {
     close: 'Close',
     tool: 'Tool',
     color: 'Color',
+    ruling: 'Paper',
+    rulings: { plain: 'Plain', ruled: 'Ruled', grid: 'Grid', dotted: 'Dotted', staff: 'Music staff' },
     yours: 'Your drawing',
     blank: 'Blank sheet to draw on',
     tooBig: 'This drawing got too big to keep. Simplify it and try again.',
@@ -115,8 +119,11 @@ export function Drawing({
   const [undone, setUndone] = useState<Stroke[]>([])
   const [tool, setTool] = useState<Stroke['tool']>('pen')
   const [color, setColor] = useState(INK)
-  const [picking, setPicking] = useState(false)
+  const [picking, setPicking] = useState<'color' | 'ruling' | null>(null)
   const colors = useRef<HTMLDivElement>(null)
+  const rulings = useRef<HTMLDivElement>(null)
+  const rulingButton = useRef<HTMLButtonElement>(null)
+  const [{ ruling }, setPreferences] = usePreferences()
   const colorButton = useRef<HTMLButtonElement>(null)
   const current = INKS.find((ink) => ink.color === color) ?? INKS[0]
   const [tooBig, setTooBig] = useState(false)
@@ -140,8 +147,7 @@ export function Drawing({
         c.width = live.width = layer.width = w
         c.height = live.height = layer.height = h
       } else if (painted.current?.strokes === strokes && painted.current.background === background) return
-      ink.fillStyle = PAPER
-      ink.fillRect(0, 0, w, h)
+      ink.clearRect(0, 0, w, h)
       if (background) ink.drawImage(background, 0, 0, w, h)
       paint(ink, strokes, w, h, LINE * w)
       drawingInk.clearRect(0, 0, w, h)
@@ -164,7 +170,8 @@ export function Drawing({
 
   useEffect(() => {
     if (!picking) return
-    const outside = (event: globalThis.PointerEvent) => colors.current?.contains(event.target as Node) || setPicking(false)
+    const open = picking === 'color' ? colors : rulings
+    const outside = (event: globalThis.PointerEvent) => open.current?.contains(event.target as Node) || setPicking(null)
     addEventListener('pointerdown', outside)
     return () => removeEventListener('pointerdown', outside)
   }, [picking])
@@ -277,10 +284,7 @@ export function Drawing({
     out.height = Math.round((DRAWING_WIDTH * c.clientHeight) / c.clientWidth)
     const context = out.getContext('2d')
     if (!context) return
-    context.fillStyle = PAPER
-    context.fillRect(0, 0, out.width, out.height)
-    if (paper && image) context.drawImage(image, 0, 0, out.width, out.height)
-    paint(context, strokes, out.width, out.height, LINE * out.width)
+    paintImage(context, strokes, out.width, out.height, LINE * out.width, paper ? image : null)
     const encoded = out.toDataURL('image/webp', 0.7)
     if (encoded.length > DRAWING_MAX) return setTooBig(true)
     attach(encoded)
@@ -325,45 +329,82 @@ export function Drawing({
               </button>
             ))}
           </fieldset>
-          <div className={styles.colors} ref={colors}>
-            <button
-              ref={colorButton}
-              type="button"
-              className={styles.tool}
-              aria-label={`${t.color}: ${t.inks[current.name]}`}
-              aria-expanded={picking}
-              aria-controls="drawing-colors"
-              onClick={() => setPicking(!picking)}
-            >
-              <span className={styles.swatch} style={{ background: swatch(color) }} />
-            </button>
-            {/* A pointer click or Enter picks and closes, Enter giving focus back to the toggle; the arrow keys move through the colours with the palette open. */}
-            {picking && (
-              <fieldset id="drawing-colors" className={styles.palette} aria-label={t.color}>
-                {INKS.map((ink) => (
-                  <Swatch
-                    key={ink.color}
-                    variant="ink"
-                    name="ink"
-                    color={swatch(ink.color)}
-                    label={t.inks[ink.name]}
-                    title={t.inks[ink.name]}
-                    checked={color === ink.color}
-                    onChange={() => setColor(ink.color)}
-                    onClick={(e) => e.detail && setPicking(false)}
-                    onKeyDown={(e) => {
-                      if (e.key !== 'Enter') return
-                      e.preventDefault()
-                      setPicking(false)
-                      colorButton.current?.focus()
-                    }}
-                  />
-                ))}
-              </fieldset>
-            )}
+          <div className={styles.pickers}>
+            <div className={styles.colors} ref={rulings}>
+              <button
+                ref={rulingButton}
+                type="button"
+                className={styles.tool}
+                aria-label={`${t.ruling}: ${t.rulings[ruling]}`}
+                aria-expanded={picking === 'ruling'}
+                aria-controls="drawing-rulings"
+                onClick={() => setPicking(picking === 'ruling' ? null : 'ruling')}
+              >
+                <span className={`${styles.swatch} ${styles.page} ${styles.lines}`} data-ruling={ruling} />
+              </button>
+              {picking === 'ruling' && (
+                <fieldset id="drawing-rulings" className={styles.palette} aria-label={t.ruling}>
+                  {RULINGS.map((item) => (
+                    <label key={item} className={`${styles.ruling} ${styles.lines}`} data-ruling={item} title={t.rulings[item]}>
+                      <input
+                        type="radio"
+                        name="ruling"
+                        aria-label={t.rulings[item]}
+                        checked={ruling === item}
+                        onChange={() => setPreferences({ ruling: item })}
+                        onClick={(e) => e.detail && setPicking(null)}
+                        onKeyDown={(e) => {
+                          if (e.key !== 'Enter') return
+                          e.preventDefault()
+                          setPicking(null)
+                          rulingButton.current?.focus()
+                        }}
+                      />
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+            </div>
+            <div className={styles.colors} ref={colors}>
+              <button
+                ref={colorButton}
+                type="button"
+                className={styles.tool}
+                aria-label={`${t.color}: ${t.inks[current.name]}`}
+                aria-expanded={picking === 'color'}
+                aria-controls="drawing-colors"
+                onClick={() => setPicking(picking === 'color' ? null : 'color')}
+              >
+                <span className={styles.swatch} style={{ background: swatch(color) }} />
+              </button>
+              {/* A pointer click or Enter picks and closes, Enter giving focus back to the toggle; the arrow keys move through the colours with the palette open. */}
+              {picking === 'color' && (
+                <fieldset id="drawing-colors" className={styles.palette} aria-label={t.color}>
+                  {INKS.map((ink) => (
+                    <Swatch
+                      key={ink.color}
+                      variant="ink"
+                      name="ink"
+                      color={swatch(ink.color)}
+                      label={t.inks[ink.name]}
+                      title={t.inks[ink.name]}
+                      checked={color === ink.color}
+                      onChange={() => setColor(ink.color)}
+                      onClick={(e) => e.detail && setPicking(null)}
+                      onKeyDown={(e) => {
+                        if (e.key !== 'Enter') return
+                        e.preventDefault()
+                        setPicking(null)
+                        colorButton.current?.focus()
+                      }}
+                    />
+                  ))}
+                </fieldset>
+              )}
+            </div>
           </div>
         </div>
-        <div className={styles.paper} style={{ background: PAPER }}>
+        <div className={`${styles.paper} ${styles.lines}`} data-ruling={ruling}>
           <canvas ref={canvas} inert />
           <canvas ref={liveInk} inert />
           <canvas

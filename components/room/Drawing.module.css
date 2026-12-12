@@ -113,6 +113,31 @@
   box-shadow: var(--shadow-overlay);
 }
 
+/* A paper to pick, as a radio drawn invisible over a rounded square of its ruling. */
+.ruling {
+  position: relative;
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  outline: var(--ring);
+  outline-offset: -1px;
+  cursor: pointer;
+}
+
+.ruling input {
+  position: absolute;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.ruling:has(:checked),
+.ruling:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
 /* The radio under each 36px swatch reaches the 44px target, into half of the 8px gap around it. */
 .palette label input {
   inset: -4px;
@@ -209,4 +234,60 @@
   to {
     translate: 0 100%;
   }
+}
+
+.pickers {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* The ruling chosen for the paper, behind the canvases on screen only: the image kept and sent is plain white. */
+.lines {
+  --step: 24px;
+  background-color: var(--drawing-paper);
+}
+
+.lines[data-ruling="ruled"] {
+  background-image: linear-gradient(transparent calc(var(--step) - 1px), var(--drawing-rule) 0);
+  background-size: 100% var(--step);
+}
+
+.lines[data-ruling="grid"] {
+  background-image:
+    linear-gradient(transparent calc(var(--step) - 1px), var(--drawing-rule) 0),
+    linear-gradient(to right, transparent calc(var(--step) - 1px), var(--drawing-rule) 0);
+  background-size: var(--step) var(--step);
+}
+
+.lines[data-ruling="dotted"] {
+  background-image: radial-gradient(circle, var(--drawing-rule) 1.5px, transparent 2px);
+  background-size: var(--step) var(--step);
+}
+
+/* Five lines a third of a step apart, then two steps of space before the next staff. */
+.lines[data-ruling="staff"] {
+  --gap: calc(var(--step) / 3);
+  background-image: linear-gradient(
+    transparent var(--step),
+    var(--drawing-rule) 0 calc(var(--step) + 1px),
+    transparent 0 calc(var(--step) + var(--gap)),
+    var(--drawing-rule) 0 calc(var(--step) + var(--gap) + 1px),
+    transparent 0 calc(var(--step) + 2 * var(--gap)),
+    var(--drawing-rule) 0 calc(var(--step) + 2 * var(--gap) + 1px),
+    transparent 0 calc(var(--step) + 3 * var(--gap)),
+    var(--drawing-rule) 0 calc(var(--step) + 3 * var(--gap) + 1px),
+    transparent 0 calc(var(--step) + 4 * var(--gap)),
+    var(--drawing-rule) 0 calc(var(--step) + 4 * var(--gap) + 1px),
+    transparent 0
+  );
+  background-size: 100% calc(var(--step) * 3 + 4 * var(--gap));
+}
+
+.page {
+  --step: 9px;
+  border-radius: var(--radius-sm);
+}
+
+.ruling.lines {
+  --step: 9px;
 }
