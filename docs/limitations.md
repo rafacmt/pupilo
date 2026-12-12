@@ -16,6 +16,11 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 - **An obscene topic is refused by a word list only.** `lib/topic.ts` matches whole words, so a disguised spelling or a phrase with no listed word passes. No model reads the topic for this, and the check does not read the facts the user teaches.
 
+## The class panel
+
+- **The facts shown beside a missed question are matched by shared words, not judged.** `lib/gapSources.ts` lists the facts of the pupils that missed the question that share a word with it beyond the topic's own words. No model decides whether a fact is wrong, so a right fact can be listed and a wrong one phrased in other words can be missed. The teacher reads them and decides. ([gapSources](../lib/gapSources.ts))
+- **The pages come from a site list, not from a check of what they say.** They are the same school sites as the pupil's source search, ranked by shared words; nobody verified that a page corrects the idea. ([sources](../lib/sources.ts))
+
 ## The lesson
 
 - The pupil's word check uses the notebook. Model-written edits to that notebook are not checked against the student's words before they are stored. ([Security](../SECURITY.md#what-pupilo-protects), [note step](../lib/core/note.ts))
