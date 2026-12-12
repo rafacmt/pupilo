@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react'
 import { useText } from '../../lib/i18n'
+import { Button } from '../ui/Button'
 import styles from './DoubtCard.module.css'
 import { ExaminerName, type ExaminerTone } from './ExaminerName'
 
@@ -122,9 +123,9 @@ export function DoubtCard({
               <div className={styles.noted}>
                 <span>{t.noted(noted)}</span>
                 {onRetry && (
-                  <button type="button" className="primary" onClick={onRetry}>
+                  <Button variant="primary" onClick={onRetry}>
                     {t.again}
-                  </button>
+                  </Button>
                 )}
               </div>
             ) : (

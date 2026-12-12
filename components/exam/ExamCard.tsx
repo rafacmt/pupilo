@@ -3,6 +3,7 @@
 import { type KeyboardEvent, useEffect, useState } from 'react'
 import { useText } from '../../lib/i18n'
 import { Stationery } from '../stationery/Stationery'
+import { Button } from '../ui/Button'
 import styles from './ExamCard.module.css'
 import { ExaminerName, type ExaminerTone } from './ExaminerName'
 import { type Alternative, QuestionBody, type Verdict, VerdictPill } from './QuestionCard'
@@ -122,9 +123,9 @@ export function ExamCard({
           </ol>
           {page.examiner ? <ExaminerName name={page.examiner} tone={page.tone} suffix={t.asks} /> : <i className={styles.bone} aria-hidden="true" />}
           {result && (
-            <button type="button" className={`quiet ${styles.back}`} onClick={() => go(pages.length)}>
+            <Button variant="quiet" className={styles.back} onClick={() => go(pages.length)}>
               {t.result}
-            </button>
+            </Button>
           )}
         </header>
       )}
@@ -172,12 +173,12 @@ export function ExamCard({
                 ))}
               </ol>
             </div>
-            <button type="button" className={`quiet ${styles.all}`} aria-expanded={all} onClick={() => setAll(!all)}>
+            <Button variant="quiet" className={styles.all} aria-expanded={all} onClick={() => setAll(!all)}>
               {t.all}
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d={all ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
               </svg>
-            </button>
+            </Button>
           </div>
           {result.said && <p className={styles.said}>{result.said}</p>}
           {doubts.length > 0 && (
@@ -185,9 +186,9 @@ export function ExamCard({
               {doubts.map((question) => (
                 <li key={question}>
                   <span>{question}</span>
-                  <button type="button" className="quiet" onClick={() => onExplain(question)}>
+                  <Button variant="quiet" onClick={() => onExplain(question)}>
                     {t.explain}
-                  </button>
+                  </Button>
                 </li>
               ))}
             </ul>
