@@ -44,7 +44,7 @@ curl -sN https://usepupilo.com/api/turn -H 'content-type: application/json' -d '
 }'
 ```
 
-`done` is `{ notebook, added, move, lines: [{ text, fact }], events, look }`. `lines` is what the pupil says; join their `text` to get `last` for the next turn. `temperament` is `curious`, `wary` or `hasty`. `message` is 1 to 500 characters with no line breaks.
+`done` is `{ notebook, added, move, lines: [{ text, fact, guess? }], events, look }`. Join the line texts with spaces to get `last`. If a line carries a `guess`, send the first such `{ text, from }` object unchanged as `pending` on the next turn so the pupil can record it if the teacher confirms it. If no line carries a guess, omit `pending` or send `null`. `temperament` is `curious`, `wary` or `hasty`. `message` is 1 to 500 characters with no line breaks.
 
 ### 3. Seal an exam
 

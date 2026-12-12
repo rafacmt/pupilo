@@ -71,6 +71,14 @@ describe('MCP server', () => {
     expect(teach).not.toHaveBeenCalled()
   })
 
+  it('passes the structured guess back to the lesson action', async () => {
+    const pending = { text: lesson.message, from: [1] }
+    const notebook = [{ n: 1, text: 'Há crateras na superfície lunar.' }]
+    vi.mocked(teach).mockResolvedValue({ notebook, added: [], removed: false, move: 'repeat', verdict: 'yes', lines: [] })
+    expect((await call('teach', { ...lesson, notebook, message: 'Sim!', pending })).isError).toBe(false)
+    expect(teach).toHaveBeenCalledWith('Lua', notebook, 'Sim!', '', 0, 'curious', pending, [], false, 'pt')
+  })
+
   it('returns only the sealed key and public grade fields', async () => {
     vi.mocked(generateAnswerKey).mockResolvedValue({ topic: 'Lua', questions: [question] })
     vi.mocked(answerOne).mockResolvedValue({ question, answer: 'Não sei.', right: false, marked: [], candidates: [] })

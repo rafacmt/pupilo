@@ -8,7 +8,7 @@ import { turn, turnInput } from '../turn/action'
 export const maxDuration = 60
 
 const MAX_BODY_BYTES = 128 * 1024
-const teachArgs = turnInput.pick({ topic: true, notebook: true, message: true, locale: true }).extend({
+const teachArgs = turnInput.pick({ topic: true, notebook: true, message: true, pending: true, locale: true }).extend({
   last: turnInput.shape.last.default(''),
   turn: turnInput.shape.turn.default(0),
   temperament: turnInput.shape.temperament.default('curious'),
