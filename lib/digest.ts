@@ -69,7 +69,7 @@ const TEXT = {
     noHelp: 'Ninguém pede atenção agora.',
     count: (n: number) => `${n} ${n === 1 ? 'aluno' : 'alunos'}`,
     reasons: {
-      low: 'o pupilo errou mais da metade das respostas da última rodada',
+      low: 'o pupilo errou mais da metade das respostas nas rodadas mais recentes das tarefas',
       doubts: 'o pupilo tem 3 ou mais dúvidas abertas',
       pasted: 'mais da metade dos fatos foi colada',
       idle: 'sem aula há uma semana ou mais',
@@ -89,7 +89,7 @@ const TEXT = {
     noHelp: 'Nobody needs a look right now.',
     count: (n: number) => `${n} ${n === 1 ? 'student' : 'students'}`,
     reasons: {
-      low: 'the pupil missed more than half of its answers in the latest round',
+      low: 'the pupil missed more than half of its answers across the latest assignment rounds',
       doubts: 'the pupil has 3 or more open doubts',
       pasted: 'more than half of the facts were pasted',
       idle: 'no lesson for a week or more',

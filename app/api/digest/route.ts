@@ -7,7 +7,7 @@ export const maxDuration = 60
 
 const FROM = 'Pupilo <turma@usepupilo.com>'
 const REPLY_TO = 'tech@usepupilo.com'
-const PANEL = 'https://usepupilo.com/escola'
+const PANEL = 'https://escola.usepupilo.com'
 const SENDS = 3
 const WINDOW_MS = 10 * 60_000
 const sent = new Map<string, number[]>()
@@ -24,7 +24,7 @@ function spendSend(classId: string): boolean {
 
 const input = z.object({
   to: z.email().max(254),
-  classId: z.uuid(),
+  classId: z.uuid().toLowerCase(),
   token: z
     .string()
     .min(20)
@@ -33,28 +33,41 @@ const input = z.object({
   locale,
 })
 
+const classOwners = z.array(z.object({ teacher_id: z.uuid() })).length(1)
+const session = z.object({ id: z.uuid() })
+
 const send = route(input, async ({ to, classId, token, locale }) => {
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ''
-  const answer = await fetch(`${base}/rest/v1/rpc/class_overview`, {
-    method: 'POST',
-    headers: { apikey: key, authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ p_class: classId }),
-    signal: AbortSignal.timeout(10_000),
-  })
-  if (!answer.ok) throw new Error('overview')
+  const headers = { apikey: key, authorization: `Bearer ${token}` }
+  const signal = AbortSignal.timeout(10_000)
+  const [answer, classAnswer, userAnswer] = await Promise.all([
+    fetch(`${base}/rest/v1/rpc/class_overview`, {
+      method: 'POST',
+      headers: { ...headers, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_class: classId }),
+      signal,
+    }),
+    fetch(`${base}/rest/v1/classes?select=teacher_id&id=eq.${classId}`, { headers, signal }),
+    fetch(`${base}/auth/v1/user`, { headers, signal }),
+  ])
+  if (!answer.ok || !classAnswer.ok || !userAnswer.ok) throw new Error('overview')
+  const [classOwner] = classOwners.parse(await classAnswer.json())
+  const user = session.parse(await userAnswer.json())
+  if (classOwner.teacher_id !== user.id) throw new Error('overview')
   const overview = (await answer.json()) as ClassOverview
   if (!spendSend(classId)) return { sent: false, wait: true }
   const email = renderDigest(digestOf(overview), PANEL, locale)
-  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send({ from: FROM, to, replyTo: REPLY_TO, ...email })
+  const { error } = await new Resend(process.env.RESEND_API_KEY).emails.send(
+    { from: FROM, to, replyTo: REPLY_TO, ...email },
+    { signal: AbortSignal.timeout(10_000) },
+  )
   if (error) throw new Error('resend')
   return { sent: true }
 })
 
 /**
- * Sends the teacher the summary of one of their classes. The class is read from Supabase with the teacher's own
- * session, so only its teacher can send it, and the e-mail is built here from class numbers and question text only:
- * no student's name.
+ * Sends the class owner an aggregate summary with no student names.
  * Off, and answered with 404, until Resend and Supabase are configured.
  */
 export async function POST(request: Request) {

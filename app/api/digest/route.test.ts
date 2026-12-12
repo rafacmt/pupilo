@@ -10,8 +10,20 @@ const { POST } = await import('./route')
 
 const CLASS = '7d1c2c39-9f0e-4b51-9a3c-3f8b1a7c2e10'
 const TOKEN = 'aaaaaaaaaa.bbbbbbbbbb.cccccccccc'
+const TEACHER = 'af7dd2b1-815a-4212-985a-ad5233b8d8e3'
+const COORDINATOR = '84d10df5-4774-404a-82c9-369482c82d98'
 const post = (ip: string, body: unknown) =>
   new Request('http://test/api/digest', { method: 'POST', headers: { 'x-forwarded-for': ip }, body: JSON.stringify(body) })
+const teacherRequests = (
+  userId = TEACHER,
+  overview = () => Response.json({ class: { name: '7º A', subject: 'Ciências' }, assignments: [], students: [], gaps: [] }),
+) =>
+  vi.fn((url: string, _init: RequestInit) => {
+    if (url.endsWith('/rpc/class_overview')) return Promise.resolve(overview())
+    if (url.includes('/rest/v1/classes?')) return Promise.resolve(Response.json([{ teacher_id: TEACHER }]))
+    if (url.endsWith('/auth/v1/user')) return Promise.resolve(Response.json({ id: userId }))
+    throw new Error('Unexpected URL')
+  })
 
 beforeEach(() => {
   vi.stubEnv('RESEND_API_KEY', 're_test')
@@ -34,35 +46,54 @@ it('refuses an address that is not an e-mail', async () => {
 })
 
 it("reads the class with the teacher's session and sends the summary", async () => {
-  const fetch = vi.fn().mockResolvedValue(Response.json({ class: { name: '7º A', subject: 'Ciências' }, assignments: [], students: [], gaps: [] }))
+  const fetch = teacherRequests()
   vi.stubGlobal('fetch', fetch)
   const answer = await POST(post('10.2.0.3', { to: 'prof@example.com', classId: CLASS, token: TOKEN }))
   expect(await answer.json()).toEqual({ sent: true })
   expect(fetch.mock.calls[0][0]).toBe('https://db.test/rest/v1/rpc/class_overview')
-  expect(fetch.mock.calls[0][1].headers.authorization).toBe(`Bearer ${TOKEN}`)
-  expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({ p_class: CLASS })
+  expect(new Headers(fetch.mock.calls[0][1].headers).get('authorization')).toBe(`Bearer ${TOKEN}`)
+  expect(JSON.parse(String(fetch.mock.calls[0][1].body))).toEqual({ p_class: CLASS })
+  expect(fetch.mock.calls[1][0]).toBe(`https://db.test/rest/v1/classes?select=teacher_id&id=eq.${CLASS}`)
+  expect(fetch.mock.calls[2][0]).toBe('https://db.test/auth/v1/user')
+  for (const [, init] of fetch.mock.calls) {
+    expect(new Headers(init.headers).get('authorization')).toBe(`Bearer ${TOKEN}`)
+    expect(init.signal).toBeInstanceOf(AbortSignal)
+  }
   expect(send.mock.calls[0][0]).toMatchObject({
     from: 'Pupilo <turma@usepupilo.com>',
     to: 'prof@example.com',
     replyTo: 'tech@usepupilo.com',
     subject: 'Resumo da turma 7º A',
+    html: expect.stringContaining('href="https://escola.usepupilo.com"'),
   })
+  expect(send.mock.calls[0][1].signal).toBeInstanceOf(AbortSignal)
 })
 
 it('sends nothing for a class that is not the caller’s', async () => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ message: 'no' }, { status: 403 })))
+  vi.stubGlobal(
+    'fetch',
+    teacherRequests(TEACHER, () => Response.json({ message: 'no' }, { status: 403 })),
+  )
   expect((await POST(post('10.2.0.4', { to: 'prof@example.com', classId: CLASS, token: TOKEN }))).status).toBe(500)
   expect(send).not.toHaveBeenCalled()
 })
 
+it('does not send when a coordinator can read the overview but does not own the class', async () => {
+  vi.stubGlobal('fetch', teacherRequests(COORDINATOR))
+  expect((await POST(post('10.2.0.6', { to: 'prof@example.com', classId: CLASS, token: TOKEN }))).status).toBe(500)
+  expect(send).not.toHaveBeenCalled()
+})
+
 it('allows three sends per class every ten minutes, counted after the class is read', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn().mockImplementation(async () => Response.json({ class: { name: 'A' }, assignments: [], students: [], gaps: [] })),
-  )
   const statuses = []
   const other = '9e1c2c39-9f0e-4b51-9a3c-3f8b1a7c2e11'
-  for (let i = 0; i < 4; i++) statuses.push(await (await POST(post(`10.2.1.${i}`, { to: 'prof@example.com', classId: other, token: TOKEN }))).json())
+  vi.stubGlobal('fetch', teacherRequests(COORDINATOR))
+  expect((await POST(post('10.2.1.0', { to: 'prof@example.com', classId: other, token: TOKEN }))).status).toBe(500)
+  vi.stubGlobal('fetch', teacherRequests())
+  for (let i = 0; i < 4; i++) {
+    const classId = i === 3 ? other.toUpperCase() : other
+    statuses.push(await (await POST(post(`10.2.1.${i}`, { to: 'prof@example.com', classId, token: TOKEN }))).json())
+  }
   expect(statuses).toEqual([{ sent: true }, { sent: true }, { sent: true }, { sent: false, wait: true }])
   expect(send).toHaveBeenCalledTimes(3)
 })
