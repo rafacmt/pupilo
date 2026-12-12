@@ -111,7 +111,7 @@ The face is two eyes and a mouth in one ink colour, printed on the cover. An exp
 
 Hearts and stars are drawn 45% larger than the eye they replace. They are not pressed into the cover: they stand off it on a shadow in the cover's own shade, with a rim of their colour mixed toward ink, so they show on a cover of the same colour. The blush and the flush are not marks pressed into the cover but colour in the face, so they use `--pupil-red` itself rather than a shade of the cover: mixed with the cover, a blue one turned purple.
 
-The pupil looks by moving both eyes (`look`, a point on the page); the mouth moves 40% as far, so the face turns rather than slides, and while its voice reads a reply the mouth opens and shuts in quick uneven flaps (`talk`), an O mouth growing instead; the flaps do not follow the words. With reduced motion the search, the shaped eyes, the note, the Z's and the flaps hold still.
+The drawn pupil's eyes follow the pointer anywhere on the page, at 85% of the reach of `look`, gliding after it by about a fifth of a second; a blank notebook, which has no face yet, does not follow. When the app points it at something (`look`, a point on the page) it looks there instead, and `look(null)` gives the eyes back to the pointer; the mouth moves 40% as far, so the face turns rather than slides, and while its voice reads a reply the mouth opens and shuts in quick uneven flaps (`talk`), an O mouth growing instead; the flaps do not follow the words. A `laughing` face hops twice. With reduced motion the eyes do not follow the pointer, and the search, the shaped eyes, the note, the Z's and the flaps hold still.
 
 ### What it wears
 
@@ -121,7 +121,7 @@ The items the user's badges release are drawn as flat illustration over the face
 
 | Name | What happens |
 | --- | --- |
-| `idle` | Blinks, breathes, follows the pointer slightly. |
+| `idle` | Blinks, breathes, its eyes follow the pointer. |
 | `reading` | Lids lower in focus and the eyes run along a line and jump back, about 2.6 lines per second. |
 | `searching` | A magnifier sits over one eye, which appears larger, and small web pages fly in and into the notebook. |
 
