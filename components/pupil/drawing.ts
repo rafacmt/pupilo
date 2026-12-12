@@ -575,9 +575,12 @@ export function thoughtMarkup(thought: Thought | null, t = 0) {
   const puff = 'fill:var(--surface);stroke:var(--border);stroke-width:0.8'
   const puffs = BUBBLE.puffs.map(({ x, y, r }) => `<circle cx="${x}" cy="${y}" r="${r}" style="${puff}"/>`).join('')
   const { cloud: at } = BUBBLE
-  const cloud = `<g transform="translate(${at.x} ${at.y}) scale(${at.scale}) translate(-72 -39)"><path d="${CLOUD}" style="fill:var(--surface);stroke:var(--border);stroke-width:1.5"/><g transform="translate(44.4 12.4) scale(2.3)" style="color:${ICONS[thought].color};fill:currentColor">${ICONS[thought].icon(t)}</g></g>`
+  const cloud = `<g transform="translate(${at.x} ${at.y}) scale(${at.scale}) translate(-72 -39)"><path d="${CLOUD}" style="fill:var(--surface);stroke:var(--border);stroke-width:1.5"/><g data-icon transform="translate(44.4 12.4) scale(2.3)" style="color:${ICONS[thought].color};fill:currentColor">${ICONS[thought].icon(t)}</g></g>`
   return puffs + cloud
 }
+
+/** Only the icon inside a thought bubble at `t`, for redrawing its `data-icon` group while the bubble itself stays. */
+export const thoughtIcon = (thought: Thought, t = 0) => ICONS[thought].icon(t)
 
 /** The notebook's markup in a 128 by 172 box: back, tabs, front cover, what is on the cover, then the calculator in front and the thought bubble. */
 export function pupilMarkup(

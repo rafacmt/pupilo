@@ -93,7 +93,10 @@
   border: 0;
   background: none;
   border-radius: var(--radius-md);
-  transition: translate var(--duration-base) var(--ease-out);
+  /* z-index holds until the bubble's way out has ended. */
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    z-index 0s linear 700ms;
 }
 
 /* A book's shadow ends where the board's front edge is, 3.4% of the book's height under its box (the board's edge is
@@ -138,24 +141,77 @@
   position: relative;
 }
 
+/* A slot with its bubble out sits above the next book, which the bubble reaches over. */
+.slot:has(> .bubble[data-on]) {
+  z-index: 1;
+  transition:
+    translate var(--duration-base) var(--ease-out),
+    z-index 0s;
+}
+
 .slot > .bubble {
   position: absolute;
   bottom: 66%;
   left: 58%;
   width: 56%;
   pointer-events: none;
-  opacity: 0;
-  scale: 0.6;
-  transform-origin: 0 100%;
-  transition:
-    opacity var(--duration-base) var(--ease-out),
-    scale var(--duration-base) var(--ease-out);
 }
 
-.slot > .bubble[data-on] {
+/* The bubble comes in as a cascade, from the smallest puff by the cover to the cloud, each fading and sharpening in, and
+   leaves the other way round, the cloud first. */
+.bubble svg > * {
+  --step: 0;
+  opacity: 0;
+  filter: blur(3px);
+  scale: 0.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 360ms var(--ease-out),
+    filter 360ms var(--ease-out),
+    scale 360ms var(--ease-out);
+  transition-delay: calc((3 - var(--step)) * 90ms);
+}
+
+.bubble svg > :nth-child(2) {
+  --step: 1;
+}
+
+.bubble svg > :nth-child(3) {
+  --step: 2;
+}
+
+.bubble svg > :nth-child(4) {
+  --step: 3;
+}
+
+.bubble[data-on] svg > * {
   opacity: 1;
+  filter: blur(0);
   scale: 1;
-  transition-timing-function: var(--ease-out), var(--ease-bounce);
+  transition-delay: calc(var(--step) * 90ms);
+  animation: float 2.4s ease-in-out calc(var(--step) * -0.35s) infinite alternate;
+}
+
+/* While it is out, each part drifts a little up and down, out of step with the next, as if it floated. */
+@keyframes float {
+  from {
+    translate: 0 1.2px;
+  }
+
+  to {
+    translate: 0 -1.2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble[data-on] svg > * {
+    animation: none;
+  }
+}
+
+:global(:root[data-motion="reduce"]) .bubble[data-on] svg > * {
+  animation: none;
 }
 
 .bubble svg {

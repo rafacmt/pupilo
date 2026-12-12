@@ -11,7 +11,7 @@ import { reducedMotion } from '../../lib/preferences'
 import { type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { useBadges, usePreferences, usePupils } from '../../lib/storage'
 import { summarise } from '../insights/summary'
-import { coverMarkup, thoughtMarkup } from '../pupil/drawing'
+import { coverMarkup, thoughtIcon, thoughtMarkup } from '../pupil/drawing'
 import { EXPRESSIONS, type Expression, easeFace, type Face, NEUTRAL } from '../pupil/reactions'
 import { Page } from '../shell/Page'
 import { Pill } from '../shell/Pill'
@@ -68,9 +68,9 @@ const GLANCE_GAP_MS = [5000, 14000]
 const GLANCE_MS = [1200, 2400]
 
 const EXPRESSION_OF: Record<Act, Expression> = { whistle: 'whistling', sleep: 'sleepy', doubt: 'confused' }
-const ACT_MS: Record<Act, number> = { whistle: 5000, sleep: 20000, doubt: 3500 }
+const ACT_MS: Record<Act, number> = { whistle: 9000, sleep: 20000, doubt: 15000 }
 /** How often the next pupil with open doubts shows them, whether or not the page is still, in ms. */
-const DOUBT_EVERY_MS = 7000
+const DOUBT_EVERY_MS = 25000
 /** How long the pointer and keys stay still before the pupils start, and how often one more may start. */
 const IDLE_MS = 3000
 const CUE_MS = 2000
@@ -129,17 +129,20 @@ function useIdleActs(ids: string[], doubters: string[]) {
       if (next) start(next.id, next.act)
     }, CUE_MS)
     let last: string | undefined
-    const turn = window.setInterval(() => {
+    const show = () => {
       if (document.hidden || reducedMotion()) return
       const id = nextDoubter(current, doubters, last)
       if (!id) return
       last = id
       start(id, 'doubt')
-    }, DOUBT_EVERY_MS)
+    }
+    const first = window.setTimeout(show, IDLE_MS)
+    const turn = window.setInterval(show, DOUBT_EVERY_MS)
     window.addEventListener('pointermove', wake, { passive: true })
     window.addEventListener('keydown', wake)
     return () => {
       clearInterval(cue)
+      clearTimeout(first)
       clearInterval(turn)
       for (const end of ends) clearTimeout(end)
       window.removeEventListener('pointermove', wake)
@@ -168,6 +171,8 @@ function Book({ pupil, open, act, hover }: { pupil: PupilRecord; open: () => voi
   useEffect(() => {
     const face = slot.current?.querySelector('[data-face]')
     if (!face) return
+    const cloud = slot.current?.querySelector('[data-bubble] svg')
+    if (cloud) cloud.innerHTML = thoughtMarkup('question')
     const shown = { ...NEUTRAL, ...EXPRESSIONS.attentive }
     const look = { x: 0, y: 0 }
     const aim = { x: 0, y: 0 }
@@ -194,7 +199,9 @@ function Book({ pupil, open, act, hover }: { pupil: PupilRecord; open: () => voi
       const bubble = slot.current?.querySelector<HTMLElement>('[data-bubble]')
       const cloud = bubble?.querySelector('svg')
       if (bubble) {
-        if (act === 'doubt' && cloud) cloud.innerHTML = thoughtMarkup('question', now / 1000)
+        // Only the question mark is redrawn: the puffs and the cloud stay, so their cascade in the CSS runs in and out.
+        const icon = cloud?.querySelector('[data-icon]')
+        if (act === 'doubt' && icon) icon.innerHTML = thoughtIcon('question', now / 1000)
         bubble.toggleAttribute('data-on', act === 'doubt')
       }
       const gliding = Math.abs(aim.x - look.x) + Math.abs(aim.y - look.y) > 0.002

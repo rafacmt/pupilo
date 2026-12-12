@@ -359,9 +359,10 @@ function guidebook(P) {
  * A book standing open on its bottom edge, its two halves in a V that opens toward the viewer: a purple cover, a block
  * of pages on each half, a question mark on the left page and ruled lines on the right one.
  */
-// The open book faces the camera: its spine away from it, the V of its halves opening toward it.
-const [BOOK_H, BOOK_L, BOOK_OPEN] = [40, 24, 0.95]
-const BOOK_FACING = Math.atan2(...k.towardViewer({ scale: 1, azimuth: ICON_AZIMUTH }).reverse())
+// The open book's halves lie along the plan's two axes, as the other objects' faces do, so its edges run the same ways: the
+// spine at the back corner and the V, square, opening toward the front.
+const [BOOK_H, BOOK_L, BOOK_OPEN] = [40, 24, Math.PI / 4]
+const BOOK_FACING = Math.PI / 4
 const BOOK_SPINE = [-Math.cos(BOOK_FACING) * 9, -Math.sin(BOOK_FACING) * 9]
 /** The open book's footprint in plan: the box around its spine and the outer edges of its two halves. */
 /** The open book's shadow: one strip under each half, so the floor inside the V stays lit. */

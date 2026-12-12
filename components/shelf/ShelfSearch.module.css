@@ -28,12 +28,14 @@
   }
 }
 
-/* Closing runs the opening backwards: the field narrows into the button's size and its contents fade. */
+/* Closing runs the opening backwards: the field narrows into the button's size from the left, so the magnifier rides
+   its left edge to the right and lands where the button draws it, while the text and the close button fade and the
+   field's fill and edge go. */
 .search[data-closing] {
   animation: shut var(--duration-base) var(--ease-out) forwards;
 }
 
-.search[data-closing] > * {
+.search[data-closing] > :not(svg) {
   opacity: 0;
   transition: opacity var(--duration-fast) var(--ease-out);
 }
@@ -41,7 +43,8 @@
 @keyframes shut {
   to {
     width: var(--control);
-    padding-left: 0;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px transparent;
   }
 }
 
@@ -81,6 +84,11 @@
   border-radius: var(--radius-full);
   background: none;
   color: var(--muted);
+}
+
+.search[data-closing] .clear {
+  position: absolute;
+  right: 0;
 }
 
 .search .clear svg {
