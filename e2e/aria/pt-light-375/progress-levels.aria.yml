@@ -1,0 +1,35 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - link "Progresso":
+    - /url: /progress
+  - heading "Progresso" [level=1]
+  - heading "Níveis e título" [level=2]
+  - paragraph: O nível é de cada pupilo e vem das provas. O título é seu e vem dos níveis dos seus pupilos, um por assunto.
+  - heading "Títulos" [level=3]
+  - list:
+    - listitem: Monitor · seu título Começou a ensinar.
+    - listitem: Professor Um pupilo chegou a Veterano.
+    - listitem: Mestre Dois assuntos em Veterano, ou um em Especialista.
+    - listitem: Catedrático Três assuntos em Especialista.
+  - heading "Níveis dos pupilos" [level=3]
+  - list:
+    - listitem: Calouro Ainda não fez prova. Nenhum pupilo aqui.
+    - listitem: Aprendiz Já fez prova. Nenhum pupilo aqui.
+    - listitem: Veterano Respondeu a pelo menos 4 das 6 perguntas de uma rodada. Nenhum pupilo aqui.
+    - listitem: Especialista Respondeu as 6 perguntas de uma rodada. Nenhum pupilo aqui.

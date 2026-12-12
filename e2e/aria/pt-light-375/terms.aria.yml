@@ -1,0 +1,42 @@
+- banner:
+  - link "Pupilo":
+    - /url: /
+  - button "Switch to English"
+- main:
+  - heading "Termos de uso" [level=1]
+  - paragraph: /Atualizado em \d+ de dezembro de \d+/
+  - paragraph: Este texto é um rascunho. Ele descreve como o Pupilo funciona hoje, mas ainda não foi revisado por um advogado e vai mudar antes do lançamento.
+  - paragraph: /O Pupilo é um projeto de Rafael Toledo e Vinicius Ramos, feito para o Hack Brasil \d+\. Ao usar o Pupilo, você concorda com o que está escrito aqui\./
+  - heading "1. O que é o Pupilo" [level=2]
+  - paragraph: O Pupilo é um aplicativo de estudo. Você ensina um aluno virtual, o pupilo, que só sabe o que você ensinou. Depois, examinadores fazem uma prova com ele, e a nota mostra o que você explicou bem e o que faltou.
+  - paragraph: Hoje o Pupilo é uma demonstração. Ele pode mudar, ficar fora do ar ou ser encerrado sem aviso.
+  - heading "2. Quem pode usar" [level=2]
+  - paragraph: O Pupilo não tem conta e não pergunta a idade. Crianças e adolescentes devem usar o Pupilo com o conhecimento de um responsável ou da escola.
+  - heading "3. O pupilo é uma inteligência artificial" [level=2]
+  - paragraph: "O pupilo usa um modelo de linguagem para anotar o que você ensina e para responder só com isso. Ele não corrige o que você ensina: um fato errado fica no caderno como foi ensinado."
+  - paragraph: O Pupilo não é uma fonte de consulta nem substitui o professor. Ele não promete nota, aprovação nem resultado em prova.
+  - heading "4. O que você escreve" [level=2]
+  - paragraph: O que você escreve, dita ou desenha é seu. Para o pupilo responder, esse conteúdo é enviado ao servidor do Pupilo e a um modelo de linguagem da Anthropic, como a página de privacidade explica.
+  - paragraph: Não escreva dados pessoais, seus ou de outras pessoas.
+  - heading "5. Uso aceito" [level=2]
+  - paragraph: Não use o Pupilo para conteúdo obsceno, para prejudicar outras pessoas nem para sobrecarregar o serviço. O Pupilo recusa assuntos obscenos e limita o número de pedidos por endereço.
+  - heading "6. Preço" [level=2]
+  - paragraph: Hoje nada é cobrado. A página de preços mostra os planos previstos. Nenhuma cobrança começa sem um contrato ou um aceite à parte.
+  - heading "7. Sem garantia" [level=2]
+  - paragraph: "O Pupilo é oferecido como está. Os seus pupilos ficam guardados no seu navegador: se você apagar os dados do navegador ou trocar de aparelho, eles se perdem, e não há cópia no servidor. Use “Exportar” para guardar um arquivo."
+  - heading "8. Código aberto" [level=2]
+  - paragraph: O código do Pupilo é aberto, sob a licença MIT, em https://github.com/rafacmt/pupilo.
+  - heading "9. Mudanças e contato" [level=2]
+  - paragraph: Estes termos podem mudar, e a data no topo mostra a última mudança. Eles seguem a lei brasileira.
+  - paragraph: Para falar com a gente, escreva para tech@usepupilo.com.
+- contentinfo:
+  - navigation "Páginas":
+    - link "Demo":
+      - /url: /app
+    - link "Preços":
+      - /url: /precos
+    - link "Termos de uso":
+      - /url: /termos
+    - link "Privacidade":
+      - /url: /privacidade
+- alert

@@ -1,0 +1,37 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - link "Ajustes":
+    - /url: /settings
+  - heading "Ajustes" [level=1]
+  - heading "Seus dados" [level=2]
+  - paragraph: Os pupilos, as conversas, as provas e estas escolhas ficam só neste navegador. Nada fica no servidor do Pupilo.
+  - list "Exportar um pupilo":
+    - listitem:
+      - text: Clorofila Fotossíntese
+      - button "Exportar Clorofila"
+    - listitem:
+      - text: Minguante Fases da Lua
+      - button "Exportar Minguante"
+    - listitem:
+      - text: Centavo Juros compostos
+      - button "Exportar Centavo"
+  - button "Importar um pupilo"
+  - button "Apagar tudo deste navegador"
+  - link "Como o Pupilo trata seus dados":
+    - /url: /settings/privacy

@@ -1,0 +1,42 @@
+- banner:
+  - link "Pupilo":
+    - /url: /
+  - button "Mudar para português"
+- main:
+  - heading "Terms of use" [level=1]
+  - paragraph: /Updated on \d+ December \d+/
+  - paragraph: This text is a draft. It describes how Pupilo works today, but no lawyer has reviewed it yet and it will change before launch.
+  - paragraph: /Pupilo is a project by Rafael Toledo and Vinicius Ramos, made for Hack Brasil \d+\. By using Pupilo, you agree with what is written here\./
+  - heading "1. What Pupilo is" [level=2]
+  - paragraph: Pupilo is a study app. You teach a virtual student, the pupil, that knows only what you taught it. Then examiners test it, and the score shows what you explained well and what was missing.
+  - paragraph: Today Pupilo is a demo. It may change, go offline or be closed without notice.
+  - heading "2. Who can use it" [level=2]
+  - paragraph: Pupilo has no account and does not ask your age. Children and teenagers should use Pupilo with the knowledge of a guardian or of their school.
+  - heading "3. The pupil is an artificial intelligence" [level=2]
+  - paragraph: "The pupil uses a language model to write down what you teach and to answer with that alone. It does not correct what you teach: a wrong fact stays in the notebook as it was taught."
+  - paragraph: Pupilo is not a reference source and does not replace a teacher. It promises no grade, no approval and no exam result.
+  - heading "4. What you write" [level=2]
+  - paragraph: What you write, dictate or draw is yours. For the pupil to answer, that content is sent to Pupilo's server and to a language model from Anthropic, as the privacy page explains.
+  - paragraph: Do not write personal data, yours or other people's.
+  - heading "5. Accepted use" [level=2]
+  - paragraph: Do not use Pupilo for obscene content, to harm other people or to overload the service. Pupilo refuses obscene topics and limits the number of requests per address.
+  - heading "6. Price" [level=2]
+  - paragraph: Today nothing is charged. The pricing page shows the planned plans. No charge starts without a contract or a separate acceptance.
+  - heading "7. No warranty" [level=2]
+  - paragraph: "Pupilo is offered as it is. Your pupils are kept in your browser: if you clear the browser data or change device, they are lost, and there is no copy on the server. Use “Export” to keep a file."
+  - heading "8. Open source" [level=2]
+  - paragraph: Pupilo's code is open, under the MIT license, at https://github.com/rafacmt/pupilo.
+  - heading "9. Changes and contact" [level=2]
+  - paragraph: These terms may change, and the date at the top shows the last change. They follow Brazilian law.
+  - paragraph: To talk to us, write to tech@usepupilo.com.
+- contentinfo:
+  - navigation "Pages":
+    - link "Demo":
+      - /url: /app
+    - link "Pricing":
+      - /url: /precos
+    - link "Terms of use":
+      - /url: /termos
+    - link "Privacy":
+      - /url: /privacidade
+- alert

@@ -1,0 +1,80 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - link "Pupilo":
+    - /url: /app
+  - button "Collapse menu"
+  - button "New pupil"
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+    - listitem:
+      - link "Class":
+        - /url: /teacher
+  - text: Pupils
+  - list:
+    - listitem:
+      - link "Chlorophyll , Photosynthesis":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 open question"
+    - listitem:
+      - link "Crescent , Phases of the Moon":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 open questions"
+    - listitem:
+      - link "Penny , Compound interest":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+    - listitem:
+      - link "How it works":
+        - /url: /about
+  - link "Privacy":
+    - /url: /settings/privacy
+  - button "Use dark theme"
+  - button "Mudar para português"
+- main:
+  - heading "Settings" [level=1]
+  - navigation "Settings":
+    - list:
+      - listitem:
+        - link "Appearance":
+          - /url: /settings/appearance
+      - listitem:
+        - link "Accessibility":
+          - /url: /settings/accessibility
+      - listitem:
+        - link "Voice and microphone":
+          - /url: /settings/voice
+      - listitem:
+        - link "Study":
+          - /url: /settings/study
+      - listitem:
+        - link "Your data":
+          - /url: /settings/data
+      - listitem:
+        - link "Privacy":
+          - /url: /settings/privacy
+      - listitem:
+        - link "Experimental":
+          - /url: /settings/dev
+  - heading "Study" [level=2]
+  - group "What do you want to study?":
+    - text: ""
+    - paragraph: The topics suggested when you create a pupil come from the areas you choose. It can be more than one, or none.
+    - checkbox "Languages"
+    - text: Languages
+    - checkbox "Mathematics"
+    - text: Mathematics
+    - checkbox "Natural Sciences"
+    - text: Natural Sciences
+    - checkbox "Humanities"
+    - text: Humanities
+  - switch "Drawing mode Shows a drawing button in the lesson. The pupil may ask what a part of the drawing you didn't explain is." [checked]

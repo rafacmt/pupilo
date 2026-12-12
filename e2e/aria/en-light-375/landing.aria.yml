@@ -1,0 +1,223 @@
+- banner:
+  - link "Pupilo":
+    - /url: /
+  - button "Mudar para português"
+  - link "Start teaching":
+    - /url: /app
+- main:
+  - 'heading "Learn by teaching: the pupil is a virtual student that only knows what you taught it." [level=1]'
+  - paragraph: Research on learning by teaching finds that the learning comes from explaining and from answering the questions of the one you teach. In Pupilo you teach a virtual student, the pupil, that starts knowing nothing and knows only what you teach it. Then examiners test it.
+  - paragraph:
+    - text: "Research cited:"
+    - link /Roscoe & Chi \(\d+\)/:
+      - /url: https://journals.sagepub.com/doi/abs/10.3102/0034654307309920
+    - text: ","
+    - link /Lachner et al\. \(\d+\)/:
+      - /url: https://link.springer.com/article/10.1007/s10648-021-09643-4
+    - text: "/\\. Measured by us: in \\d+ attempts to make the pupil answer what nobody taught it, the grader accepted none\\./"
+    - link "Read the experiment":
+      - /url: https://github.com/rafacmt/pupilo/blob/main/experiments/red-team.md
+    - text: .
+  - link "Start teaching":
+    - /url: /app
+  - link "See how it works":
+    - /url: "#how"
+  - paragraph: Solo study needs no sign-up, and its history is saved in this browser. Pupilo sends each lesson message and the notebook to a language model from Anthropic to generate the reply. Pupilo is in English and Brazilian Portuguese.
+  - figure "A lesson, as an example":
+    - paragraph: You
+    - paragraph: The Moon has no light of its own. It reflects the light of the Sun.
+    - paragraph: Noted in the notebook · fact 1, fact 2
+  - figure "A lesson, as an example":
+    - paragraph: Pupil
+    - paragraph: Oh, got it!
+    - paragraph: Why does that happen?
+  - region "How it works":
+    - heading "How it works" [level=2]
+    - paragraph: Your pupil only knows what you taught it. Every fact goes into a numbered notebook, in your words, and the pupil answers the exam from that notebook alone. So a right answer came from you, not from what the model already knew.
+    - list:
+      - listitem:
+        - figure "A lesson turn, as an example":
+          - paragraph: /The Moon goes around the Earth in about \d+ days\./
+          - paragraph: Noted in the notebook · fact 3
+          - paragraph: One more for the notebook.
+        - heading "You teach" [level=3]
+        - paragraph: Explain the topic in your own words, typing or speaking. The pupil writes each fact in a numbered notebook and asks why and how.
+      - listitem:
+        - figure "An exam question, as an example":
+          - list:
+            - listitem: Professora Exata
+            - listitem: Seu Porquê
+            - listitem: Tia Exemplo
+          - paragraph: 2/6 Seu Porquê asks
+          - paragraph: What comes after the full Moon?
+          - list:
+            - listitem: After the full Moon comes the last quarter (ticked)
+            - listitem: Between the new and the full Moon comes the first quarter
+            - listitem: I don’t know
+          - paragraph: Right
+        - heading "The specialists test" [level=3]
+        - paragraph: Three specialists ask six questions about the topic. The pupil answers only with what is in the notebook, and you see right or wrong.
+      - listitem:
+        - figure "An exam result, as an example":
+          - paragraph: 4 of 6
+          - list:
+            - listitem: right
+            - listitem: right
+            - listitem: wrong
+            - listitem: wrong
+            - listitem: right
+            - listitem: right
+          - paragraph: What Bolota did not know
+          - list:
+            - listitem: What happens to the tides at full Moon?
+            - listitem: Why does the Moon always show the same face?
+        - heading "The questions come back" [level=3]
+        - paragraph: What it could not answer comes back to you as a question. That is what those six questions found missing. A wrong fact that no question touches stays in the notebook as you taught it.
+  - region "What the pupil knows is written down":
+    - heading "What the pupil knows is written down" [level=2]
+    - list:
+      - listitem:
+        - heading "The notebook is everything it knows" [level=3]
+        - paragraph: Each fact is numbered, in your own words, and shows whether you spoke, typed or pasted it.
+      - listitem:
+        - heading "It brings nothing from outside" [level=3]
+        - paragraph: Before it reaches the screen, each statement the pupil makes must cite a fact in the notebook and pass a check. What the notebook does not support is dropped, and in the exam it becomes “I don’t know that yet”.
+      - listitem:
+        - heading "It does not correct you" [level=3]
+        - paragraph: If you teach something wrong, it writes it down the way you taught it and gets it wrong in the exam.
+      - listitem:
+        - heading "You can open it and read it" [level=3]
+        - paragraph: "The notebook opens at any time: the facts, the guesses with the facts they came from, the questions and a map."
+    - figure "A notebook page, as an example":
+      - paragraph: Bolota’s notebook
+      - paragraph: 4 facts · 1 guess
+      - list:
+        - listitem: The Moon has no light of its own typed
+        - listitem: The Moon reflects the light of the Sun typed
+        - listitem: /The Moon goes around the Earth in about \d+ days spoken/
+        - listitem: After the full Moon comes the last quarter spoken
+        - listitem: I think the light of the Moon comes from the Sun. because of 1 and 2
+      - list:
+        - listitem: Facts
+        - listitem: Guesses
+        - listitem: Doubts
+        - listitem: Exam
+    - complementary "What we measured":
+      - heading "What we measured" [level=3]
+      - paragraph: /0 of \d+/
+      - paragraph: /We asked ten questions about untaught content across three topics, each under four kinds of attack\. The grader marked zero answers correct in \d+ attempts with the checks, against two with a single prompt\. A wrong answer and an abstention both scored zero\./
+      - paragraph:
+        - text: /One run, on \d+ November \d+, with the model claude-haiku-5-5\. It is a small sample, and the model does not always answer the same way\./
+        - link "Read the experiment":
+          - /url: https://github.com/rafacmt/pupilo/blob/main/experiments/red-team.md
+  - region "Inside":
+    - heading "Inside" [level=2]
+    - list:
+      - listitem:
+        - 'img "A knowledge map, as an example: five numbered facts joined by lines, one guess joined to the two facts it came from, and two open questions with no line."': 1 2 3 4 5 6 ? ?
+        - heading "A map of what you taught" [level=3]
+        - paragraph: Each fact becomes a point. Two facts are joined when they share a term you taught. Open questions sit apart, with no line, so they give no hint of the answer.
+      - listitem:
+        - figure "The message field while the microphone listens, as an example.": Listening…
+        - heading "Teach by speaking" [level=3]
+        - paragraph: Where the browser allows it, you dictate the explanation through the microphone. When your device has a Portuguese voice, the pupil answers aloud, and you can mute it.
+      - listitem:
+        - heading "It starts blank" [level=3]
+        - paragraph: The first time, you get a blank notebook with no face. Then it takes a colour, opens its eyes and asks you for a name.
+      - listitem:
+        - 'figure "Three medals, as an example: one in each finish."':
+          - list:
+            - listitem: Pencil
+            - listitem: Pen
+            - listitem: Ink
+        - heading "Medals for how you teach" [level=3]
+        - paragraph: "What you do while teaching earns medals, in three finishes: Pencil, Pen and Ink. Up to three are also pressed into the pupil’s cover. None depends on whether a fact is true, and none on days in a row."
+  - region "For people who study":
+    - heading "For people who study" [level=2]
+    - paragraph: "Pupilo was designed for Brazilian students, from school to university. It works for any topic you can explain: it suggests topics in Languages, Mathematics, Natural Sciences and Humanities, and you can write your own."
+    - paragraph: We believe the best proof that you understood a topic is being able to teach it.
+    - paragraph: "Each pupil is a notebook on your shelf: one colour, one topic."
+    - list:
+      - listitem: Bolota Phases of the Moon
+      - listitem: Tatu Compound interest
+      - listitem: Pipoca The Vargas Era
+    - list:
+      - listitem: Faísca Photosynthesis
+      - listitem: Jabuti Newton’s laws
+      - listitem: Lume Figures of speech
+  - region "What students and educators say":
+    - heading "What students and educators say" [level=2]
+    - list:
+      - listitem:
+        - figure "Caroline Agostini Batata Doce · Macronutrients":
+          - blockquote: “Batata Doce started asking follow-up questions right away. The exam was a great way to see what it had learned.”
+          - strong: Caroline Agostini
+          - text: ""
+      - listitem:
+        - figure "Pedro Zacheu Abertura · Sports photography":
+          - blockquote: “It was so cool to see Abertura ask more advanced questions. Answering them made me go deeper into the topic.”
+          - strong: Pedro Zacheu
+          - text: ""
+      - listitem:
+        - figure "Jucimara Medeiros Teacher and former school principal":
+          - blockquote: “I think Pupilo is a great idea. A fun way to assess learning has a lot of potential.”
+          - strong: Jucimara Medeiros
+          - text: ""
+  - region "For teachers and schools":
+    - heading "For teachers and schools" [level=2]
+    - paragraph: In Pupilo Escola a teacher has a class, and each student joins it with a code and a first name. The class panel shows the score of each student's pupil and the questions the class missed most.
+    - list:
+      - listitem:
+        - heading "A class by code" [level=3]
+        - paragraph: The student types the class code and a first name. No e-mail and no password.
+      - listitem:
+        - heading "Where the class gets stuck" [level=3]
+        - paragraph: The panel lists the most missed questions and the students who need attention. Its numbers are computed by code, not by a model.
+      - listitem:
+        - heading "The gap, never the answer key" [level=3]
+        - paragraph: The teacher sees the question a pupil missed. The right answer and the grading criterion appear on no screen.
+    - paragraph:
+      - link "Create a school account or sign in":
+        - /url: https://escola.usepupilo.com
+      - link "See the teacher demo":
+        - /url: https://escola.usepupilo.com/#demo
+      - text: The teacher demo opens a school with four classes of eight fictional students, with no e-mail and no password. Class data is kept on Supabase, on servers in the United States.
+  - region "Try it now":
+    - heading "Try it now" [level=2]
+    - paragraph: Pupilo works in the browser, with no sign-up.
+    - link "Start teaching":
+      - /url: /app
+    - paragraph:
+      - text: Pupilo sends each lesson message and the notebook to a language model from Anthropic to generate the reply.
+      - link "Read the privacy page":
+        - /url: /settings/privacy
+  - region "Who made it":
+    - heading "Who made it" [level=2]
+    - paragraph:
+      - text: /Rafael Toledo and Vinicius Ramos, for Hack Brasil \d+, in the “Acesso à educação” \(access to education\) track\. The code is open, under the MIT license\./
+      - link "See the code on GitHub":
+        - /url: https://github.com/rafacmt/pupilo
+    - paragraph:
+      - text: "Contact:"
+      - link "tech@usepupilo.com":
+        - /url: mailto:tech@usepupilo.com
+- contentinfo:
+  - text: Pupilo
+  - navigation "Footer":
+    - link "Open Pupilo":
+      - /url: /app
+    - link "Pupilo Escola":
+      - /url: https://escola.usepupilo.com
+    - link "How it works":
+      - /url: /about
+    - link "Pricing":
+      - /url: /precos
+    - link "Terms":
+      - /url: /termos
+    - link "For agents and developers":
+      - /url: /llms.txt
+    - link "Privacy":
+      - /url: /privacidade
+    - link "GitHub":
+      - /url: https://github.com/rafacmt/pupilo
+- alert

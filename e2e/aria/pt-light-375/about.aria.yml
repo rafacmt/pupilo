@@ -1,0 +1,36 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - link "Pupilo":
+    - /url: /app
+  - heading "Como funciona" [level=1]
+  - paragraph: Você ensina um assunto a um pupilo que só sabe o que você explicou.
+  - region "Como funciona":
+    - list:
+      - listitem:
+        - heading "Você ensina" [level=3]
+        - paragraph: "Explique o assunto com as suas palavras. O pupilo anota cada fato num caderno, e esse caderno é tudo o que ele sabe. Ele não corrige você: se você ensinar algo errado, ele anota do mesmo jeito."
+      - listitem:
+        - heading "Os especialistas testam" [level=3]
+        - paragraph: Três especialistas fazem perguntas sobre o assunto. O pupilo responde só com o que está no caderno.
+      - listitem:
+        - heading "As dúvidas voltam" [level=3]
+        - paragraph: O que ele não soube responder volta para você como dúvida. São as perguntas que o caderno não respondeu. Um fato errado que nenhuma pergunta tocou continua no caderno, do jeito que você ensinou.
+  - button "Ver a demonstração"
+  - link "Ir para a prateleira":
+    - /url: /app

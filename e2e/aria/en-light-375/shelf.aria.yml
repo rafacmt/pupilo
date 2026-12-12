@@ -1,0 +1,34 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - button "Pupils"
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+- main:
+  - link "Pupilo":
+    - /url: /app
+  - button "Search pupils"
+  - button "Filters"
+  - heading "Shelf" [level=1]
+  - region "Time to review":
+    - text: ""
+    - heading "Phases of the Moon" [level=2]
+    - paragraph: Crescent came back from the exam with 3 questions.
+    - link "Review with Crescent":
+      - /url: /pupils/exemplo-lua
+  - button "Open Chlorophyll, Photosynthesis, 1 open question"
+  - button "Open Crescent, Phases of the Moon, 3 open questions"
+  - button "Open Penny, Compound interest"
+  - button "Create a pupil"
+  - text: Chlorophyll Photosynthesis Example Crescent Phases of the Moon Example Penny Compound interest Example New pupil

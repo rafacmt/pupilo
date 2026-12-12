@@ -1,0 +1,93 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- main:
+  - link "Go to the shelf":
+    - /url: /app
+  - heading "Crescent" [level=1]
+  - button "Test"
+  - button "Notebook, 7 notes"
+  - button "More options for Crescent"
+  - log:
+    - article "Crescent":
+      - paragraph: Hi! I'm Crescent. I want to become an expert in Phases of the Moon. Everything I know came from you. Teach me more?
+    - article "You":
+      - paragraph: /The Moon doesn't have its own light, it reflects the light of the Sun\. And it takes about \d+ days to go through all the phases\./
+    - 'button "System: Noted in the notebook · fact 1, fact 2"'
+    - article "Crescent":
+      - paragraph: Noted. Now I know 2 things.
+    - article "You":
+      - paragraph: The phases are new, waxing, full and waning.
+    - 'button "System: Noted in the notebook · fact 3"'
+    - article "Crescent":
+      - paragraph: It's in my notebook.
+    - article "Crescent":
+      - paragraph: Which one comes after full?
+    - article "You":
+      - paragraph: After full comes waning. The phases happen because of the Earth's shadow, which keeps covering the Moon.
+    - 'button "System: Noted in the notebook · fact 4, fact 5"'
+    - article "Crescent":
+      - paragraph: I kept that here.
+    - article "Crescent":
+      - paragraph: "I'm curious about something: if the Earth's shadow vanished, would the Moon always be full?"
+    - article "You":
+      - paragraph: At new moon it sits between the Earth and the Sun, so you can barely see it.
+    - 'button "System: Noted in the notebook · fact 6"'
+    - article "Crescent":
+      - paragraph: "/I have a guess: the Moon goes through new, waxing, full and waning in about \\d+ days \\(because of 2 and 3\\)\\. Am I right\\?/"
+    - article "You":
+      - paragraph: Yes, exactly
+    - 'button "System: Noted in the notebook · guess 7"'
+    - article "Crescent":
+      - paragraph: Cool! I kept that guess in my notebook.
+    - article "System":
+      - paragraph: The exam has started. The experts ask and Crescent answers only with what is in the notebook.
+    - region "Crescent's exam":
+      - text: 3 of 6
+      - paragraph: Round 1 · Phases of the Moon
+      - list "Exam questions":
+        - listitem:
+          - button "Question 1, right"
+        - listitem:
+          - button "Question 2, right"
+        - listitem:
+          - button "Question 3, wrong"
+        - listitem:
+          - button "Question 4, wrong"
+        - listitem:
+          - button "Question 5, right"
+        - listitem:
+          - button "Question 6, wrong"
+      - button "See questions"
+      - paragraph: Done. I came back with 3 questions. Can you explain them to me?
+      - list "Questions from this exam":
+        - listitem:
+          - text: Why does the Moon seem to change shape?
+          - button "Explain"
+        - listitem:
+          - text: Is the Earth's shadow what causes the phases of the Moon?
+          - button "Explain"
+        - listitem:
+          - text: Where is the Moon at full moon?
+          - button "Explain"
+  - status
+  - region "Question 1 of 3":
+    - text: 1/3 Mr. Why
+    - button "Fold the question" [expanded]
+    - button "Close the questions"
+    - paragraph: /I came back with 3 questions from the exam on November \d+\./
+    - heading "Why does the Moon seem to change shape?" [level=3]
+    - paragraph: "I said: “The phases of the Moon happen because of the Earth's shadow, which keeps covering the Moon.”"
+    - paragraph: "I used fact 5 to answer: “The phases of the Moon happen because of the Earth's shadow, which keeps covering the Moon.”"
+    - list:
+      - listitem:
+        - button "Explain 1"
+      - listitem:
+        - button "Find sources 2"
+      - listitem:
+        - button "Skip 3"
+  - textbox "Your message":
+    - /placeholder: Explain it in your own words
+  - button "Draw"
+  - button "Speak"
+  - paragraph

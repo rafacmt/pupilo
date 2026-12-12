@@ -1,0 +1,23 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - link "Ajustes":
+    - /url: /settings
+  - heading "Ajustes" [level=1]
+  - heading "Em teste" [level=2]
+  - switch "Prateleira giratória Em teste. Mostra os pupilos numa fileira que gira."

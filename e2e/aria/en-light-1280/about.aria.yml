@@ -1,0 +1,59 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - link "Pupilo":
+    - /url: /app
+  - button "Collapse menu"
+  - button "New pupil"
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+    - listitem:
+      - link "Class":
+        - /url: /teacher
+  - text: Pupils
+  - list:
+    - listitem:
+      - link "Chlorophyll , Photosynthesis":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 open question"
+    - listitem:
+      - link "Crescent , Phases of the Moon":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 open questions"
+    - listitem:
+      - link "Penny , Compound interest":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+    - listitem:
+      - link "How it works":
+        - /url: /about
+  - link "Privacy":
+    - /url: /settings/privacy
+  - button "Use dark theme"
+  - button "Mudar para português"
+- main:
+  - heading "How it works" [level=1]
+  - paragraph: You teach a topic to a pupil that knows only what you explained.
+  - region "How it works":
+    - list:
+      - listitem:
+        - heading "You teach" [level=3]
+        - paragraph: "Explain the topic in your own words. The pupil writes each fact in a notebook, and that notebook is all it knows. It doesn't correct you: if you teach something wrong, it writes it down just the same."
+      - listitem:
+        - heading "The experts test" [level=3]
+        - paragraph: Three experts ask questions about the topic. The pupil answers only with what is in the notebook.
+      - listitem:
+        - heading "The questions come back" [level=3]
+        - paragraph: What it couldn't answer comes back to you as a question. These are the questions the notebook didn't answer. A wrong fact that no question touched stays in the notebook, the way you taught it.
+  - button "Watch the demo"
+  - link "Go to the shelf":
+    - /url: /app

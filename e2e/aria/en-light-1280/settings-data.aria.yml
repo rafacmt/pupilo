@@ -1,0 +1,83 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- navigation "Main":
+  - link "Pupilo":
+    - /url: /app
+  - button "Collapse menu"
+  - button "New pupil"
+  - list:
+    - listitem:
+      - link "Shelf":
+        - /url: /app
+    - listitem:
+      - link "Progress":
+        - /url: /progress
+    - listitem:
+      - link "Class":
+        - /url: /teacher
+  - text: Pupils
+  - list:
+    - listitem:
+      - link "Chlorophyll , Photosynthesis":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 open question"
+    - listitem:
+      - link "Crescent , Phases of the Moon":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 open questions"
+    - listitem:
+      - link "Penny , Compound interest":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Settings":
+        - /url: /settings
+    - listitem:
+      - link "How it works":
+        - /url: /about
+  - link "Privacy":
+    - /url: /settings/privacy
+  - button "Use dark theme"
+  - button "Mudar para português"
+- main:
+  - heading "Settings" [level=1]
+  - navigation "Settings":
+    - list:
+      - listitem:
+        - link "Appearance":
+          - /url: /settings/appearance
+      - listitem:
+        - link "Accessibility":
+          - /url: /settings/accessibility
+      - listitem:
+        - link "Voice and microphone":
+          - /url: /settings/voice
+      - listitem:
+        - link "Study":
+          - /url: /settings/study
+      - listitem:
+        - link "Your data":
+          - /url: /settings/data
+      - listitem:
+        - link "Privacy":
+          - /url: /settings/privacy
+      - listitem:
+        - link "Experimental":
+          - /url: /settings/dev
+  - heading "Your data" [level=2]
+  - paragraph: The pupils, the conversations, the exams and these choices stay only in this browser. Nothing is kept on Pupilo's server.
+  - list "Export a pupil":
+    - listitem:
+      - text: Chlorophyll Photosynthesis
+      - button "Export Chlorophyll"
+    - listitem:
+      - text: Crescent Phases of the Moon
+      - button "Export Crescent"
+    - listitem:
+      - text: Penny Compound interest
+      - button "Export Penny"
+  - button "Import a pupil"
+  - button "Erase everything in this browser"
+  - link "How Pupilo handles your data":
+    - /url: /settings/privacy

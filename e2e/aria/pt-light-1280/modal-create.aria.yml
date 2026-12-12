@@ -1,0 +1,76 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - link "Pupilo":
+    - /url: /app
+  - button "Recolher menu"
+  - button "Novo pupilo"
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+    - listitem:
+      - link "Turma":
+        - /url: /teacher
+  - text: Pupilos
+  - list:
+    - listitem:
+      - link "Clorofila , Fotossíntese":
+        - /url: /pupils/exemplo-fotossintese
+      - text: ", 1 dúvida aberta"
+    - listitem:
+      - link "Minguante , Fases da Lua":
+        - /url: /pupils/exemplo-lua
+      - text: ", 3 dúvidas abertas"
+    - listitem:
+      - link "Centavo , Juros compostos":
+        - /url: /pupils/exemplo-juros
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+    - listitem:
+      - link "Como funciona":
+        - /url: /about
+  - link "Privacidade":
+    - /url: /settings/privacy
+  - button "Usar tema escuro"
+  - button "Switch to English"
+- main:
+  - heading "Prateleira" [level=1]
+  - button "Buscar pupilo"
+  - button "Filtros"
+  - region "Hora de revisar":
+    - text: ""
+    - heading "Fases da Lua" [level=2]
+    - paragraph: Minguante voltou da prova com 3 dúvidas.
+    - link "Revisar com Minguante":
+      - /url: /pupils/exemplo-lua
+  - button "Abrir Clorofila, Fotossíntese, 1 dúvida aberta"
+  - button "Abrir Minguante, Fases da Lua, 3 dúvidas abertas"
+  - button "Abrir Centavo, Juros compostos"
+  - button "Criar um pupilo"
+  - text: Clorofila Fotossíntese Exemplo Minguante Fases da Lua Exemplo Centavo Juros compostos Exemplo Novo pupilo
+  - dialog "Novo pupilo":
+    - heading "Novo pupilo" [level=2]
+    - paragraph: Passo 1 de 3
+    - button "Fechar"
+    - progressbar "Passo 1 de 3"
+    - paragraph: Oi! Eu ainda não tenho nome. Como você quer me chamar?
+    - text: Nome do pupilo
+    - textbox "Nome do pupilo":
+      - /placeholder: Um nome curto
+    - group "Cor":
+      - text: ""
+      - radio "Laranja" [checked]
+      - radio "Amarelo"
+      - radio "Rosa"
+      - radio "Roxo"
+      - radio "Azul"
+      - radio "Ciano"
+    - button "Cancelar"
+    - button "Continuar" [disabled]

@@ -1,0 +1,34 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - link "Ajustes":
+    - /url: /settings
+  - heading "Ajustes" [level=1]
+  - heading "Estudo" [level=2]
+  - group "O que você quer estudar?":
+    - text: ""
+    - paragraph: Os assuntos sugeridos ao criar um pupilo vêm das áreas escolhidas. Pode ser mais de uma, ou nenhuma.
+    - checkbox "Linguagens"
+    - text: Linguagens
+    - checkbox "Matemática"
+    - text: Matemática
+    - checkbox "Ciências da Natureza"
+    - text: Ciências da Natureza
+    - checkbox "Ciências Humanas"
+    - text: Ciências Humanas
+  - switch "Modo desenho Mostra na aula um botão para desenhar. O pupilo pode perguntar o que é uma parte do desenho que você não explicou." [checked]

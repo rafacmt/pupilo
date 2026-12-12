@@ -1,0 +1,102 @@
+- alert
+- link "Pular para o conteúdo":
+  - /url: "#content"
+- navigation "Principal":
+  - list:
+    - listitem:
+      - link "Prateleira":
+        - /url: /app
+    - listitem:
+      - button "Pupilos"
+    - listitem:
+      - link "Progresso":
+        - /url: /progress
+  - list:
+    - listitem:
+      - link "Ajustes":
+        - /url: /settings
+- main:
+  - heading "Minguante" [level=1]
+  - link "Ensinar":
+    - /url: /pupils/exemplo-lua
+  - paragraph: "O caderno e as provas de Minguante numa folha. Nada é enviado: você imprime ou salva e entrega."
+  - text: Seu nome na folha (opcional)
+  - textbox "Seu nome na folha (opcional)"
+  - text: Aparece só nesta folha. Não fica guardado.
+  - button "Imprimir"
+  - article:
+    - paragraph: Folha para o professor
+    - 'heading "Pupilo: Minguante · Assunto: Fases da Lua" [level=2]'
+    - paragraph: /Folha feita em \d+ de dez\. de \d+/
+    - paragraph: O pupilo guarda o que foi ensinado, certo ou errado. Ninguém corrigiu este caderno. Leia os fatos com o aluno.
+    - heading "Provas" [level=3]
+    - table:
+      - rowgroup:
+        - row "Prova Data Nota Previsão Perguntas":
+          - columnheader "Prova"
+          - columnheader "Data"
+          - columnheader "Nota"
+          - columnheader "Previsão"
+          - columnheader "Perguntas"
+      - rowgroup:
+        - row /Rodada 1 \d+ de nov\. 3 de 6 — perguntas da equipe do Pupilo/:
+          - cell "Rodada 1"
+          - cell /\d+ de nov\./
+          - cell "3 de 6"
+          - cell "—"
+          - cell "perguntas da equipe do Pupilo"
+    - heading "Perguntas da rodada 1" [level=3]
+    - table:
+      - rowgroup:
+        - row "Pergunta Resultado Fatos":
+          - columnheader "Pergunta"
+          - columnheader "Resultado"
+          - columnheader "Fatos"
+      - rowgroup:
+        - 'row "A Lua tem luz própria? Certo fatos usados: 1"':
+          - cell "A Lua tem luz própria?"
+          - cell "Certo"
+          - 'cell "fatos usados: 1"'
+        - 'row "Quanto tempo a Lua leva para passar por todas as fases? Certo fatos usados: 2"':
+          - cell "Quanto tempo a Lua leva para passar por todas as fases?"
+          - cell "Certo"
+          - 'cell "fatos usados: 2"'
+        - 'row "Por que a Lua parece mudar de forma? Errado fatos usados: 5"':
+          - cell "Por que a Lua parece mudar de forma?"
+          - cell "Errado"
+          - 'cell "fatos usados: 5"'
+        - 'row "A sombra da Terra é o que causa as fases da Lua? Errado fatos usados: 5"':
+          - cell "A sombra da Terra é o que causa as fases da Lua?"
+          - cell "Errado"
+          - 'cell "fatos usados: 5"'
+        - 'row "Na Lua nova, por que quase não dá para ver a Lua? Certo fatos usados: 6"':
+          - cell "Na Lua nova, por que quase não dá para ver a Lua?"
+          - cell "Certo"
+          - 'cell "fatos usados: 6"'
+        - row "Onde a Lua está na Lua cheia? Errado nenhum fato usado":
+          - cell "Onde a Lua está na Lua cheia?"
+          - cell "Errado"
+          - cell "nenhum fato usado"
+    - heading "Códigos da BNCC" [level=3]
+    - paragraph: Do assunto
+    - list:
+      - listitem: EF08CI12
+    - paragraph: Das perguntas erradas, para revisar
+    - list:
+      - listitem: EF08CI12
+      - listitem: EF06CI14
+    - paragraph: O código vem das palavras do assunto e das perguntas, não de uma revisão do professor.
+    - heading "Caderno · 6 fatos, com as palavras do aluno" [level=3]
+    - list:
+      - listitem: A Lua não tem luz própria. Ela reflete a luz do Sol. digitado
+      - listitem: /A Lua leva uns \d+ dias para passar por todas as fases\. digitado/
+      - listitem: As fases da Lua são nova, crescente, cheia e minguante. digitado
+      - listitem: Depois da cheia vem a minguante. falado
+      - listitem: As fases da Lua acontecem por causa da sombra da Terra, que vai cobrindo a Lua. falado
+      - listitem: Na Lua nova a Lua fica entre a Terra e o Sol, por isso quase não dá para ver. digitado
+    - heading "Dúvidas abertas" [level=3]
+    - list:
+      - listitem: Por que a Lua parece mudar de forma?
+      - listitem: A sombra da Terra é o que causa as fases da Lua?
+      - listitem: Onde a Lua está na Lua cheia?
+    - paragraph: Folha montada no navegador do aluno. O Pupilo não verifica esta folha.

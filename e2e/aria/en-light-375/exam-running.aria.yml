@@ -1,0 +1,32 @@
+- alert
+- link "Skip to content":
+  - /url: "#content"
+- main:
+  - link "Go to the shelf":
+    - /url: /app
+  - heading "Penny" [level=1]
+  - button "Test" [disabled]
+  - button "Notebook, 3 notes"
+  - button "More options for Penny"
+  - status
+  - region "Penny's exam":
+    - list "Exam questions":
+      - listitem:
+        - button "Question 1"
+      - listitem:
+        - button "Question 2" [disabled]
+      - listitem:
+        - button "Question 3" [disabled]
+      - listitem:
+        - button "Question 4" [disabled]
+      - listitem:
+        - button "Question 5" [disabled]
+      - listitem:
+        - button "Question 6" [disabled]
+    - list:
+      - listitem: Reading the question
+  - textbox "Message field turned off during the exam" [disabled]:
+    - /placeholder: Penny is taking the exam. You can teach again at the end.
+  - button "Draw" [disabled]
+  - button "Speak" [disabled]
+  - paragraph: Preparing the exam…

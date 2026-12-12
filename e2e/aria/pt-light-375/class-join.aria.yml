@@ -1,0 +1,14 @@
+- main:
+  - link "Pupilo":
+    - /url: /app
+  - heading "Fases da Lua" [level=1]
+  - paragraph: "Prova da turma: as mesmas 6 perguntas para todos que abriram o link."
+  - paragraph: Prova da turma sobre Fases da Lua. Você cria um pupilo, ensina e ele faz a mesma prova que os colegas.
+  - paragraph: "Assunto: Fases da Lua. Veio do link e não dá para trocar."
+  - heading "Dê um nome ao seu pupilo" [level=2]
+  - paragraph: Ele começa sem saber nada e aprende só com você.
+  - text: Nome do pupilo
+  - textbox "Nome do pupilo":
+    - /placeholder: Um nome curto
+  - button "Começar" [disabled]
+- alert

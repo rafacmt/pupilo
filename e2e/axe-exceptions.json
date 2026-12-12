@@ -1,0 +1,72 @@
+{
+  "about": {},
+  "class-incomplete": {},
+  "class-join": {},
+  "exam-result": {},
+  "exam-running": {},
+  "first-run": {},
+  "landing": {},
+  "lesson": {
+    "scrollable-region-focusable": [
+      "en-dark-1280",
+      "en-dark-375",
+      "en-light-1280",
+      "en-light-375",
+      "pt-dark-1280",
+      "pt-dark-375",
+      "pt-light-1280",
+      "pt-light-375"
+    ]
+  },
+  "lesson-new": {},
+  "modal-accessories": {},
+  "modal-create": {},
+  "modal-delete": {},
+  "modal-drawing": {},
+  "modal-pupils": {},
+  "modal-rename": {},
+  "modal-sources": {},
+  "modal-tour": {},
+  "not-found": {},
+  "notebook-exams": {
+    "scrollable-region-focusable": [
+      "en-dark-1280",
+      "en-light-1280",
+      "pt-dark-1280",
+      "pt-light-1280"
+    ]
+  },
+  "notebook-facts": {
+    "scrollable-region-focusable": [
+      "en-dark-1280",
+      "en-light-1280",
+      "pt-dark-1280",
+      "pt-light-1280"
+    ]
+  },
+  "notebook-map": {
+    "scrollable-region-focusable": [
+      "en-dark-1280",
+      "en-light-1280",
+      "pt-dark-1280",
+      "pt-light-1280"
+    ]
+  },
+  "pricing": {},
+  "privacy-policy": {},
+  "progress-achievements": {},
+  "progress-badges": {},
+  "progress-levels": {},
+  "progress-overview": {},
+  "progress-teaching": {},
+  "settings-appearance": {},
+  "settings-data": {},
+  "settings-dev": {},
+  "settings-privacy": {},
+  "settings-study": {},
+  "settings-voice": {},
+  "sheet": {},
+  "shelf": {},
+  "teacher": {},
+  "terms": {}
+}
