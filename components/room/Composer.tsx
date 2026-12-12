@@ -4,6 +4,7 @@ import type { FormEvent, RefObject } from 'react'
 import { useText } from '../../lib/i18n'
 import type { Message, PupilRecord } from '../../lib/pupils'
 import { Icon } from '../icons'
+import { IconButton } from '../ui/IconButton'
 import { DrawingImage } from './Drawing'
 import styles from './Room.module.css'
 import type { useVoice } from './useVoice'
@@ -183,28 +184,27 @@ export function Composer({
           aria-label={examRunning ? t.fieldOff : t.yourMessage}
         />
         {canDraw && (
-          <button
-            type="button"
-            className="round"
+          <IconButton
+            shape="round"
             disabled={busy || examRunning || voice.listening}
             onClick={openDrawing}
-            aria-label={drawing ? t.changeDrawing : t.draw}
+            label={drawing ? t.changeDrawing : t.draw}
             title={drawing ? t.changeDrawing : t.draw}
           >
             <Icon name="draw" />
-          </button>
+          </IconButton>
         )}
         {speaking && draft.trim() && !voice.listening && (
-          <button type="submit" className={`round ${styles.send}`} disabled={busy || examRunning} aria-label={t.send}>
+          <IconButton type="submit" shape="round" className={styles.send} disabled={busy || examRunning} label={t.send}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 19V5M6 11l6-6 6 6" />
             </svg>
-          </button>
+          </IconButton>
         )}
         {voice.canListen && (speaking || voice.listening || !draft.trim()) ? (
-          <button
-            type="button"
-            className={voice.listening ? `round ${styles.send}` : `icon ${styles.mic}`}
+          <IconButton
+            shape={voice.listening ? 'round' : 'icon'}
+            className={voice.listening ? styles.send : styles.mic}
             data-listening={voice.hearing || undefined}
             data-mic
             disabled={busy || examRunning}
@@ -213,7 +213,7 @@ export function Composer({
               voice.listen()
             }}
             aria-pressed={voice.listening}
-            aria-label={voice.listening ? t.stopListening : t.speak}
+            label={voice.listening ? t.stopListening : t.speak}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {voice.listening ? (
@@ -222,13 +222,13 @@ export function Composer({
                 <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
               )}
             </svg>
-          </button>
+          </IconButton>
         ) : (
-          <button type="submit" className={`round ${styles.send}`} disabled={busy || examRunning || !draft.trim()} aria-label={t.send}>
+          <IconButton type="submit" shape="round" className={styles.send} disabled={busy || examRunning || !draft.trim()} label={t.send}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 19V5M6 11l6-6 6 6" />
             </svg>
-          </button>
+          </IconButton>
         )}
       </form>
       <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined} aria-live="polite">

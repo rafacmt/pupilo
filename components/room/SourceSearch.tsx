@@ -9,6 +9,7 @@ import { Stationery } from '../stationery/Stationery'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { Field } from '../ui/Field'
+import { IconButton } from '../ui/IconButton'
 import { Notice } from '../ui/Notice'
 import styles from './SourceSearch.module.css'
 
@@ -100,11 +101,11 @@ export function SourceSearch({
             <h2 id="search-title">{t.title}</h2>
             <p className="muted small">{t.line(pupil.name)}</p>
           </div>
-          <button type="button" className="close" aria-label={t.close} onClick={() => dialog.current?.close()}>
+          <IconButton shape="close" label={t.close} onClick={() => dialog.current?.close()}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
-          </button>
+          </IconButton>
         </header>
         <form className={styles.query} onSubmit={search}>
           <Field label={t.query} hideLabel value={query} onChange={(e) => setQuery(e.target.value)} maxLength={120} aria-describedby="source-minimum" />
