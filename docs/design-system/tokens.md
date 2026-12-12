@@ -10,7 +10,7 @@ How each token is used. The values live only in [`app/tokens.css`](../../app/tok
 | --- | --- |
 | `--ink` | Main text, headings, the focus ring. |
 | `--muted` | Support text, labels, placeholders. There is no lighter text level. |
-| `--disabled` | Text and icons of a disabled control. |
+| `--disabled` | Text and icons of a disabled control. It reaches 3:1 on `--page`, `--surface`, `--subtle` and `--page-dim` in both themes (WCAG 1.4.11), because it still draws some marks that carry meaning; text that means something uses `--muted`. |
 | `--page` | Screen background. |
 | `--surface` | Dialogs, the drawer, fields, round and pill buttons. |
 | `--subtle` | The quiet button, the preview stage, hover fills, disabled fills, the sidebar. |

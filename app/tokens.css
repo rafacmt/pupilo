@@ -2,7 +2,7 @@
   /* A colour that changes with the theme is light-dark(light, dark); globals.css sets the color-scheme it follows. */
   --ink: light-dark(#1d1f27, #ececf0);
   --muted: light-dark(#565b6b, #a9adb8);
-  --disabled: light-dark(#9a9fac, #6f7480);
+  --disabled: light-dark(#838895, #6f7480);
 
   --page: light-dark(#fafafb, #141417);
   --surface: light-dark(#fff, #1f1f23);
