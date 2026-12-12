@@ -20,6 +20,7 @@ export class MaterialError extends Error {
 /** The most of a material the exam generator reads, in characters. */
 export const MATERIAL_LIMIT = 24_000
 const MIN_WORDS = 80
+const PDF_MAX_PAGES = 12
 const CACHE_MS = 2 * 24 * 60 * 60 * 1000
 
 const BLOCKED_HOSTS = /(^|\.)(localhost|local|internal|intranet|home|lan|corp)$/i
@@ -124,7 +125,7 @@ export async function readMaterial(link: string, key: string, deadline = Infinit
       url: url.href,
       formats: ['markdown'],
       onlyMainContent: true,
-      parsers: ['pdf'],
+      parsers: [{ type: 'pdf', maxPages: PDF_MAX_PAGES }],
       maxAge: CACHE_MS,
       checkPromptInjection: true,
       blockAds: true,

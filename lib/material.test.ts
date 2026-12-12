@@ -108,7 +108,7 @@ describe('readMaterial', () => {
       url: link,
       formats: ['markdown'],
       onlyMainContent: true,
-      parsers: ['pdf'],
+      parsers: [{ type: 'pdf', maxPages: 12 }],
       maxAge: 172_800_000,
       checkPromptInjection: true,
     })
