@@ -101,7 +101,7 @@
   padding-inline: var(--space-2);
   border-radius: var(--radius-full);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
 }
 
 .nav a,
@@ -358,9 +358,8 @@
   padding: var(--space-4);
   border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow:
-    0 0 0 1px var(--border),
-    var(--shadow);
+  outline: var(--ring);
+  box-shadow: var(--shadow);
 }
 
 .examiners {
@@ -713,9 +712,8 @@
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
   border-radius: var(--radius-full);
   background: var(--surface);
-  box-shadow:
-    0 0 0 1px var(--border),
-    var(--shadow);
+  outline: var(--ring);
+  box-shadow: var(--shadow);
   color: var(--muted);
 }
 
