@@ -27,3 +27,5 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 ## The blank notebook
 
 - **Blank notebook.** Before it wakes it stands still: no breathing and no lean toward the pointer, so its first movement is the waking.
+
+The eyes have independent lids and brows. A wink closes only the touched eye. Frames and patches follow the gaze, and the mouth follows it more slowly.

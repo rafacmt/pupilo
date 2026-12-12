@@ -8,20 +8,21 @@ import { type Face, SECTIONS, type Sections, tabLength } from './reactions'
 export type Seal = { id: AchievementId; tier: Tier }
 
 /** Where the pupil looks, in -1..1, how far its voice has the mouth open, from 0 to 1, and the time in seconds, which moves the shaped eyes, the search, the note and the breath. */
-export type Motion = { look: { x: number; y: number }; talk: number; t: number }
+export type Motion = { look: { x: number; y: number }; talk: number; t: number; wink?: { side: -1 | 1; shut: number } }
 export const STILL: Motion = { look: { x: 0, y: 0 }, talk: 0, t: 0 }
 
 const COVER = { width: 42, height: 58 }
-/** Where the cloth spine band down the cover's left edge ends, in cover units. */
-const SPINE = 6.7
-const EYES = [11, 25] as const
-const EYE_Y = 24
-const MOUTH = [18, 33.5] as const
+/** The two eyes' centres on the front cover, in its units: left, then right. The face is centred on the cover between the spine band and the elastic, 6.7 to 34.5. */
+export const EYES = [13.6, 27.6] as const
+export const EYE_Y = 24
+const MOUTH = [20.6, 33.5] as const
 const UNIT = 3 / 23
 /** One px of the 3D pupil's 512 px face in cover units: its eyes sat 228 px apart, the drawn ones 14 units. */
 const PX = 14 / 228
 /** The drawn mouth is about twice the 3D one, so its px take this scale. */
 const MOUTH_PX = 0.125
+/** How much of the eyes' travel toward the pointer the mouth makes. */
+const MOUTH_FOLLOW = 0.4
 const INK = 'var(--stationery-deep)'
 const LIGHT = 'var(--stationery-card)'
 const shade = (n: number) => `color-mix(in oklch, var(--pupil) ${100 - n}%, ${INK})`
@@ -34,30 +35,40 @@ const STAR =
   'M-4.6 -61.2C-2.8 -65.1 2.8 -65.1 4.5 -61.2L18.5 -30.6C19.2 -29 20.8 -27.9 22.5 -27.7L55.9 -23.9C60.2 -23.4 61.9 -18.1 58.8 -15.2L33.9 7.5C32.6 8.7 32 10.5 32.4 12.2L39.1 45.2C40 49.4 35.5 52.7 31.8 50.6L2.5 34C0.9 33.1 -0.9 33.1 -2.5 34L-31.8 50.6C-35.5 52.7 -40 49.4 -39.1 45.2L-32.4 12.2C-32 10.5 -32.6 8.7 -33.9 7.5L-58.7 -15.2C-61.9 -18.1 -60.2 -23.4 -55.9 -23.9L-22.5 -27.7C-20.7 -27.9 -19.2 -29 -18.5 -30.6L-4.6 -61.2Z'
 
 /** The eye as a polygon: an ellipse whose top is cut by the tilted lid. */
-function cutEye(cx: number, cy: number, rx: number, ry: number, angle: number) {
-  const top = [cx, cy - ry]
-  const normal = [-Math.sin(angle), Math.cos(angle)]
-  const inside = (p: number[]) => (p[0] - top[0]) * normal[0] + (p[1] - top[1]) * normal[1] >= 0
-  const ring = Array.from({ length: 36 }, (_, i) => [cx + rx * Math.cos((i / 36) * Math.PI * 2), cy + ry * Math.sin((i / 36) * Math.PI * 2)])
+/** Keeps the part of a closed outline on one side of a line through `at`: the side `normal` points to. */
+function clip(ring: number[][], at: number[], normal: number[]) {
+  const side = (p: number[]) => (p[0] - at[0]) * normal[0] + (p[1] - at[1]) * normal[1]
   const kept: number[][] = []
   ring.forEach((p, i) => {
     const q = ring[(i + 1) % ring.length]
-    if (inside(p)) kept.push(p)
-    if (inside(p) !== inside(q)) {
-      const dp = (p[0] - top[0]) * normal[0] + (p[1] - top[1]) * normal[1]
-      const dq = (q[0] - top[0]) * normal[0] + (q[1] - top[1]) * normal[1]
+    const [dp, dq] = [side(p), side(q)]
+    if (dp >= 0) kept.push(p)
+    if (dp >= 0 !== dq >= 0) {
       const k = dp / (dp - dq)
       kept.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k])
     }
   })
+  return kept
+}
+
+/** An oval with its top cut by a lid through (cx, topY) tilted by `angle`, and its bottom cut by a level lid at lowY. */
+function lidded(cx: number, cy: number, rx: number, ry: number, steps: number, angle: number, topY: number, lowY: number) {
+  const ring = Array.from({ length: steps }, (_, i) => [cx + rx * Math.cos((i / steps) * Math.PI * 2), cy + ry * Math.sin((i / steps) * Math.PI * 2)])
+  const kept = clip(clip(ring, [cx, topY], [-Math.sin(angle), Math.cos(angle)]), [cx, lowY], [0, -1])
   return kept.length > 2 ? `M${kept.map(([x, y]) => `${f(x)} ${f(y)}`).join('L')}Z` : ''
 }
 
-function eye(x: number, side: -1 | 1, face: Face, open: number, scale: number, gaze: { x: number; y: number }) {
+function eye(x: number, side: -1 | 1, face: Face, open: number, low: number, scale: number, gaze: { x: number; y: number }) {
   const rx = face.width * UNIT * 0.5 * scale
   const ry = face.height * UNIT * 0.5 * 1.1 * scale
   const cx = x + gaze.x
   const base = EYE_Y + gaze.y
+  if (face.closed > 0.5) {
+    // A shut eye: one line as wide as the eye, bowed up or down by `closedCurve`.
+    const w = rx * 1.15
+    const bow = -face.closedCurve * ry * 1.1
+    return `<path d="M${f(cx - w)} ${f(base)}Q${f(cx)} ${f(base + bow)} ${f(cx + w)} ${f(base)}" style="fill:none;stroke:${INK};stroke-width:1.2;stroke-linecap:round"/>`
+  }
   const closed = Math.max(face.happy, face.asleep)
   const arcs = [
     [face.asleep, -1],
@@ -72,27 +83,33 @@ function eye(x: number, side: -1 | 1, face: Face, open: number, scale: number, g
       return `<path d="M${at(from)}A${f(r)} ${f(r)} 0 0 1 ${at(from + Math.PI * 0.6)}" style="fill:none;stroke:${INK};stroke-width:1.2;stroke-linecap:round;opacity:${f(alpha)}"/>`
     })
     .join('')
-  if (open < 0.14)
+  // The eye is always the full vertical oval. The top lid hides its top part (1 - open of its height), straight or tilted,
+  // and the bottom lid its bottom part (`low`). What the lids leave is drawn; the glint is cut by the same lids, never hidden.
+  const tilt = face.lidTilt * -side
+  const topY = base - ry + 2 * ry * (1 - open)
+  const lowY = base + ry - 2 * ry * low
+  if (lowY - topY < 0.28 * ry)
     return closed > 0.5
       ? arcs
-      : `${arcs}<path d="M${f(cx - rx)} ${f(base + ry * 0.4)}h${f(rx * 2)}" style="fill:none;stroke:${INK};stroke-width:1.2;stroke-linecap:round"/>`
-  const cy = base + ry * (1 - open)
-  const tilt = face.lidTilt * -side
+      : `${arcs}<path d="M${f(cx - rx)} ${f(low > 0.01 ? (topY + lowY) / 2 : base + ry * 0.4)}h${f(rx * 2)}" style="fill:none;stroke:${INK};stroke-width:1.2;stroke-linecap:round"/>`
   const ball =
-    Math.abs(tilt) < 0.01
-      ? `<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${f(ry * open)}" style="fill:${INK}"/>`
-      : `<path d="${cutEye(cx, cy, rx, ry * open, tilt)}" style="fill:${INK}"/>`
+    open > 0.995 && low < 0.005 && Math.abs(tilt) < 0.01
+      ? `<ellipse cx="${f(cx)}" cy="${f(base)}" rx="${f(rx)}" ry="${f(ry)}" style="fill:${INK}"/>`
+      : `<path d="${lidded(cx, base, rx, ry, 36, tilt, topY, lowY)}" style="fill:${INK}"/>`
   const glint =
     face.glint > 0.5
-      ? `<circle cx="${f(cx + rx * 0.33 + face.glintX * UNIT * 0.4)}" cy="${f(cy - ry * open * 0.37 + face.glintY * UNIT * 0.4)}" r="${f(scale)}" style="fill:${LIGHT}"/>`
+      ? `<path d="${lidded(cx + rx * 0.33 + face.glintX * UNIT * 0.4, base - ry * 0.37 + face.glintY * UNIT * 0.4, scale, scale, 16, tilt, topY, lowY)}" style="fill:${LIGHT}"/>`
       : ''
   return arcs + ball + glint
 }
 
+/** How much bigger than the plain eye each shaped eye is drawn, so hearts and stars read at a glance. */
+const GROW = { heart: 1.45, star: 1.45, swirl: 1 }
+
 /** A heart, a star or a swirl in place of an eye, drawn in px around the eye's place. Hearts and stars are in colour and stand off the cover on a shadow in its own shade. */
 function shaped(kind: keyof typeof SHAPES, size: number, x: number, side: -1 | 1, gaze: { x: number; y: number }, t: number) {
   if (size < 0.02) return ''
-  const at = `translate(${f(x - side * SHAPES[kind].inward * PX + gaze.x)} ${f(EYE_Y + gaze.y)}) scale(${f(PX)})`
+  const at = `translate(${f(x - side * SHAPES[kind].inward * PX + gaze.x)} ${f(EYE_Y + gaze.y)}) scale(${f(PX * GROW[kind])})`
   const r = SHAPES[kind].size * size
   if (kind === 'swirl') {
     const turns = Math.PI * 5
@@ -119,6 +136,20 @@ function shaped(kind: keyof typeof SHAPES, size: number, x: number, side: -1 | 1
   return `<g transform="${at} ${motion}">${body(`fill:${shade(30)};stroke:${shade(30)};stroke-width:8;opacity:0.55`, path).replace('<path ', '<path transform="translate(0 7)" ')}${body(`fill:${fill};stroke:color-mix(in oklch, ${fill} 78%, ${INK});stroke-width:6`)}${body(`fill:none;stroke:${clear(LIGHT, 40)};stroke-width:9`, shine)}</g>`
 }
 
+/**
+ * One fang, white with its far half a shade darker, hanging from (x, y) and turned by `angle` degrees: a sharp point
+ * `size` times the usual length and `width` times the usual width. Its base is on the line the mouth draws there.
+ */
+function fangMarkup(x: number, y: number, angle: number, size: number, width = Math.min(1, size)) {
+  const [w, h] = [9 * MOUTH_PX * width, 22 * MOUTH_PX * size]
+  const half = (color: string, from: number, to: number) =>
+    `<path d="M${f(from)} 0L${f(to)} 0L${f(MOUTH_PX)} ${f(h)}Z" style="fill:${color};stroke:${color};stroke-width:0.5;stroke-linejoin:round"/>`
+  return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(angle)})">${half(LIGHT, -w, w)}${half(`color-mix(in oklch, ${LIGHT} 84%, ${INK})`, MOUTH_PX, w)}</g>`
+}
+
+/** A vampire fang's size, as a share of the usual: the same on every mouth, never scaled with it. */
+const FANG = 0.8
+
 function mouth(face: Face, gaze: { x: number; y: number }, motion: Motion, teeth: boolean) {
   const half = face.mouthWidth * MOUTH_PX
   const x = MOUTH[0] + face.mouthX * UNIT * 0.6 + gaze.x
@@ -135,7 +166,34 @@ function mouth(face: Face, gaze: { x: number; y: number }, motion: Motion, teeth
       `<circle cx="${f(x)}" cy="${f(y + 5.65 * PX)}" r="${f((17 + 3 * pucker) * (1 + 0.3 * flap) * MOUTH_PX * 0.6)}" style="fill:${INK};opacity:${f(face.round)}"/>`,
     )
   }
-  const plain = 1 - Math.max(face.asleep, face.round)
+  // No fangs asleep, nor with the tongue out: they would cover it.
+  const fangs = teeth && face.asleep < 0.5 && face.tongue < 0.5
+  if (face.grin > 0.01) {
+    // A D-shaped open smile: a nearly straight top edge with the white teeth under it, a deep curve below.
+    const open = (2.8 + face.laugh * 1.3 * (0.5 + 0.5 * Math.sin(motion.t * 16))) * (1 + flap * 0.25)
+    const w = half * 1.05
+    const edge = `M${f(x - w)} ${f(y)}Q${f(x)} ${f(y + 0.5)} ${f(x + w)} ${f(y)}`
+    const shape = `${edge}Q${f(x)} ${f(y + open * 2)} ${f(x - w)} ${f(y)}Z`
+    // The row of teeth, its two canines pointing down from it near each end: short ones, long ones with vampire teeth.
+    const spike = fangs ? 1.7 : 0.8
+    const teeth =
+      `M${f(x - w * 0.82)} ${f(y + 0.12)}Q${f(x)} ${f(y + 0.6)} ${f(x + w * 0.82)} ${f(y + 0.12)}` +
+      `L${f(x + w * 0.72)} ${f(y + 1.1)}L${f(x + w * 0.62)} ${f(y + 1.2 + spike)}L${f(x + w * 0.52)} ${f(y + 1.3)}` +
+      `Q${f(x)} ${f(y + 1.6)} ${f(x - w * 0.52)} ${f(y + 1.3)}` +
+      `L${f(x - w * 0.62)} ${f(y + 1.2 + spike)}L${f(x - w * 0.72)} ${f(y + 1.1)}Z`
+    parts.push(
+      `<g style="opacity:${f(Math.min(1, face.grin))}"><path d="${shape}" style="fill:${INK};stroke:${INK};stroke-width:0.6;stroke-linejoin:round"/><path d="${teeth}" style="fill:${LIGHT};stroke:${LIGHT};stroke-width:0.25;stroke-linejoin:round"/></g>`,
+    )
+  }
+  if (face.tongue > 0.01) {
+    // The tongue tip pokes up from the outer corner of the mouth, over the lip.
+    const cx = x + half * 0.8
+    const tip = `M${f(cx - 1.45)} ${f(y + 0.35)}C${f(cx - 1.8)} ${f(y - 4.3)} ${f(cx + 1.8)} ${f(y - 4.3)} ${f(cx + 1.45)} ${f(y + 0.35)}Z`
+    parts.push(
+      `<g style="opacity:${f(Math.min(1, face.tongue))}"><path d="${tip}" style="fill:color-mix(in oklch, var(--pupil-red) 62%, ${LIGHT});stroke:${INK};stroke-width:0.5;stroke-linejoin:round"/><path d="M${f(cx)} ${f(y - 0.3)}V${f(y - 2.1)}" style="fill:none;stroke:color-mix(in oklch, var(--pupil-red) 80%, ${INK});stroke-width:0.35;stroke-linecap:round"/></g>`,
+    )
+  }
+  const plain = 1 - Math.max(face.asleep, face.round, face.grin)
   if (plain > 0.01) {
     const depth = face.smile * 5.2
     const open = face.mouthOpen + flap * 0.6
@@ -145,69 +203,116 @@ function mouth(face: Face, gaze: { x: number; y: number }, motion: Motion, teeth
     else if (Math.abs(face.smile) < 0.1) curve = `<ellipse cx="${f(x)}" cy="${f(y + 0.6)}" rx="${f(half)}" ry="${f(0.6 + open * 1.3)}" style="fill:${INK}"/>`
     else
       curve = `<path d="M${f(x - half)} ${f(y)}Q${f(x)} ${f(y + depth * 0.3)} ${f(x + half)} ${f(y)}Q${f(x)} ${f(y + depth + open * 4)} ${f(x - half)} ${f(y)}Z" style="fill:${INK};stroke:${INK};stroke-width:1;stroke-linejoin:round"/>`
-    const fangs =
-      teeth && face.asleep < 0.5
-        ? ([-1, 1] as const)
-            .map((side) => {
-              const fx = x + side * Math.max(half * 0.6, 13 * MOUTH_PX)
-              const fy = y + depth * 0.34
-              const fang = (color: string, from: number) =>
-                `<path d="M${f(fx + from * MOUTH_PX)} ${f(fy)}L${f(fx + 9 * MOUTH_PX)} ${f(fy)}L${f(fx + MOUTH_PX)} ${f(fy + 22 * MOUTH_PX)}Z" style="fill:${color};stroke:${color};stroke-width:0.5;stroke-linejoin:round"/>`
-              return fang(LIGHT, -9) + fang(`color-mix(in oklch, ${LIGHT} 84%, ${INK})`, 1)
-            })
-            .join('')
-        : ''
-    parts.push(`<g style="opacity:${f(plain)}">${curve}${fangs}</g>`)
+    // Each fang hangs right at a corner of the mouth, its outer edge on the mouth's end, at one size whatever the mouth's
+    // width. It hangs from the mouth's top edge there and leans with that edge's slope, so the more the mouth curves the
+    // more it leans. Under a closed mouth's line it sits a little below, so the line covers its top; in an open mouth it
+    // hangs inside, from the top of the opening.
+    const reach = 9 * MOUTH_PX * FANG
+    const t0 = Math.min(0.45, reach / (2 * half))
+    const lineOnly = open < 0.05
+    const oval = !lineOnly && Math.abs(face.smile) < 0.1
+    const top = (t: number) => {
+      const fx = x - half + 2 * half * t
+      if (lineOnly) return [fx, y + 2 * t * (1 - t) * depth + 0.35, Math.atan2(depth * (1 - 2 * t), half)]
+      if (oval) {
+        const ry = 0.6 + open * 1.3
+        const u = Math.min(0.98, Math.abs(fx - x) / half)
+        return [fx, y + 0.6 - ry * Math.sqrt(1 - u * u) + 0.15, Math.sign(fx - x) * Math.atan((ry * u) / (half * Math.sqrt(1 - u * u)))]
+      }
+      return [fx, y + 2 * t * (1 - t) * depth * 0.3 + 0.15, Math.atan2(depth * 0.3 * (1 - 2 * t), half)]
+    }
+    const hanging = fangs
+      ? [t0, 1 - t0]
+          .map((t) => {
+            const [fx, fy, slope] = top(t)
+            return fangMarkup(fx, fy, (Math.max(-0.6, Math.min(0.6, slope)) * 180) / Math.PI, FANG)
+          })
+          .join('')
+      : ''
+    parts.push(`<g style="opacity:${f(plain)}">${lineOnly ? hanging + curve : curve + hanging}</g>`)
   }
   return parts.join('')
 }
 
-/** The right brow arched up and the left one level: the face of someone weighing a question. */
+/**
+ * The brows, in the face's 512 px: one over each eye, each with its own height, bow (up or down), tilt (inner end down
+ * reads cross, up reads worried) and length. They move with the eyes.
+ */
 function brows(face: Face, gaze: { x: number; y: number }) {
   if (face.brow < 0.02) return ''
-  const lift = 26 * face.brow
-  const p = (x: number, y: number) => `${f(18 + (x - 256) * PX + gaze.x)} ${f(EYE_Y + (y - 246) * PX + gaze.y)}`
-  return `<path d="M${p(102, 168)}L${p(178, 174)}M${p(330, 176 - lift)}Q${p(370, 142 - lift)} ${p(412, 168 - lift)}" style="fill:none;stroke:${INK};stroke-width:1.2;stroke-linecap:round;opacity:${f(Math.min(1, face.brow))}"/>`
+  const p = (x: number, y: number) => `${f(MOUTH[0] + (x - 256) * PX + gaze.x)} ${f(EYE_Y + (y - 246) * PX + gaze.y)}`
+  const one = (cx: number, side: -1 | 1, lift: number, arch: number, tilt: number, width: number) => {
+    const base = 172 - lift * 26
+    const half = 38 * width
+    const [inner, outer] = [cx - side * half, cx + side * half]
+    const [yi, yo] = [base + tilt * 12, base - tilt * 6]
+    return `M${p(inner, yi)}Q${p(cx, (yi + yo) / 2 - arch * 30)} ${p(outer, yo)}`
+  }
+  const d =
+    one(142 - face.eyeGap, -1, face.browL, face.browArchL, face.browTiltL, face.browWidthL) +
+    one(370 + face.eyeGap, 1, face.browR, face.browArchR, face.browTiltR, face.browWidthR)
+  return `<path d="${d}" style="fill:none;stroke:${INK};stroke-width:1.2;stroke-linecap:round;opacity:${f(Math.min(1, face.brow))}"/>`
 }
 
 /** The tear: a light blue drop with a glint, water on the cover rather than part of the face. */
 function tear(face: Face, gaze: { x: number; y: number }) {
   if (face.tear < 0.05) return ''
   const r = 15 * face.tear
-  const at = `translate(${f(EYES[0] + 30 * PX + gaze.x)} ${f(EYE_Y + 74 * PX + gaze.y)}) scale(${f(PX)})`
+  const at = `translate(${f(EYES[0] - face.eyeGap * PX + 30 * PX + gaze.x)} ${f(EYE_Y + 74 * PX + gaze.y)}) scale(${f(PX)})`
   return `<g transform="${at}"><path d="M0 ${f(-r * 2.2)}Q${f(r * 1.1)} ${f(-r * 0.6)} ${f(r)} 0A${f(r)} ${f(r)} 0 0 1 ${f(-r)} 0Q${f(-r * 1.1)} ${f(-r * 0.6)} 0 ${f(-r * 2.2)}Z" style="fill:var(--section-facts)"/><circle cx="${f(-r * 0.35)}" cy="${f(-r * 0.1)}" r="${f(r * 0.22)}" style="fill:${LIGHT}"/></g>`
 }
 
-/** The top of the cover flushed when angry: one flat band of the cover colour turned toward red, with a straight lower edge above the eyes, right of the cloth spine. */
+/** How many strips the flush is drawn in: a gradient without an SVG gradient, whose id would clash between pupils. */
+const FLUSH_STRIPS = 24
+/**
+ * The cover flushed when angry: a deepened red laid over it, strongest at the top and fading down to nothing a
+ * fifth of the way from the foot, over the whole front cover.
+ */
 function flush(amount: number) {
   if (amount < 0.01) return ''
-  const [left, right, bottom, r] = [SPINE, COVER.width - 0.8, 16, 0.8]
-  const band = `M${left} ${bottom}V0H${right - r}Q${right} 0 ${right} ${r}V${bottom}Z`
-  return `<path d="${band}" style="fill:color-mix(in oklch, color-mix(in oklch, var(--pupil) 45%, var(--pupil-red)) 88%, ${INK});opacity:${f(Math.min(1, amount))}"/>`
+  const height = COVER.height
+  const step = height / FLUSH_STRIPS
+  const strips = Array.from({ length: FLUSH_STRIPS }, (_, n) => {
+    const z = height - (n + 0.5) * step
+    const at = Math.max(0, Math.min(1, (z - 0.2 * height) / (0.8 * height))) ** 1.6
+    return at < 0.01 ? '' : `<rect x="0" y="${f(n * step)}" width="${COVER.width}" height="${f(step + 0.05)}" style="opacity:${f(at)}"/>`
+  }).join('')
+  // A red of its own, a little deepened: mixed with the cover, a blue one turned it purple.
+  return `<g style="fill:color-mix(in oklch, var(--pupil-red) 82%, ${INK});opacity:${f(Math.min(1, amount))}">${strips}</g>`
 }
 
 /** The face in the front cover's units. `lid` closes both eyes, 0 open to 1 shut, on top of the expression's own lids. */
 export function faceMarkup(face: Face, lid = 0, worn: Worn = BARE, motion: Motion = STILL) {
   const open = (extra: number) => Math.max(0, 1 - Math.max(lid, face.lid + extra))
   const scan = face.scan * Math.sin(motion.t * 2.4)
-  const look = { x: motion.look.x * 18 * PX, y: motion.look.y * 14 * PX }
+  // The eyes travel with the pointer; the mouth follows them only part of the way, so the face turns rather than slides.
+  // While it holds the calculator it keeps its eyes on it, not on the pointer.
+  const free = 1 - Math.min(1, face.calculator)
+  const look = { x: motion.look.x * 32 * PX * free, y: motion.look.y * 24 * PX * free }
   const gaze = { x: look.x + face.eyeX * PX, y: look.y + face.eyeY * PX }
+  const speech = { x: look.x * MOUTH_FOLLOW + face.eyeX * PX, y: look.y * MOUTH_FOLLOW + face.eyeY * PX }
   const eyes = { x: gaze.x + scan * 12 * PX, y: gaze.y }
   const shape = Math.max(face.heart, face.star, face.swirl)
   const fit = worn.glasses ? 0.85 : 1
+  // Blush right under each eye: closer under the low arc of a shut, happy eye than under a full open oval. It is nearly
+  // opaque, so it stays red on a blue or a red cover instead of mixing with it.
+  const cheekY = EYE_Y + gaze.y + 6.4 - 3.4 * Math.max(face.happy, face.asleep)
   const cheeks = face.cheek
-    ? EYES.map(
-        (x) => `<ellipse cx="${f(x - 3 + gaze.x)}" cy="${f(EYE_Y + 6.4 + gaze.y)}" rx="2.6" ry="1.4" style="fill:${shade(18)};opacity:${f(face.cheek)}"/>`,
-      ).join('')
+    ? [EYES[0] - face.eyeGap * PX, EYES[1] + face.eyeGap * PX]
+        .map(
+          (x) =>
+            `<ellipse cx="${f(x + eyes.x)}" cy="${f(cheekY)}" rx="2.6" ry="1.4" style="fill:color-mix(in oklch, var(--pupil-red) 68%, ${LIGHT});opacity:${f(Math.min(0.9, face.cheek * 1.5))}"/>`,
+        )
+        .join('')
     : ''
   const plain = (1 - shape) * fit
-  const left = plain > 0.02 ? eye(EYES[0], -1, face, open(0), plain, eyes) : ''
-  const right = plain > 0.02 && !worn.patch ? eye(EYES[1], 1, face, open(face.rightLid), face.rightScale * plain, eyes) : ''
+  // Where each eye sits, its place moved out (or in) by the gap between the eyes.
+  const [leftX, rightX] = [EYES[0] - face.eyeGap * PX, EYES[1] + face.eyeGap * PX]
+  const winked = (side: -1 | 1) => (motion.wink?.side === side ? motion.wink.shut : 0)
+  const left = plain > 0.02 ? eye(leftX, -1, face, Math.min(open(face.lidL), 1 - winked(-1)), face.lowL, plain, eyes) : ''
+  const right = plain > 0.02 && !worn.patch ? eye(rightX, 1, face, Math.min(open(face.lidR), 1 - winked(1)), face.lowR, face.rightScale * plain, eyes) : ''
   const shapes = (['heart', 'star', 'swirl'] as const)
-    .flatMap((kind) => [
-      shaped(kind, face[kind] * fit, EYES[0], -1, gaze, motion.t),
-      worn.patch ? '' : shaped(kind, face[kind] * fit, EYES[1], 1, gaze, motion.t),
-    ])
+    .flatMap((kind) => [shaped(kind, face[kind] * fit, leftX, -1, gaze, motion.t), worn.patch ? '' : shaped(kind, face[kind] * fit, rightX, 1, gaze, motion.t)])
     .join('')
   return (
     flush(face.flush) +
@@ -216,10 +321,10 @@ export function faceMarkup(face: Face, lid = 0, worn: Worn = BARE, motion: Motio
     right +
     shapes +
     brows(face, gaze) +
-    mouth(face, gaze, motion, worn.teeth) +
+    mouth(face, speech, motion, worn.teeth) +
     tear(face, gaze) +
-    patch(worn.patch, look) +
-    glasses(worn.glasses, look)
+    patch(worn.patch, look, rightX) +
+    glasses(worn.glasses, look, [leftX, rightX])
   )
 }
 
@@ -247,38 +352,86 @@ function lens(kind: NonNullable<Worn['glasses']>, side: -1 | 1) {
   return `M${-s * 66} -50Q${s * 20} -62 ${s * 84} -44Q${s * 92} 0 ${s * 70} 34Q${s * 20} 66 ${-s * 44} 50Q${-s * 70} 20 ${-s * 66} -50Z`
 }
 
-/** Glasses: a thick frame in one colour over a tinted lens with two slanted bands of light, and the frame's shadow on the cover. Every lens is see-through: the eyes show what the pupil feels. */
-function glasses(kind: Worn['glasses'], look: { x: number; y: number }) {
-  if (!kind) return ''
-  const { frame, lens: tint, width } = FRAMES[kind]
-  const at = (x: number, dy = 0) => `translate(${f(x + look.x)} ${f(EYE_Y + look.y + dy * PX)}) scale(${f(PX)})`
-  const sides = [
-    [EYES[0], -1],
-    [EYES[1], 1],
-  ] as const
-  const bridge = `M${f(EYES[0] + 74 * PX + look.x)} ${f(EYE_Y - 16 * PX + look.y)}Q18 ${f(EYE_Y - 34 * PX + look.y)} ${f(EYES[1] - 74 * PX + look.x)} ${f(EYE_Y - 16 * PX + look.y)}`
-  const shadow = sides
-    .map(([x, s]) => `<path transform="${at(x, 8)}" d="${lens(kind, s)}" style="fill:none;stroke:${clear(INK, 16)};stroke-width:${width}"/>`)
-    .join('')
-  const lenses = sides
-    .map(
-      ([x, s]) =>
-        `<g transform="${at(x)}"><path d="${lens(kind, s)}" style="fill:${tint}"/><path d="M-40 34L6 -42M-8 40L22 -12" style="fill:none;stroke:${clear(LIGHT, 42)};stroke-width:14;stroke-linecap:round"/><path d="${lens(kind, s)}" style="fill:none;stroke:${frame};stroke-width:${width};stroke-linejoin:round"/><rect x="${s * 78 - 9}" y="-30" width="18" height="16" rx="6" style="fill:${frame}"/></g>`,
-    )
-    .join('')
-  return `${shadow}${lenses}<path d="${bridge}" style="fill:none;stroke:${frame};stroke-width:${f((width - 3) * PX)};stroke-linecap:round"/>`
+/**
+ * How big each pair is drawn, as a share of its lens drawing, and how far each lens reaches toward the nose, in the
+ * lens's px: what the bridge spans. Every pair is at least as big as the eye behind it.
+ */
+const FIT: Record<NonNullable<Worn['glasses']>, { scale: number; inner: number }> = {
+  reading: { scale: 1.12, inner: 78 },
+  sun: { scale: 1.15, inner: 80 },
+  heart: { scale: 1.45, inner: 70 },
+  cat: { scale: 1.2, inner: 74 },
+  juliet: { scale: 1.4, inner: 66 },
 }
 
-/** The pirate patch: it covers the right eye whole, on a strap across the face, the one item that hides an eye. */
-function patch(on: boolean, look: { x: number; y: number }) {
+/**
+ * Glasses: a thick frame in one colour over a tinted lens with two slanted bands of light, and the frame's shadow on the
+ * cover. They stand in front of the face: they follow the gaze a little further than the eyes do, their shadow falls
+ * further down the cover and lags behind, and the light on the lenses slides the other way, as a reflection stays put
+ * while what it is on moves. Every lens is see-through: the eyes show what the pupil feels.
+ */
+function glasses(kind: Worn['glasses'], look: { x: number; y: number }, eyes: readonly [number, number]) {
+  if (!kind) return ''
+  const { frame, lens: tint, width } = FRAMES[kind]
+  const { scale, inner } = FIT[kind]
+  const k = PX * scale
+  const front = { x: look.x * 1.25, y: look.y * 1.25 }
+  const at = (x: number, shift: { x: number; y: number }, dy = 0) => `translate(${f(x + shift.x)} ${f(EYE_Y + shift.y + dy)}) scale(${f(k)})`
+  const sides = [
+    [eyes[0], -1],
+    [eyes[1], 1],
+  ] as const
+  // The light keeps its place: it slides against the lens, as far the other way as the glasses moved, clipped to the lens.
+  const glare = { x: (-front.x * 0.8) / k, y: (-front.y * 0.8) / k }
+  const shadow = sides
+    .map(
+      ([x, s]) =>
+        `<path transform="${at(x + 0.35, { x: look.x * 0.8, y: look.y * 0.8 }, 1.1)}" d="${lens(kind, s)}" style="fill:none;stroke:${clear(INK, 16)};stroke-width:${width}"/>`,
+    )
+    .join('')
+  const lenses = sides
+    .map(([x, s]) => {
+      const clip = `pupil-lens-${kind}-${s < 0 ? 'l' : 'r'}`
+      return `<g transform="${at(x, front)}"><clipPath id="${clip}"><path d="${lens(kind, s)}"/></clipPath><path d="${lens(kind, s)}" style="fill:${tint}"/><g clip-path="url(#${clip})"><path transform="translate(${f(glare.x)} ${f(glare.y)})" d="M-40 34L6 -42M-8 40L22 -12" style="fill:none;stroke:${clear(LIGHT, 42)};stroke-width:14;stroke-linecap:round"/></g><path d="${lens(kind, s)}" style="fill:none;stroke:${frame};stroke-width:${width};stroke-linejoin:round"/><rect x="${s * 78 - 9}" y="-30" width="18" height="16" rx="6" style="fill:${frame}"/></g>`
+    })
+    .join('')
+  // The bridge runs only between the lenses' inner edges, so the bigger the lenses the shorter it is.
+  const [from, to] = [eyes[0] + inner * k + front.x, eyes[1] - inner * k + front.x]
+  const y = EYE_Y - 16 * k + front.y
+  const bridge =
+    to - from > 0.2
+      ? `<path d="M${f(from)} ${f(y)}Q${f((from + to) / 2)} ${f(y - 1.1)} ${f(to)} ${f(y)}" style="fill:none;stroke:${frame};stroke-width:${f((width - 3) * PX)};stroke-linecap:round"/>`
+      : ''
+  return `${shadow}${lenses}${bridge}`
+}
+
+/**
+ * The pirate patch: a rounded cup over the right eye, the one item that hides an eye, held by a cord that is a quarter of
+ * a circle round the cover's top right corner, from the top edge to the right edge through the cup. The cup follows the
+ * gaze and the cord's circle grows or shrinks to keep passing through it. Its shadow falls down and to the left.
+ */
+function patch(on: boolean, look: { x: number; y: number }, eyeX: number) {
   if (!on) return ''
-  const [x, y] = [370, 246]
-  const strap = `M-8 ${y - 118}Q${x - 90} ${y - 104} ${x} ${y - 44}Q${x + 70} ${y - 12} 520 ${y - 2}`
-  const cup = `M${x - 36} ${y - 60}H${x + 36}Q${x + 70} ${y - 60} ${x + 70} ${y - 26}V${y + 6}Q${x + 70} ${y + 72} ${x + 4} ${y + 72}H${x - 4}Q${x - 70} ${y + 72} ${x - 70} ${y + 6}V${y - 26}Q${x - 70} ${y - 60} ${x - 36} ${y - 60}Z`
-  const at = (dy: number) => `translate(${f(18 - 256 * PX + look.x)} ${f(EYE_Y - 246 * PX + look.y)}) scale(${f(PX)}) translate(0 ${dy})`
-  const body = (color: string) =>
-    `<path d="${strap}" style="fill:none;stroke:${color};stroke-width:14;stroke-linecap:round"/><path d="${cup}" style="fill:${color}"/>`
-  return `<g transform="${at(8)}">${body(clear(INK, 16))}</g><g transform="${at(0)}">${body(INK)}<ellipse cx="${x - 30}" cy="${y - 30}" rx="30" ry="22" transform="rotate(-28 ${x - 30} ${y - 30})" style="fill:color-mix(in oklch, ${INK} 82%, ${LIGHT})"/></g>`
+  const [cx, cy] = [eyeX + look.x, EYE_Y + look.y]
+  const [w, h, r] = [4.6, 4.9, 1.8]
+  const cup = (dx: number, dy: number) =>
+    `M${f(cx - w + r + dx)} ${f(cy - h + dy)}H${f(cx + w - r + dx)}Q${f(cx + w + dx)} ${f(cy - h + dy)} ${f(cx + w + dx)} ${f(cy - h + r + dy)}` +
+    `V${f(cy + h * 0.2 + dy)}Q${f(cx + w + dx)} ${f(cy + h + dy)} ${f(cx + dx)} ${f(cy + h + dy)}Q${f(cx - w + dx)} ${f(cy + h + dy)} ${f(cx - w + dx)} ${f(cy + h * 0.2 + dy)}` +
+    `V${f(cy - h + r + dy)}Q${f(cx - w + dx)} ${f(cy - h + dy)} ${f(cx - w + r + dx)} ${f(cy - h + dy)}Z`
+  // The cord: the circle round the top right corner that runs through the cup's middle, from the top edge to the right edge.
+  const corner = [COVER.width, 0]
+  const radius = Math.hypot(cx - corner[0], cy - corner[1])
+  const cord = (dx: number, dy: number) =>
+    `M${f(corner[0] - radius + dx)} ${f(corner[1] + dy)}A${f(radius)} ${f(radius)} 0 0 0 ${f(corner[0] + dx)} ${f(corner[1] + radius + dy)}`
+  const strap = (color: string, dx: number, dy: number) => `<path d="${cord(dx, dy)}" style="fill:none;stroke:${color};stroke-width:0.9;stroke-linecap:round"/>`
+  const shine = `<ellipse cx="${f(cx - 1.6)}" cy="${f(cy - 2)}" rx="1.7" ry="1.1" transform="rotate(-28 ${f(cx - 1.6)} ${f(cy - 2)})" style="fill:color-mix(in oklch, ${INK} 80%, ${LIGHT})"/>`
+  return (
+    strap(clear(INK, 16), -0.3, 0.5) +
+    `<path d="${cup(-0.3, 0.5)}" style="fill:${clear(INK, 16)}"/>` +
+    strap(INK, 0, 0) +
+    `<path d="${cup(0, 0)}" style="fill:${INK}"/>` +
+    shine
+  )
 }
 
 /** The Christmas hat, cloth rather than cover: red, rising from a puffy white brim that sits straight on the top edge, leaning over and drooping to one side, where a white ball hangs. */
