@@ -78,6 +78,7 @@ export function usePupilScroll(log: RefObject<HTMLDivElement | null>) {
     const ready = requestAnimationFrame(() => {
       follow()
       actor.dataset.ready = 'true'
+      space.dataset.sized = ''
     })
     const observer = new ResizeObserver(measure)
     for (const element of [box, space, slot, space.nextElementSibling]) if (element) observer.observe(element)

@@ -116,6 +116,10 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .spacer[data-sized] {
+    transition: height var(--duration-base) var(--ease-out);
+  }
+
   .flight[data-flying] {
     transition: transform var(--duration-pupil-flight) var(--ease-pupil-flight);
   }
@@ -138,7 +142,7 @@
   pointer-events: auto;
 }
 
-.flight[data-docked] :is(.fill, canvas, [data-poke], [data-turnable] *) {
+.flight[data-docked] :is(.fill, canvas, [data-poke], [data-turnable], [data-turnable] *) {
   pointer-events: none;
 }
 
