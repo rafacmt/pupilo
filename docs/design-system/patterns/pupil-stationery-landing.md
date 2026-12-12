@@ -27,7 +27,7 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 ## Public pages
 
 - On the landing page, the example lesson and shelf are labelled on screen. The page links teachers and schools to `/escola`.
-- `/escola` uses the same text layout as pricing and policy pages. Its first action opens the class exam flow, and its second opens the planned prices.
+- `/escola` uses the same text layout as pricing and policy pages. Its first action opens the class exam flow on `usepupilo.com`, and its second opens the planned prices.
 
 ## The blank notebook
 

@@ -13,6 +13,7 @@ export type Doc = {
 }
 
 const CONTACT = 'tech@usepupilo.com'
+const CLASS_EXAM = 'https://usepupilo.com/teacher'
 
 export const SCHOOL: { pt: Doc; en: Doc } = {
   pt: {
@@ -24,7 +25,7 @@ export const SCHOOL: { pt: Doc; en: Doc } = {
       'O resultado mostra ao estudante o que o pupilo conseguiu responder e quais dúvidas ficaram. A demonstração ainda não tem um painel com os resultados da turma.',
     ],
     actions: [
-      { href: '/teacher', label: 'Criar uma prova para a turma' },
+      { href: CLASS_EXAM, label: 'Criar uma prova para a turma' },
       { href: '/precos', label: 'Ver os planos previstos' },
     ],
     sections: [{ title: 'Para escolas e redes', text: [`Se a sua escola ou rede quiser conversar sobre um piloto, escreva para ${CONTACT}.`] }],
@@ -38,7 +39,7 @@ export const SCHOOL: { pt: Doc; en: Doc } = {
       'The results show each student what their pupil could answer and what to review. The demo does not yet have a dashboard for class results.',
     ],
     actions: [
-      { href: '/teacher', label: 'Create a class test' },
+      { href: CLASS_EXAM, label: 'Create a class test' },
       { href: '/precos', label: 'See the planned pricing' },
     ],
     sections: [{ title: 'For schools and school networks', text: [`If your school or network would like to discuss a pilot, write to ${CONTACT}.`] }],
