@@ -438,6 +438,7 @@
   border: 0;
   background: none;
   outline: none;
+  text-overflow: ellipsis;
 }
 
 .drawingFrame {
