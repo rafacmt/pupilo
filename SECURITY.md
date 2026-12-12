@@ -17,6 +17,7 @@ Pupilo has no accounts and no database. Pupils, notebooks and exams are stored i
 | API keys | A key is committed or reaches the browser | Local keys live in `.env.local`, which git ignores, and are read by server code only. In production, requests that need the model fail without `ANTHROPIC_API_KEY`; they never fall back to the local CLI. |
 | The page | Framing, injected scripts, sniffed content types | The Content-Security-Policy in `next.config.ts` blocks off-origin script loads but allows inline scripts for preferences and Next.js. The headers also block framing and content sniffing, restrict referrers and enable HSTS. |
 | Web search | Server-side request forgery | The server calls only `api.firecrawl.dev`. Result pages come from a fixed list of sites (`lib/sources.ts`); their images are loaded by the browser, with no referrer, never by the server. |
+| Linked class material | Server-side request forgery | Pupilo prechecks the URL and its resolved addresses (`lib/material.ts`), then sends the URL only to Firecrawl Cloud. The precheck does not pin DNS or validate redirects. [Firecrawl enforces the network boundary](https://docs.firecrawl.dev/security#network-protections) at fetch time, including checking redirect targets and isolating egress from private infrastructure. |
 
 ## Known limits
 

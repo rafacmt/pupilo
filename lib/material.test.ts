@@ -20,15 +20,27 @@ describe('isPublicIp', () => {
     '100.64.0.1',
     '0.0.0.0',
     '224.0.0.1',
+    '192.0.2.1',
+    '192.88.99.1',
+    '198.51.100.1',
+    '203.0.113.1',
     '::1',
     '::',
+    '0:0:0:0:0:0:0:1',
     'fc00::1',
     'fd12::1',
     'fe80::1',
+    'fec0::1',
+    '64:ff9b:1::1',
+    '2001:0db8::1',
+    '2001:2::1',
+    '2002::1',
+    '3fff::1',
     '::ffff:127.0.0.1',
     '::ffff:7f00:1',
+    '0:0:0:0:0:ffff:7f00:1',
   ])('refuses %s', (ip) => expect(isPublicIp(ip)).toBe(false))
-  it.each(['8.8.8.8', '200.147.67.142', '2606:4700::1111', '::ffff:8.8.8.8'])('accepts %s', (ip) => expect(isPublicIp(ip)).toBe(true))
+  it.each(['8.8.8.8', '200.147.67.142', '2606:4700::1111', '::ffff:8.8.8.8', '::ffff:808:808'])('accepts %s', (ip) => expect(isPublicIp(ip)).toBe(true))
 })
 
 describe('checkLink', () => {
@@ -50,6 +62,7 @@ describe('checkLink', () => {
     'http://localhost/',
     'http://intranet/',
     'http://printer.local/',
+    'http://printer.local./',
     'http://127.0.0.1/',
     'http://[::1]/',
     'http://169.254.169.254/latest/meta-data/',

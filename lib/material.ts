@@ -1,5 +1,5 @@
 import { lookup } from 'node:dns/promises'
-import { isIP } from 'node:net'
+import { BlockList, isIP } from 'node:net'
 
 /**
  * A teacher's material read from a link: a web page or a PDF, as plain markdown. It only feeds the exam generator,
@@ -23,30 +23,41 @@ const MIN_WORDS = 80
 const CACHE_MS = 2 * 24 * 60 * 60 * 1000
 
 const BLOCKED_HOSTS = /(^|\.)(localhost|local|internal|intranet|home|lan|corp)$/i
+const SPECIAL_IPS = new BlockList()
+for (const [address, prefix] of [
+  ['0.0.0.0', 8],
+  ['10.0.0.0', 8],
+  ['100.64.0.0', 10],
+  ['127.0.0.0', 8],
+  ['169.254.0.0', 16],
+  ['172.16.0.0', 12],
+  ['192.0.0.0', 24],
+  ['192.0.2.0', 24],
+  ['192.88.99.0', 24],
+  ['192.168.0.0', 16],
+  ['198.18.0.0', 15],
+  ['198.51.100.0', 24],
+  ['203.0.113.0', 24],
+  ['224.0.0.0', 3],
+] as const)
+  SPECIAL_IPS.addSubnet(address, prefix)
+for (const [address, prefix] of [
+  ['2001::', 23],
+  ['2001:db8::', 32],
+  ['2002::', 16],
+  ['3fff::', 20],
+] as const)
+  SPECIAL_IPS.addSubnet(address, prefix, 'ipv6')
+
+const GLOBAL_IPV6 = new BlockList()
+GLOBAL_IPV6.addSubnet('2000::', 3, 'ipv6')
+GLOBAL_IPV6.addSubnet('::ffff:0:0', 96, 'ipv6')
 
 /** Whether an IP address is on the public internet: not private, loopback, link-local, shared, multicast or reserved. */
 export function isPublicIp(ip: string): boolean {
-  if (isIP(ip) === 4) {
-    const [a, b] = ip.split('.').map(Number)
-    return !(
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      a >= 224 ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 192 && b === 0) ||
-      (a === 198 && (b === 18 || b === 19))
-    )
-  }
-  if (isIP(ip) !== 6) return false
-  const v6 = ip.toLowerCase()
-  const mapped = v6.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
-  if (mapped) return isPublicIp(mapped[1])
-  if (v6 === '::' || v6 === '::1' || v6.startsWith('::ffff:')) return false
-  return !/^(f[c-d]|fe[89ab]|ff|64:ff9b:|2001:db8:|2001:0?:)/.test(v6)
+  const version = isIP(ip)
+  if (version === 4) return !SPECIAL_IPS.check(ip)
+  return version === 6 && !ip.includes('%') && GLOBAL_IPV6.check(ip, 'ipv6') && !SPECIAL_IPS.check(ip, 'ipv6')
 }
 
 /**
@@ -66,7 +77,8 @@ export async function checkLink(raw: string, resolve: (host: string) => Promise<
     if (!isPublicIp(host)) throw new MaterialError('url')
     return url
   }
-  if (!host.includes('.') || BLOCKED_HOSTS.test(host)) throw new MaterialError('url')
+  const name = host.replace(/\.$/, '')
+  if (!name.includes('.') || BLOCKED_HOSTS.test(name)) throw new MaterialError('url')
   const addresses = await resolve(host).catch(() => [])
   if (!addresses.length) throw new MaterialError('unreachable')
   if (!addresses.every(isPublicIp)) throw new MaterialError('url')
