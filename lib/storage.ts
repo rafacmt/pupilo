@@ -107,6 +107,8 @@ function apply(p: Preferences) {
   const root = document.documentElement
   if (p.theme === 'system') delete root.dataset.theme
   else root.dataset.theme = p.theme
+  if (p.contrast === 'high') root.dataset.contrast = 'high'
+  else delete root.dataset.contrast
   if (p.motion === 'reduce') root.dataset.motion = 'reduce'
   else delete root.dataset.motion
   if (p.text) root.dataset.text = String(p.text)

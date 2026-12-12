@@ -10,7 +10,7 @@ How each token is used. The values live only in [`app/tokens.css`](../../app/tok
 | --- | --- |
 | `--ink` | Main text, headings, the focus ring. |
 | `--muted` | Support text, labels, placeholders. There is no lighter text level. |
-| `--disabled` | Text and icons of a disabled control. |
+| `--disabled` | Text and icons of a disabled control. In the light theme it is under 3:1 on `--page`, `--surface` and `--subtle` (2.54, 2.65 and 2.36:1); "Contraste: Alto" on the preferences page (`data-contrast="high"` on the root) darkens it to #838895, which reaches 3.40, 3.55 and 3.17:1 (WCAG 1.4.11). The dark value reaches 3:1 in both modes. |
 | `--page` | Screen background. |
 | `--surface` | Dialogs, the drawer, fields, round and pill buttons. |
 | `--subtle` | The quiet button, the preview stage, hover fills, disabled fills, the sidebar. |
@@ -78,7 +78,7 @@ While an exam runs, the classroom uses `--page-dim` for the room and the compose
 
 ### The dark theme
 
-The whole application also has a dark theme, from Vini's #7: each colour token is `light-dark(light, dark)` in `tokens.css`, and `globals.css` sets `color-scheme` to follow the device, or holds light or dark when the user picks "Claro" or "Escuro" on the preferences page (`data-theme` on the root). The pupil colours, the section colours and the examiner dots keep one value. The stationery, the medals and the pupil read the tokens, so they follow, with their shading turned toward the page (see the stationery rules in [patterns/pupil-stationery-landing.md](patterns/pupil-stationery-landing.md)); the drawing sheet keeps white paper and black ink, since a drawing is kept as an image. Contrast in the dark theme was not measured.
+The whole application also has a dark theme, from Vini's #7: each colour token is `light-dark(light, dark)` in `tokens.css`, and `globals.css` sets `color-scheme` to follow the device, or holds light or dark when the user picks "Claro" or "Escuro" on the preferences page (`data-theme` on the root). "Contraste: Alto" adds `data-contrast="high"` on the root, which overrides only `--disabled`, and only its light value. The pupil colours, the section colours and the examiner dots keep one value. The stationery, the medals and the pupil read the tokens, so they follow, with their shading turned toward the page (see the stationery rules in [patterns/pupil-stationery-landing.md](patterns/pupil-stationery-landing.md)); the drawing sheet keeps white paper and black ink, since a drawing is kept as an image. Contrast in the dark theme was not measured.
 
 Contrast ratios computed from the token values are in [accessibility.md](accessibility.md#contrast).
 
