@@ -32,21 +32,22 @@ import { DoubtCard } from '../exam/DoubtCard'
 import { ExamCard, type ExamPage } from '../exam/ExamCard'
 import { QuestionCard, type Verdict } from '../exam/QuestionCard'
 import { StepTrail } from '../exam/StepTrail'
-import { Icon } from '../icons'
 import { summarise } from '../insights/summary'
 import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { PupilAvatar } from '../pupil/Still'
-import { Pill } from '../shell/Pill'
-import { Drawing, DrawingImage } from './Drawing'
+import { ChatLine } from './ChatLine'
+import { Composer } from './Composer'
+import { Drawing } from './Drawing'
+import { ExamPrompts } from './ExamPrompts'
 import { examLog, type LogItem } from './examLog'
+import { LessonActions } from './LessonActions'
 import { Notebook } from './Notebook'
-import { PupilMenu } from './PupilMenu'
 import styles from './Room.module.css'
 import { SourceSearch } from './SourceSearch'
 import { TeachWays } from './TeachWays'
-import { askOne, examAnswer, isReview, QUESTIONS, useExam } from './useExam'
+import { askOne, examAnswer, QUESTIONS, useExam } from './useExam'
 import { useIdle } from './useIdle'
 import { useVoice } from './useVoice'
 
@@ -54,7 +55,6 @@ type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: 
 
 const TEXT = {
   pt: {
-    you: 'Você',
     system: 'Sistema',
     noted: 'Anotado no caderno',
     guess: 'palpite',
@@ -76,16 +76,6 @@ const TEXT = {
     seeDoubt: 'Ver dúvida',
     said: (n: number) => `Você disse ${n}.`,
     round: (round: number, review?: boolean) => (review ? `Repetição da rodada ${round}` : `Rodada ${round}`),
-    hear: (name: string) => `Ouvir a voz de ${name}`,
-    silence: (name: string) => `Silenciar ${name}`,
-    notebook: (n: number) => `Caderno, ${n} ${n === 1 ? 'anotação' : 'anotações'}`,
-    closedBook: 'Sem consulta: abre depois que você enviar.',
-    notebookTitle: 'Caderno',
-    yourDrawing: 'Seu desenho',
-    partOfDrawing: 'Parte do seu desenho',
-    viewOriginal: 'Ver no desenho original',
-    replyingToPart: 'Respondendo sobre esta parte',
-    stopReplyingToPart: 'Parar de responder sobre esta parte',
     thinking: 'Pensando no que dizer',
     reading: 'Lendo o que você escreveu',
     notSent: 'Não deu para enviar.',
@@ -98,36 +88,8 @@ const TEXT = {
     notNow: 'Agora não',
     search: 'Buscar',
     nextStep: 'Próximo passo',
-    nextExam: 'Próxima prova',
-    newQuestions: (name: string) => `Os especialistas têm 6 perguntas novas para ${name}.`,
-    start: (round: number) => `Começar a rodada ${round}`,
-    repeat: (round: number) => `Repetir a rodada ${round}`,
-    repeatLine: 'As mesmas 6 perguntas. Não conta para o nível.',
-    before: 'Antes de começar',
-    preparing: 'Preparando a prova…',
-    predict: (name: string) => `Quantas das 6 perguntas você acha que ${name} vai acertar?`,
-    of6: (n: number) => `${n} de 6`,
-    inExam: (name: string) => `${name} está fazendo a prova. Você volta a ensinar no fim.`,
-    hearing: 'Ouvindo…',
-    starting: 'Ligando o microfone…',
-    explainDrawing: (name: string) => `Explique o desenho para ${name}…`,
-    ownWords: 'Explique com as suas palavras',
-    teachSomething: (name: string) => `Ensine algo para ${name}…`,
-    fieldOff: 'Campo de mensagem desativado durante a prova',
-    yourMessage: 'Sua mensagem',
-    attached: 'Desenho anexado',
-    removeDrawing: 'Tirar o desenho',
-    changeDrawing: 'Trocar o desenho',
-    draw: 'Desenhar',
-    send: 'Enviar',
-    stopListening: 'Parar de ouvir',
-    speak: 'Falar',
-    closedHint: 'O caderno e as fontes abrem depois que você enviar.',
-    hint: 'Ele só aprende o que você explicar.',
-    closedBookToggle: 'Sem consulta',
   },
   en: {
-    you: 'You',
     system: 'System',
     noted: 'Noted in the notebook',
     guess: 'guess',
@@ -149,16 +111,6 @@ const TEXT = {
     seeDoubt: 'See question',
     said: (n: number) => `You said ${n}.`,
     round: (round: number, review?: boolean) => (review ? `Review of round ${round}` : `Round ${round}`),
-    hear: (name: string) => `Hear ${name}'s voice`,
-    silence: (name: string) => `Mute ${name}`,
-    notebook: (n: number) => `Notebook, ${n} ${n === 1 ? 'note' : 'notes'}`,
-    closedBook: 'Closed book: opens after you send.',
-    notebookTitle: 'Notebook',
-    yourDrawing: 'Your drawing',
-    partOfDrawing: 'Part of your drawing',
-    viewOriginal: 'View in the original drawing',
-    replyingToPart: 'Replying to this part',
-    stopReplyingToPart: 'Stop replying to this part',
     thinking: 'Thinking of what to say',
     reading: 'Reading what you wrote',
     notSent: "Couldn't send.",
@@ -171,33 +123,6 @@ const TEXT = {
     notNow: 'Not now',
     search: 'Search',
     nextStep: 'Next step',
-    nextExam: 'Next exam',
-    newQuestions: (name: string) => `The experts have 6 new questions for ${name}.`,
-    start: (round: number) => `Start round ${round}`,
-    repeat: (round: number) => `Repeat round ${round}`,
-    repeatLine: "The same 6 questions. Doesn't count toward the level.",
-    before: 'Before you start',
-    preparing: 'Preparing the exam…',
-    predict: (name: string) => `How many of the 6 questions do you think ${name} will get right?`,
-    of6: (n: number) => `${n} of 6`,
-    inExam: (name: string) => `${name} is taking the exam. You can teach again at the end.`,
-    hearing: 'Listening…',
-    starting: 'Turning on the microphone…',
-    explainDrawing: (name: string) => `Explain the drawing to ${name}…`,
-    ownWords: 'Explain it in your own words',
-    teachSomething: (name: string) => `Teach ${name} something…`,
-    fieldOff: 'Message field turned off during the exam',
-    yourMessage: 'Your message',
-    attached: 'Attached drawing',
-    removeDrawing: 'Remove the drawing',
-    changeDrawing: 'Change the drawing',
-    draw: 'Draw',
-    send: 'Send',
-    stopListening: 'Stop listening',
-    speak: 'Speak',
-    closedHint: 'The notebook and the sources open after you send.',
-    hint: 'It only learns what you explain.',
-    closedBookToggle: 'Closed book',
   },
 }
 type Text = (typeof TEXT)['pt']
@@ -803,56 +728,26 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     >
       {slots.actions &&
         createPortal(
-          <>
-            {voice.canSpeak && voice.on && (
-              <button
-                type="button"
-                className={styles.mute}
-                onClick={voice.toggleMute}
-                aria-pressed={!voice.muted}
-                aria-label={voice.muted ? t.hear(pupil.name) : t.silence(pupil.name)}
-              >
-                <Icon name={voice.muted ? 'muted' : 'volume'} />
-              </button>
-            )}
-            <button
-              type="button"
-              className={pupil.invited || choosing || starting ? 'quiet' : 'primary'}
-              onClick={() => {
-                setDoubt(null)
-                setExplained(undefined)
-                if (isReview(pupil)) setChoosing(true)
-                else setStarting({})
-              }}
-              disabled={busy || exam.running || Boolean(starting)}
-            >
-              {t.test}
-            </button>
-            <button
-              type="button"
-              className={styles.pill}
-              onClick={() => setReading(reading ? false : { section: 'facts', focus: true })}
-              aria-expanded={Boolean(reading) && !closedBook}
-              aria-label={t.notebook(counts.facts + counts.guesses)}
-              disabled={closedBook}
-              title={closedBook ? t.closedBook : t.notebookTitle}
-            >
-              <Icon name="notebook" />
-              <b>{counts.facts + counts.guesses}</b>
-            </button>
-            <PupilMenu
-              pupil={pupil}
-              badges={badges}
-              findSource={search && !closedBook ? () => findSource(pupil.topic) : undefined}
-              printSheet={() => {
-                setReading({ section: reading ? reading.section : 'facts', focus: false })
-                setTimeout(() => {
-                  save({ ...pupil, printed: (pupil.printed ?? 0) + 1 })
-                  print()
-                }, 100)
-              }}
-            />
-          </>,
+          <LessonActions
+            pupil={pupil}
+            save={save}
+            badges={badges}
+            voice={voice}
+            busy={busy}
+            examRunning={exam.running}
+            choosing={choosing}
+            setChoosing={setChoosing}
+            starting={starting}
+            setStarting={setStarting}
+            setDoubt={setDoubt}
+            setExplained={setExplained}
+            reading={reading}
+            setReading={setReading}
+            counts={counts}
+            closedBook={closedBook}
+            search={search}
+            findSource={findSource}
+          />,
           slots.actions,
         )}
       {moment[0] &&
@@ -926,51 +821,19 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               answer={m.question.answer}
               verdict={verdictOf(m.question)}
             />
-          ) : m.from === 'result' ? null : m.from === 'noted' ? (
-            <button
+          ) : m.from === 'result' ? null : (
+            <ChatLine
               key={i}
-              id={`message-${i}`}
-              type="button"
-              className={styles.noted}
-              aria-label={`${t.system}: ${m.text}`}
-              aria-haspopup="dialog"
-              onClick={() => {
-                const named = (m.text.match(/\d+/g) ?? []).map(Number)
-                setFresh(named)
-                setReading({ section: 'facts', focus: true })
-                requestAnimationFrame(() => document.getElementById(`fact-${named[0]}`)?.scrollIntoView({ block: 'center' }))
-              }}
-            >
-              <Pill tone="pupil" dot="var(--pupil)">
-                {m.text}
-              </Pill>
-            </button>
-          ) : (
-            <article key={i} id={`message-${i}`} className={styles[m.from]} aria-label={m.from === 'me' ? t.you : m.from === 'pupil' ? pupil.name : t.system}>
-              {m.from === 'pupil' && !(previous?.kind === 'message' && previous.message.from === 'pupil') && face}
-              {referenced && 'drawing' in referenced && referenced.drawing && (
-                <a className={styles.drawingLink} href={`#message-${m.replyToDrawing}`}>
-                  {referenced.from === 'pupil' ? t.partOfDrawing : t.yourDrawing}
-                </a>
-              )}
-              {m.drawing && !box && <DrawingImage className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? t.yourDrawing : t.partOfDrawing} />}
-              {m.drawing && box && (
-                <span className={styles.drawingFrame}>
-                  {/* biome-ignore lint/performance/noImgElement: the user's drawing is an inline image */}
-                  <img className={styles.drawing} src={m.drawing} alt={m.from === 'me' ? t.yourDrawing : t.partOfDrawing} />
-                  <span
-                    className={styles.region}
-                    style={{ left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.w * 100}%`, height: `${box.h * 100}%` }}
-                  />
-                </span>
-              )}
-              <p>{m.text}</p>
-              {m.from === 'pupil' && m.drawingPart && (
-                <a className={styles.drawingLink} href={`#message-${m.drawingPart.source}`}>
-                  {t.viewOriginal}
-                </a>
-              )}
-            </article>
+              message={m}
+              at={i}
+              box={box}
+              referenced={referenced}
+              previous={previous}
+              face={face}
+              pupilName={pupil.name}
+              setFresh={setFresh}
+              setReading={setReading}
+            />
           )
         })}
         {busy && (
@@ -1051,213 +914,46 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       {action && !ways && !offerSettings && !open && !offering && !pupil.invited && !starting && !choosing && settled && introduced && !welcome && (
         <MissionCard label={t.nextStep} line={missionLine(mission, pupil.name, locale)} action={action} />
       )}
-      {!open && (pupil.invited || choosing) && !exam.running && !starting && (
-        <section ref={examPrompt} tabIndex={-1} className={`${styles.invite} ${styles.next}`} aria-label={t.nextExam}>
-          <p>{t.newQuestions(pupil.name)}</p>
-          <button
-            type="button"
-            className={styles.dismiss}
-            aria-label={t.notNow}
-            onClick={() => {
-              setChoosing(false)
-              save({ ...pupil, invited: false })
-            }}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-          <div className={styles.choices}>
-            <button
-              type="button"
-              className="primary"
-              onClick={() => {
-                setChoosing(false)
-                setStarting({
-                  invited: false,
-                  sealed: null,
-                  previous: [...(pupil.previous ?? []), ...(pupil.sealed ? [pupil.sealed] : [])],
-                  visited: [],
-                  round: (pupil.round ?? 1) + 1,
-                })
-              }}
-            >
-              {t.start((pupil.round ?? 1) + 1)}
-            </button>
-            {pupil.sealed && (
-              <span className={styles.repeat}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setChoosing(false)
-                    setStarting({ invited: false })
-                  }}
-                >
-                  {t.repeat(pupil.round ?? 1)}
-                </button>
-                <small className="muted">{t.repeatLine}</small>
-              </span>
-            )}
-          </div>
-        </section>
-      )}
-      {starting && !exam.running && (
-        <section ref={examPrompt} tabIndex={-1} className={styles.predict} aria-labelledby="predict-title">
-          <div>
-            <p className="muted small">{t.before}</p>
-            <p id="predict-title">{t.predict(pupil.name)}</p>
-          </div>
-          <div className={styles.actions}>
-            {[0, 1, 2, 3, 4, 5, 6].map((n) => (
-              <button
-                key={n}
-                type="button"
-                className="quiet"
-                aria-label={t.of6(n)}
-                onClick={() => {
-                  setStarting(null)
-                  testPupil({ ...pupil, ...starting }, n)
-                }}
-              >
-                {n}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="quiet"
-              onClick={() => {
-                setStarting(null)
-                testPupil({ ...pupil, ...starting })
-              }}
-            >
-              {t.skip}
-            </button>
-          </div>
-        </section>
-      )}
-      <div className={styles.dock}>
-        <form
-          id="composer"
-          className={styles.composer}
-          onSubmit={send}
-          // Pressing a composer button keeps focus in the field: a blur brings the phone menu bar back and moves the button out from under the finger mid-tap.
-          onPointerDown={(e) => {
-            if (e.target !== input.current && (e.target as HTMLElement).closest('button')) e.preventDefault()
-          }}
-          data-hidden={!introduced || undefined}
-          data-keyboard={keyboard || undefined}
-          data-speaking={speaking || undefined}
-        >
-          {drawingQuestion && !drawing && !exam.running && (
-            <div className={styles.attached}>
-              <a href={`#message-${pupil.drawingQuestion}`} title={t.replyingToPart}>
-                {/* biome-ignore lint/performance/noImgElement: the crop is an inline image */}
-                <img src={drawingQuestion.drawing} alt={t.replyingToPart} />
-              </a>
-              <button type="button" aria-label={t.stopReplyingToPart} onClick={() => save({ ...pupil, drawingQuestion: undefined })}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            </div>
-          )}
-          {drawing && (
-            <div className={styles.attached}>
-              <DrawingImage src={drawing} alt={t.attached} />
-              <button type="button" aria-label={t.removeDrawing} onClick={() => setDrawing(null)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            </div>
-          )}
-          <input
-            ref={input}
-            onFocus={() => setWriting(true)}
-            onBlur={() => setWriting(false)}
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value)
-              if (!e.target.value) {
-                setPasted(0)
-                setSpokenDraft(false)
-              }
-            }}
-            onPaste={(e) => setPasted(pasted + e.clipboardData.getData('text').length)}
-            maxLength={500}
-            autoComplete="off"
-            placeholder={
-              exam.running
-                ? t.inExam(pupil.name)
-                : voice.listening
-                  ? voice.hearing
-                    ? t.hearing
-                    : t.starting
-                  : drawing
-                    ? t.explainDrawing(pupil.name)
-                    : open
-                      ? t.ownWords
-                      : t.teachSomething(pupil.name)
-            }
-            disabled={exam.running}
-            aria-label={exam.running ? t.fieldOff : t.yourMessage}
-          />
-          {preferences.drawing && (
-            <button
-              type="button"
-              className="round"
-              disabled={busy || exam.running || voice.listening}
-              onClick={() => setDrawingOpen(true)}
-              aria-label={drawing ? t.changeDrawing : t.draw}
-              title={drawing ? t.changeDrawing : t.draw}
-            >
-              <Icon name="draw" />
-            </button>
-          )}
-          {speaking && draft.trim() && !voice.listening && (
-            <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running} aria-label={t.send}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 19V5M6 11l6-6 6 6" />
-              </svg>
-            </button>
-          )}
-          {voice.canListen && (speaking || voice.listening || !draft.trim()) ? (
-            <button
-              type="button"
-              className={voice.listening ? `round ${styles.send}` : `icon ${styles.mic}`}
-              data-listening={voice.hearing || undefined}
-              data-mic
-              disabled={busy || exam.running}
-              onClick={() => {
-                if (!voice.listening) before.current = draft.trim()
-                voice.listen()
-              }}
-              aria-pressed={voice.listening}
-              aria-label={voice.listening ? t.stopListening : t.speak}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                {voice.listening ? (
-                  <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
-                ) : (
-                  <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
-                )}
-              </svg>
-            </button>
-          ) : (
-            <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label={t.send}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 19V5M6 11l6-6 6 6" />
-              </svg>
-            </button>
-          )}
-        </form>
-        <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined} aria-live="polite">
-          {preparing ? t.preparing : (voice.stopped ?? (closedBook ? t.closedHint : t.hint))}{' '}
-          <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
-            {t.closedBookToggle}
-          </button>
-        </p>
-      </div>
+      <ExamPrompts
+        pupil={pupil}
+        save={save}
+        examPrompt={examPrompt}
+        doubtOpen={Boolean(open)}
+        examRunning={exam.running}
+        choosing={choosing}
+        setChoosing={setChoosing}
+        starting={starting}
+        setStarting={setStarting}
+        testPupil={testPupil}
+      />
+      <Composer
+        pupil={pupil}
+        save={save}
+        send={send}
+        input={input}
+        before={before}
+        voice={voice}
+        draft={draft}
+        setDraft={setDraft}
+        pasted={pasted}
+        setPasted={setPasted}
+        setSpokenDraft={setSpokenDraft}
+        setWriting={setWriting}
+        drawing={drawing}
+        setDrawing={setDrawing}
+        drawingQuestion={drawingQuestion}
+        canDraw={preferences.drawing}
+        openDrawing={() => setDrawingOpen(true)}
+        examRunning={exam.running}
+        busy={busy}
+        doubtOpen={Boolean(open)}
+        introduced={introduced}
+        keyboard={keyboard}
+        speaking={speaking}
+        preparing={preparing}
+        closedBook={closedBook}
+        headOnly={headOnly}
+      />
 
       {reading && !closedBook && (
         <Notebook
