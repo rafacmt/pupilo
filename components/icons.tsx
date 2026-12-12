@@ -5,6 +5,9 @@ import { GLYPHS } from './achievements/glyphs'
  * The last six carry the pupil's face (two dots and a smile) and are drawn larger, on the lesson's ways to teach.
  */
 export const ICONS = {
+  find: 'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0M15 15l5 5',
+  filter: 'M3 6h18M6 12h12M10 18h4',
+  close: 'M6 6l12 12M6 18L18 6',
   notebook: GLYPHS.facts,
   book: GLYPHS['source-read'],
   spoken: GLYPHS.spoken,

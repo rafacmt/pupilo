@@ -546,12 +546,26 @@ const ICONS: Record<Thought, { color: string; icon: (t: number) => string }> = {
   },
 }
 
-/** The thought bubble above the notebook's right corner, in the 128 by 172 box: two puffs rising to a cloud with the icon in a section colour. `t` moves the signs of a sum and the floating question marks. */
+const BUBBLE = {
+  puffs: [
+    { x: 85, y: 59, r: 2.2 },
+    { x: 95, y: 57, r: 3.3 },
+    { x: 102.5, y: 50, r: 5.2 },
+  ],
+  cloud: { x: 115.5, y: 25, scale: 0.73 },
+}
+/** The thought bubble at `BUBBLE`, the icon in a section colour. `t` moves the signs of a sum and the floating question marks. */
 export function thoughtMarkup(thought: Thought | null, t = 0) {
   if (!thought) return ''
-  const puff = 'fill:var(--surface);stroke:var(--border);stroke-width:1.5'
-  return `<g transform="translate(70 -24) scale(0.46)"><circle cx="13" cy="92" r="5" style="${puff}"/><circle cx="27" cy="77" r="8" style="${puff}"/><path d="${CLOUD}" style="${puff}"/><g transform="translate(44.4 12.4) scale(2.3)" style="color:${ICONS[thought].color};fill:currentColor">${ICONS[thought].icon(t)}</g></g>`
+  const puff = 'fill:var(--surface);stroke:var(--border);stroke-width:0.8'
+  const puffs = BUBBLE.puffs.map(({ x, y, r }) => `<circle cx="${x}" cy="${y}" r="${r}" style="${puff}"/>`).join('')
+  const { cloud: at } = BUBBLE
+  const cloud = `<g transform="translate(${at.x} ${at.y}) scale(${at.scale}) translate(-72 -39)"><path d="${CLOUD}" style="fill:var(--surface);stroke:var(--border);stroke-width:1.5"/><g data-icon transform="translate(44.4 12.4) scale(2.3)" style="color:${ICONS[thought].color};fill:currentColor">${ICONS[thought].icon(t)}</g></g>`
+  return puffs + cloud
 }
+
+/** Only the icon inside a thought bubble at `t`, for redrawing its `data-icon` group while the bubble itself stays. */
+export const thoughtIcon = (thought: Thought, t = 0) => ICONS[thought].icon(t)
 
 /** The notebook's markup in a 128 by 172 box: back, tabs, front cover, what is on the cover, then the calculator in front and the thought bubble. */
 export function pupilMarkup(
