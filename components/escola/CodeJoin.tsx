@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { firstName, isCode, normalizeCode } from '../../lib/escola'
+import { firstName, isCode, normalizeCode, restoredFacts, studentCode } from '../../lib/escola'
 import { useText } from '../../lib/i18n'
 import { COLORS, newPupil } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
@@ -17,13 +17,14 @@ import styles from './Escola.module.css'
 const TEXT = {
   pt: {
     title: 'Entrar na turma',
-    line: 'Com o código que o professor passou e o seu primeiro nome.',
-    code: 'Código da turma',
+    line: 'Com o código pessoal que o professor passou (ALU-…). Na turma de demonstração, use o código da turma (PUP-…) e o seu primeiro nome.',
+    code: 'Seu código',
+    closed: 'Esta turma usa um código para cada aluno. Peça o seu ao professor.',
     name: 'Seu primeiro nome',
     join: 'Entrar',
     busy: 'Entrando…',
     off: 'A turma online não está ligada neste site.',
-    notFound: 'Nenhuma turma tem este código. Confira com o professor.',
+    notFound: 'Este código não existe ou foi trocado. Confira com o professor.',
     failed: 'Não deu para entrar agora. Tente de novo.',
     tasksFailed: 'Não deu para carregar as tarefas. Tente de novo.',
     startFailed: 'Não deu para abrir a tarefa. Tente de novo.',
@@ -37,13 +38,14 @@ const TEXT = {
   },
   en: {
     title: 'Join the class',
-    line: 'With the code your teacher gave you and your first name.',
-    code: 'Class code',
+    line: 'With the personal code your teacher gave you (ALU-…). In the demo class, use the class code (PUP-…) and your first name.',
+    code: 'Your code',
+    closed: 'This class uses one code per student. Ask your teacher for yours.',
     name: 'Your first name',
     join: 'Join',
     busy: 'Joining…',
     off: 'The online class is not turned on for this site.',
-    notFound: 'No class has this code. Check it with your teacher.',
+    notFound: 'This code does not exist or was replaced. Check it with your teacher.',
     failed: "Couldn't join now. Try again.",
     tasksFailed: "Couldn't load the tasks. Try again.",
     startFailed: "Couldn't open the task. Try again.",
@@ -67,21 +69,25 @@ export function CodeJoin() {
   const [pupils, update] = usePupils()
   const [code, setCode] = useState('')
   const [name, setName] = useState('')
-  const [state, setState] = useState<'idle' | 'busy' | 'notFound' | 'failed' | 'tasksFailed'>('idle')
+  const [state, setState] = useState<'idle' | 'busy' | 'notFound' | 'closed' | 'failed' | 'tasksFailed'>('idle')
   const [joined, setJoined] = useState<{ class_name: string; tasks: Task[] } | null>(null)
   const [taskState, setTaskState] = useState<'idle' | 'busy' | 'startFailed'>('idle')
 
+  const personal = studentCode(code)
   const normalized = normalizeCode(code)
-  const ready = isCode(normalized) && firstName(name) !== null
+  const ready = personal !== null || (isCode(normalized) && firstName(name) !== null)
 
   async function join() {
     const student = firstName(name)
-    if (!db || !student) return
+    if (!db || !(personal || student)) return
     setState('busy')
     try {
       await ensureSession(db)
-      const { data, error } = await db.rpc('join_class', { p_code: normalized, p_name: student })
+      const { data, error } = personal
+        ? await db.rpc('use_student_code', { p_code: personal })
+        : await db.rpc('join_class', { p_code: normalized, p_name: student })
       if (error?.code === 'PT404' || error?.code === 'P0002') return setState('notFound')
+      if (error?.code === 'PT403') return setState('closed')
       if (error || !data) return setState('failed')
       try {
         const { data: tasks, error } = await db.from('assignments').select('id, topic, due_at, sealed_exam').eq('class_id', data.class_id).order('created_at')
@@ -106,8 +112,11 @@ export function CodeJoin() {
       if (existing) return router.push(`/pupils/${existing.id}`)
       const color = COLORS[Math.floor(Math.random() * COLORS.length)].name
       const pupil = newPupil(crypto.randomUUID(), 'Pupilo', task.topic, color)
+      // On a new device the notebook comes back from the class: the facts this seat already taught.
+      const { data: saved } = await db.from('pupils').select('facts').eq('id', row).maybeSingle()
+      const notebook = restoredFacts(saved?.facts)
       const sealed = task.sealed_exam ? { sealed: task.sealed_exam, round: 1, author: 'teacher' as const } : {}
-      update((all) => [...all, { ...pupil, ...sealed, escola: { pupil: row } }])
+      update((all) => [...all, { ...pupil, ...(notebook.length ? { notebook } : {}), ...sealed, escola: { pupil: row } }])
       router.push(`/pupils/${pupil.id}`)
     } catch {
       setTaskState('startFailed')
@@ -168,15 +177,17 @@ export function CodeJoin() {
               name="code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              placeholder="PUP-XXXXXX"
+              placeholder="ALU-XXXXXXXX"
               autoComplete="off"
               autoCapitalize="characters"
-              maxLength={12}
+              maxLength={14}
             />
           </div>
-          <div className={styles.form}>
-            <Field label={t.name} name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={40} />
-          </div>
+          {!personal && (
+            <div className={styles.form}>
+              <Field label={t.name} name="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" maxLength={40} />
+            </div>
+          )}
           <div>
             <Button type="submit" variant="primary" disabled={!ready || state === 'busy'}>
               {state === 'busy' ? t.busy : t.join}

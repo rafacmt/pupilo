@@ -8,6 +8,7 @@ import { Button } from '../ui/Button'
 import { AreaChart, Columns, Donut, Gauge, Legend, type Part, StackedBar } from './charts'
 import styles from './Escola.module.css'
 import { EscolaShell } from './EscolaShell'
+import { Roster } from './Roster'
 
 const TEXT = {
   pt: {
@@ -20,7 +21,8 @@ const TEXT = {
     line: (s: number, topic: string) => `${s} alunos · tarefa: ${topic}`,
     refresh: 'Atualizar',
     code: 'Código da turma',
-    codeLine: 'Os alunos entram em usepupilo.com/class com este código e o primeiro nome. Sem e-mail e sem senha.',
+    codeLine:
+      'Turma de demonstração: qualquer pessoa entra em usepupilo.com/class com este código e o primeiro nome. Numa turma real, cada aluno recebe o próprio código.',
     active: 'Ensinaram em 7 dias',
     facts: 'Fatos ensinados',
     doubts: 'Dúvidas abertas',
@@ -67,7 +69,7 @@ const TEXT = {
     line: (s: number, topic: string) => `${s} students · task: ${topic}`,
     refresh: 'Refresh',
     code: 'Class code',
-    codeLine: 'Students join at usepupilo.com/class with this code and their first name. No e-mail and no password.',
+    codeLine: 'Demo class: anyone joins at usepupilo.com/class with this code and a first name. In a real class, each student gets their own code.',
     active: 'Taught in 7 days',
     facts: 'Facts taught',
     doubts: 'Open doubts',
@@ -216,15 +218,19 @@ export function ClassDashboard({ id }: { id: string }) {
         <AreaChart values={totals} labels={data.weeks.map((w) => day(w.week))} label={t.chart} last={t.now(totals.at(-1) ?? 0)} />
       </section>
 
-      <section className={styles.panel}>
-        <div className={styles.panelHead}>
-          <h2>{t.code}</h2>
-          <p>{t.codeLine}</p>
-        </div>
-        <output className={styles.code} data-testid="join-code">
-          {data.class.join_code}
-        </output>
-      </section>
+      {data.class.is_demo && (
+        <section className={styles.panel}>
+          <div className={styles.panelHead}>
+            <h2>{t.code}</h2>
+            <p>{t.codeLine}</p>
+          </div>
+          <output className={styles.code} data-testid="join-code">
+            {data.class.join_code}
+          </output>
+        </section>
+      )}
+
+      <Roster classId={data.class.id} onChange={load} />
 
       {(paster || rising || idle) && (
         <section className={styles.stack}>
