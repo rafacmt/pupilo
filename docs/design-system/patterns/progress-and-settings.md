@@ -55,6 +55,6 @@ The default Isometric 3D choice keeps the stored value `drawn`. The other 3D sce
 ## Built from the primitives
 
 - Every labelled action in these folders is `Button` or `ButtonLink` (`components/ui/Button.tsx`): "Imprimir" and "Salvar imagem" on the diploma, "Imprimir" on the sheet, "Criar a prova" and "Copiar link" in "Turma", "Começar" on the class link, and the mission's action. Their DOM and classes are the ones written by hand before, so nothing on screen moved.
-- Every typed field is `Field` (`components/ui/Field.tsx`). The fields of "Turma" and of the class link show no label, so theirs is hidden from the screen only (`hideLabel`) and the placeholder is never the field's only name (WCAG 3.3.2, 1.3.1). Whether these labels become visible is a later design decision.
+- Every typed field is `Field` (`components/ui/Field.tsx`). Every field shows its label above it, the class exam's topic and link and the class join's name included, so the placeholder is never the field's only name (WCAG 3.3.2, 1.3.1).
 - A refused topic and a failed seal in "Turma" are each a `Notice` (`components/ui/Notice.tsx`), as [announcements.md](../announcements.md) lists; the element and its class are the same as before.
 - Still raw, on purpose: "Apagar tudo" in the confirmation (`EraseAll`), since `Button` has no danger variant; the radio and checkbox choices of Ajustes, since `Field` is for typed text; and the hidden file picker of "Importar um pupilo", which a `Button` opens.

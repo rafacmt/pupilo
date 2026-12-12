@@ -437,7 +437,6 @@ export function FirstRun({ begin, start }: { begin: () => void; start: (id: stri
             <div className={styles.say}>
               <Field
                 multiline
-                hideLabel
                 label={t.firstFact(pupilName)}
                 value={draft}
                 onChange={(e) => {

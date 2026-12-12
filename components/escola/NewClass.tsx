@@ -68,15 +68,7 @@ export function NewClass({ schoolId }: { schoolId: string }) {
   }
 
   const field = (key: keyof typeof form, label: string, max: number) => (
-    <Field
-      label={label}
-      hideLabel
-      name={key}
-      placeholder={label}
-      maxLength={max}
-      value={form[key]}
-      onChange={(e) => setForm({ ...form, [key]: e.target.value })}
-    />
+    <Field label={label} name={key} placeholder={label} maxLength={max} value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} />
   )
 
   return (

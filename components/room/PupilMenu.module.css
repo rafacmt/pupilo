@@ -15,6 +15,13 @@
   font-weight: var(--weight-semibold);
 }
 
+.dialog label {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+}
+
 .dialog input {
   min-height: var(--control);
   padding: 0 var(--space-4);

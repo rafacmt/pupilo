@@ -298,15 +298,7 @@ function Setup({ onDone }: { onDone: () => void }) {
         }}
       >
         <b>{t.create}</b>
-        <Field
-          label={t.schoolName}
-          hideLabel
-          name="school"
-          placeholder={t.schoolName}
-          maxLength={80}
-          value={school}
-          onChange={(e) => setSchool(e.target.value)}
-        />
+        <Field label={t.schoolName} name="school" placeholder={t.schoolName} maxLength={80} value={school} onChange={(e) => setSchool(e.target.value)} />
         <div>
           <Button type="submit" variant="primary" disabled={!school.trim() || !name.trim()}>
             {t.createButton}
@@ -321,7 +313,7 @@ function Setup({ onDone }: { onDone: () => void }) {
         }}
       >
         <b>{t.join}</b>
-        <Field label={t.staffCode} hideLabel name="staff_code" placeholder="ESC-XXXXXX" maxLength={12} value={code} onChange={(e) => setCode(e.target.value)} />
+        <Field label={t.staffCode} name="staff_code" placeholder="ESC-XXXXXX" maxLength={12} value={code} onChange={(e) => setCode(e.target.value)} />
         <div>
           <Button type="submit" variant="quiet" disabled={!code.trim() || !name.trim()}>
             {t.joinButton}

@@ -180,7 +180,7 @@ export function PupilMenu({
         >
           <h2 id="rename-title">{t.rename}</h2>
           <p className="muted small">{t.renameLine}</p>
-          <Field label={t.newName} hideLabel value={name} onChange={(e) => setName(e.target.value)} maxLength={16} />
+          <Field label={t.newName} value={name} onChange={(e) => setName(e.target.value)} maxLength={16} />
           <div className={styles.actions}>
             <Button variant="quiet" onClick={() => renaming.current?.close()}>
               {t.cancel}

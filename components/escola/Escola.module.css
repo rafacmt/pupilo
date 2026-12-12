@@ -431,6 +431,10 @@
   gap: var(--space-2);
 }
 
+.form input + label {
+  margin-top: var(--space-2);
+}
+
 .form input {
   min-height: var(--control);
   padding: 0 var(--space-4);

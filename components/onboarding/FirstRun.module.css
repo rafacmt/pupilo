@@ -127,7 +127,8 @@
 }
 
 .field > label,
-.field legend {
+.field legend,
+.say > label {
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
   color: var(--muted);
