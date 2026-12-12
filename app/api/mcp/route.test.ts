@@ -80,6 +80,7 @@ describe('MCP server', () => {
   })
 
   it('returns only the sealed key and public grade fields', async () => {
+    vi.stubEnv('ESCOLA_RECEIPT_SECRET', randomBytes(32).toString('hex'))
     vi.mocked(generateAnswerKey).mockResolvedValue({ topic: 'Lua', questions: [question] })
     vi.mocked(answerOne).mockResolvedValue({ question, answer: 'Não sei.', right: false, marked: [], candidates: [] })
     const keyReply = await call('seal_exam', { topic: 'Lua', round: 2 })

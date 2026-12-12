@@ -10,6 +10,7 @@ import { DiplomaPage } from '../diploma/DiplomaPage'
 import { notebookSections } from '../notebook/NotebookSections'
 import { Stationery } from '../stationery/Stationery'
 import { Button } from '../ui/Button'
+import { IconButton } from '../ui/IconButton'
 import { Notice } from '../ui/Notice'
 import styles from './Notebook.module.css'
 
@@ -267,11 +268,11 @@ export function Notebook({
             </h2>
             <p className="muted small">{t.counts(facts, guesses)}</p>
           </div>
-          <button type="button" className="close" aria-label={t.close} onClick={close}>
+          <IconButton shape="close" label={t.close} onClick={close}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
-          </button>
+          </IconButton>
         </header>
 
         <div className={styles.tabs} role="tablist" aria-label={t.tabs} onKeyDown={keys}>

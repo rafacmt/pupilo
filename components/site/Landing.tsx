@@ -1,10 +1,12 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react'
 import type { PupilEvent } from '../../lib/core/events'
 import { useLocale, usePageTitle } from '../../lib/i18n'
 import { reducedMotion } from '../../lib/preferences'
+import type { PupilColor } from '../../lib/pupils'
 import { Medal } from '../achievements/Medal'
 import { type ICONS, Icon as SharedIcon } from '../icons'
 import { LanguageToggle } from '../shell/Corner'
@@ -41,6 +43,16 @@ const TAB_WIDTHS = [3, 2, 3, 4]
 const tabColor = (i: number) => ({ '--tab': `var(--section-${TABS[i]})`, '--w': `var(--space-${TAB_WIDTHS[i]})` }) as CSSProperties
 
 type Copy = (typeof COPY)['en']
+const TESTIMONIALS: readonly {
+  id: Exclude<keyof Copy['testimonials'], 'title'>
+  student: string
+  pupil: string
+  color: PupilColor
+  portrait: string
+}[] = [
+  { id: 'caroline', student: 'Caroline Agostini', pupil: 'Batata Doce', color: 'yellow', portrait: '/testimonials/caroline.webp' },
+  { id: 'pedro', student: 'Pedro Zacheu', pupil: 'Abertura', color: 'pink', portrait: '/testimonials/pedro.webp' },
+]
 const MARKS = ['right', 'right', 'wrong', 'wrong', 'right', 'right'] as const
 
 const pieces = (t: Copy) => [
@@ -454,6 +466,33 @@ export function Landing() {
               </div>
             ))}
           </div>
+        </section>
+
+        <section className={styles.block} aria-labelledby="testimonials-title">
+          <h2 id="testimonials-title" data-reveal>
+            {t.testimonials.title}
+          </h2>
+          <ul className={styles.testimonials}>
+            {TESTIMONIALS.map(({ id, student, pupil, color, portrait }, i) => (
+              <li key={id} data-pupil={color} data-reveal style={nth(i)}>
+                <figure className={styles.testimonial}>
+                  <blockquote>“{t.testimonials[id].quote}”</blockquote>
+                  <figcaption className={styles.testimonialCredit}>
+                    <span className={styles.testimonialPair}>
+                      <Image className={styles.testimonialPortrait} src={portrait} alt="" width={64} height={64} sizes="(max-width: 700px) 48px, 64px" />
+                      <PupilBook className={styles.testimonialPupil} />
+                    </span>
+                    <span className={styles.testimonialNames}>
+                      <strong>{student}</strong>
+                      <span className="muted">
+                        {pupil} · {t.testimonials[id].topic}
+                      </span>
+                    </span>
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className={styles.block} aria-labelledby="school-title">

@@ -43,7 +43,7 @@ export function SubPages({ title, base, pages, home, children }: { title: string
               <ListRow
                 key={p.href}
                 href={p.href}
-                leading={p.figure && <Stationery name={p.figure} size={32} seated />}
+                leading={p.figure && <Stationery name={p.figure} size={32} />}
                 title={p.label}
                 line={p.line}
                 trailing={<Icon name="chevron" className={styles.chevron} />}

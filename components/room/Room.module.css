@@ -95,6 +95,7 @@
   bottom: 0;
   z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   margin-top: auto;
   padding-top: var(--space-2);
@@ -303,7 +304,7 @@
   border-radius: calc(var(--control) / 2 + var(--space-2));
   background: var(--surface);
   box-shadow:
-    0 0 0 1px var(--border),
+    0 0 0 1px var(--field-border),
     var(--shadow);
 }
 

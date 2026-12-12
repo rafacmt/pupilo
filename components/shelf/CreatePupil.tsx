@@ -12,6 +12,7 @@ import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { Field } from '../ui/Field'
+import { IconButton } from '../ui/IconButton'
 import { Notice } from '../ui/Notice'
 import { Swatch } from '../ui/Swatch'
 import styles from './CreatePupil.module.css'
@@ -168,11 +169,11 @@ export function CreatePupil({ close, create }: { close: () => void; create: (pup
             <h2 id="create-title">{t.title}</h2>
             <p className="muted small">{t.step(step, STEPS)}</p>
           </div>
-          <button type="button" className="close" aria-label={t.close} onClick={() => dialog.current?.close()}>
+          <IconButton shape="close" label={t.close} onClick={() => dialog.current?.close()}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
-          </button>
+          </IconButton>
         </header>
         <div className={styles.progress} role="progressbar" aria-valuemin={1} aria-valuemax={STEPS} aria-valuenow={step} aria-label={t.step(step, STEPS)}>
           <i style={{ width: `${(step / STEPS) * 100}%` }} />

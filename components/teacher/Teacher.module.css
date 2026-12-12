@@ -4,6 +4,13 @@
   gap: var(--space-2);
 }
 
+.row label {
+  flex-basis: 100%;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--muted);
+}
+
 .row input,
 .link {
   flex: 1 1 14ch;
@@ -13,7 +20,7 @@
   border: 0;
   border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
+  box-shadow: inset 0 0 0 1px var(--field-border);
 }
 
 .link {

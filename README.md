@@ -134,7 +134,7 @@ The runs used `claude-haiku-5-5`, between 28 and 30 November 2026. Each is one s
   Nothing rewards a streak of days or whether a fact is true.
 - **Your data:** solo study needs no account. Your pupils, notebooks and history are stored in your browser. Pupilo Escola also stores class membership, tasks, taught fact text and input method, open doubt counts and per-question exam verdicts in Supabase. The teacher sees names, progress, results and class gaps, not raw notebooks or exam keys. Each lesson message and the notebook are sent to Anthropic's model to write the reply, and a source search sends the question to Firecrawl. You can export or import a pupil as a file. With a Pupilo Escola session on this site, “Erase everything” first removes your student memberships (with their class pupils and results), your staff memberships, standalone demo classes you created and demo schools you coordinate from Supabase; real classes and the sign-in account remain.
 - **Interface:**
-  - two pupil styles (3D and drawn), light and dark themes, and text size from 100% to 140%;
+  - two pupil styles (isometric 3D and 3D), light and dark themes, and text size from 100% to 140%;
   - reduced motion;
   - installable on a home screen.
 
@@ -196,6 +196,11 @@ npm run dev                  # http://localhost:3000
 | `ANTHROPIC_API_KEY` | The model calls. Leave it empty for local use with the Claude Code CLI signed in on your machine. In production the build can succeed without it, but requests that need the model fail. |
 | `ANSWER_KEY_SECRET` | Seals the exam answer keys. Generate one with `openssl rand -hex 32`. |
 | `FIRECRAWL_API_KEY` | The source search. Leave it empty to turn the search off. |
+| `RESEND_API_KEY` | The class summary e-mail of Pupilo Escola. Leave it empty to turn the e-mail off. |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The Supabase project of Pupilo Escola and its publishable key, which is public by design. Leave both empty to turn the online class off. |
+| `ESCOLA_RECEIPT_SECRET` | Signs the exam results Pupilo Escola records. Leave it empty and class exams are not recorded. |
+
+Solo study runs with the first two variables alone. Pupilo Escola also needs a Supabase project with the migrations in `supabase/migrations/` applied in order and the dashboard settings listed in [docs/escola.md](docs/escola.md#settings-outside-the-migrations).
 
 | Command | What it does |
 | --- | --- |

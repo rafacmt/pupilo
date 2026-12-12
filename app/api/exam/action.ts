@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { type AnswerKey, answerOne } from '../../../lib/core/exam'
-import { receipt } from '../../../lib/core/receipt'
+import { examHash, receipt } from '../../../lib/core/receipt'
 import { unseal } from '../../../lib/core/seal'
 import { answerKeySecret, locale, notebook } from '../input'
 
@@ -14,7 +14,7 @@ export const examArgs = z.object({
 export const examInput = examArgs.extend({
   sealed: examArgs.shape.sealed.transform((s, ctx) => {
     try {
-      return unseal<AnswerKey>(s, answerKeySecret())
+      return { key: unseal<AnswerKey>(s, answerKeySecret()), hash: examHash(s) }
     } catch {
       ctx.addIssue({ code: 'custom', message: 'invalid seal' })
       return z.NEVER
@@ -23,19 +23,18 @@ export const examInput = examArgs.extend({
   escola: z.object({ pupil: z.uuid(), round: z.number().int().min(1).max(100) }).optional(),
 })
 
-const RECEIPT_SECRET = process.env.ESCOLA_RECEIPT_SECRET
-
 /**
  * Asks one question of a sealed exam and grades it, streaming the pupil's steps. The result carries the
  * question, the pupil's answer, right or wrong, and the notebook facts it marked and considered; never a criterion.
  * With `escola`, the pupil's row in a Pupilo Escola class, it also carries the receipt `record_exam` checks.
  */
-export async function exam({ sealed: key, notebook, index, locale, escola }: z.output<typeof examInput>) {
+export async function exam({ sealed: { key, hash }, notebook, index, locale, escola }: z.output<typeof examInput>) {
   const r = await answerOne(key, notebook, index, locale)
   const abstained = !r.right && r.marked.length === 0
+  const secret = process.env.ESCOLA_RECEIPT_SECRET
   return {
-    ...(escola && RECEIPT_SECRET && /^[0-9a-f]{64}$/i.test(RECEIPT_SECRET)
-      ? { receipt: receipt(RECEIPT_SECRET, escola.pupil, escola.round, index + 1, r.right, abstained) }
+    ...(escola && secret && /^[0-9a-f]{64}$/i.test(secret)
+      ? { exam: hash, receipt: receipt(secret, escola.pupil, escola.round, index + 1, r.right, abstained, hash, r.question.question) }
       : {}),
     examiner: r.question.examiner,
     question: r.question.question,

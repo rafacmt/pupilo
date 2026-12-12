@@ -13,8 +13,8 @@ export async function syncPupil(pupil: string, notebook: Fact[], doubts: number)
   await db.rpc('sync_pupil', { p_pupil: pupil, p_facts: facts, p_doubts: doubts })
 }
 
-/** One graded question with the receipt `/api/exam` signed for it; `record_exam` refuses a result whose receipt does not match. */
-export type Recorded = { no: number; question: string; accepted: boolean; abstained: boolean; receipt: string }
+/** One graded question with the hash of its sealed exam and the receipt `/api/exam` signed for it; `record_exam` refuses a result whose receipt does not match. */
+export type Recorded = { no: number; question: string; accepted: boolean; abstained: boolean; exam: string; receipt: string }
 
 /** Records a finished exam round of a class pupil. Fails quietly, like `syncPupil`. */
 export async function recordExam(pupil: string, round: number, results: Recorded[], predicted?: number): Promise<void> {
