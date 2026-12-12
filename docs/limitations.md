@@ -46,6 +46,10 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 - Pupilo Escola stores taught fact text, input method and the open doubt count as the student's browser sends them (`sync_pupil`), so these are not server-verified. It also stores per-question verdicts, checked against server-issued grading receipts. An exam receipt proves that the server graded one question, not that it belonged to the assigned task. The question texts of a class come from the first round a student records and are not covered by the receipt. ([escola](escola.md))
 - With a Pupilo Escola session on this site, “Erase everything” deletes student and staff memberships, standalone demo classes owned by the caller and demo schools they coordinate; it does not delete real classes or the Supabase Auth identity. Clearing browser data without using the button does not erase server data. ([escola](escola.md#functions))
 
+## The page's headers
+
+- The Content-Security-Policy allows inline scripts (`script-src 'self' 'unsafe-inline'`), because the preferences script that runs before the first paint and Next.js's own scripts are inline. It blocks scripts from other origins, but would not stop a script injected into a page; no injection point is known. A nonce for each request is not built. ([`next.config.ts`](../next.config.ts), [SECURITY.md](../SECURITY.md))
+
 ## The business and the legal text
 
 - Nothing is charged, and the prices on `/precos` are planned, not tested with any school or network. The cost of a session behind them, about R$ 0.23, was estimated from the model's public price and then checked on one scripted session on 2026-12-12: a lesson of 20 turns and an exam of six questions on photosynthesis made 71 model calls. The run went through the Claude Code CLI, which adds about 850 input tokens to each call and caches the prompt, so it counted 180,912 input and 44,398 output tokens and US$ 0.045 at list price; without that overhead the input is about 120,000 tokens. It is one session, not a rate, and no real class was measured. ([`components/site/documents.ts`](../components/site/documents.ts))
