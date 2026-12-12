@@ -28,6 +28,18 @@ const MOTIONS = {
   },
   tilt: { frames: [{ transform: 'none' }, { transform: 'rotate(-4deg)', offset: 0.35 }, { transform: 'none' }], duration: 900 },
   lean: { frames: [{ transform: 'none' }, { transform: 'rotate(3deg)', offset: 0.4 }, { transform: 'none' }], duration: 1100 },
+  laugh: {
+    frames: [
+      { transform: 'none' },
+      { transform: 'translateY(-3%) scale(1.01, 0.99)', offset: 0.15 },
+      { transform: 'none', offset: 0.3 },
+      { transform: 'translateY(-3%) scale(1.01, 0.99)', offset: 0.45 },
+      { transform: 'none', offset: 0.6 },
+      { transform: 'translateY(-2%)', offset: 0.75 },
+      { transform: 'none' },
+    ],
+    duration: 1100,
+  },
   arrive: {
     frames: [
       { transform: 'translateY(40%)', opacity: 0 },
@@ -38,12 +50,17 @@ const MOTIONS = {
   },
 } satisfies Record<string, { frames: Keyframe[]; duration: number }>
 
-const MOTION_OF: Partial<Record<Expression, keyof typeof MOTIONS>> = { confused: 'tilt', unsure: 'tilt', curious: 'lean' }
+/** How far the eyes follow the pointer, as a share of how far `look` can move them. */
+const FOLLOW = 0.85
+/** How long the eyes take to catch up with the pointer, in seconds: about two thirds of the way in this time. */
+const LOOK_LAG = 0.18
+
+const MOTION_OF: Partial<Record<Expression, keyof typeof MOTIONS>> = { confused: 'tilt', unsure: 'tilt', curious: 'lean', laughing: 'laugh' }
 
 export type PupilHandle = {
   /** Shows events one after another, each after the previous one's hold. */
   play(events: PupilEvent[]): void
-  /** Looks at a point on the page, in client coordinates; `null` looks straight ahead. */
+  /** Looks at a point on the page, in client coordinates; `null` goes back to following the pointer. */
   look(point: { x: number; y: number } | null): void
   /** Moves the mouth as if talking, while `on`. */
   talk(on: boolean): void
@@ -52,7 +69,7 @@ export type PupilHandle = {
 }
 
 /** The parts of a face that keep moving while they show: the search, the shaped eyes, the note and the breath. */
-const ALIVE = ['scan', 'heart', 'star', 'swirl', 'note', 'asleep'] as const
+const ALIVE = ['scan', 'heart', 'star', 'swirl', 'note', 'asleep', 'laugh'] as const
 
 /**
  * The live pupil, drawn as the stationery notebook. It is decorative: the screen states the pupil's state in text
@@ -92,9 +109,21 @@ export function DrawnPupil({
     frame: 0,
     rest: 0,
     look: { x: 0, y: 0 },
+    /** Where the eyes are heading; `look` eases toward it, so they trail the pointer a little. */
+    aim: { x: 0, y: 0 },
+    ticked: 0,
     talking: false,
     thought: null as Thought | null,
+    /** Set while the app points the eyes somewhere; until then they follow the pointer. */
+    held: false,
   })
+
+  /** Where a point on the page sits from the pupil's middle, in -1..1, scaled by `reach`. */
+  const toward = (point: { x: number; y: number }, reach: number) => {
+    const box = body.current?.getBoundingClientRect()
+    if (!box?.width) return { x: 0, y: 0 }
+    return { x: Math.tanh(((point.x - box.left) / box.width - 0.5) * 2) * reach, y: Math.tanh(((point.y - box.top) / box.height - 0.4) * 2) * reach }
+  }
 
   const move = (name: keyof typeof MOTIONS) => {
     if (reducedMotion()) return
@@ -106,6 +135,12 @@ export function DrawnPupil({
     cancelAnimationFrame(s.frame)
     const tick = () => {
       const now = performance.now()
+      // The eyes glide toward where they aim: each frame closes part of the gap, by the time since the last frame.
+      const dt = s.ticked ? Math.min(0.05, (now - s.ticked) / 1000) : 1 / 60
+      s.ticked = now
+      const glide = reducedMotion() ? 1 : 1 - Math.exp(-dt / LOOK_LAG)
+      s.look = { x: s.look.x + (s.aim.x - s.look.x) * glide, y: s.look.y + (s.aim.y - s.look.y) * glide }
+      const gliding = Math.abs(s.aim.x - s.look.x) + Math.abs(s.aim.y - s.look.y) > 0.002
       const still = reducedMotion()
       easeFace(s.shown, s.expression, still ? 1 : 0.16)
       const waking = s.wokeAt ? Math.max(0, 1 - (now - s.wokeAt) / (WAKE_SECONDS * 1000)) : 0
@@ -119,7 +154,7 @@ export function DrawnPupil({
       const target = { ...NEUTRAL, ...EXPRESSIONS[s.expression] }
       const moving = (Object.keys(NEUTRAL) as (keyof typeof NEUTRAL)[]).some((k) => Math.abs(target[k] - s.shown[k]) > 0.01)
       const alive = !still && s.awake && (s.talking || ['sum', 'question', 'doubt'].includes(s.thought ?? '') || ALIVE.some((k) => s.shown[k] > 0.02))
-      if (moving || alive || s.wokeAt || blinking) s.frame = requestAnimationFrame(tick)
+      if (gliding || moving || alive || s.wokeAt || blinking) s.frame = requestAnimationFrame(tick)
     }
     tick()
   }
@@ -182,11 +217,8 @@ export function DrawnPupil({
       }
     },
     look(point) {
-      const box = body.current?.getBoundingClientRect()
-      state.current.look =
-        point && box?.width
-          ? { x: Math.tanh(((point.x - box.left) / box.width - 0.5) * 2), y: Math.tanh(((point.y - box.top) / box.height - 0.4) * 2) }
-          : { x: 0, y: 0 }
+      state.current.held = Boolean(point)
+      state.current.aim = point ? toward(point, 1) : { x: 0, y: 0 }
       draw()
     },
     talk(on) {
@@ -198,6 +230,18 @@ export function DrawnPupil({
       draw()
     },
   }))
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: listens once; `draw` and `toward` read refs
+  useEffect(() => {
+    const follow = (e: PointerEvent) => {
+      const s = state.current
+      if (s.held || !s.awake || reducedMotion()) return
+      s.aim = toward({ x: e.clientX, y: e.clientY }, FOLLOW)
+      draw()
+    }
+    window.addEventListener('pointermove', follow, { passive: true })
+    return () => window.removeEventListener('pointermove', follow)
+  }, [])
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: redraws with what the pupil wears; `draw` reads it from a ref
   useEffect(() => draw(), [worn])

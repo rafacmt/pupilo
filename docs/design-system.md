@@ -80,7 +80,7 @@ Six cover colours, one token each. A scope picks one with `data-pupil="blue"`, w
 | `--pupil-purple` | `#8a4dff` | white |
 | `--pupil-blue` | `#2f5bff` | white |
 | `--pupil-cyan` | `#1cb4f5` | ink |
-| `--pupil-red` | `#dc2f33` | the heart eyes, the Christmas hat, the heart glasses' frame and, mixed with the cover colour, the angry flush; main's red cover uses it too |
+| `--pupil-red` | `#dc2f33` | the heart eyes, the Christmas hat, the heart glasses' frame, the blush and the tongue mixed with paper, and the angry flush with a little ink, laid over the cover rather than mixed with it; main's red cover uses it too |
 | `--pupil-blank` | `#cfd2da` | the first run's blank notebook, before it has a colour; never a pupil's colour |
 
 Rules:
