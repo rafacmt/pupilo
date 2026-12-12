@@ -11,6 +11,7 @@ import { FirstRun } from '../onboarding/FirstRun'
 import { PupilAvatar } from '../pupil/Still'
 import { CreatePupil } from '../shelf/CreatePupil'
 import { PupilFront, Stationery, type StationeryName } from '../stationery/Stationery'
+import { Button, ButtonLink } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
 import styles from './AppShell.module.css'
 import { LanguageToggle, ThemeToggle } from './Corner'
@@ -244,9 +245,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
         </List>
         <div className={styles.sheetFoot}>
-          <button
-            type="button"
-            className={`primary ${styles.create}`}
+          <Button
+            variant="primary"
+            className={styles.create}
             onClick={() => {
               close()
               setCreating(true)
@@ -254,16 +255,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <Icon name="plus" />
             {t.create}
-          </button>
-          <Link href="/teacher" className="quiet" onClick={close}>
+          </Button>
+          <ButtonLink variant="quiet" href="/teacher" onClick={close}>
             {t.class}
-          </Link>
-          <Link href="/about" className="quiet" onClick={close}>
+          </ButtonLink>
+          <ButtonLink variant="quiet" href="/about" onClick={close}>
             {t.help}
-          </Link>
-          <Link href="/settings/privacy" className="quiet" onClick={close}>
+          </ButtonLink>
+          <ButtonLink variant="quiet" href="/settings/privacy" onClick={close}>
             {t.privacy}
-          </Link>
+          </ButtonLink>
           <span className={styles.corner}>
             <ThemeToggle />
             <LanguageToggle />

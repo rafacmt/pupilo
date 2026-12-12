@@ -10,6 +10,7 @@ import { usePupils } from '../../lib/storage'
 import { LevelMark } from '../achievements/LevelMark'
 import { Icon } from '../icons'
 import { PupilAvatar } from '../pupil/Still'
+import { ButtonLink } from '../ui/Button'
 import { Page } from './Page'
 import page from './Page.module.css'
 import { Pill } from './Pill'
@@ -54,9 +55,9 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
     return (
       <Page title={t.missing} back>
         <div>
-          <Link className="primary" href="/app">
+          <ButtonLink variant="primary" href="/app">
             {t.shelf}
-          </Link>
+          </ButtonLink>
         </div>
       </Page>
     )
@@ -89,9 +90,9 @@ export function PupilFrame({ id, children }: { id: string; children: ReactNode }
           {lesson ? (
             <div id="lesson-actions" className={styles.actions} />
           ) : (
-            <Link className="primary" href={base}>
+            <ButtonLink variant="primary" href={base}>
               {t.teach}
-            </Link>
+            </ButtonLink>
           )}
         </header>
         <div className={page.body}>{children}</div>
