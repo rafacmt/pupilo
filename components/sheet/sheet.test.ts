@@ -37,7 +37,17 @@ it('lists the exams, the questions of the latest exam with the facts marked, the
     questions: [{ question: 'O que a Lua reflete?', right: true, facts: [1] }],
     doubts: ['Por que a Lua muda?'],
     facts: [{ n: 1, text: 'A Lua reflete a luz do Sol.', how: 'typed' }],
+    bncc: [expect.objectContaining({ code: 'EF08CI12' })],
+    bnccGaps: [],
   })
+})
+
+it('tags the questions not accepted with their BNCC skills', () => {
+  const missed = {
+    ...pupil,
+    chat: [{ from: 'question', question: { ...question, question: 'Por que existe o inverno?', right: false } }, ...pupil.chat.slice(1, 2)],
+  } as PupilRecord
+  expect(sheetOf(missed).bnccGaps.map((s) => s.code)).toEqual(['EF08CI13'])
 })
 
 it('never carries a criterion, an alternative, an answer or the sealed exam, even when the record holds one', () => {

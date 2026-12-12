@@ -1,0 +1,84 @@
+// Rebuilds data/bncc/ciencias.json from the MEC's official BNCC PDFs with Firecrawl's agent: two agent jobs, one per stage.
+import { writeFileSync } from 'node:fs'
+
+const KEY = process.env.FIRECRAWL_API_KEY
+if (!KEY) throw new Error('FIRECRAWL_API_KEY is not set')
+
+const EF_PDF = 'https://basenacionalcomum.mec.gov.br/images/BNCC_EI_EF_110518_versaofinal_site.pdf'
+const EM_PDF = 'https://basenacionalcomum.mec.gov.br/images/historico/BNCC_EnsinoMedio_embaixa_site_110518.pdf'
+
+const skill = (extra: Record<string, unknown>, required: string[]) => ({
+  type: 'object',
+  properties: {
+    source_url: { type: 'string' },
+    skills: {
+      type: 'array',
+      items: { type: 'object', properties: { code: { type: 'string' }, text: { type: 'string' }, ...extra }, required: ['code', 'text', ...required] },
+    },
+  },
+  required: ['source_url', 'skills'],
+})
+
+const JOBS = {
+  EF: {
+    url: EF_PDF,
+    prompt:
+      'Extract EVERY habilidade of the BNCC for the component Ciências, Ensino Fundamental Anos Finais (EF06CI01..EF06CI14, EF07CI01..EF07CI16, EF08CI01..EF08CI16, EF09CI01..EF09CI17). For each: the exact code, the year (6-9), the unidade temática, the objetos de conhecimento, and the full official text in Portuguese, verbatim, without the code. Use only the official MEC source.',
+    schema: skill({ year: { type: 'integer' }, unit: { type: 'string' }, object: { type: 'string' } }, ['year', 'unit', 'object']),
+  },
+  EM: {
+    url: EM_PDF,
+    prompt:
+      'Extract EVERY habilidade of the BNCC for Ensino Médio, Ciências da Natureza e suas Tecnologias (EM13CNT101 to EM13CNT310). For each: the exact code, the competência específica (1, 2 or 3), and the full official text in Portuguese, verbatim, without the code. Use only the official MEC source.',
+    schema: skill({ competence: { type: 'integer' } }, ['competence']),
+  },
+}
+
+/** Words the extraction got wrong in the last run, set to the official wording. */
+const CORRECTIONS: [string, string, string][] = [
+  ['EF07CI14', 'para sua presença.', 'para sua preservação.'],
+  ['EF09CI16', 'interplanetatórias', 'interplanetárias'],
+]
+
+type Raw = { code: string; text: string; year?: number; unit?: string; object?: string; competence?: number }
+
+async function extract({ url, prompt, schema }: (typeof JOBS)['EF']): Promise<Raw[]> {
+  const headers = { authorization: `Bearer ${KEY}`, 'content-type': 'application/json' }
+  const start = await fetch('https://api.firecrawl.dev/v2/agent', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ prompt, urls: [url], schema, maxCredits: 1500 }),
+  })
+  if (!start.ok) throw new Error(`firecrawl ${start.status}`)
+  const { id } = (await start.json()) as { id: string }
+  for (;;) {
+    await new Promise((r) => setTimeout(r, 15_000))
+    const job = (await (await fetch(`https://api.firecrawl.dev/v2/agent/${id}`, { headers })).json()) as { status: string; data?: { skills: Raw[] } }
+    if (job.status === 'completed' && job.data) return job.data.skills
+    if (job.status === 'failed') throw new Error(`firecrawl agent ${id} failed`)
+  }
+}
+
+const [ef, em] = await Promise.all([extract(JOBS.EF), extract(JOBS.EM)])
+const fixed = (s: Raw) => CORRECTIONS.reduce((text, [code, from, to]) => (code === s.code ? text.replace(from, to) : text), s.text)
+const skills = [
+  ...ef.map((s) => ({ code: s.code, stage: 'EF', year: s.year, unit: s.unit, objects: s.object, text: fixed(s) })),
+  ...em.map((s) => ({ code: s.code, stage: 'EM', year: null, unit: `Competência específica ${s.competence}`, objects: null, text: fixed(s) })),
+]
+const today = new Date().toISOString().slice(0, 10)
+writeFileSync(
+  'data/bncc/ciencias.json',
+  `${JSON.stringify(
+    {
+      name: 'BNCC · Ciências (Ensino Fundamental, anos finais) e Ciências da Natureza e suas Tecnologias (Ensino Médio)',
+      publisher: 'Ministério da Educação (MEC), Base Nacional Comum Curricular',
+      sources: [EF_PDF, EM_PDF],
+      extracted: today,
+      method: `Firecrawl agent (/v2/agent) with the JSON schema in scripts/bncc.ts, seeded with the two official PDFs. Corrections applied by the script: ${CORRECTIONS.map((c) => c[0]).join(', ')}.`,
+      skills,
+    },
+    null,
+    2,
+  )}\n`,
+)
+console.log(`${skills.length} skills written`)

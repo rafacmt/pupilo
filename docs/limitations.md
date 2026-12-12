@@ -16,6 +16,10 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 - **An obscene topic is refused by a word list only.** `lib/topic.ts` matches whole words, so a disguised spelling or a phrase with no listed word passes. No model reads the topic for this, and the check does not read the facts the user teaches.
 
+## The BNCC codes
+
+- **The codes are found by spelling, not checked by a teacher.** `lib/bncc.ts` matches words shared with the skill's text and a short list of team-written terms. It was checked on the topics and questions in `lib/bncc.test.ts` only; no precision or recall was measured on real assignments. It covers Ciências 6º–9º ano and Ciências da Natureza in Ensino Médio; any other subject gets no code. The skill text is in Portuguese in both languages of the interface.
+
 ## The lesson
 
 - The pupil's word check uses the notebook. Model-written edits to that notebook are not checked against the student's words before they are stored. ([Security](../SECURITY.md#what-pupilo-protects), [note step](../lib/core/note.ts))

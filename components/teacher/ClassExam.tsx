@@ -2,9 +2,11 @@
 
 import { useRef, useState } from 'react'
 import { post } from '../../lib/api'
+import { bnccFor } from '../../lib/bncc'
 import { useText } from '../../lib/i18n'
 import { authorOf } from '../../lib/pupils'
 import { isObscene } from '../../lib/topic'
+import { BnccList } from '../bncc/BnccList'
 import { Card } from '../shell/Card'
 import { classLink } from './link'
 import styles from './Teacher.module.css'
@@ -33,6 +35,8 @@ const TEXT = {
       'Nada volta para você por este link. O Pupilo não guarda quem abriu nem as notas. Para ver o resultado de um aluno, peça a folha para o professor.',
     team: 'Estas perguntas foram escritas pela equipe do Pupilo.',
     model: 'Estas perguntas foram escritas por IA. Ninguém revisou.',
+    bncc: 'Habilidades da BNCC deste assunto',
+    bnccNote: 'Achadas pelas palavras do assunto, em Ciências do 6º ao 9º ano e Ciências da Natureza do Ensino Médio. Confira antes de usar no seu plano.',
   },
   en: {
     intro: 'A link that gives the same 6 questions to everyone who opens it.',
@@ -57,6 +61,9 @@ const TEXT = {
       "Nothing comes back to you through this link. Pupilo doesn't keep who opened it or the scores. To see a student's result, ask for the Teacher's sheet.",
     team: 'These questions were written by the Pupilo team.',
     model: 'These questions were written by AI. No one reviewed them.',
+    bncc: 'BNCC skills of this topic',
+    bnccNote:
+      "Found by the topic's words, in Brazil's Ciências for 6th to 9th grade and Natural Sciences for high school. Check them before using them in your plan.",
   },
 }
 
@@ -121,6 +128,11 @@ export function ClassExam() {
             <li>{t.nothing}</li>
             <li>{authorOf(made, 1) === 'team' ? t.team : t.model}</li>
           </ul>
+        </Card>
+      )}
+      {link && bnccFor(made).length > 0 && (
+        <Card title={t.bncc} line={t.bnccNote}>
+          <BnccList skills={bnccFor(made)} />
         </Card>
       )}
     </>
