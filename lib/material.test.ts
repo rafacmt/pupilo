@@ -95,17 +95,17 @@ describe('plain', () => {
 })
 
 describe('readMaterial', () => {
-  const link = 'https://8.8.8.8/aula.pdf'
+  const link = new URL('https://8.8.8.8/aula.pdf')
   const answer = (status: number, body: object) => vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(body, { status })))
 
   it('asks Firecrawl for the main content, the PDF parser, the cache and the injection check', async () => {
     answer(200, { success: true, data: { markdown: words(120), metadata: { title: 'Fotossíntese', statusCode: 200, numPages: 3 } } })
     const material = await readMaterial(link, 'fc-test')
-    expect(material).toMatchObject({ url: link, title: 'Fotossíntese', words: 120, pdf: true })
+    expect(material).toMatchObject({ url: link.href, title: 'Fotossíntese', words: 120, pdf: true })
     const [endpoint, init] = vi.mocked(fetch).mock.calls[0] as [string, RequestInit]
     expect(endpoint).toBe('https://api.firecrawl.dev/v2/scrape')
     expect(JSON.parse(String(init.body))).toMatchObject({
-      url: link,
+      url: link.href,
       formats: ['markdown'],
       onlyMainContent: true,
       parsers: [{ type: 'pdf', maxPages: 12 }],
@@ -126,12 +126,6 @@ describe('readMaterial', () => {
   ])('answers %i %j as %s', async (status, body, problem) => {
     answer(status, body)
     expect(await problemOf(readMaterial(link, 'fc-test'))).toBe(problem)
-  })
-
-  it('never calls Firecrawl for a refused link', async () => {
-    answer(200, {})
-    expect(await problemOf(readMaterial('http://127.0.0.1/admin', 'fc-test'))).toBe('url')
-    expect(fetch).not.toHaveBeenCalled()
   })
 
   it('reports a timeout reading the response body as slow', async () => {

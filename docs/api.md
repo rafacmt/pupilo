@@ -76,7 +76,7 @@ Body: `{ query, topic?, locale }` with `query` of 2–120 characters. Answer: `{
 
 Reads a teacher's link, a web page or a PDF, with Firecrawl's scrape and suggests the topic of an exam on it. Answers `404` when the server has no `FIRECRAWL_API_KEY`.
 
-Both linked-material routes are public. Before calling Firecrawl or a model, each must reserve a slot in its own [shared daily cap](limitations.md#the-exam). A refusal, a timeout, or missing Supabase configuration gets a generic `429`.
+Both linked-material routes are public. Once the link and its resolved addresses pass validation, each must reserve a slot in its own [shared daily cap](limitations.md#the-exam) before calling Firecrawl or a model. A spend refusal, a spend check timeout, or missing Supabase configuration gets a generic `429`.
 
 Body: `{ url, locale }` with `url` of up to 2000 characters. Answer: `{ title, words, pdf, topic }`, never the material's text.
 

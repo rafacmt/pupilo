@@ -133,12 +133,11 @@ async function readScraped(response: Response): Promise<Scraped> {
 }
 
 /**
- * Reads a teacher's link with Firecrawl's scrape: the main content as markdown, a PDF through its PDF parser, a copy
+ * Reads a link validated by checkLink with Firecrawl's scrape: the main content as markdown, a PDF through its PDF parser, a copy
  * up to two days old from Firecrawl's cache when there is one, and Firecrawl's check for instructions hidden in the
  * page. Material is refused when the check finds instructions or returns a warning. Throws a `MaterialError`.
  */
-export async function readMaterial(link: string, key: string, deadline = Infinity): Promise<Material> {
-  const url = await checkLink(link)
+export async function readMaterial(url: URL, key: string, deadline = Infinity): Promise<Material> {
   const timeout = Math.min(25_000, deadline - Date.now())
   if (timeout <= 0) throw new MaterialError('slow')
   const signal = AbortSignal.timeout(timeout)

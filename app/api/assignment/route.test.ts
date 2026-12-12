@@ -1,8 +1,11 @@
+import type { LookupAddress } from 'node:dns'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { unseal } from '../../../lib/core/seal'
 
 const generateAnswerKey = vi.fn()
 vi.mock('../../../lib/core/exam', () => ({ generateAnswerKey }))
+const lookup = vi.hoisted(() => vi.fn<(host: string, options: { all: true }) => Promise<LookupAddress[]>>())
+vi.mock('node:dns/promises', () => ({ lookup }))
 
 const { POST } = await import('./route')
 
@@ -17,6 +20,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
+  lookup.mockReset()
   generateAnswerKey.mockReset()
 })
 
@@ -112,5 +116,16 @@ it('refuses exam creation without scraping or generating when the RPC returns fa
   expect(response.status).toBe(429)
   expect(await response.json()).toEqual({ error: 'Try again later.' })
   expect(fetch).toHaveBeenCalledOnce()
+  expect(generateAnswerKey).not.toHaveBeenCalled()
+})
+
+it.each(['not a URL', 'https://school.example/aula'])('refuses an invalid link before reserving a slot (%s)', async (url) => {
+  vi.stubEnv('FIRECRAWL_API_KEY', 'fc-test')
+  lookup.mockResolvedValueOnce([{ address: '10.0.0.1', family: 4 }])
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  const response = await POST(post({ url, topic: 'Fotossíntese' }, '10.3.0.7'))
+  expect(await response.json()).toEqual({ problem: 'url' })
+  expect(fetch).not.toHaveBeenCalled()
   expect(generateAnswerKey).not.toHaveBeenCalled()
 })

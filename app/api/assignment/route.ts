@@ -1,17 +1,18 @@
 import { z } from 'zod'
 import { generateAnswerKey } from '../../../lib/core/exam'
 import { seal } from '../../../lib/core/seal'
-import { MaterialError, readMaterial } from '../../../lib/material'
+import { checkLink, MaterialError, readMaterial } from '../../../lib/material'
 import { answerKeySecret, line, locale, route, topic } from '../input'
 import { spendRefusal } from '../spend'
 
 export const maxDuration = 60
 
 const create = route(z.object({ url: line(2000).trim().min(4), topic, locale }), async ({ url, topic, locale }, deadline) => {
-  const refused = await spendRefusal('assignment', locale)
-  if (refused) return refused
   try {
-    const material = await readMaterial(url, process.env.FIRECRAWL_API_KEY ?? '', deadline)
+    const link = await checkLink(url)
+    const refused = await spendRefusal('assignment', locale)
+    if (refused) return refused
+    const material = await readMaterial(link, process.env.FIRECRAWL_API_KEY ?? '', deadline)
     const key = await generateAnswerKey(topic, [], locale, material.markdown, deadline)
     return { topic, sealed: seal(key, answerKeySecret()), questions: key.questions.map((q) => q.question) }
   } catch (error) {
