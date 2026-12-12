@@ -178,7 +178,7 @@ const moments = (t: Copy) => [
       </span>
     </div>
   </Piece>,
-  <div key="blank" className={styles.awake} role="img" aria-label={t.blank}>
+  <div key="blank" className={styles.awake}>
     <LivePupil asleep />
   </div>,
   <Piece key="medals" label={t.medals.label}>
