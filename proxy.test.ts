@@ -1,0 +1,30 @@
+import { readFile } from 'node:fs/promises'
+import { NextRequest } from 'next/server'
+import { expect, test } from 'vitest'
+import { proxy } from './proxy'
+
+test.each(['text/markdown', 'Text/Markdown;q=0.8, text/html;q=0.5'])('serves the local Markdown for %s', async (accept) => {
+  const response = await proxy(new NextRequest('https://example.invalid/teacher', { headers: { accept } }))
+  expect(response.headers.get('content-type')).toBe('text/markdown; charset=utf-8')
+  expect(response.headers.get('vary')).toBe('Accept')
+  expect(response.headers.get('x-robots-tag')).toBe('noindex, nofollow')
+  expect(await response.text()).toBe(await readFile('public/llms.txt', 'utf8'))
+})
+
+test.each(['text/html', '*/*', 'text/markdown;q=0, text/html', 'text/markdown;q=0.4, text/html', 'application/json; note=text/markdown'])(
+  'preserves normal routing for %s while varying on Accept',
+  async (accept) => {
+    const response = await proxy(new NextRequest('https://example.invalid/', { headers: { accept } }))
+    expect(response.headers.get('x-middleware-next')).toBe('1')
+    expect(response.headers.get('vary')).toBe('Accept')
+  },
+)
+
+test('HEAD negotiates Markdown without a body; POST still goes to Next', async () => {
+  const headers = { accept: 'text/markdown' }
+  const head = await proxy(new NextRequest('https://example.invalid/', { method: 'HEAD', headers }))
+  expect(head.headers.get('content-type')).toBe('text/markdown; charset=utf-8')
+  expect(head.body).toBeNull()
+  const post = await proxy(new NextRequest('https://example.invalid/', { method: 'POST', headers }))
+  expect(post.headers.get('x-middleware-next')).toBe('1')
+})
