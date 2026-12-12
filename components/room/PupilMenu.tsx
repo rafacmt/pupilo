@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { type ReactNode, useRef, useState } from 'react'
 import { type AchievementId, EXTRAS, GLASSES, MAX_STICKERS, stickersFor, TAB_SHAPES, type Wearing, wornBy } from '../../lib/badges'
 import { useLocale, useText } from '../../lib/i18n'
-import { type PupilRecord, sectionsOf } from '../../lib/pupils'
+import { headOnlyOf, type PupilRecord, sectionsOf } from '../../lib/pupils'
 import { usePreferences, usePupils } from '../../lib/storage'
 import { exportPupil, fileName } from '../../lib/transfer'
 import { coverColor } from '../pupil/color'
@@ -17,6 +17,7 @@ import styles from './PupilMenu.module.css'
 
 const TEXT = {
   pt: {
+    closedBook: (on: boolean): string => (on ? 'Desativar “Sem consulta”' : 'Ativar “Sem consulta”'),
     findSources: 'Buscar fontes',
     more: (name: string) => `Mais opções de ${name}`,
     rename: 'Renomear',
@@ -46,6 +47,7 @@ const TEXT = {
   en: {
     openCover: 'Open cover',
     closeCover: 'Close cover',
+    closedBook: (on: boolean): string => (on ? 'Turn off closed book' : 'Turn on closed book'),
     findSources: 'Find sources',
     more: (name: string) => `More options for ${name}`,
     rename: 'Rename',
@@ -81,12 +83,14 @@ export function PupilMenu({
   pupil,
   badges,
   printSheet,
+  setClosedBook,
   findSource,
 }: {
   pupil: PupilRecord
   /** The user's badges, which release the accessories. */
   badges: AchievementId[]
   printSheet: () => void
+  setClosedBook: (on: boolean) => void
   /** Opens the source search, where it is on. */
   findSource?: () => void
 }) {
@@ -129,7 +133,11 @@ export function PupilMenu({
     URL.revokeObjectURL(link.href)
   }
 
-  const tools: MenuItem[] = [...(findSource ? [{ label: t.findSources, onSelect: findSource }] : [])]
+  const closedBook = headOnlyOf(pupil)
+  const tools: MenuItem[] = [
+    { label: t.closedBook(closedBook), onSelect: () => setClosedBook(!closedBook) },
+    ...(findSource ? [{ label: t.findSources, onSelect: findSource }] : []),
+  ]
 
   return (
     <>

@@ -969,8 +969,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         keyboard={keyboard}
         speaking={speaking}
         preparing={preparing}
-        closedBook={closedBook}
-        headOnly={headOnly}
       />
 
       {reading && !closedBook && (
