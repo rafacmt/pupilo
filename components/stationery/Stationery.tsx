@@ -6,7 +6,18 @@ import styles from './Stationery.module.css'
 
 export type StationeryName = Exclude<
   keyof typeof FIGURES,
-  'pupil' | 'front' | 'liveGhost' | 'shelfLeft' | 'shelfMiddle' | 'shelfRight' | 'wallLeft' | 'wallMiddle' | 'wallRight' | 'shelfBook' | 'shelfGhost'
+  | 'pupil'
+  | 'front'
+  | 'liveGhost'
+  | 'shelfLeft'
+  | 'shelfMiddle'
+  | 'shelfRight'
+  | 'wallLeft'
+  | 'wallMiddle'
+  | 'wallRight'
+  | 'shelfBook'
+  | 'shelfGhost'
+  | 'shelfSpine'
 >
 
 /**
@@ -79,12 +90,12 @@ export function PupilGhost({ className }: { className?: string }) {
  * A pupil standing on the shelf, in the shelf's view, in the colour of the nearest `data-pupil` scope, its tabs at the
  * lengths of its `sections`; `ghost` is the empty place.
  */
-export function ShelfBook({ ghost, sections = FULL, className }: { ghost?: boolean; sections?: Sections; className?: string }) {
+export function ShelfBook({ ghost, spine, sections = FULL, className }: { ghost?: boolean; spine?: boolean; sections?: Sections; className?: string }) {
   return (
     <span
       className={`${styles.figure} ${className ?? ''}`}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: generated markup from components/stationery/figures.ts, no user text
-      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.shelfGhost : withTabs(FIGURES.shelfBook, sections, TABS.shelf) }}
+      dangerouslySetInnerHTML={{ __html: ghost ? FIGURES.shelfGhost : spine ? FIGURES.shelfSpine : withTabs(FIGURES.shelfBook, sections, TABS.shelf) }}
     />
   )
 }

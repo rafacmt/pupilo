@@ -289,7 +289,7 @@ function Book({ pupil, open, act, hover }: { pupil: PupilRecord; open: () => voi
       onBlur={() => hover(false)}
       aria-label={`${t.open(pupil.name, pupil.topic)}${pupil.doubts.length && !pupil.archived ? `, ${t.openDoubts(pupil.doubts.length)}` : ''}`}
     >
-      <ShelfBook sections={sectionsOf(pupil)} />
+      <ShelfBook spine={Boolean(pupil.archived)} sections={sectionsOf(pupil)} />
       <span className={styles.bubble} data-bubble aria-hidden="true">
         <svg viewBox="80 0 66 64" />
       </span>

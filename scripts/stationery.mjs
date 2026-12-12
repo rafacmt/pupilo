@@ -66,6 +66,7 @@ const figures = {
   star: F.starSticker(),
   shelfBook: F.shelfBook(),
   shelfGhost: F.shelfGhost(),
+  shelfSpine: F.shelfSpine(),
   liveGhost: F.liveGhost(),
   shelfLeft: F.shelfPiece('left'),
   shelfMiddle: F.shelfPiece('middle'),

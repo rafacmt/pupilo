@@ -169,25 +169,53 @@ function pagesRing(right = 19.8, r = 0.6) {
   return [...corner(right - r, -y + r, -90), ...corner(right - r, y - r, 0), ...pagesEdge()]
 }
 
+/**
+ * The case of a notebook turned with its spine to the front: the back cover, the spine and the front cover as one solid,
+ * so they share one outline and one top. The faces toward the viewer take the colour of the cloth band down the front
+ * cover's left edge, so the band runs on round the spine: the cover's side as this view shades it (its darkest step,
+ * 26% toward ink) under ink at 10%. The cover's side keeps that darkest step, and the top is the cover's own light top.
+ */
+function caseOf(P, token, H, inner) {
+  const ring = [
+    [21, 4.2],
+    ...arcOf(SPINE.half, SPINE.outer, Math.PI / 2, -Math.PI / 2),
+    [21, -4.2],
+    [21, -2.8],
+    ...arcOf(SPINE.inner, SPINE.outer - (SPINE.half - SPINE.inner), -Math.PI / 2, Math.PI / 2),
+    [21, 2.8],
+  ]
+  const cloth = `color-mix(in srgb, color-mix(in oklch, var(${token}) 74%, var(--deep)) 90%, var(--deep))`
+  const shades = [3, 2, 1].map((n) => `--anatomy-shade-${n}:${cloth}`).join(';')
+  return `<g style="${tint(token)};${shades}">${S(k.extrude(ring, 0, H, P, { convex: false }), { tone: 'hi', inner })}</g>`
+}
+
 /** The pupil as a standing notebook in the stationery style: two covers in its colour, the block of pages, the four section tabs, an elastic and its face. */
+/** What shows of `svg` through the top of a turned notebook's case, between its covers and inside its spine. */
+function throughTop(P, H, svg) {
+  const hole = [[21, 2.8], ...arcOf(SPINE.inner, SPINE.outer - (SPINE.half - SPINE.inner), Math.PI / 2, -Math.PI / 2), [21, -2.8]]
+  return `<clipPath id="case-top"><path d="${k.pathOf(
+    hole.map(([x, y]) => k.iso([x, y, H], P)),
+    true,
+  )}"/></clipPath><g clip-path="url(#case-top)">${svg}</g>`
+}
+
 /** The notebook's parts, back to front: the back cover and pages, the four section tabs, the front cover with its cloth spine band down the left edge, and the transform of the front cover's plane. */
-function pupilParts(P, token = '--pupil-orange', pages = '--card', reach = 1) {
+function pupilParts(P, token = '--pupil-orange', pages = '--card', reach = 1, spineFront = false) {
   const COVER = { x: -21, y: -4.2, w: 42, d: 8.4, r: 1.6 }
   const H = 58
   const flat = (svg) => colored(token, svg)
-  const back =
-    flat(S(k.slabOf({ ...COVER, d: 1.4, r: 0 }, 0, H, P, 3), { tone: 'hi' })) +
-    // The spine: a curved band as thick as a cover, joining the back cover's end to the front cover's. The camera never
-    // sees its outer side, only its top.
-    flat(S(k.extrude(spineRing(), 0, H, P, { convex: false }), { tone: 'hi' })) +
-    colored(
-      pages,
-      S(k.extrude(pagesRing(), 1.2, H - 2.4, P), {
-        tone: 'hi',
-        crease: 'lo',
-        inner: L([-1.4, 0, 1.4].map((y) => k.sideSeam({ x: -19.6, y: -2.8, w: 39.4, d: 5.6 + y, r: 0.6 }, H - 1.2, P, 2)).join(''), { tone: 'faint' }),
-      }),
-    )
+  // The spine: a curved band as thick as a cover, joining the back cover's end to the front cover's. The camera never
+  // sees its outer side, only its top.
+  const spineBand = flat(S(k.extrude(spineRing(), 0, H, P, { convex: false }), { tone: 'hi' }))
+  const leaves = colored(
+    pages,
+    S(k.extrude(pagesRing(), 1.2, H - 2.4, P), {
+      tone: 'hi',
+      crease: 'lo',
+      inner: L([-1.4, 0, 1.4].map((y) => k.sideSeam({ x: -19.6, y: -2.8, w: 39.4, d: 5.6 + y, r: 0.6 }, H - 1.2, P, 2)).join(''), { tone: 'faint' }),
+    }),
+  )
+  const back = spineFront ? '' : flat(S(k.slabOf({ ...COVER, d: 1.4, r: 0 }, 0, H, P, 3), { tone: 'hi' })) + spineBand + leaves
   // `reach` is how far a tab stands out past the cover's edge, from 0 to 1 of its full length.
   const tabs = ['--section-facts', '--section-guesses', '--section-doubts', '--section-exam'].map((tab, i) => {
     const end = COVER.x + COVER.w + (19 + 4.6 + i * 0.9 - COVER.x - COVER.w) * reach
@@ -204,7 +232,9 @@ function pupilParts(P, token = '--pupil-orange', pages = '--card', reach = 1) {
   ]
     .map((at) => `<rect x="0" y="${at}" width="6" height="1.6" rx="0.5" style="fill:var(--deep);fill-opacity:0.08"/>`)
     .join('')}</g>`
-  const front = flat(S(k.slabOf(FRONT, 0, H, P, 3), { tone: 'hi', inner: L(band, { tone: 'lo' }) })) + spine
+  const front = spineFront
+    ? caseOf(P, token, H, L(band, { tone: 'lo' })) + throughTop(P, H, leaves) + spine
+    : flat(S(k.slabOf(FRONT, 0, H, P, 3), { tone: 'hi', inner: L(band, { tone: 'lo' }) })) + spine
   return { back, tabs, front, plane }
 }
 
@@ -215,7 +245,7 @@ function pupilBook(P, token = '--pupil-orange') {
     back +
     tabs.join('') +
     front +
-    `<g class="face" transform="${plane}"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`
+    `<g class="face" transform="${plane}"><ellipse cx="13.6" cy="24" rx="3" ry="4.3"/><ellipse cx="27.6" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="14.6" cy="22.4" r="1"/><circle class="glint" cx="28.6" cy="22.4" r="1"/><path d="M17.6 33.5q3 2.6 6 0"/></g>`
   )
 }
 
@@ -600,7 +630,7 @@ export function pupilFront(c = 'var(--pupil, var(--stationery-hi))') {
   const faceY = y0 + 28 * (h / 58 - s)
   // The tabs are drawn by the app at its sections' lengths, from `pupilFrontTabs`, into this empty group.
   const tabs = '<g data-tabs></g>'
-  const face = `<g class="face" transform="translate(${x0} ${faceY.toFixed(2)}) scale(${s.toFixed(4)})"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`
+  const face = `<g class="face" transform="translate(${x0} ${faceY.toFixed(2)}) scale(${s.toFixed(4)})"><ellipse cx="13.6" cy="24" rx="3" ry="4.3"/><ellipse cx="27.6" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="14.6" cy="22.4" r="1"/><circle class="glint" cx="28.6" cy="22.4" r="1"/><path d="M17.6 33.5q3 2.6 6 0"/></g>`
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 36">',
     tabs,
@@ -648,7 +678,8 @@ const oblique = (viewBox, body) => `<svg xmlns="http://www.w3.org/2000/svg" view
 
 /** Where a book stands: its front cover's bottom edge at depth `FRONT`, behind the board's front edge at `SHELF.front`. */
 const FRONT = 4.2
-const SHELF = { length: 200, front: FRONT + 6, back: FRONT - 30, thick: 6, panel: 22, bracket: 10, cap: 36 }
+// Deep enough for an archived pupil, which stands with its spine to the front and its 44-unit cover along the depth.
+const SHELF = { length: 200, front: FRONT + 6, back: FRONT - 46, thick: 6, panel: 22, bracket: 10, cap: 36 }
 const BOOK_BOX = { minX: -21 - OBLIQUE.c * FRONT - 2, maxX: 27 + OBLIQUE.c * FRONT + 2, minY: -OBLIQUE.d * FRONT - 61, maxY: OBLIQUE.d * FRONT }
 
 /** A pupil standing on the shelf, in the shelf's view, with a contact shadow under it. Its box ends at the cover's bottom edge. */
@@ -659,8 +690,23 @@ export function shelfBook() {
   const P = OBLIQUE.P
   const { back, front, plane } = pupilParts(P, '--pupil')
   const shadow = shelfShadow()
-  const face = `<g class="face" transform="${plane}"><ellipse cx="11" cy="24" rx="3" ry="4.3"/><ellipse cx="25" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="12" cy="22.4" r="1"/><circle class="glint" cx="26" cy="22.4" r="1"/><path d="M15 33.5q3 2.6 6 0"/></g>`
+  const face = `<g class="face" transform="${plane}"><ellipse cx="13.6" cy="24" rx="3" ry="4.3"/><ellipse cx="27.6" cy="24" rx="3" ry="4.3"/><circle class="glint" cx="14.6" cy="22.4" r="1"/><circle class="glint" cx="28.6" cy="22.4" r="1"/><path d="M17.6 33.5q3 2.6 6 0"/></g>`
   return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), shadow + back + '<g data-tabs></g>' + front + face)
+}
+
+/**
+ * An archived pupil on the shelf: the same notebook turned a quarter in plan, so its spine faces the front and its cover
+ * the right, and moved back so the spine sits where a standing book's cover does. Turning the book is turning the
+ * camera's azimuth the other way, so it is drawn with the shelf's camera at a quarter more.
+ */
+export function shelfSpine() {
+  // The spine's outer side lies 22.8 units out; the turn puts it at +y, and it should sit at the cover's depth, FRONT. The
+  // move is along the shelf's depth, so it is projected with the shelf's own camera, not the turned one.
+  const P = { ...OBLIQUE.P, azimuth: OBLIQUE.P.azimuth + 90, origin: k.iso([0, FRONT - 22.8, 0], { ...OBLIQUE.P, origin: [0, 0] }) }
+  const { back, front, plane } = pupilParts(P, '--pupil', '--card', 1, true)
+  const shadow = `<path class="iso-halo" style="filter:blur(2.4px);opacity:calc(var(--stationery-halo-opacity) * 1.6)" d="${k.haloOf({ x: -22, y: -4.6, w: 47, d: 9.6, r: 2 }, 0, 0.1, P)}"/>`
+  const face = `<g data-face transform="${plane}"></g>`
+  return oblique(box(BOOK_BOX.minX, BOOK_BOX.minY, BOOK_BOX.maxX, BOOK_BOX.maxY), shadow + back + front + face)
 }
 
 /** `shelfBook`'s four tabs, each at TAB_STEPS lengths, in the shelf's view, for the app to draw into its `data-tabs` group by its sections' counts. */
