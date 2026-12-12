@@ -348,6 +348,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }, [])
 
   const pinned = useRef(true)
+
+  // The furthest down the log has been since the doubt card last folded: scrolling 24px back up from it folds the card.
+
+  const lowest = useRef(0)
   // A card under the conversation, or a line that settles its height, changes the sizes after the scroll above ran,
   // so while the user has not scrolled up, keep the newest line in view.
   // biome-ignore lint/correctness/useExhaustiveDependencies: observes the lines again whenever one is added
@@ -896,6 +900,11 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         onScroll={(e) => {
           const box = e.currentTarget
           pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 8
+          lowest.current = Math.max(lowest.current, box.scrollTop)
+          if (lowest.current - box.scrollTop > 24) {
+            lowest.current = box.scrollTop
+            if (open && doubt !== null && !explaining) setFolded(true)
+          }
         }}
       >
         <article className={styles.pupil} aria-label={pupil.name} data-tail={!speaks(log_[0], 'pupil') || undefined}>

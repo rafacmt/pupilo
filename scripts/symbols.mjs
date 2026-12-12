@@ -22,7 +22,7 @@ const NAMES = {
   ring: 'circle',
   undo: 'undo',
   redo: 'redo',
-  draw: 'brush',
+  draw: 'draw',
   palette: 'palette',
   tune: 'tune',
   check: 'check',

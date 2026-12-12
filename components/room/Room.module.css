@@ -220,9 +220,11 @@
   background: var(--bubble);
 }
 
+/* The cut only has to cover the 7px the tail stands out, so it is as wide as its corner: wider, it would stand past
+   the log's edge and let the lesson scroll sideways. */
 .pupil[data-tail]::after,
 .me[data-tail]::after {
-  width: 26px;
+  width: 10px;
   background: var(--page);
 }
 
@@ -232,7 +234,7 @@
 }
 
 .me[data-tail]::after {
-  right: -26px;
+  right: -10px;
   border-bottom-left-radius: 10px;
 }
 
@@ -242,14 +244,15 @@
 }
 
 .pupil[data-tail]::after {
-  left: -26px;
+  left: -10px;
   border-bottom-right-radius: 10px;
 }
 
-/* The avatar is as tall as its figure, so its bottom edge meets the bubble's bottom, where the tail is. */
+/* The avatar's centre sits on the tail's: half the tail's height up from the bubble's bottom, then down by half its own height. */
 .face {
   position: absolute;
-  bottom: 0;
+  bottom: calc(var(--radius-lg) / 2);
+  translate: 0 50%;
   z-index: 1;
   left: calc(-1 * (var(--space-6) + var(--space-2)));
   width: var(--space-6);
