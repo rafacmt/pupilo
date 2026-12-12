@@ -27,7 +27,7 @@
     "medals": "node scripts/medals.mjs"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^4.0.111",
+    "@ai-sdk/anthropic": "^4.0.118",
     "ai": "^7.0.184",
     "next": "^16.5.1",
     "react": "^19.3.1",
