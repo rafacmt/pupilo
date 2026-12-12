@@ -194,18 +194,17 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   let visible = false
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !animate })
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-  renderer.outputEncoding = THREE.sRGBEncoding
+  renderer.outputColorSpace = THREE.SRGBColorSpace
   container.appendChild(renderer.domElement)
 
   const scene = new THREE.Scene()
   const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 100)
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xc3c6d6, 0.86))
-  const key = new THREE.DirectionalLight(0xffffff, 0.34)
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xc3c6d6, 0.86 * Math.PI))
+  const key = new THREE.DirectionalLight(0xffffff, 0.34 * Math.PI)
   key.position.set(-3.5, 6, 6)
   scene.add(key)
 
-  const matte = (color: string, roughness: number) =>
-    new THREE.MeshStandardMaterial({ color: new THREE.Color(color).convertSRGBToLinear(), roughness, metalness: 0 })
+  const matte = (color: string, roughness: number) => new THREE.MeshStandardMaterial({ color: new THREE.Color(color), roughness, metalness: 0 })
   const notebook = new THREE.Group()
   scene.add(notebook)
 
@@ -292,7 +291,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   // The stickers are paper stuck on the back cover, so they keep their own colours.
   const [stickerCanvas, kc] = canvas(512, 720)
   const stickerTexture = new THREE.CanvasTexture(stickerCanvas)
-  stickerTexture.encoding = THREE.sRGBEncoding
+  stickerTexture.colorSpace = THREE.SRGBColorSpace
   const stickers = new THREE.Mesh(
     new THREE.PlaneGeometry(WIDTH, HEIGHT),
     new THREE.MeshBasicMaterial({ map: stickerTexture, transparent: true, depthWrite: false }),
@@ -338,7 +337,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
 
   const [faceCanvas, ink] = canvas(512, 512)
   const faceTexture = new THREE.CanvasTexture(faceCanvas)
-  faceTexture.encoding = THREE.sRGBEncoding
+  faceTexture.colorSpace = THREE.SRGBColorSpace
   faceTexture.anisotropy = renderer.capabilities.getMaxAnisotropy()
   const face = new THREE.Mesh(new THREE.PlaneGeometry(FACE, FACE), new THREE.MeshBasicMaterial({ map: faceTexture, transparent: true, depthWrite: false }))
   face.position.x = FACE_X
@@ -347,7 +346,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
 
   // Anger flushes the top of the cover: a dark red that fades out by the middle, on a plane just over the front cover and under the face.
   const [heatCanvas, hc] = canvas(256, 360)
-  const red = new THREE.Color(token('--pupil-red')).lerp(new THREE.Color(INK), 0.25)
+  const red = new THREE.Color(token('--pupil-red')).lerp(new THREE.Color(INK), 0.25).convertLinearToSRGB()
   const heat = hc.createLinearGradient(0, 0, 0, 360)
   for (const [at, alpha] of [
     [0, 0.9],
@@ -359,7 +358,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   hc.roundRect(0, 0, 256, 360, 14)
   hc.fill()
   const heatTexture = new THREE.CanvasTexture(heatCanvas)
-  heatTexture.encoding = THREE.sRGBEncoding
+  heatTexture.colorSpace = THREE.SRGBColorSpace
   const flushMaterial = new THREE.MeshBasicMaterial({ map: heatTexture, transparent: true, depthWrite: false, opacity: 0 })
   const flushed = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH - 0.03, HEIGHT - 0.03), flushMaterial)
   flushed.visible = false
@@ -843,7 +842,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   }
   const eyeAt = (e: PointerEvent) => {
     const box = element.getBoundingClientRect()
-    raycaster.setFromCamera({ x: ((e.clientX - box.left) / box.width) * 2 - 1, y: -((e.clientY - box.top) / box.height) * 2 + 1 }, camera)
+    raycaster.setFromCamera(new THREE.Vector2(((e.clientX - box.left) / box.width) * 2 - 1, -((e.clientY - box.top) / box.height) * 2 + 1), camera)
     const uv = raycaster.intersectObject(face)[0]?.uv
     if (!uv) return null
     const x = uv.x * 512 - gaze.x
@@ -1064,7 +1063,7 @@ export function createPupilScene(container: HTMLElement, options: Options): Pupi
   const pupil: PupilScene = {
     setColor(color) {
       cover = color.trim().toLowerCase()
-      coverMaterial.color.set(color).convertSRGBToLinear()
+      coverMaterial.color.set(color)
       spineMaterial.color.copy(coverMaterial.color)
       ribbonMaterial.color.copy(coverMaterial.color).multiplyScalar(0.55)
       invalidate()
