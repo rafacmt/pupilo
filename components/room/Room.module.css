@@ -276,7 +276,26 @@
 }
 
 /* The note chip sits under the user's message it is the receipt for, and opens the notebook on the facts it names. */
+.noted > * {
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.noted:active {
+  scale: 0.96;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .noted:hover > * {
+    background: color-mix(in oklch, var(--subtle) 97%, var(--hover-mix));
+  }
+
+  .drawingLink:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
 .noted {
+  transition: scale var(--duration-fast) var(--ease-out);
   position: relative;
   align-self: flex-end;
   max-width: 100%;
@@ -544,6 +563,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .noted,
+  .noted > * {
+    transition: none;
+  }
+
   .hello p,
   .composer,
   .hint {
