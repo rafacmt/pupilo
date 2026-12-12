@@ -4,6 +4,7 @@ import { APPLY_BEFORE_PAINT } from '../lib/preferences'
 import './globals.css'
 
 export const metadata = {
+  metadataBase: new URL('https://usepupilo.com'),
   title: 'Pupilo',
   description: 'Um aluno que só sabe o que você ensinou.',
   appleWebApp: { capable: true, title: 'Pupilo', statusBarStyle: 'default' as const },

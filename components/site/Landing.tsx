@@ -275,7 +275,7 @@ const noSubscription = () => () => {}
 
 /**
  * The public page that presents Pupilo before launch, in the language of the `locale` preference. It calls no route.
- * The server and the first render are in English; the page turns to the chosen language as soon as it hydrates.
+ * The server and the first render are in Portuguese, the language crawlers read; the page turns to the chosen language as soon as it hydrates.
  */
 export function Landing() {
   const hydrated = useSyncExternalStore(
@@ -284,7 +284,7 @@ export function Landing() {
     () => false,
   )
   const locale = useLocale()
-  const language = hydrated ? locale : 'en'
+  const language = hydrated ? locale : 'pt'
   const t = COPY[language]
   usePageTitle(t.tabTitle)
   const PIECES = pieces(t)

@@ -2,14 +2,15 @@ import type { Metadata } from 'next'
 import { COPY } from '../components/site/copy'
 import { Landing } from '../components/site/Landing'
 
-const title = 'Pupilo: a student that only knows what you taught it'
+const title = 'Pupilo: aprenda ensinando um aluno virtual que só sabe o que você ensinou'
 const description =
-  'You teach a virtual student in your own words. Everything it knows is a notebook you can open and read, and three specialists test what it learned.'
+  'Para estudantes e professores do ensino fundamental e médio. Você ensina um aluno virtual com as suas palavras, examinadores fazem uma prova com ele, e a nota mostra o que faltou você explicar.'
 
 export const metadata: Metadata = {
-  title: `${COPY.en.tabTitle} · Pupilo`,
+  title: `${COPY.pt.tabTitle} · Pupilo`,
   description,
-  openGraph: { title, description, type: 'website', locale: 'en_US', siteName: 'Pupilo' },
+  alternates: { canonical: '/' },
+  openGraph: { title, description, type: 'website', locale: 'pt_BR', alternateLocale: 'en_US', siteName: 'Pupilo', url: '/' },
   twitter: { card: 'summary_large_image', title, description },
 }
 
