@@ -11,7 +11,7 @@ export type Doc = {
   sections: { title: string; text: string[] }[]
 }
 
-const CONTACT = 'https://github.com/rafacmt/pupilo/issues'
+const CONTACT = 'tech@usepupilo.com'
 
 export const PRICING: { pt: Doc; en: Doc } = {
   pt: {
@@ -68,7 +68,7 @@ export const PRICING: { pt: Doc; en: Doc } = {
       },
       {
         title: 'Falar com a gente',
-        text: [`Escolas, redes e professores que queiram um piloto podem escrever em ${CONTACT}.`],
+        text: [`Escolas, redes e professores que queiram um piloto podem escrever para ${CONTACT}.`],
       },
     ],
   },
@@ -130,7 +130,7 @@ export const PRICING: { pt: Doc; en: Doc } = {
       },
       {
         title: 'Talk to us',
-        text: [`Schools, networks and teachers who want a pilot can write at ${CONTACT}.`],
+        text: [`Schools, networks and teachers who want a pilot can write to ${CONTACT}.`],
       },
     ],
   },
@@ -194,7 +194,7 @@ export const TERMS: { pt: Doc; en: Doc } = {
         title: '9. Mudanças e contato',
         text: [
           'Estes termos podem mudar, e a data no topo mostra a última mudança. Eles seguem a lei brasileira.',
-          `Para falar com a gente, escreva em ${CONTACT}.`,
+          `Para falar com a gente, escreva para ${CONTACT}.`,
         ],
       },
     ],
@@ -254,7 +254,7 @@ export const TERMS: { pt: Doc; en: Doc } = {
       },
       {
         title: '9. Changes and contact',
-        text: ['These terms may change, and the date at the top shows the last change. They follow Brazilian law.', `To talk to us, write at ${CONTACT}.`],
+        text: ['These terms may change, and the date at the top shows the last change. They follow Brazilian law.', `To talk to us, write to ${CONTACT}.`],
       },
     ],
   },
@@ -306,7 +306,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
         title: '6. Os seus direitos',
         text: [
           'Você pode ver tudo o que o pupilo sabe no caderno dele. Para apagar os dados do navegador, use “Apagar” em cada pupilo ou “Apagar tudo”, nos Ajustes. Para levar os dados, use “Exportar”.',
-          `Para ver, corrigir ou apagar os dados de uma turma, fale com o professor da turma ou escreva em ${CONTACT}.`,
+          `Para ver, corrigir ou apagar os dados de uma turma, fale com o professor da turma ou escreva para ${CONTACT}.`,
         ],
       },
       {
@@ -360,7 +360,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
         title: '6. Your rights',
         text: [
           'You can see everything the pupil knows in its notebook. To erase the data in the browser, use “Delete” on each pupil or “Erase everything”, in Settings. To take the data with you, use “Export”.',
-          `To see, correct or erase the data of a class, talk to the class’s teacher or write at ${CONTACT}.`,
+          `To see, correct or erase the data of a class, talk to the class’s teacher or write to ${CONTACT}.`,
         ],
       },
       {
