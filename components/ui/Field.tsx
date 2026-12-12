@@ -1,5 +1,4 @@
 import { type ComponentProps, type ReactNode, useId } from 'react'
-import styles from './Field.module.css'
 
 type FieldProps = { label: string; hideLabel?: boolean; hint?: ReactNode; error?: string } & (
   | ({ multiline?: false } & ComponentProps<'input'>)
@@ -25,7 +24,7 @@ export function Field({ label, hideLabel, hint, error, multiline, id, 'aria-desc
   }
   return (
     <>
-      <label htmlFor={control} className={hideLabel ? styles.hidden : undefined}>
+      <label htmlFor={control} className={hideLabel ? 'visually-hidden' : undefined}>
         {label}
       </label>
       {multiline ? <textarea {...(rest as ComponentProps<'textarea'>)} {...tied} /> : <input {...(rest as ComponentProps<'input'>)} {...tied} />}

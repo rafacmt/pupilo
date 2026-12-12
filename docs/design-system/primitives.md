@@ -2,7 +2,7 @@
 
 A primitive is a component in `components/ui/` that stands for a raw element or a global class the screens repeat: a button, a field, a notice, a dialog, a colour swatch. It exists because the same markup is written three times or more, which is the repository's rule for extracting ([AGENTS.md](../../AGENTS.md#code)). It is not an external component library.
 
-This file is the convention every primitive follows. The folder does not exist yet; the first primitives are planned as `Button` and `IconButton`, `Field` and `Notice`, `Dialog` and `Swatch`.
+This file is the convention every primitive follows. The folder holds `Button` and `ButtonLink`, `Field` and `Notice`; `IconButton`, `Dialog` and `Swatch` come next, each with its first use. Text only a screen reader hears uses the global `.visually-hidden` class, never a copy in a module.
 
 ## Files
 
