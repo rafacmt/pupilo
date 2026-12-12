@@ -78,5 +78,5 @@ The prototype defines the structure of the screens, and that structure does not 
 | `×` and `+` typed as text | Icons from the one stroke set. |
 | Hover styles on every device | Only where a mouse exists. |
 | Reduced motion removes every transition | Movement and scale are removed; colour changes stay. "Reduzir" on the preferences page sets `data-motion="reduce"` on the root, which stops every CSS animation and transition, and the 3D pupil, the room's greeting and the notebook's scroll check it beside the system setting (`reducedMotion` in `lib/preferences.ts`). The 3D pupil pauses rendering offscreen. With reduced motion it draws a static frame when its appearance changes. |
-| The composer is a one-line input | It grows upward with the text. |
+| The composer is a one-line input | Still a one-line input. Growing upward with the text was planned and is not built. |
 | No error state | Notice. |
