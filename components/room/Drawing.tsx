@@ -5,6 +5,7 @@ import { DRAWING_MAX, DRAWING_WIDTH, type Point, paint, paintLive, type Stroke, 
 import { useText } from '../../lib/i18n'
 import { COLORS } from '../../lib/pupils'
 import { type ICONS, Icon } from '../icons'
+import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { Swatch } from '../ui/Swatch'
 import { useDialog } from '../ui/useDialog'
@@ -380,18 +381,18 @@ export function Drawing({
           </p>
         )}
         <div className={styles.actions}>
-          <button type="button" className="quiet" disabled={!hasDrawing} onClick={clear}>
+          <Button variant="quiet" disabled={!hasDrawing} onClick={clear}>
             {t.clear}
-          </button>
+          </Button>
           <button type="button" className="round" aria-label={t.undo} title={t.undo} disabled={!strokes.length} onClick={undo}>
             <Icon name="undo" />
           </button>
           <button type="button" className="round" aria-label={t.redo} title={t.redo} disabled={!undone.length} onClick={redo}>
             <Icon name="redo" />
           </button>
-          <button type="button" className="primary" disabled={!hasDrawing || Boolean(paper && !image)} onClick={done}>
+          <Button variant="primary" disabled={!hasDrawing || Boolean(paper && !image)} onClick={done}>
             {t.attach}
-          </button>
+          </Button>
         </div>
       </div>
     </Dialog>

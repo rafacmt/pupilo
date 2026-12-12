@@ -6,6 +6,7 @@ import { useLocale, useText } from '../../lib/i18n'
 import type { PupilRecord } from '../../lib/pupils'
 import { marked, type Source, siteName, siteNames } from '../../lib/sources'
 import { Stationery } from '../stationery/Stationery'
+import { Button } from '../ui/Button'
 import { Field } from '../ui/Field'
 import { Notice } from '../ui/Notice'
 import styles from './SourceSearch.module.css'
@@ -106,9 +107,9 @@ export function SourceSearch({
         </header>
         <form className={styles.query} onSubmit={search}>
           <Field label={t.query} hideLabel value={query} onChange={(e) => setQuery(e.target.value)} maxLength={120} aria-describedby="source-minimum" />
-          <button type="submit" className="primary" disabled={!canSearch}>
+          <Button variant="primary" type="submit" disabled={!canSearch}>
             {t.search}
-          </button>
+          </Button>
           <p className="muted small" id="source-minimum">
             {t.minimum}
           </p>

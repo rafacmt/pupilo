@@ -9,6 +9,8 @@ import type { PupilRecord } from '../../lib/pupils'
 import { DiplomaPage } from '../diploma/DiplomaPage'
 import { notebookSections } from '../notebook/NotebookSections'
 import { Stationery } from '../stationery/Stationery'
+import { Button } from '../ui/Button'
+import { Notice } from '../ui/Notice'
 import styles from './Notebook.module.css'
 
 const PRINTED = ['facts']
@@ -68,16 +70,15 @@ function useFirstMessage(text: string, rewrite: (text: string) => Promise<boolea
       <div className={styles.context}>
         <h4>{t.first}</h4>
         <p>{text}</p>
-        <button
-          type="button"
-          className="quiet"
+        <Button
+          variant="quiet"
           onClick={() => {
             setDraft(text)
             requestAnimationFrame(() => document.getElementById('context')?.focus())
           }}
         >
           {t.rewrite}
-        </button>
+        </Button>
       </div>
     )
   return (
@@ -85,18 +86,14 @@ function useFirstMessage(text: string, rewrite: (text: string) => Promise<boolea
       <label htmlFor="context">{t.told}</label>
       <p className="muted small">{t.rewriteLine}</p>
       <textarea id="context" value={draft} maxLength={1000} rows={5} onChange={(e) => setDraft(e.target.value)} />
-      {failed && (
-        <p className="small" role="alert">
-          {t.failed}
-        </p>
-      )}
+      {failed && <Notice className="small">{t.failed}</Notice>}
       <div className={styles.actions}>
-        <button type="button" className="quiet" onClick={() => setDraft(null)} disabled={busy}>
+        <Button variant="quiet" onClick={() => setDraft(null)} disabled={busy}>
           {t.cancel}
-        </button>
-        <button type="submit" className="primary" disabled={busy}>
+        </Button>
+        <Button variant="primary" type="submit" disabled={busy}>
           {busy ? t.noting : t.save}
-        </button>
+        </Button>
       </div>
     </form>
   )
