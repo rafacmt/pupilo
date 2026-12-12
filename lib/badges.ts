@@ -321,6 +321,26 @@ export const STICKER_SETS = [
 ] as const satisfies readonly { badge: AchievementId; emoji: readonly string[] }[]
 export const STICKERS = STICKER_SETS.flatMap((set) => [...set.emoji])
 
+/** One item a pupil may wear, the badge that releases it (none for what is always there) and whether it is still locked. */
+export type Choice<V> = { value: V; label: string; en: string; badge?: AchievementId; locked: boolean }
+
+/**
+ * Every item each group of "Acessórios" offers, for the user's `badges`: the released ones first, then the locked
+ * ones, each with the badge that releases it. The straight tab is always there.
+ */
+export function wardrobe(badges: AchievementId[]) {
+  const sort = <V>(items: { value: V; label: string; en: string; badge?: AchievementId }[]): Choice<V>[] => {
+    const all = items.map((item) => ({ ...item, locked: Boolean(item.badge && !badges.includes(item.badge)) }))
+    return [...all.filter((c) => !c.locked), ...all.filter((c) => c.locked)]
+  }
+  return {
+    tabs: sort(TAB_SHAPES.map((t) => ({ ...t, badge: t.value === 'flag' ? undefined : ('exams-1' as const) }))),
+    glasses: sort(GLASSES.map((g) => ({ ...g }))),
+    extras: sort(EXTRAS.map((e) => ({ ...e, value: e.key }))),
+    stickers: sort(STICKER_SETS.flatMap((set) => set.emoji.map((emoji) => ({ value: emoji, label: emoji, en: emoji, badge: set.badge })))),
+  }
+}
+
 /** The stickers the user's badges released, in the order of the sets. */
 export const stickersFor = (badges: AchievementId[]): string[] => STICKER_SETS.filter((set) => badges.includes(set.badge)).flatMap((set) => [...set.emoji])
 

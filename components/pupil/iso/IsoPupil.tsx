@@ -112,12 +112,12 @@ const STICKER_SLOTS = [
 /** The elastic band down the cover's right side, a Moleskine's: its middle, its width, and how far a pull can stretch it. */
 const ELASTIC = { x: 35.75, width: 2.6, reach: 11 }
 /** The elastic's colour when none is chosen: a dark shade of the cover. */
-const ELASTIC_DARK = 'color-mix(in oklch, var(--pupil) 45%, var(--stationery-deep))'
+export const ELASTIC_DARK = 'color-mix(in oklch, var(--pupil) 45%, var(--stationery-deep))'
 /**
  * The band's outline pulled `dx` to the side at height `gy`. It bows out from the top and the bottom toward that point and
  * rounds over it, `u(2 - u)` of the way there at `u` of each run, so the pull makes a soft curve rather than a corner.
  */
-function elasticPath(dx: number, gy: number) {
+export function elasticPath(dx: number, gy: number) {
   const STEPS = 24
   const ys = Array.from({ length: STEPS * 2 + 1 }, (_, i) => (i <= STEPS ? (gy * i) / STEPS : gy + ((58 - gy) * (i - STEPS)) / STEPS))
   const offset = (y: number) => {
