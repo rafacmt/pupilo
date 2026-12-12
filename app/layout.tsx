@@ -3,12 +3,11 @@ import type { ReactNode } from 'react'
 import { APPLY_BEFORE_PAINT } from '../lib/preferences'
 import './globals.css'
 
-/** Kept out of search engines until launch: no page is indexed and no link is followed. Shared links still show their preview. */
+/** The public pages are indexed. A pupil's pages, the settings, a class exam's link and a class panel say `noindex` in their own metadata. */
 export const metadata = {
   metadataBase: new URL('https://usepupilo.com'),
   title: 'Pupilo',
   description: 'Um aluno que só sabe o que você ensinou.',
-  robots: { index: false, follow: false },
   icons: { icon: '/icons/192.png' },
   appleWebApp: { capable: true, title: 'Pupilo', statusBarStyle: 'default' as const },
 }
