@@ -11,11 +11,52 @@ export type DrawingPart = z.infer<typeof drawingPart>
 /** A point, as a share of the canvas width and height, so a drawing redraws at any size. */
 export type Point = [number, number]
 
-/** A pen line through its points, an eraser line that takes away the strokes under it, or a rectangle or an ellipse inside the box of its first and last point. */
-export type Stroke = { tool: 'pen' | 'eraser' | 'rect' | 'circle'; color: string; points: Point[] }
+/**
+ * A pen line through its points, an eraser line that takes away the strokes under it, or a rectangle or an ellipse inside
+ * the box of its first and last point. `size` is a multiple of the tool's own width, 1 when missing.
+ */
+export type Stroke = { tool: 'pen' | 'eraser' | 'rect' | 'circle'; color: string; points: Point[]; size?: number }
 
 /** How many pen widths wide the eraser is. */
 export const ERASER = 6
+
+/** The sizes each tool offers, as multiples of its own width. */
+export const SIZES = [0.5, 1, 2, 3]
+
+/** The width a stroke is drawn at, in pixels, on a canvas whose pen width is `width`. */
+export const strokeWidth = ({ tool, size = 1 }: Pick<Stroke, 'tool' | 'size'>, width: number) => width * size * (tool === 'eraser' ? ERASER : 1)
+
+/**
+ * The end of a box from `start` toward `end` made square on screen, its side the longer of the two, on a canvas `aspect`
+ * times as wide as it is high: points are shares of the width and the height, so equal shares would not be square.
+ */
+export function square(start: Point, end: Point, aspect: number): Point {
+  const dx = (end[0] - start[0]) * aspect
+  const dy = end[1] - start[1]
+  const side = Math.max(Math.abs(dx), Math.abs(dy))
+  return [start[0] + ((dx < 0 ? -1 : 1) * side) / aspect, start[1] + (dy < 0 ? -1 : 1) * side]
+}
+
+/** The box of a square centred on `at`, `side` a share of the canvas width, on a canvas `aspect` times as wide as it is high. */
+export function placed(at: Point, side: number, aspect: number): [Point, Point] {
+  const [x, y] = [side / 2, (side * aspect) / 2]
+  return [
+    [at[0] - x, at[1] - y],
+    [at[0] + x, at[1] + y],
+  ]
+}
+
+/** The four corners of a shape's box, clockwise from the top left; the one across from corner `i` is `(i + 2) % 4`. */
+export function corners({ points }: Stroke): Point[] {
+  const [[a, b], [c, d]] = [points[0], points[points.length - 1]]
+  const [x0, x1, y0, y1] = [Math.min(a, c), Math.max(a, c), Math.min(b, d), Math.max(b, d)]
+  return [
+    [x0, y0],
+    [x1, y0],
+    [x1, y1],
+    [x0, y1],
+  ]
+}
 
 /** Whether the strokes leave anything on the paper: an eraser alone draws nothing. */
 export const drawn = (strokes: Stroke[]) => strokes.some((s) => s.tool !== 'eraser')
@@ -25,7 +66,7 @@ function brush(context: CanvasRenderingContext2D, stroke: Stroke, width: number)
   const erasing = stroke.tool === 'eraser'
   context.globalCompositeOperation = erasing ? 'destination-out' : 'source-over'
   context.strokeStyle = erasing ? '#000' : stroke.color
-  context.lineWidth = erasing ? width * ERASER : width
+  context.lineWidth = strokeWidth(stroke, width)
 }
 
 /** The largest drawing kept with a message, in characters of its data URL. The browser storage holds about 5 MB for every pupil together. */
@@ -132,7 +173,7 @@ export function paintLive(
     start = midpoint(points[points.length - 2], end)
     paint(preview, [{ ...stroke, points: [start, end] }], w, h, width)
   } else paint(preview, [stroke], w, h, width)
-  const pad = (stroke.tool === 'eraser' ? width * ERASER : width) / 2 + 1
+  const pad = strokeWidth(stroke, width) / 2 + 1
   const x = Math.floor(Math.min(start[0], end[0]) * w - pad)
   const y = Math.floor(Math.min(start[1], end[1]) * h - pad)
   return [x, y, Math.ceil(Math.max(start[0], end[0]) * w + pad) - x, Math.ceil(Math.max(start[1], end[1]) * h + pad) - y]

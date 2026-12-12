@@ -5,6 +5,12 @@
   text-align: left;
 }
 
+/* A press on the paper leaves the focus on the dialog itself, and a key such as Shift then made the global focus ring
+   draw round the whole sheet. Its controls keep theirs. */
+.dialog:focus-visible {
+  outline: none;
+}
+
 .sheet {
   display: flex;
   flex-direction: column;
@@ -39,6 +45,70 @@
   border-radius: inherit;
 }
 
+/* The stroke the pen or the eraser will draw, following a mouse: the pen's in its ink with a faint ring that shows on any
+   paper, the eraser's in grey. It only moves by transform. */
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--radius-full);
+  box-shadow:
+    inset 0 0 0 1px var(--stroke),
+    0 0 0 1px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+
+.ring[data-tool="eraser"] {
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.5),
+    inset 0 0 0 2px rgb(255 255 255 / 0.8);
+}
+
+.ring[hidden] {
+  display: none;
+}
+
+/* The corners of the shape just drawn, on the white paper in either theme, so in fixed colours like the ring. The visible
+   square is 10px; the button around it is the 24px a pointer has to hit, 40px for a finger. */
+.handle {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  translate: -50% -50%;
+  touch-action: none;
+}
+
+.handle::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #1c1c1c;
+}
+
+.handle[data-corner="nw"],
+.handle[data-corner="se"] {
+  cursor: nwse-resize;
+}
+
+.handle[data-corner="ne"],
+.handle[data-corner="sw"] {
+  cursor: nesw-resize;
+}
+
+@media (any-pointer: coarse) {
+  .handle {
+    width: 40px;
+    height: 40px;
+  }
+}
+
 .tools {
   display: flex;
   flex-wrap: wrap;
@@ -48,6 +118,7 @@
 }
 
 .group {
+  position: relative;
   margin: 0;
   padding: 0;
   border: 0;
@@ -82,21 +153,41 @@
   position: relative;
 }
 
-/* The colour button is a palette with the current ink as a dot at its lower right, ringed in the sheet's surface. */
-.colors > .tool {
-  position: relative;
+/* The sizes of the tool in use, opened from that tool's button: a dot as thick as each, in the ink of the sheet's controls. */
+.sizes {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 1;
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-overlay);
 }
 
-.dot {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  width: 12px;
-  height: 12px;
+.size {
+  width: var(--across);
+  height: var(--across);
   border-radius: var(--radius-full);
-  box-shadow:
-    0 0 0 2px var(--surface),
-    inset 0 0 0 1px var(--border);
+  background: currentColor;
+}
+
+/* The colour button is a disc of the current colour with the palette drawn on it in white or ink, whichever reads on
+   that colour: ink from a lightness of 0.6 up, where the two give the same contrast, so each colour gets the one that reads better. A thin ring keeps white visible on the sheet. */
+.fill {
+  background: var(--fill);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--ink);
+}
+
+@supports (color: oklch(from red l c h)) {
+  .fill {
+    color: oklch(from var(--fill) calc(0.24 + 0.76 * clamp(0, (0.6 - l) * 1000, 1)) 0.016 275);
+  }
 }
 
 .swatch {
@@ -116,7 +207,7 @@
   right: 0;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(5, 36px);
+  grid-template-columns: repeat(4, 36px);
   gap: var(--space-2);
   margin: 0;
   padding: var(--space-3);

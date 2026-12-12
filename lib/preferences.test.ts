@@ -4,15 +4,15 @@ import { DEFAULTS, parsePreferences } from './preferences'
 it('gives the defaults for nothing stored, broken JSON or unknown values', () => {
   expect(parsePreferences(null)).toEqual(DEFAULTS)
   expect(parsePreferences('{')).toEqual(DEFAULTS)
-  expect(parsePreferences('{"theme":"blue","motion":"fast","text":"huge","areas":"math","teach":"singing","sidebar":"hidden","ruling":"lined"}')).toEqual(
-    DEFAULTS,
-  )
+  expect(
+    parsePreferences('{"theme":"blue","motion":"fast","text":"huge","areas":"math","teach":"singing","sidebar":"hidden","ruling":"lined","sizes":{"pen":7}}'),
+  ).toEqual(DEFAULTS)
 })
 
 it('keeps the stored choices', () => {
   expect(
     parsePreferences(
-      '{"theme":"dark","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"ruling":"staff","sounds":false,"turningShelf":true,"pupilStyle":"drawn","sidebar":"rail","locale":"en"}',
+      '{"theme":"dark","motion":"reduce","text":3,"areas":["math"],"teach":"speaking","settingsOffered":true,"drawing":true,"ruling":"staff","sizes":{"pen":3,"eraser":0.5,"rect":"big"},"sounds":false,"turningShelf":true,"pupilStyle":"drawn","sidebar":"rail","locale":"en"}',
     ),
   ).toEqual({
     theme: 'dark',
@@ -23,6 +23,7 @@ it('keeps the stored choices', () => {
     settingsOffered: true,
     drawing: true,
     ruling: 'staff',
+    sizes: { pen: 3, eraser: 0.5, rect: 1, circle: 1 },
     sounds: false,
     turningShelf: true,
     pupilStyle: 'drawn',

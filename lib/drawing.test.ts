@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { drawn, ERASER, inked, paint, paintImage, paintLive, type Stroke, WHAT_IS_THIS } from './drawing'
+import { corners, drawn, ERASER, inked, paint, paintImage, paintLive, placed, SIZES, type Stroke, square, strokeWidth, WHAT_IS_THIS } from './drawing'
 
 function recorder() {
   const calls: string[] = []
@@ -113,6 +113,37 @@ describe('paint', () => {
   })
 })
 
+describe('shapes', () => {
+  it('squares a box on screen on a paper wider than it is high, toward where the pointer went, by its longer side', () => {
+    // On a 400 by 300 paper, a drag of 100px right and 30px up becomes 100px each way.
+    expect(square([0.5, 0.5], [0.75, 0.4], 4 / 3).map((n) => Math.round(n * 1000))).toEqual([750, 167])
+    expect(square([0.5, 0.5], [0.45, 0.9], 4 / 3).map((n) => Math.round(n * 1000))).toEqual([200, 900])
+  })
+
+  it('places a square centred on a click', () => {
+    const [[x0, y0], [x1, y1]] = placed([0.5, 0.5], 0.2, 4 / 3)
+    expect([x0, x1].map((n) => Math.round(n * 1000))).toEqual([400, 600])
+    expect((y1 - y0) * 300).toBeCloseTo((x1 - x0) * 400)
+  })
+
+  it("gives a shape's corners clockwise whichever way it was drawn", () => {
+    const shape: Stroke = {
+      tool: 'circle',
+      color: '#000',
+      points: [
+        [0.6, 0.8],
+        [0.2, 0.1],
+      ],
+    }
+    expect(corners(shape)).toEqual([
+      [0.2, 0.1],
+      [0.6, 0.1],
+      [0.6, 0.8],
+      [0.2, 0.8],
+    ])
+  })
+})
+
 it('asks the same fixed question in either language, naming nothing', () => {
   expect(WHAT_IS_THIS.pt).toBe('O que é isto aqui?')
   expect(WHAT_IS_THIS.en).toBe('What is this here?')
@@ -201,6 +232,14 @@ describe('eraser', () => {
       'lineWidth=2',
       'globalCompositeOperation=source-over',
     ])
+  })
+
+  it("draws each stroke at its own size, and an older stroke with none at the tool's width", () => {
+    const { calls, context } = recorder()
+    paint(context, [{ ...line('pen'), size: 3 }, { ...line('eraser'), size: 0.5 }, line('rect')], 100, 100, 2)
+    expect(calls.filter((call) => call.startsWith('lineWidth'))).toEqual(['lineWidth=6', `lineWidth=${ERASER}`, 'lineWidth=2'])
+    expect(strokeWidth({ tool: 'eraser', size: 2 }, 4)).toBe(8 * ERASER)
+    expect(SIZES).toContain(1)
   })
 
   it('counts a drawing with only eraser strokes as empty', () => {

@@ -40,6 +40,9 @@
      strokes on screen, a little stronger in dark, where the white sheet is the brightest thing on the page. */
   --drawing-paper: #fff;
   --drawing-rule: light-dark(rgb(29 31 39 / 0.14), rgb(29 31 39 / 0.22));
+  /* Inks of the drawing sheet beside the pupils' colours (red is --pupil-red). Fixed in both themes: the drawing is kept as an image. */
+  --ink-green: #34a853;
+  --ink-grey: #8c8f96;
 
   --pupil-yellow: #ffc22e;
   --pupil-orange: #ff6a1f;
