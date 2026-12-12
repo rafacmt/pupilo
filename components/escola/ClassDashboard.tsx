@@ -322,7 +322,7 @@ export function ClassDashboard({ id }: { id: string }) {
                 <tr key={s.member_id}>
                   <td>
                     {s.name}
-                    <small>{[...attention(s, now).map((r) => t.reasons[r]), ...(s.demo ? [t.fictional] : [])].join(' · ')}</small>
+                    <small>{[...attention(s, now).map((r) => t.reasons[r]), ...(s.demo && data.class.is_demo ? [t.fictional] : [])].join(' · ')}</small>
                   </td>
                   <td className={styles.num}>{s.facts}</td>
                   <td className={styles.num}>{s.answered ? `${s.score}/${s.answered}` : t.noExam}</td>

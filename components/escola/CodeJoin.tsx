@@ -113,7 +113,8 @@ export function CodeJoin() {
       const color = COLORS[Math.floor(Math.random() * COLORS.length)].name
       const pupil = newPupil(crypto.randomUUID(), 'Pupilo', task.topic, color)
       // On a new device the notebook comes back from the class: the facts this seat already taught.
-      const { data: saved } = await db.from('pupils').select('facts').eq('id', row).maybeSingle()
+      const { data: saved, error: savedError } = await db.from('pupils').select('facts').eq('id', row).maybeSingle()
+      if (savedError) throw savedError
       const notebook = restoredFacts(saved?.facts)
       const sealed = task.sealed_exam ? { sealed: task.sealed_exam, round: 1, author: 'teacher' as const } : {}
       update((all) => [...all, { ...pupil, ...(notebook.length ? { notebook } : {}), ...sealed, escola: { pupil: row } }])
