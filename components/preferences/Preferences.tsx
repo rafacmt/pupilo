@@ -1,11 +1,14 @@
 'use client'
 
+import { type CSSProperties, useId } from 'react'
 import { useLocale, useText } from '../../lib/i18n'
 import { type Preferences as Settings, TEXT_SIZES } from '../../lib/preferences'
 import { AREAS } from '../../lib/pupils'
 import { usePreferences } from '../../lib/storage'
 import { useVoice } from '../room/useVoice'
 import { Section } from '../shell/Section'
+import { Segmented } from '../ui/Segmented'
+import { Switch } from '../ui/Switch'
 import styles from './Preferences.module.css'
 
 type Choice<T extends string> = { value: T; label: string; lang?: string }
@@ -29,22 +32,16 @@ const TEXT = {
     drawn: 'Isométrico 3D',
     textSize: 'Tamanho do texto',
     textSizeLine: 'Aumenta o texto de todas as telas neste navegador.',
-    motion: 'Movimento',
-    motionLine: 'Reduzir para as animações.',
-    followSystem: 'Seguir o sistema',
-    reduce: 'Reduzir',
+    motion: 'Reduzir movimento',
+    motionLine: 'Quando ativado, reduz as animações em todas as telas.',
     study: 'Estudo',
     areas: 'O que você quer estudar?',
     areasLine: 'Os assuntos sugeridos ao criar um pupilo vêm das áreas escolhidas. Pode ser mais de uma, ou nenhuma.',
     drawing: 'Modo desenho',
     drawingLine: 'Mostra na aula um botão para desenhar. O pupilo pode perguntar o que é uma parte do desenho que você não explicou.',
-    on: 'Ligado',
-    off: 'Desligado',
     experimental: 'Em teste',
     coverFlow: 'Prateleira giratória',
     coverFlowLine: 'Em teste. Mostra os pupilos numa fileira que gira.',
-    onF: 'Ligada',
-    offF: 'Desligada',
     voiceTitle: 'Voz e microfone',
     voice: 'Voz do pupilo',
     voiceLine: 'Lê em voz alta o que o pupilo diz na aula, com uma voz instalada neste aparelho.',
@@ -72,22 +69,16 @@ const TEXT = {
     drawn: 'Isometric 3D',
     textSize: 'Text size',
     textSizeLine: 'Makes the text bigger on every screen in this browser.',
-    motion: 'Motion',
-    motionLine: 'Reduce it for the animations.',
-    followSystem: 'Follow the system',
-    reduce: 'Reduce',
+    motion: 'Reduce motion',
+    motionLine: 'When on, reduces the animations on every screen.',
     study: 'Study',
     areas: 'What do you want to study?',
     areasLine: 'The topics suggested when you create a pupil come from the areas you choose. It can be more than one, or none.',
     drawing: 'Drawing mode',
     drawingLine: "Shows a drawing button in the lesson. The pupil may ask what a part of the drawing you didn't explain is.",
-    on: 'On',
-    off: 'Off',
     experimental: 'Experimental',
     coverFlow: 'Turning shelf',
     coverFlowLine: 'Experimental. Shows the pupils in a row that turns.',
-    onF: 'On',
-    offF: 'Off',
     voiceTitle: 'Voice and microphone',
     voice: "Pupil's voice",
     voiceLine: 'Reads aloud what the pupil says in the lesson, with a voice installed on this device.',
@@ -118,15 +109,52 @@ function Setting<T extends string>({
     <fieldset className={styles.setting}>
       <legend>{title}</legend>
       <p className="muted small">{line}</p>
-      <div className={styles.choices}>
-        {choices.map((c) => (
-          <label key={c.value} lang={c.lang}>
-            <input type="radio" name={name} checked={value === c.value} onChange={() => choose(c.value)} />
-            {c.label}
-          </label>
-        ))}
-      </div>
+      <Segmented name={name} options={choices} value={value} onChange={choose} />
     </fieldset>
+  )
+}
+
+/** A value from a few fixed points, as a slider whose thumb stops only on them, with a tick under each and the value just above its right end. */
+function Steps({ title, line, points, value, choose }: { title: string; line: string; points: string[]; value: number; choose: (value: number) => void }) {
+  const id = useId()
+  return (
+    <div className={styles.setting}>
+      <label htmlFor={id} className={styles.title}>
+        {title}
+      </label>
+      <p className="muted small">{line}</p>
+      <div className={styles.slider} style={{ '--fill': value / (points.length - 1) } as CSSProperties}>
+        <output htmlFor={id} className={styles.value}>
+          {points[value]}
+        </output>
+        <input
+          id={id}
+          className={styles.range}
+          type="range"
+          min={0}
+          max={points.length - 1}
+          step={1}
+          value={value}
+          aria-valuetext={points[value]}
+          onChange={(e) => choose(Number(e.target.value))}
+        />
+        <span className={styles.ticks} aria-hidden="true">
+          {points.map((p, i) => (
+            <span key={p} style={{ '--f': i / (points.length - 1) } as CSSProperties} />
+          ))}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+/** A setting turned on or off at once, its title and line beside the switch. */
+function Toggle({ title, line, on, toggle }: { title: string; line: string; on: boolean; toggle: () => void }) {
+  return (
+    <Switch on={on} onToggle={toggle}>
+      <span className={styles.title}>{title}</span>
+      <span className="muted small">{line}</span>
+    </Switch>
   )
 }
 
@@ -188,24 +216,18 @@ export function Appearance() {
           value={preferences.pupilStyle}
           choose={choose('pupilStyle')}
         />
-        <Setting
-          name="text"
+        <Steps
           title={t.textSize}
           line={t.textSizeLine}
-          choices={TEXT_SIZES.map((size, i) => ({ value: String(i), label: `${size}%` }))}
-          value={String(preferences.text)}
-          choose={(value) => set({ text: Number(value) })}
+          points={TEXT_SIZES.map((size) => `${size}%`)}
+          value={preferences.text}
+          choose={(text) => set({ text })}
         />
-        <Setting
-          name="motion"
+        <Toggle
           title={t.motion}
           line={t.motionLine}
-          choices={[
-            { value: 'system', label: t.followSystem },
-            { value: 'reduce', label: t.reduce },
-          ]}
-          value={preferences.motion}
-          choose={choose('motion')}
+          on={preferences.motion === 'reduce'}
+          toggle={() => set({ motion: preferences.motion === 'reduce' ? 'system' : 'reduce' })}
         />
       </div>
     </Section>
@@ -239,17 +261,7 @@ export function Study() {
             ))}
           </div>
         </fieldset>
-        <Setting
-          name="drawing"
-          title={t.drawing}
-          line={t.drawingLine}
-          choices={[
-            { value: 'on', label: t.on },
-            { value: 'off', label: t.off },
-          ]}
-          value={preferences.drawing ? 'on' : 'off'}
-          choose={(value) => set({ drawing: value === 'on' })}
-        />
+        <Toggle title={t.drawing} line={t.drawingLine} on={preferences.drawing} toggle={() => set({ drawing: !preferences.drawing })} />
       </div>
     </Section>
   )
@@ -262,17 +274,7 @@ export function DevTools() {
 
   return (
     <Section title={t.experimental}>
-      <Setting
-        name="turningShelf"
-        title={t.coverFlow}
-        line={t.coverFlowLine}
-        choices={[
-          { value: 'on', label: t.onF },
-          { value: 'off', label: t.offF },
-        ]}
-        value={preferences.turningShelf ? 'on' : 'off'}
-        choose={(value) => set({ turningShelf: value === 'on' })}
-      />
+      <Toggle title={t.coverFlow} line={t.coverFlowLine} on={preferences.turningShelf} toggle={() => set({ turningShelf: !preferences.turningShelf })} />
     </Section>
   )
 }
@@ -286,17 +288,7 @@ export function VoiceSettings() {
   return (
     <Section title={t.voiceTitle}>
       <div className={styles.list}>
-        <Setting
-          name="voice"
-          title={t.voice}
-          line={voice.canSpeak ? t.voiceLine : t.noVoice}
-          choices={[
-            { value: 'on', label: t.onF },
-            { value: 'off', label: t.offF },
-          ]}
-          value={voice.on ? 'on' : 'off'}
-          choose={(value) => (value === 'on') !== voice.on && voice.toggleOn()}
-        />
+        <Toggle title={t.voice} line={voice.canSpeak ? t.voiceLine : t.noVoice} on={voice.on} toggle={voice.toggleOn} />
         {voice.canListen && (
           <Setting
             name="teach"

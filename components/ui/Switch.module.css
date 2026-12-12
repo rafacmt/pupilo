@@ -1,0 +1,66 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.text {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Off is --border, on is --success; the knob is a --surface circle. */
+.track {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--border);
+}
+
+.track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.row[aria-checked="true"] .track {
+  background: var(--success);
+}
+
+.row[aria-checked="true"] .track::after {
+  translate: 20px 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row[aria-checked="false"]:hover .track {
+    background: color-mix(in oklch, var(--border), var(--ink) 16%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track {
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .track::after {
+    transition: translate var(--duration-base) var(--ease-out);
+  }
+}
