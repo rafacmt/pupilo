@@ -186,44 +186,18 @@
   max-width: 86%;
 }
 
-/* The pupil's lines are flat bubbles, the create dialog's fill with no outline or shadow, beside its small avatar; the first line of a turn has the avatar and a rounded tail toward it. */
 .pupil {
   --bubble: var(--pupil-bubble);
   --ink: var(--on-pupil-bubble);
   position: relative;
   align-self: flex-start;
-  margin-left: calc(var(--space-6) + var(--space-2));
+  margin-left: var(--space-2);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--bubble);
   color: var(--ink);
   font-size: var(--text-speech);
   line-height: var(--leading);
-}
-
-.pupil:has(> .face)::before {
-  content: "";
-  position: absolute;
-  top: var(--space-3);
-  left: calc(-1 * var(--space-1));
-  width: var(--space-4);
-  height: var(--space-4);
-  border-radius: var(--radius-xs);
-  background: var(--bubble);
-  rotate: 45deg;
-}
-
-.face {
-  position: absolute;
-  top: 0;
-  left: calc(-1 * (var(--space-6) + var(--space-2)));
-  width: var(--space-6);
-  height: var(--space-6);
-}
-
-.face > * {
-  width: 100%;
-  height: 100%;
 }
 
 .me {

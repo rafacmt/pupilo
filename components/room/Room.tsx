@@ -36,7 +36,6 @@ import { summarise } from '../insights/summary'
 import { SettingsCard } from '../onboarding/SettingsCard'
 import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
-import { PupilAvatar } from '../pupil/Still'
 import { examAnnouncement } from './announce'
 import { ChatLine } from './ChatLine'
 import { Composer } from './Composer'
@@ -722,12 +721,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
     })
   }
   const closedBook = headOnly && Boolean(draft.trim())
-  const face = (
-    <span className={styles.face} aria-hidden="true">
-      <PupilAvatar pupil={pupil} />
-    </span>
-  )
-
   return (
     <div
       className={styles.room}
@@ -807,7 +800,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         }}
       >
         <article className={styles.pupil} aria-label={pupil.name}>
-          {face}
           <p>{greeting(pupil, t).join(' ')}</p>
         </article>
         {log_.map((item, n, items) => {
@@ -819,7 +811,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           const i = item.at
           const box = regions.get(i)
           const referenced = m.from === 'me' && m.replyToDrawing !== undefined ? pupil.chat[m.replyToDrawing] : null
-          const previous = items[n - 1]
           return m.from === 'question' ? (
             <QuestionCard
               key={i}
@@ -834,18 +825,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
               verdict={verdictOf(m.question)}
             />
           ) : m.from === 'result' ? null : (
-            <ChatLine
-              key={i}
-              message={m}
-              at={i}
-              box={box}
-              referenced={referenced}
-              previous={previous}
-              face={face}
-              pupilName={pupil.name}
-              setFresh={setFresh}
-              setReading={setReading}
-            />
+            <ChatLine key={i} message={m} at={i} box={box} referenced={referenced} pupilName={pupil.name} setFresh={setFresh} setReading={setReading} />
           )
         })}
         {busy && (
