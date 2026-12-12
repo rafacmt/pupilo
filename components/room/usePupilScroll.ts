@@ -7,6 +7,9 @@ export function usePupilScroll(log: RefObject<HTMLDivElement | null>) {
   const spacer = useRef<HTMLDivElement>(null)
   const flight = useRef<HTMLDivElement>(null)
 
+  const timer = useRef(0)
+  useLayoutEffect(() => () => clearTimeout(timer.current), [])
+
   useLayoutEffect(() => {
     const box = log.current
     const space = spacer.current
@@ -18,7 +21,14 @@ export function usePupilScroll(log: RefObject<HTMLDivElement | null>) {
     const follow = () => {
       if (!geometry) return
       const { x, y, inset, height, width, target } = geometry
-      const { dock, scale, lift } = pupilPosition(box.scrollTop, inset, height, actor.hasAttribute('data-docked'), reducedMotion())
+      const wasDocked = actor.hasAttribute('data-docked')
+      const still = reducedMotion()
+      const { dock, scale, lift } = pupilPosition(box.scrollTop, inset, height, wasDocked, still)
+      if (dock !== wasDocked && actor.dataset.ready && !still) {
+        actor.dataset.flying = ''
+        clearTimeout(timer.current)
+        timer.current = window.setTimeout(() => delete actor.dataset.flying, 450)
+      }
       actor.toggleAttribute('data-docked', dock)
       actor.style.transform = dock ? `scale(${target})` : `translate(${x + (width * (1 - scale)) / 2}px, ${y - lift}px) scale(${scale})`
     }
@@ -65,11 +75,16 @@ export function usePupilScroll(log: RefObject<HTMLDivElement | null>) {
     }
     actor.addEventListener('wheel', wheel, { passive: false })
     measure()
+    const ready = requestAnimationFrame(() => {
+      follow()
+      actor.dataset.ready = 'true'
+    })
     const observer = new ResizeObserver(measure)
     for (const element of [box, space, slot, space.nextElementSibling]) if (element) observer.observe(element)
     box.addEventListener('scroll', scroll)
     box.parentElement?.addEventListener('scroll', measure)
     return () => {
+      cancelAnimationFrame(ready)
       cancelAnimationFrame(frame)
       observer.disconnect()
       actor.removeEventListener('wheel', wheel)

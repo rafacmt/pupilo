@@ -113,6 +113,12 @@
   aspect-ratio: 32 / 44;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .flight[data-flying] {
+    transition: transform var(--duration-pupil-flight) var(--ease-pupil-flight);
+  }
+}
+
 .flight {
   position: absolute;
   inset: 0 auto auto 0;
