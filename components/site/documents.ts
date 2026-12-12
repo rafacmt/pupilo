@@ -291,7 +291,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '4. Turmas do Pupilo Escola',
         text: [
-          'Se você entra numa turma com um código, o primeiro nome que você digita e o que o seu pupilo fez nas tarefas dessa turma, como os fatos ensinados e o resultado de cada questão da prova, ficam guardados num banco de dados da Supabase. O professor dessa turma vê esses dados. A turma não pede e-mail nem senha do aluno.',
+          'Se você entra numa turma com um código, o primeiro nome que você digita e o que o seu pupilo fez nas tarefas dessa turma, como os fatos ensinados e o resultado de cada questão da prova, ficam guardados num banco de dados da Supabase, hospedado nos Estados Unidos. O professor dessa turma vê esses dados. A turma não pede e-mail nem senha do aluno.',
           'Esses dados servem ao aluno e ao professor dele. Eles não são usados para anúncios nem vendidos.',
         ],
       },
@@ -345,7 +345,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
       {
         title: '4. Pupilo Escola classes',
         text: [
-          'If you join a class with a code, the first name you type and what your pupil did in the assignments of that class, such as the facts taught and the result of each exam question, are kept in a Supabase database. The teacher of that class sees this data. The class asks for no student email or password.',
+          'If you join a class with a code, the first name you type and what your pupil did in the assignments of that class, such as the facts taught and the result of each exam question, are kept in a Supabase database, hosted in the United States. The teacher of that class sees this data. The class asks for no student email or password.',
           'This data serves the student and their teacher. It is not used for ads and is not sold.',
         ],
       },
