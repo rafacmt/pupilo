@@ -19,6 +19,7 @@ import { LivePupil } from './LivePupil'
 import { Reveal } from './Reveal'
 
 const REPOSITORY = 'https://github.com/rafacmt/pupilo'
+const SCHOOL = 'https://escola.usepupilo.com'
 
 function Icon({ name }: { name: keyof typeof ICONS }) {
   return <SharedIcon name={name} className={styles.icon} />
@@ -511,9 +512,12 @@ export function Landing() {
             ))}
           </ul>
           <p className={styles.schoolDemo} data-reveal>
-            <ButtonLink variant="primary" href="https://escola.usepupilo.com" prefetch={false}>
-              {t.school.demo}
+            <ButtonLink variant="primary" href={SCHOOL} prefetch={false}>
+              {t.school.account}
             </ButtonLink>
+            <a className="quiet" href={`${SCHOOL}/#demo`}>
+              {t.school.demo}
+            </a>
             <span className="muted small">{t.school.fine}</span>
           </p>
         </section>
@@ -547,8 +551,9 @@ export function Landing() {
         </span>
         <nav aria-label={t.foot.label}>
           <Link href="/app" prefetch={false}>
-            {t.foot.demo}
+            {t.foot.app}
           </Link>
+          <a href={SCHOOL}>{t.foot.school}</a>
           <Link href="/about">{t.nav.how}</Link>
           <Link href="/precos">{t.foot.pricing}</Link>
           <Link href="/termos">{t.foot.terms}</Link>
