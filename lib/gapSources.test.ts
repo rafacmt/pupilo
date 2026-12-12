@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest'
+import { FACT_TEXT_LIMIT, NOTEBOOK_LIMIT } from './core/notebook'
 import { type CachedSearch, type ClassPupil, cachedSources, factsBehind, gapsToLookUp } from './gapSources'
 
 const gap = (question_no: number, missed: number, answered = 8, question: string | null = `Pergunta ${question_no}?`) => ({
@@ -52,16 +53,49 @@ it('ignores facts that only name the topic, and malformed entries', () => {
   ).toEqual([])
 })
 
+it('skips null and non-object notebook entries without losing valid facts', () => {
+  const text = 'A planta solta oxigênio.'
+  const missed = { ...pupil(false, []), facts: [null, 'not a fact', { text }] }
+  expect(factsBehind(QUESTION, [missed], 'Fotossíntese')).toEqual([{ text, pupils: 1 }])
+})
+
+it('processes at most the notebook limit and skips oversized facts', () => {
+  const text = 'A planta solta oxigênio. '.padEnd(FACT_TEXT_LIMIT, 'a')
+  const missed = pupil(false, [`${text}a`, ...Array<string>(NOTEBOOK_LIMIT - 2).fill('A raiz puxa água.'), text, 'A planta solta gás.'])
+  expect(factsBehind(QUESTION, [missed], 'Fotossíntese')).toEqual([{ text, pupils: 1 }])
+})
+
 const NOW = Date.parse('2026-12-12T15:00:00Z')
 const cached = (created_at: string, title: string, question = QUESTION.question): CachedSearch => ({
   assignment_id: 'a1',
   created_at,
-  payload: { question_no: 3, question, sources: [{ title, url: `https://pt.wikipedia.org/wiki/${title}`, snippet: '' }] },
+  payload: { question_no: 3, question, topic: 'Fotossíntese', locale: 'pt', sources: [{ title, url: `https://pt.wikipedia.org/wiki/${title}`, snippet: '' }] },
 })
 
 it('reuses the newest search of the last day for the same question', () => {
   const cache = [cached('2026-12-12T10:00:00Z', 'Velha'), cached('2026-12-12T12:00:00Z', 'Nova'), cached('2026-12-11T12:00:00Z', 'Vencida')]
-  expect(cachedSources(cache, QUESTION, NOW)?.[0].title).toBe('Nova')
-  expect(cachedSources([cached('2026-12-11T12:00:00Z', 'Vencida')], QUESTION, NOW)).toBeUndefined()
-  expect(cachedSources([cached('2026-12-12T12:00:00Z', 'Outra', 'Outra pergunta?')], QUESTION, NOW)).toBeUndefined()
+  expect(cachedSources(cache, QUESTION, 'Fotossíntese', 'pt', NOW)?.[0].title).toBe('Nova')
+  expect(cachedSources([cached('2026-12-11T12:00:00Z', 'Vencida')], QUESTION, 'Fotossíntese', 'pt', NOW)).toBeUndefined()
+  expect(cachedSources([cached('2026-12-12T12:00:00Z', 'Outra', 'Outra pergunta?')], QUESTION, 'Fotossíntese', 'pt', NOW)).toBeUndefined()
+})
+
+it('does not reuse sources for a different locale or assignment topic', () => {
+  const cache = [cached('2026-12-12T12:00:00Z', 'Em português')]
+  expect(cachedSources(cache, QUESTION, 'Fotossíntese', 'en', NOW)).toBeUndefined()
+  expect(cachedSources(cache, QUESTION, 'Respiração', 'pt', NOW)).toBeUndefined()
+})
+
+it('only returns cached links that pass the fresh source URL rules', () => {
+  const row = cached('2026-12-12T12:00:00Z', 'Fotossíntese')
+  const valid = { title: 'Fotossíntese', url: 'https://pt.wikipedia.org/wiki/Fotoss%C3%ADntese', snippet: '' }
+  row.payload.sources = [
+    { ...valid, url: 'http://pt.wikipedia.org/wiki/Fotoss%C3%ADntese' },
+    { ...valid, url: 'https://example.com/fotossintese' },
+    { ...valid, url: 'https://en.wikipedia.org/wiki/Photosynthesis' },
+    { ...valid, url: 'https://pt.wikipedia.org/wiki/Ficheiro:Planta.jpg' },
+    { ...valid, url: 'https://pt.wikipedia.org/wiki/%' },
+    null,
+    valid,
+  ]
+  expect(cachedSources([row], QUESTION, 'Fotossíntese', 'pt', NOW)).toEqual([valid])
 })

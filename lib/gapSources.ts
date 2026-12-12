@@ -1,12 +1,13 @@
 import type { Locale } from './core/locale'
+import { FACT_TEXT_LIMIT, NOTEBOOK_LIMIT } from './core/notebook'
 import { contentWords, rootOf } from './core/vocabulary'
 import { type ClassGap as Gap, worstFirst } from './escola'
-import type { Source } from './sources'
+import { isSourceArticle, type Source } from './sources'
 
 /** One student's pupil for one assignment: its notebook as stored, and its answers to the latest round. */
 export type ClassPupil = {
   assignment_id: string
-  facts: { text?: unknown }[]
+  facts: unknown[]
   attempts: { round: number; question_no: number; accepted: boolean }[]
 }
 
@@ -47,8 +48,9 @@ export function factsBehind(gap: Gap & { question: string }, pupils: ClassPupil[
     const latest = Math.max(0, ...pupil.attempts.map((a) => a.round))
     if (!pupil.attempts.some((a) => a.round === latest && a.question_no === gap.question_no && !a.accepted)) continue
     const seen = new Set<string>()
-    for (const fact of pupil.facts) {
-      if (typeof fact.text !== 'string' || !fact.text.trim()) continue
+    for (const fact of pupil.facts.slice(0, NOTEBOOK_LIMIT)) {
+      if (!fact || typeof fact !== 'object' || !('text' in fact) || typeof fact.text !== 'string') continue
+      if (fact.text.length > FACT_TEXT_LIMIT || !fact.text.trim()) continue
       const factKeys = keys(fact.text, locale)
       const shared = asked.filter((k) => factKeys.has(k)).length
       const id = normal(fact.text)
@@ -68,19 +70,39 @@ export function factsBehind(gap: Gap & { question: string }, pupils: ClassPupil[
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /** A stored search for a class's question, kept as an insight of kind 'gap'. */
-export type CachedSearch = { assignment_id: string | null; created_at: string; payload: { question_no?: unknown; question?: unknown; sources?: unknown } }
+export type CachedSearch = {
+  assignment_id: string | null
+  created_at: string
+  payload: { question_no?: unknown; question?: unknown; topic?: unknown; locale?: unknown; sources?: unknown }
+}
+
+function isCachedSource(source: unknown, locale: Locale): source is Source {
+  if (!source || typeof source !== 'object' || !('url' in source) || typeof source.url !== 'string') return false
+  return (
+    'title' in source &&
+    typeof source.title === 'string' &&
+    !!source.title &&
+    'snippet' in source &&
+    typeof source.snippet === 'string' &&
+    (!('image' in source) || typeof source.image === 'string') &&
+    isSourceArticle(source.url, locale)
+  )
+}
 
 /** The sources found for this question in the last day, newest first, or undefined when it has to be searched again. */
-export function cachedSources(cache: CachedSearch[], gap: Gap & { question: string }, now = Date.now()): Source[] | undefined {
+export function cachedSources(cache: CachedSearch[], gap: Gap & { question: string }, topic: string, locale: Locale, now = Date.now()): Source[] | undefined {
   const hit = cache
     .filter(
       (c) =>
         c.assignment_id === gap.assignment_id &&
         c.payload.question_no === gap.question_no &&
         c.payload.question === gap.question &&
+        c.payload.topic === topic &&
+        c.payload.locale === locale &&
         Array.isArray(c.payload.sources) &&
         now - Date.parse(c.created_at) < DAY_MS,
     )
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0]
-  return hit && (hit.payload.sources as Source[]).slice(0, SOURCES_SHOWN)
+  const sources = hit?.payload.sources
+  if (Array.isArray(sources)) return sources.filter((source) => isCachedSource(source, locale)).slice(0, SOURCES_SHOWN)
 }

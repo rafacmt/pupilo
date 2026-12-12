@@ -46,7 +46,7 @@ async function gapSources(classId: string, token: string, language: Locale): Pro
     gaps: await Promise.all(
       gaps.map(async (gap) => {
         const topic = topicOf(gap.assignment_id)
-        let sources = cachedSources(cache, gap)
+        let sources = cachedSources(cache, gap, topic, language)
         if (!sources) {
           const found = await searchSources(gap.question, topic, language, process.env.FIRECRAWL_API_KEY ?? '').catch(() => undefined)
           sources = found?.slice(0, SOURCES_SHOWN) ?? []
@@ -57,7 +57,7 @@ async function gapSources(classId: string, token: string, language: Locale): Pro
                 class_id: classId,
                 assignment_id: gap.assignment_id,
                 kind: 'gap',
-                payload: { question_no: gap.question_no, question: gap.question, sources },
+                payload: { question_no: gap.question_no, question: gap.question, topic, locale: language, sources },
               },
             })
         }
