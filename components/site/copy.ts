@@ -5,7 +5,6 @@
 const en = {
   tabTitle: 'A student that only knows what you taught it',
   nav: { label: 'Main', how: 'How it works', privacy: 'Privacy', try: 'Try the demo' },
-  soon: 'Coming soon',
   title: 'Study by teaching a virtual student',
   lead: 'Explain a topic in your own words. Your pupil takes a test using only what you taught it. Its results show what you explained well and what to review.',
   seeHow: 'See how it works',
@@ -133,8 +132,26 @@ const en = {
       { color: 'yellow', name: 'Lume', topic: 'Figures of speech' },
     ],
   },
+  school: {
+    title: 'For teachers and schools',
+    lead: "In Pupilo Escola a teacher has a class, and each student joins it with a code and a first name. The class panel shows the score of each student's pupil and the questions the class missed most.",
+    points: [
+      { title: 'A class by code', text: 'The student types the class code and a first name. No e-mail and no password.' },
+      {
+        title: 'Where the class gets stuck',
+        text: 'The panel lists the most missed questions and the students who need attention. Its numbers are computed by code, not by a model.',
+      },
+      {
+        title: 'The gap, never the answer key',
+        text: 'The teacher sees the question a pupil missed. The right answer and the grading criterion appear on no screen.',
+      },
+    ],
+    demo: 'See the demo school',
+    fine: 'The demo school has four classes with eight fictional students each. Class data is kept on Supabase, on servers in the United States.',
+  },
   launch: {
-    text: 'Pupilo has not launched yet. The demo already works in the browser, with no sign-up.',
+    title: 'Try it now',
+    text: 'Pupilo works in the browser, with no sign-up.',
     fine: 'Pupilo sends each lesson message and the notebook to a language model from Anthropic to generate the reply.',
     privacy: 'Read the privacy page',
   },
@@ -142,6 +159,7 @@ const en = {
     title: 'Who made it',
     text: 'Rafael Toledo and Vinicius Ramos, for Hack Brasil 2026, in the “Acesso à educação” (access to education) track. The code is open, under the MIT license.',
     link: 'See the code on GitHub',
+    contact: 'Contact:',
   },
   foot: { label: 'Footer', demo: 'Demo', pricing: 'Pricing', terms: 'Terms' },
 }
@@ -149,7 +167,6 @@ const en = {
 const pt: typeof en = {
   tabTitle: 'Um aluno que só sabe o que você ensinou',
   nav: { label: 'Principal', how: 'Como funciona', privacy: 'Privacidade', try: 'Experimentar a demo' },
-  soon: 'Em breve',
   title: 'Estude ensinando um aluno virtual',
   lead: 'Explique um assunto com suas palavras. O pupilo faz uma prova só com o que você ensinou. O resultado mostra o que você explicou bem e o que vale revisar.',
   seeHow: 'Ver como funciona',
@@ -277,8 +294,26 @@ const pt: typeof en = {
       { color: 'yellow', name: 'Lume', topic: 'Figuras de linguagem' },
     ],
   },
+  school: {
+    title: 'Para professores e escolas',
+    lead: 'No Pupilo Escola o professor tem uma turma, e cada aluno entra nela com um código e o primeiro nome. O painel da turma mostra a nota do pupilo de cada aluno e as perguntas que a turma mais errou.',
+    points: [
+      { title: 'Turma por código', text: 'O aluno digita o código da turma e o primeiro nome. Sem e-mail e sem senha.' },
+      {
+        title: 'Onde a turma trava',
+        text: 'O painel lista as perguntas mais erradas e os alunos que pedem atenção. Os números são calculados por código, não por um modelo.',
+      },
+      {
+        title: 'A lacuna, nunca o gabarito',
+        text: 'O professor vê a pergunta que o pupilo errou. A resposta certa e o critério de correção não aparecem em nenhuma tela.',
+      },
+    ],
+    demo: 'Ver a escola de demonstração',
+    fine: 'A escola de demonstração tem quatro turmas com oito alunos fictícios cada. Os dados da turma ficam no Supabase, em servidores nos Estados Unidos.',
+  },
   launch: {
-    text: 'O Pupilo ainda não foi lançado. A demonstração já funciona no navegador, sem cadastro.',
+    title: 'Experimente agora',
+    text: 'O Pupilo funciona no navegador, sem cadastro.',
     fine: 'A cada mensagem da aula, o Pupilo envia o texto e o caderno a um modelo de linguagem da Anthropic para gerar a resposta.',
     privacy: 'Leia a página de privacidade',
   },
@@ -286,6 +321,7 @@ const pt: typeof en = {
     title: 'Quem fez',
     text: 'Rafael Toledo e Vinicius Ramos, para o Hack Brasil 2026, na trilha “Acesso à educação”. O código é aberto, sob a licença MIT.',
     link: 'Ver o código no GitHub',
+    contact: 'Contato:',
   },
   foot: { label: 'Rodapé', demo: 'Demo', pricing: 'Preços', terms: 'Termos' },
 }

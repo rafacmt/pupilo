@@ -6,6 +6,7 @@ import { useLocale, useText } from '../../lib/i18n'
 import { originLabel } from '../../lib/origin'
 import { localDay } from '../../lib/pupils'
 import { usePupils } from '../../lib/storage'
+import { BnccList } from '../bncc/BnccList'
 import { QUESTIONS } from '../room/useExam'
 import { Button } from '../ui/Button'
 import { Field } from '../ui/Field'
@@ -48,6 +49,10 @@ const TEXT = {
     used: (facts: number[]) => (facts.length ? `fatos usados: ${facts.join(', ')}` : 'nenhum fato usado'),
     notebook: (n: number) => `Caderno · ${n} ${n === 1 ? 'fato' : 'fatos'}, com as palavras do aluno`,
     doubts: 'Dúvidas abertas',
+    bncc: 'Códigos da BNCC',
+    bnccTopic: 'Do assunto',
+    bnccGaps: 'Das perguntas erradas, para revisar',
+    bnccNote: 'O código vem das palavras do assunto e das perguntas, não de uma revisão do professor.',
     footer: 'Folha montada no navegador do aluno. O Pupilo não verifica esta folha.',
   },
   en: {
@@ -80,6 +85,10 @@ const TEXT = {
     used: (facts: number[]) => (facts.length ? `facts used: ${facts.join(', ')}` : 'no fact used'),
     notebook: (n: number) => `Notebook · ${n} ${n === 1 ? 'fact' : 'facts'}, in the student’s words`,
     doubts: 'Open questions',
+    bncc: 'BNCC codes',
+    bnccTopic: 'Of the topic',
+    bnccGaps: 'Of the questions missed, to review',
+    bnccNote: "The code comes from the words of the topic and the questions, not from a teacher's review.",
     footer: 'Sheet put together in the student’s browser. Pupilo does not check this sheet.',
   },
 }
@@ -180,6 +189,25 @@ export function ResultSheet({ id }: { id: string }) {
                 ))}
               </tbody>
             </table>
+          </section>
+        )}
+
+        {(sheet.bncc.length > 0 || sheet.bnccGaps.length > 0) && (
+          <section>
+            <h3>{t.bncc}</h3>
+            {sheet.bncc.length > 0 && (
+              <>
+                <p className="muted small">{t.bnccTopic}</p>
+                <BnccList codes={sheet.bncc} />
+              </>
+            )}
+            {sheet.bnccGaps.length > 0 && (
+              <>
+                <p className="muted small">{t.bnccGaps}</p>
+                <BnccList codes={sheet.bnccGaps} />
+              </>
+            )}
+            <p className="muted small">{t.bnccNote}</p>
           </section>
         )}
 
