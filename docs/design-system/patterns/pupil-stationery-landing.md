@@ -27,3 +27,8 @@ The app's icons and illustrations are objects of school stationery drawn in isom
 ## The blank notebook
 
 - **Blank notebook.** Before it wakes it stands still: no breathing and no lean toward the pointer, so its first movement is the waking.
+
+## Landing
+
+- The heading, explanation and controls in the hero paint without an entrance animation. The example lesson and the sections below can still animate.
+- The first render uses Brazilian Portuguese. The page follows the existing language preference when JavaScript runs.
