@@ -314,6 +314,13 @@
   }
 }
 
+/* The button does not wrap, so below this width it would run over a pupil standing beside it. */
+@media (max-width: 389px) {
+  .review .still {
+    align-self: start;
+  }
+}
+
 @media (max-width: 720px) {
   .shelf > * {
     --slot: 96px;
