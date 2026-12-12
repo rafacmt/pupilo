@@ -110,7 +110,7 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
 }
 
 .result > span {
@@ -131,7 +131,7 @@
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
   color: var(--muted);
 }
 
@@ -198,7 +198,7 @@
   padding: var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
 }
 
 .title {

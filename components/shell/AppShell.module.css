@@ -135,6 +135,7 @@
 }
 
 .row {
+  position: relative;
   width: 100%;
   min-height: var(--control);
   display: flex;
@@ -155,6 +156,13 @@
     scale var(--duration-fast) var(--ease-out);
 }
 
+/* The 40px row reaches the 44px target into half of the 4px gap on each side. */
+.row::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .row:hover {
     background: var(--hover-wash);
@@ -164,8 +172,14 @@
 
 .row[aria-current] {
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
+  outline-offset: 0;
   color: var(--ink);
+}
+
+.row[aria-current]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
 }
 
 .row:active {
@@ -264,9 +278,8 @@
     padding: var(--space-1);
     border-radius: var(--radius-full);
     background: var(--surface);
-    box-shadow:
-      0 0 0 1px var(--border),
-      var(--shadow);
+    outline: var(--ring);
+    box-shadow: var(--shadow);
   }
 
   .top,
@@ -311,7 +324,7 @@
 
   .row[aria-current] {
     background: var(--subtle);
-    box-shadow: none;
+    outline-color: transparent;
   }
 
   .row:active {

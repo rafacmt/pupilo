@@ -6,6 +6,7 @@
 
   --page: light-dark(#fafafb, #141417);
   --surface: light-dark(#fff, #1f1f23);
+  --hover-mix: light-dark(#000, #fff);
   --subtle: light-dark(#f1f2f4, #2a2a2f);
   --border: light-dark(rgb(29 31 39 / 0.08), rgb(255 255 255 / 0.1));
   /* The edge of a text field: 3:1 on --page, --surface and --subtle (WCAG 1.4.11). */
@@ -90,6 +91,8 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 24px;
+  --radius-tail: 16px 14px;
+  --radius-tail-cut: 10px;
   --radius-full: 999px;
 
   /* A small blur, so a scroll container needs only --space-3 of padding to hold it uncut. */
@@ -97,6 +100,8 @@
     0 1px 2px light-dark(rgb(29 31 39 / 0.06), rgb(0 0 0 / 0.3)),
     0 4px 12px light-dark(rgb(29 31 39 / 0.06), rgb(0 0 0 / 0.35));
   --shadow-overlay: 0 24px 64px light-dark(rgb(29 31 39 / 0.16), rgb(0 0 0 / 0.6));
+  /* The one 1px outline, drawn with `outline` so forced-colours mode keeps it. Inside the box: outline-offset: -1px. */
+  --ring: 1px solid var(--border);
 
   --shelf-settle: 700ms;
   --bubble-fade: 360ms;
@@ -149,6 +154,7 @@
 .stage {
   --page: #17171a;
   --surface: #26262b;
+  --hover-mix: #fff;
   --subtle: #26262b;
   --ink: #fff;
   --muted: #a9adb8;

@@ -31,7 +31,7 @@ function toolInput<T>(schema: z.ZodType<T>) {
 }
 
 async function call(request: Request, work: () => Promise<ReturnType<typeof result>>) {
-  if (overLimit(request)) return failure(RATE_LIMITED)
+  if (await overLimit(request)) return failure(RATE_LIMITED)
   try {
     return await inTime(work())
   } catch (error) {

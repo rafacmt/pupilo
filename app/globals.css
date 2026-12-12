@@ -145,7 +145,12 @@ a.ghost {
   border: 0;
   border-radius: var(--radius-full);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
+}
+
+/* The ring is an outline, so the focus ring has to win over it here. */
+.round:focus-visible {
+  outline: 2px solid var(--ink);
 }
 
 .close {

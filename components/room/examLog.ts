@@ -29,3 +29,18 @@ export function examLog(chat: Message[], running: boolean): LogItem[] {
   if (run.length || running) flush(running, chat.length)
   return items
 }
+
+/** Only the final bubble in a turn gets a tail. The pending reply belongs to the pupil. */
+export function endsTurn(from: Message['from'], next: LogItem | undefined, busy: boolean) {
+  if (from !== 'me' && from !== 'pupil') return false
+  if (!next) return from === 'me' || !busy
+  return next.kind !== 'message' || next.message.from !== from
+}
+
+/** Saved exam notices have no subtype. Match the fixed openings written by useExam in either language. */
+export function isExamNotice(message: Message) {
+  return (
+    message.from === 'system' &&
+    /^(A prova começou|The exam has started|Repetição da rodada|Review of round|A prova parou no meio|The exam stopped halfway)/.test(message.text)
+  )
+}

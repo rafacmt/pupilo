@@ -1,12 +1,11 @@
 'use client'
 
-import type { ReactNode } from 'react'
 import type { Box } from '../../lib/core/look'
 import { useText } from '../../lib/i18n'
 import type { Message } from '../../lib/pupils'
 import { Pill } from '../shell/Pill'
 import { DrawingImage } from './Drawing'
-import type { LogItem } from './examLog'
+import { isExamNotice } from './examLog'
 import styles from './Room.module.css'
 
 const TEXT = {
@@ -30,20 +29,18 @@ const TEXT = {
 export function ChatLine({
   message: m,
   at: i,
+  tail,
   box,
   referenced,
-  previous,
-  face,
   pupilName,
   setFresh,
   setReading,
 }: {
   message: Extract<Message, { text: string }>
   at: number
+  tail: boolean
   box: Box | undefined
   referenced: Message | null
-  previous: LogItem | undefined
-  face: ReactNode
   pupilName: string
   setFresh: (facts: number[]) => void
   setReading: (reading: { section: string; focus: boolean }) => void
@@ -63,13 +60,17 @@ export function ChatLine({
         requestAnimationFrame(() => document.getElementById(`fact-${named[0]}`)?.scrollIntoView({ block: 'center' }))
       }}
     >
-      <Pill tone="pupil" dot="var(--pupil)">
+      <Pill tone="ink" dot={/\b(fato|fact) \d/.test(m.text) ? 'var(--section-facts)' : 'var(--section-guesses)'}>
         {m.text}
       </Pill>
     </button>
   ) : (
-    <article id={`message-${i}`} className={styles[m.from]} aria-label={m.from === 'me' ? t.you : m.from === 'pupil' ? pupilName : t.system}>
-      {m.from === 'pupil' && !(previous?.kind === 'message' && previous.message.from === 'pupil') && face}
+    <article
+      data-tail={tail || undefined}
+      id={`message-${i}`}
+      className={isExamNotice(m) ? styles.status : styles[m.from]}
+      aria-label={m.from === 'me' ? t.you : m.from === 'pupil' ? pupilName : t.system}
+    >
       {referenced && 'drawing' in referenced && referenced.drawing && (
         <a className={styles.drawingLink} href={`#message-${m.replyToDrawing}`}>
           {referenced.from === 'pupil' ? t.partOfDrawing : t.yourDrawing}

@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { NOTEBOOK_LIMIT } from '../../lib/core/notebook'
 import { withSteps } from '../../lib/core/steps'
 import { isObscene } from '../../lib/topic'
+import { sharedAllows } from './limit'
 
 export const line = (max: number) =>
   z
@@ -20,17 +21,20 @@ export const guess = z.object({ text: line(300).min(1), from })
 export const locale = z.enum(['pt', 'en']).default('pt')
 
 const DEADLINE_MS = 55_000
-const LIMIT_PER_MINUTE = 30
+const LIMIT_PER_MINUTE = 120
 const seen = new Map<string, number[]>()
 
-/** A small per-instance limit, so one client cannot spend the model budget in a loop. */
-export function overLimit(request: Request): boolean {
+/**
+ * Limits each client to 120 requests a minute, so one client cannot spend the model budget in a loop: first in this
+ * instance's memory, which costs nothing, then in the database, which every instance shares (`sharedAllows`).
+ */
+export async function overLimit(request: Request): Promise<boolean> {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'local'
   const now = Date.now()
   const recent = (seen.get(ip) ?? []).filter((t) => now - t < 60_000)
   recent.push(now)
   seen.set(ip, recent)
-  return recent.length > LIMIT_PER_MINUTE
+  return recent.length > LIMIT_PER_MINUTE || !(await sharedAllows(ip, LIMIT_PER_MINUTE))
 }
 
 export const FAILED = 'Não deu certo agora. Tente de novo.'
@@ -38,7 +42,7 @@ export const RATE_LIMITED = 'Muitos pedidos. Espere um minuto.'
 export const INVALID = 'Pedido inválido.'
 
 async function accept<T>(request: Request, input: z.ZodType<T>): Promise<{ data: T } | Response> {
-  if (overLimit(request)) return Response.json({ error: RATE_LIMITED }, { status: 429 })
+  if (await overLimit(request)) return Response.json({ error: RATE_LIMITED }, { status: 429 })
   const parsed = input.safeParse(await request.json().catch(() => null))
   return parsed.success ? { data: parsed.data } : Response.json({ error: INVALID }, { status: 400 })
 }

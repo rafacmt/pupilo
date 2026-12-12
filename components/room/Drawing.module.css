@@ -24,7 +24,7 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   border-radius: var(--radius-md);
-  outline: 1px solid var(--border);
+  outline: var(--ring);
   outline-offset: -1px;
   touch-action: none;
   cursor: crosshair;
@@ -93,7 +93,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  outline: 1px solid var(--border);
+  outline: var(--ring);
   outline-offset: -1px;
 }
 
@@ -111,6 +111,13 @@
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-overlay);
+}
+
+/* The radio under each 36px swatch reaches the 44px target, into half of the 8px gap around it. */
+.palette label input {
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
 }
 
 .actions {

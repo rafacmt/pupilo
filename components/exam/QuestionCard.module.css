@@ -3,7 +3,7 @@
   overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
   text-align: left;
 }
 
@@ -73,6 +73,14 @@
   box-shadow: inset 0 0 0 1.5px var(--disabled);
   color: var(--surface);
   transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+/* Forced colours drop the box-shadow edge; an outline in the system colour takes its place (WCAG 1.4.11). */
+@media (forced-colors: active) {
+  .box {
+    outline: 1.5px solid;
+    outline-offset: -1.5px;
+  }
 }
 
 .box svg {
@@ -150,7 +158,8 @@ li[data-marked] .box svg {
 .verdict[data-verdict="learned"],
 .verdict[data-verdict="none"] {
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
+  outline: var(--ring);
+  outline-offset: -1px;
   color: var(--ink);
 }
 
