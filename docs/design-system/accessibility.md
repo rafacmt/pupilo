@@ -9,7 +9,7 @@ Who announces what to a screen reader, screen by screen, is in [announcements.md
 - Text meets 4.5:1 in every pairing listed under Contrast. The two exceptions for non-text marks are stated there.
 - Buttons and fields are 44px tall, on phones and on desktop. The two smaller controls, the swatch and the chip, are described in [components.md](components.md#controls).
 - Focus is always visible and always the same: a 2px ink ring.
-- Nothing is conveyed by colour alone. A selected swatch changes shape and has `aria-pressed`, a verdict has its word, a section has its name.
+- Nothing is conveyed by colour alone. A selected swatch changes shape and is a checked radio, a verdict has its word, a section has its name.
 - Text only for screen readers takes the global class `.visually-hidden` from `app/globals.css`: it stays in the accessibility tree and takes no space on screen. A module never copies that rule.
 - The character's drawing has no accessible name. The pupil's state is described in text next to it, as the character document requires.
 - An error is announced with `role="alert"`. The conversation is a polite live region. Which element announces what on each screen, and the rule that no live region sits inside another, are in [announcements.md](announcements.md).

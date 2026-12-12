@@ -113,16 +113,6 @@
   box-shadow: var(--shadow-overlay);
 }
 
-.palette .swatch {
-  width: 36px;
-  height: 36px;
-}
-
-.palette .swatch[aria-pressed="true"] {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-
 .actions {
   display: flex;
   align-items: center;
