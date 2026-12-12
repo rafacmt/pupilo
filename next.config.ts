@@ -49,6 +49,7 @@ const nextConfig: NextConfig = {
       { source: '/:path*', headers: SECURITY_HEADERS },
       { source: '/((?!api/).*)', headers: [{ key: 'Link', value: DISCOVERY_LINKS }] },
       { source: '/llms.txt', headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }] },
+      { source: '/openapi.json', headers: [{ key: 'Content-Type', value: 'application/openapi+json' }] },
       { source: '/.well-known/api-catalog', headers: [{ key: 'Content-Type', value: 'application/linkset+json' }] },
       { source: '/.well-known/agent-skills/:path*.md', headers: [{ key: 'Content-Type', value: 'text/markdown; charset=utf-8' }] },
     ]
