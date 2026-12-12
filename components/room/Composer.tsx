@@ -29,9 +29,6 @@ const TEXT = {
     send: 'Enviar',
     stopListening: 'Parar de ouvir',
     speak: 'Falar',
-    closedHint: 'O caderno e as fontes abrem depois que você enviar.',
-    hint: 'Ele só aprende o que você explicar.',
-    closedBookToggle: 'Sem consulta',
   },
   en: {
     replyingToPart: 'Replying to this part',
@@ -52,13 +49,10 @@ const TEXT = {
     send: 'Send',
     stopListening: 'Stop listening',
     speak: 'Speak',
-    closedHint: 'The notebook and the sources open after you send.',
-    hint: 'It only learns what you explain.',
-    closedBookToggle: 'Closed book',
   },
 }
 
-/** The lesson's field, docked under the conversation: the message, an attached drawing or crop, the microphone, send, and the hint with "Sem consulta". */
+/** The lesson's field, docked under the conversation: the message, an attached drawing or crop, the microphone, send, and transient voice or preparation status. */
 export function Composer({
   pupil,
   save,
@@ -71,7 +65,6 @@ export function Composer({
   pasted,
   setPasted,
   setSpokenDraft,
-  setWriting,
   drawing,
   setDrawing,
   drawingQuestion,
@@ -84,8 +77,6 @@ export function Composer({
   keyboard,
   speaking,
   preparing,
-  closedBook,
-  headOnly,
 }: {
   pupil: PupilRecord
   save: (next: PupilRecord) => void
@@ -98,7 +89,6 @@ export function Composer({
   pasted: number
   setPasted: (pasted: number) => void
   setSpokenDraft: (spoken: boolean) => void
-  setWriting: (writing: boolean) => void
   drawing: string | null | undefined
   setDrawing: (next: string | null) => void
   drawingQuestion: Extract<Message, { text: string }> | null
@@ -111,8 +101,6 @@ export function Composer({
   keyboard: boolean
   speaking: boolean
   preparing: boolean
-  closedBook: boolean
-  headOnly: boolean
 }) {
   const t = useText(TEXT)
   return (
@@ -154,8 +142,6 @@ export function Composer({
         )}
         <input
           ref={input}
-          onFocus={() => setWriting(true)}
-          onBlur={() => setWriting(false)}
           value={draft}
           onChange={(e) => {
             setDraft(e.target.value)
@@ -232,10 +218,7 @@ export function Composer({
         )}
       </form>
       <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined} aria-live="polite">
-        {preparing ? t.preparing : (voice.stopped ?? (closedBook ? t.closedHint : t.hint))}{' '}
-        <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
-          {t.closedBookToggle}
-        </button>
+        {preparing ? t.preparing : voice.stopped}
       </p>
     </div>
   )

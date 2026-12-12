@@ -82,6 +82,31 @@
 }
 
 /* Only the question scrolls when the card is too tall; the actions under it always show whole. */
+.fold {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  transition: grid-template-rows var(--duration-base) var(--ease-out);
+}
+
+.fold[data-open] {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.inner {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold {
+    transition: none;
+  }
+}
+
 .body {
   flex: 0 1 auto;
   min-height: 0;

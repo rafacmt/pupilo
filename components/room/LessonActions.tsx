@@ -113,6 +113,7 @@ export function LessonActions({
         pupil={pupil}
         badges={badges}
         findSource={search && !closedBook ? () => findSource(pupil.topic) : undefined}
+        setClosedBook={(headOnly) => save({ ...pupil, headOnly })}
         printSheet={() => {
           setReading({ section: reading ? reading.section : 'facts', focus: false })
           setTimeout(() => {

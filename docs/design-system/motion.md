@@ -6,6 +6,7 @@ These rules cover the interface. How the pupil blinks, breathes, hops and change
 | --- | --- |
 | `--duration-fast` | Hover and press. |
 | `--duration-base` | Something entering; a notebook rising on hover. |
+| `--duration-pupil-flight`, `--ease-pupil-flight` | A light overshoot when the pupil enters or leaves the header. Reduced motion switches positions immediately. |
 | `--ease-out`, `--ease`, `--ease-bounce` | Every transition. The curve starts fast, so the interface answers at once. |
 
 Rules:

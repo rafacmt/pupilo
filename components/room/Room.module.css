@@ -108,9 +108,42 @@
   background: var(--page-dim);
 }
 
-.small {
-  width: 32px;
-  height: 44px;
+.spacer {
+  flex: none;
+  align-self: center;
+  height: clamp(220px, 44vh, 380px);
+  aspect-ratio: 32 / 44;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spacer[data-sized] {
+    transition: height var(--duration-base) var(--ease-out);
+  }
+
+  .flight[data-flying] {
+    transition: transform var(--duration-pupil-flight) var(--ease-pupil-flight);
+  }
+}
+
+.flight {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 2;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.fill {
+  width: 100%;
+  height: 100%;
+}
+
+.flight:not([data-docked]) canvas {
+  pointer-events: auto;
+}
+
+.flight[data-docked] :is(.fill, canvas, [data-poke], [data-turnable], [data-turnable] *) {
+  pointer-events: none;
 }
 
 @media (max-width: 899px) {
@@ -532,11 +565,6 @@
   height: clamp(160px, 30vh, 300px);
 }
 
-.room[data-exam]:not([data-welcome]) .view,
-.room[data-doubt]:not([data-welcome]) .view {
-  height: clamp(110px, 18vh, 170px);
-}
-
 .hello {
   display: grid;
   justify-items: center;
@@ -559,21 +587,6 @@
 }
 
 .composer[data-hidden],
-.toggle {
-  min-height: var(--control);
-  padding: 0 var(--space-2);
-  border: 0;
-  background: none;
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.toggle[aria-pressed="true"] {
-  color: var(--ink);
-  font-weight: var(--weight-medium);
-}
-
 .hint[data-hidden] {
   opacity: 0;
   translate: 0 16px;
@@ -725,26 +738,6 @@
   color: var(--muted);
   font-size: var(--text-xs);
   text-align: center;
-}
-
-@media (max-width: 480px) {
-  .room:not([data-welcome]) .view {
-    width: 120px;
-    height: 120px;
-  }
-
-  .room[data-compact]:not([data-welcome]) .hero {
-    grid-template-columns: auto minmax(0, 1fr);
-    justify-items: start;
-    align-items: center;
-    column-gap: var(--space-3);
-  }
-
-  .room[data-compact]:not([data-welcome]) .view {
-    grid-row: span 2;
-    width: 96px;
-    height: 96px;
-  }
 }
 
 /* With "Falando" the microphone's icon is 24px in its 56px button. */

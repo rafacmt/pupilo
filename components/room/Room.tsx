@@ -49,6 +49,7 @@ import { SourceSearch } from './SourceSearch'
 import { TeachWays } from './TeachWays'
 import { askOne, examAnswer, QUESTIONS, useExam } from './useExam'
 import { useIdle } from './useIdle'
+import { usePupilScroll } from './usePupilScroll'
 import { useVoice } from './useVoice'
 
 type TurnReply = { notebook: Fact[]; added: number[]; move: Move | null; lines: Line[]; events: PupilEvent[]; look: Box | null }
@@ -193,7 +194,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const [drawingOpen, setDrawingOpen] = useState(false)
   const [sketch, setSketch] = useState<{ strokes: Stroke[]; base?: string | null }>({ strokes: [] })
   const [choosing, setChoosing] = useState(false)
-  const [writing, setWriting] = useState(false)
   const [slots, setSlots] = useState<{ pupil: HTMLElement | null; actions: HTMLElement | null }>({ pupil: null, actions: null })
   // What the exam about to start changes on the pupil, merged onto the pupil as it is when the exam starts.
   const [starting, setStarting] = useState<Partial<PupilRecord> | null>(null)
@@ -213,6 +213,7 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const lessonTurns = useRef(0)
   const exam = useExam((id, change) => update((all) => all.map((p) => (p.id === id ? change(p) : p))), character)
   const log = useRef<HTMLDivElement>(null)
+  const { spacer, flight } = usePupilScroll(log)
   const input = useRef<HTMLInputElement>(null)
   const [shown, setShown] = useState(0)
   const pupil = pupils?.find((p) => p.id === id)
@@ -280,7 +281,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   useEffect(() => setSlots({ pupil: document.getElementById('lesson-pupil'), actions: document.getElementById('lesson-actions') }), [])
   // The pupil, its name and its topic in the bar open the notebook too, as a pointer shortcut; the notebook button stays the keyboard's way.
   useEffect(() => {
-    const open = () => setReading((now) => now || { section: 'facts', focus: true })
+    const open = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('[data-chat-pupil]:not([data-docked])')) return
+      setReading((now) => now || { section: 'facts', focus: true })
+    }
     const places = [document.getElementById('lesson-pupil'), document.getElementById('lesson-who')]
     for (const place of places) place?.addEventListener('click', open)
     return () => {
@@ -289,13 +293,21 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   }, [])
 
   const pinned = useRef(true)
+  const lowest = useRef(0)
+  const logHeight = useRef(0)
   // A card under the conversation, or a line that settles its height, changes the sizes after the scroll above ran,
   // so while the user has not scrolled up, keep the newest line in view.
   // biome-ignore lint/correctness/useExhaustiveDependencies: observes the lines again whenever one is added
   useEffect(() => {
     const box = log.current
     if (!box) return
-    const keep = new ResizeObserver(() => pinned.current && box.scrollTo(0, box.scrollHeight))
+    const keep = new ResizeObserver(() => {
+      if (pinned.current && box.scrollTop < box.scrollHeight - box.clientHeight - 1) box.scrollTo(0, box.scrollHeight)
+      if (logHeight.current !== box.clientHeight) {
+        logHeight.current = box.clientHeight
+        lowest.current = box.scrollTop
+      }
+    })
     keep.observe(box)
     for (const line of box.children) keep.observe(line)
     return () => keep.disconnect()
@@ -326,6 +338,10 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const back = pupil ? returningDoubts(pupil) : null
   const open = doubt !== null && !exam.running ? misses[doubt] : undefined
   const openQuestion = open?.question
+  useEffect(() => {
+    logHeight.current = log.current?.clientHeight ?? 0
+    lowest.current = openQuestion && !folded ? (log.current?.scrollTop ?? 0) : 0
+  }, [openQuestion, folded])
   // On a phone a doubt card opens folded when it would leave the conversation under a third of the screen.
   useEffect(() => {
     if (!openQuestion || !log.current || !matchMedia('(max-width: 899px)').matches) return
@@ -701,7 +717,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
   const calm = introduced && !open && !exam.running && !busy && !starting && !choosing
   const offerSettings = calm && !preferences.settingsOffered && taught(pupil.notebook).length > 0
   const ways = !offerSettings && taught(pupil.notebook).length < 3 && !draft && calm
-  const big = welcome || ways
   const live = (className: string) => (
     <Pupil
       pokable
@@ -728,8 +743,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
       data-offer={offering || undefined}
       data-ways={ways || undefined}
       data-exam={exam.running || undefined}
-      data-doubt={open ? true : undefined}
-      data-compact={writing || pupil.chat.length > 3 || undefined}
     >
       {slots.actions &&
         createPortal(
@@ -771,23 +784,27 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>,
           slots.pupil,
         )}
-      {big ? (
+      {welcome ? (
         <div className={styles.hero}>
           {live(styles.view)}
-          {welcome && (
-            <article className={styles.hello} aria-label={pupil.name} aria-live="polite">
-              {greeting(pupil, t).map((line, i) => (
-                <p key={line} data-shown={shown > i || undefined}>
-                  {line}
-                </p>
-              ))}
-            </article>
-          )}
+          <article className={styles.hello} aria-label={pupil.name} aria-live="polite">
+            {greeting(pupil, t).map((line, i) => (
+              <p key={line} data-shown={shown > i || undefined}>
+                {line}
+              </p>
+            ))}
+          </article>
         </div>
       ) : onStage ? (
         <div className={styles.stage}>{live(styles.onStage)}</div>
       ) : (
-        slots.pupil && createPortal(live(styles.small), slots.pupil)
+        slots.pupil &&
+        createPortal(
+          <div ref={flight} data-chat-pupil="" className={styles.flight}>
+            {live(styles.fill)}
+          </div>,
+          slots.pupil,
+        )
       )}
       <div
         className={styles.log}
@@ -797,8 +814,16 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         onScroll={(e) => {
           const box = e.currentTarget
           pinned.current = box.scrollHeight - box.scrollTop - box.clientHeight < 8
+          if (open && !explaining && !folded) {
+            const top = Math.max(0, Math.min(box.scrollTop, box.scrollHeight - box.clientHeight))
+            // Resizing the card also moves the scroll anchor. Count only travel in a stable viewport.
+            lowest.current = logHeight.current === box.clientHeight ? Math.max(lowest.current, top) : top
+            logHeight.current = box.clientHeight
+            if (lowest.current - top > 24) setFolded(true)
+          }
         }}
       >
+        {!welcome && !onStage && <div ref={spacer} className={styles.spacer} aria-hidden="true" />}
         <article className={styles.pupil} aria-label={pupil.name} data-tail={endsTurn('pupil', log_[0], busy) || undefined}>
           <p>{greeting(pupil, t).join(' ')}</p>
         </article>
@@ -947,7 +972,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         pasted={pasted}
         setPasted={setPasted}
         setSpokenDraft={setSpokenDraft}
-        setWriting={setWriting}
         drawing={drawing}
         setDrawing={setDrawing}
         drawingQuestion={drawingQuestion}
@@ -960,8 +984,6 @@ export function Room({ id, search }: { id: string; search: boolean }) {
         keyboard={keyboard}
         speaking={speaking}
         preparing={preparing}
-        closedBook={closedBook}
-        headOnly={headOnly}
       />
 
       {reading && !closedBook && (
