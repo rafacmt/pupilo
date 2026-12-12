@@ -38,6 +38,7 @@ import { coverColor } from '../pupil/color'
 import { Pupil, type PupilHandle } from '../pupil/Pupil'
 import { PupilAvatar } from '../pupil/Still'
 import { Pill } from '../shell/Pill'
+import { Composer } from './Composer'
 import { Drawing, DrawingImage } from './Drawing'
 import { examLog, type LogItem } from './examLog'
 import { Notebook } from './Notebook'
@@ -83,8 +84,6 @@ const TEXT = {
     yourDrawing: 'Seu desenho',
     partOfDrawing: 'Parte do seu desenho',
     viewOriginal: 'Ver no desenho original',
-    replyingToPart: 'Respondendo sobre esta parte',
-    stopReplyingToPart: 'Parar de responder sobre esta parte',
     thinking: 'Pensando no que dizer',
     reading: 'Lendo o que você escreveu',
     notSent: 'Não deu para enviar.',
@@ -103,27 +102,8 @@ const TEXT = {
     repeat: (round: number) => `Repetir a rodada ${round}`,
     repeatLine: 'As mesmas 6 perguntas. Não conta para o nível.',
     before: 'Antes de começar',
-    preparing: 'Preparando a prova…',
     predict: (name: string) => `Quantas das 6 perguntas você acha que ${name} vai acertar?`,
     of6: (n: number) => `${n} de 6`,
-    inExam: (name: string) => `${name} está fazendo a prova. Você volta a ensinar no fim.`,
-    hearing: 'Ouvindo…',
-    starting: 'Ligando o microfone…',
-    explainDrawing: (name: string) => `Explique o desenho para ${name}…`,
-    ownWords: 'Explique com as suas palavras',
-    teachSomething: (name: string) => `Ensine algo para ${name}…`,
-    fieldOff: 'Campo de mensagem desativado durante a prova',
-    yourMessage: 'Sua mensagem',
-    attached: 'Desenho anexado',
-    removeDrawing: 'Tirar o desenho',
-    changeDrawing: 'Trocar o desenho',
-    draw: 'Desenhar',
-    send: 'Enviar',
-    stopListening: 'Parar de ouvir',
-    speak: 'Falar',
-    closedHint: 'O caderno e as fontes abrem depois que você enviar.',
-    hint: 'Ele só aprende o que você explicar.',
-    closedBookToggle: 'Sem consulta',
   },
   en: {
     you: 'You',
@@ -156,8 +136,6 @@ const TEXT = {
     yourDrawing: 'Your drawing',
     partOfDrawing: 'Part of your drawing',
     viewOriginal: 'View in the original drawing',
-    replyingToPart: 'Replying to this part',
-    stopReplyingToPart: 'Stop replying to this part',
     thinking: 'Thinking of what to say',
     reading: 'Reading what you wrote',
     notSent: "Couldn't send.",
@@ -176,27 +154,8 @@ const TEXT = {
     repeat: (round: number) => `Repeat round ${round}`,
     repeatLine: "The same 6 questions. Doesn't count toward the level.",
     before: 'Before you start',
-    preparing: 'Preparing the exam…',
     predict: (name: string) => `How many of the 6 questions do you think ${name} will get right?`,
     of6: (n: number) => `${n} of 6`,
-    inExam: (name: string) => `${name} is taking the exam. You can teach again at the end.`,
-    hearing: 'Listening…',
-    starting: 'Turning on the microphone…',
-    explainDrawing: (name: string) => `Explain the drawing to ${name}…`,
-    ownWords: 'Explain it in your own words',
-    teachSomething: (name: string) => `Teach ${name} something…`,
-    fieldOff: 'Message field turned off during the exam',
-    yourMessage: 'Your message',
-    attached: 'Attached drawing',
-    removeDrawing: 'Remove the drawing',
-    changeDrawing: 'Change the drawing',
-    draw: 'Draw',
-    send: 'Send',
-    stopListening: 'Stop listening',
-    speak: 'Speak',
-    closedHint: 'The notebook and the sources open after you send.',
-    hint: 'It only learns what you explain.',
-    closedBookToggle: 'Closed book',
   },
 }
 type Text = (typeof TEXT)['pt']
@@ -1125,129 +1084,34 @@ export function Room({ id, search }: { id: string; search: boolean }) {
           </div>
         </section>
       )}
-      <div className={styles.dock}>
-        <form
-          id="composer"
-          className={styles.composer}
-          onSubmit={send}
-          // Pressing a composer button keeps focus in the field: a blur brings the phone menu bar back and moves the button out from under the finger mid-tap.
-          onPointerDown={(e) => {
-            if (e.target !== input.current && (e.target as HTMLElement).closest('button')) e.preventDefault()
-          }}
-          data-hidden={!introduced || undefined}
-          data-keyboard={keyboard || undefined}
-          data-speaking={speaking || undefined}
-        >
-          {drawingQuestion && !drawing && !exam.running && (
-            <div className={styles.attached}>
-              <a href={`#message-${pupil.drawingQuestion}`} title={t.replyingToPart}>
-                {/* biome-ignore lint/performance/noImgElement: the crop is an inline image */}
-                <img src={drawingQuestion.drawing} alt={t.replyingToPart} />
-              </a>
-              <button type="button" aria-label={t.stopReplyingToPart} onClick={() => save({ ...pupil, drawingQuestion: undefined })}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            </div>
-          )}
-          {drawing && (
-            <div className={styles.attached}>
-              <DrawingImage src={drawing} alt={t.attached} />
-              <button type="button" aria-label={t.removeDrawing} onClick={() => setDrawing(null)}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            </div>
-          )}
-          <input
-            ref={input}
-            onFocus={() => setWriting(true)}
-            onBlur={() => setWriting(false)}
-            value={draft}
-            onChange={(e) => {
-              setDraft(e.target.value)
-              if (!e.target.value) {
-                setPasted(0)
-                setSpokenDraft(false)
-              }
-            }}
-            onPaste={(e) => setPasted(pasted + e.clipboardData.getData('text').length)}
-            maxLength={500}
-            autoComplete="off"
-            placeholder={
-              exam.running
-                ? t.inExam(pupil.name)
-                : voice.listening
-                  ? voice.hearing
-                    ? t.hearing
-                    : t.starting
-                  : drawing
-                    ? t.explainDrawing(pupil.name)
-                    : open
-                      ? t.ownWords
-                      : t.teachSomething(pupil.name)
-            }
-            disabled={exam.running}
-            aria-label={exam.running ? t.fieldOff : t.yourMessage}
-          />
-          {preferences.drawing && (
-            <button
-              type="button"
-              className="round"
-              disabled={busy || exam.running || voice.listening}
-              onClick={() => setDrawingOpen(true)}
-              aria-label={drawing ? t.changeDrawing : t.draw}
-              title={drawing ? t.changeDrawing : t.draw}
-            >
-              <Icon name="draw" />
-            </button>
-          )}
-          {speaking && draft.trim() && !voice.listening && (
-            <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running} aria-label={t.send}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 19V5M6 11l6-6 6 6" />
-              </svg>
-            </button>
-          )}
-          {voice.canListen && (speaking || voice.listening || !draft.trim()) ? (
-            <button
-              type="button"
-              className={voice.listening ? `round ${styles.send}` : `icon ${styles.mic}`}
-              data-listening={voice.hearing || undefined}
-              data-mic
-              disabled={busy || exam.running}
-              onClick={() => {
-                if (!voice.listening) before.current = draft.trim()
-                voice.listen()
-              }}
-              aria-pressed={voice.listening}
-              aria-label={voice.listening ? t.stopListening : t.speak}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                {voice.listening ? (
-                  <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
-                ) : (
-                  <path d="M12 4a3 3 0 00-3 3v5a3 3 0 006 0V7a3 3 0 00-3-3zM6 11a6 6 0 0012 0M12 17v3" />
-                )}
-              </svg>
-            </button>
-          ) : (
-            <button type="submit" className={`round ${styles.send}`} disabled={busy || exam.running || !draft.trim()} aria-label={t.send}>
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 19V5M6 11l6-6 6 6" />
-              </svg>
-            </button>
-          )}
-        </form>
-        <p className={`muted small ${styles.hint}`} data-hidden={!introduced || undefined} aria-live="polite">
-          {preparing ? t.preparing : (voice.stopped ?? (closedBook ? t.closedHint : t.hint))}{' '}
-          <button type="button" className={styles.toggle} aria-pressed={headOnly} onClick={() => save({ ...pupil, headOnly: !headOnly })}>
-            {t.closedBookToggle}
-          </button>
-        </p>
-      </div>
+      <Composer
+        pupil={pupil}
+        save={save}
+        send={send}
+        input={input}
+        before={before}
+        voice={voice}
+        draft={draft}
+        setDraft={setDraft}
+        pasted={pasted}
+        setPasted={setPasted}
+        setSpokenDraft={setSpokenDraft}
+        setWriting={setWriting}
+        drawing={drawing}
+        setDrawing={setDrawing}
+        drawingQuestion={drawingQuestion}
+        canDraw={preferences.drawing}
+        openDrawing={() => setDrawingOpen(true)}
+        examRunning={exam.running}
+        busy={busy}
+        doubtOpen={Boolean(open)}
+        introduced={introduced}
+        keyboard={keyboard}
+        speaking={speaking}
+        preparing={preparing}
+        closedBook={closedBook}
+        headOnly={headOnly}
+      />
 
       {reading && !closedBook && (
         <Notebook
