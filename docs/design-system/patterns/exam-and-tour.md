@@ -32,7 +32,7 @@ Notes:
 - The footer of a card is one step darker than the card (`--subtle`), with no line between them.
 - `DoubtCard` shows a number beside each action. It does not listen for keys.
 
-Controls: the labelled actions ("Resultado", "Ver perguntas", "Explicar", "Perguntar de novo") are `Button` ([primitives.md](../primitives.md)). The step marks, the result marks, the rows of the question list and `DoubtCard`'s numbered actions are drawn by their own modules and stay `<button>`; `DoubtCard`'s fold and close icons wait for `IconButton`.
+Controls: the labelled actions ("Resultado", "Ver perguntas", "Explicar", "Perguntar de novo") are `Button` ([primitives.md](../primitives.md)). The step marks, the result marks, the rows of the question list and `DoubtCard`'s numbered actions are drawn by their own modules and stay `<button>`; `DoubtCard`'s fold and close icons stay `<button>` too: they carry none of the global `icon`, `round` or `close` classes, and `IconButton` always adds one, which would change how they look.
 
 Announcements: none of these components is a live region, and none holds one: no `aria-live`, no `role="status"`, `"alert"` or `"log"` (rule 2 of [announcements.md](../announcements.md), WCAG 4.1.3). Inside the lesson's conversation they are read by being added to it. What the running exam and the doubt card say outside the conversation is the lesson's announcer's to say ([lesson.md](lesson.md)). `components/exam/live.test.ts` renders each card in its states and fails on a live region.
 
