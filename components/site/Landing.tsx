@@ -45,13 +45,13 @@ const tabColor = (i: number) => ({ '--tab': `var(--section-${TABS[i]})`, '--w': 
 type Copy = (typeof COPY)['en']
 const TESTIMONIALS: readonly {
   id: Exclude<keyof Copy['testimonials'], 'title'>
-  student: string
-  pupil: string
-  color: PupilColor
+  name: string
+  pupil?: { name: string; color: PupilColor }
   portrait: string
 }[] = [
-  { id: 'caroline', student: 'Caroline Agostini', pupil: 'Batata Doce', color: 'yellow', portrait: '/testimonials/caroline.webp' },
-  { id: 'pedro', student: 'Pedro Zacheu', pupil: 'Abertura', color: 'pink', portrait: '/testimonials/pedro.webp' },
+  { id: 'caroline', name: 'Caroline Agostini', pupil: { name: 'Batata Doce', color: 'yellow' }, portrait: '/testimonials/caroline.webp' },
+  { id: 'pedro', name: 'Pedro Zacheu', pupil: { name: 'Abertura', color: 'pink' }, portrait: '/testimonials/pedro.webp' },
+  { id: 'jucimara', name: 'Jucimara Medeiros', portrait: '/testimonials/jucimara.webp' },
 ]
 const MARKS = ['right', 'right', 'wrong', 'wrong', 'right', 'right'] as const
 
@@ -473,19 +473,20 @@ export function Landing() {
             {t.testimonials.title}
           </h2>
           <ul className={styles.testimonials}>
-            {TESTIMONIALS.map(({ id, student, pupil, color, portrait }, i) => (
-              <li key={id} data-pupil={color} data-reveal style={nth(i)}>
+            {TESTIMONIALS.map(({ id, name, pupil, portrait }, i) => (
+              <li key={id} data-pupil={pupil?.color} data-reveal style={nth(i)}>
                 <figure className={styles.testimonial}>
                   <blockquote>“{t.testimonials[id].quote}”</blockquote>
                   <figcaption className={styles.testimonialCredit}>
                     <span className={styles.testimonialPair}>
                       <Image className={styles.testimonialPortrait} src={portrait} alt="" width={64} height={64} sizes="(max-width: 700px) 48px, 64px" />
-                      <PupilBook className={styles.testimonialPupil} />
+                      {pupil && <PupilBook className={styles.testimonialPupil} />}
                     </span>
                     <span className={styles.testimonialNames}>
-                      <strong>{student}</strong>
+                      <strong>{name}</strong>
                       <span className="muted">
-                        {pupil} · {t.testimonials[id].topic}
+                        {pupil && `${pupil.name} · `}
+                        {t.testimonials[id].detail}
                       </span>
                     </span>
                   </figcaption>
