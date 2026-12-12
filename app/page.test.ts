@@ -12,6 +12,15 @@ it('renders one Brazilian Portuguese heading and the product explanation without
   expect(html).toContain(COPY.pt.lead)
 })
 
+it('describes the app as free structured data and cites the research in the hero', () => {
+  const html = renderToStaticMarkup(Site())
+  const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1] ?? '{}')
+  expect(data['@graph'].map((node: { '@type': string }) => node['@type'])).toEqual(['WebApplication', 'Organization'])
+  expect(data['@graph'][0].offers.price).toBe('0')
+  expect(html).toContain(COPY.pt.sources.label)
+  expect(html).toContain('https://journals.sagepub.com/doi/abs/10.3102/0034654307309920')
+})
+
 it('uses the same primary URL for the canonical and social preview', () => {
   expect(metadata.alternates?.canonical).toBe('https://usepupilo.com/')
   expect(metadata.openGraph?.url).toBe(metadata.alternates?.canonical)

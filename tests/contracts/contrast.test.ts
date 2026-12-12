@@ -15,7 +15,8 @@ import { ROOT, read, rules } from './css'
 //   --surface, --danger on --danger-soft (messages); --on-section on the four section colours (labels).
 // - Marks that carry meaning, 3:1 (WCAG 1.4.11): --disabled on --page, --surface and --subtle. Disabled controls
 //   are exempt, but --disabled also draws a wrong answer and the map's lines (plan finding 4; test 5 keeps it off
-//   anything but disabled controls). --muted as an icon colour is covered by its text pair.
+//   anything but disabled controls). --field-border on the same three: the edge of a text field is what shows where
+//   to type (plan finding 7). --muted as an icon colour is covered by its text pair.
 // - Not checked: --border, --hover and --scrim are translucent and decorative (a card's edge, a hover fill, a
 //   backdrop); no information rests on them alone. The pupil colours themselves on --page are a notebook's cover,
 //   not a mark. --shelf, --wood and --examiner-* are decoration beside text that carries the name.
@@ -141,14 +142,14 @@ const TEXT = 4.5
 const MARK = 3
 type Pair = { fg: string; bg: string; min: number }
 const text = (fgs: string[], bgs: string[]): Pair[] => fgs.flatMap((fg) => bgs.map((bg) => ({ fg, bg, min: TEXT })))
-const marks = (bgs: string[]): Pair[] => bgs.map((bg) => ({ fg: '--disabled', bg, min: MARK }))
+const marks = (fgs: string[], bgs: string[]): Pair[] => fgs.flatMap((fg) => bgs.map((bg) => ({ fg, bg, min: MARK })))
 
 const COMMON: Pair[] = [
   ...text(['--ink', '--muted'], ['--page', '--surface', '--subtle']),
   ...text(['--on-primary'], ['--primary']),
   ...text(['--on-bubble-me'], ['--bubble-me']),
   ...text(['--success', '--danger'], ['--page', '--surface']),
-  ...marks(['--page', '--surface', '--subtle']),
+  ...marks(['--disabled', '--field-border'], ['--page', '--surface', '--subtle']),
 ]
 const THEMED: Pair[] = [
   ...COMMON,

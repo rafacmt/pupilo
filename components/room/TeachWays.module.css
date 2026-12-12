@@ -29,11 +29,15 @@
   border: 0;
   border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
   text-align: left;
   transition:
     background-color var(--duration-fast) var(--ease-out),
     scale var(--duration-fast) var(--ease-out);
+}
+
+.ways button:focus-visible {
+  outline: 2px solid var(--ink);
 }
 
 .ways button:active {

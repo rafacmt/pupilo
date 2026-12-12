@@ -23,7 +23,7 @@
 .back {
   margin-left: calc(-1 * var(--space-2));
   background: none;
-  box-shadow: none;
+  outline-color: transparent;
 }
 
 .progress {
@@ -88,7 +88,7 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
   font-size: var(--text-speech);
   line-height: var(--leading-tight);
 }
@@ -127,7 +127,8 @@
 }
 
 .field > label,
-.field legend {
+.field legend,
+.say > label {
   font-size: var(--text-xs);
   font-weight: var(--weight-medium);
   color: var(--muted);
@@ -139,7 +140,7 @@
   width: 100%;
   min-height: var(--control);
   padding: 0 var(--space-4);
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius-md);
   background: var(--surface);
 }
@@ -205,7 +206,7 @@
   width: 100%;
   min-height: calc(3 * var(--space-6));
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius-md);
   background: var(--surface);
   resize: vertical;
@@ -252,7 +253,11 @@
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  box-shadow: 0 0 0 1px var(--border);
+  outline: var(--ring);
+}
+
+.page:focus-visible {
+  outline: 2px solid var(--ink);
 }
 
 .page h1 {

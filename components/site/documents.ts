@@ -287,7 +287,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
         text: [
           'Cada mensagem que você envia vai para o servidor do Pupilo com o assunto e o caderno do pupilo, e de lá para um modelo de linguagem da Anthropic, que gera a resposta. A Anthropic guarda o que recebe segundo as regras dela.',
           'Quando você busca fontes, o termo digitado e o assunto do pupilo vão para o Firecrawl, um serviço de busca. Quando você usa o microfone, é o navegador que transforma a fala em texto, e o Pupilo recebe só o texto.',
-          'Para limitar abusos, o servidor mantém na memória o endereço IP e a hora dos últimos pedidos. A empresa que hospeda o site pode registrar o endereço, o horário e a rota de cada pedido.',
+          'Para limitar abusos, o servidor conta os pedidos de cada endereço IP por minuto, na memória e num banco de dados (Supabase), que guarda só um resumo SHA-256 do endereço. A empresa que hospeda o site pode registrar o endereço, o horário e a rota de cada pedido.',
         ],
       },
       {
@@ -343,7 +343,7 @@ export const PRIVACY: { pt: Doc; en: Doc } = {
         text: [
           "Each message you send goes to Pupilo's server with the topic and the pupil's notebook, and from there to a language model from Anthropic, which writes the reply. Anthropic keeps what it receives under its own rules.",
           "When you search for sources, the term you typed and the pupil's topic go to Firecrawl, a search service. When you use the microphone, the browser turns speech into text, and Pupilo receives only the text.",
-          'To limit abuse, the server keeps the IP address and the time of the latest requests in memory. The company that hosts the site may log the address, the time and the route of each request.',
+          'To limit abuse, the server counts the requests of each IP address per minute, in memory and in a database (Supabase), which keeps only a SHA-256 digest of the address. The company that hosts the site may log the address, the time and the route of each request.',
         ],
       },
       {

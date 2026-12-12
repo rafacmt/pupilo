@@ -106,7 +106,7 @@ function Join({ exam }: { exam: { sealed: string; topic: string } }) {
             if (name.trim()) start()
           }}
         >
-          <Field label={t.pupilName} hideLabel value={name} onChange={(e) => setName(e.target.value)} maxLength={16} placeholder={t.placeholder} />
+          <Field label={t.pupilName} value={name} onChange={(e) => setName(e.target.value)} maxLength={16} placeholder={t.placeholder} />
           <Button variant="primary" type="submit" disabled={!name.trim()}>
             {t.start}
           </Button>

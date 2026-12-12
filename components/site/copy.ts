@@ -8,6 +8,11 @@ const en = {
   title: 'Study by teaching a virtual student',
   lead: 'Explain a topic in your own words. Your pupil takes a test using only what you taught it. Its results show what you explained well and what to review.',
   seeHow: 'See how it works',
+  sources: {
+    label: 'Research cited:',
+    measured: 'Measured by us: in 40 attempts to make the pupil answer what nobody taught it, the grader accepted none.',
+    experiment: 'Read the experiment',
+  },
   note: 'The demo is free and needs no account. Your history is saved in this browser. Pupilo sends each lesson message and the notebook to a language model from Anthropic to generate the reply. The demo is in English and Brazilian Portuguese.',
   lesson: {
     label: 'Example lesson',
@@ -132,6 +137,17 @@ const en = {
       { color: 'yellow', name: 'Lume', topic: 'Figures of speech' },
     ],
   },
+  testimonials: {
+    title: 'What students say',
+    caroline: {
+      topic: 'Macronutrients',
+      quote: 'Batata Doce started asking follow-up questions right away. The exam was a great way to see what it had learned.',
+    },
+    pedro: {
+      topic: 'Sports photography',
+      quote: 'It was so cool to see Abertura ask more advanced questions. Answering them made me go deeper into the topic.',
+    },
+  },
   school: {
     title: 'For teachers and schools',
     lead: "In Pupilo Escola a teacher has a class, and each student joins it with a code and a first name. The class panel shows the score of each student's pupil and the questions the class missed most.",
@@ -170,6 +186,11 @@ const pt: typeof en = {
   title: 'Estude ensinando um aluno virtual',
   lead: 'Explique um assunto com suas palavras. O pupilo faz uma prova só com o que você ensinou. O resultado mostra o que você explicou bem e o que vale revisar.',
   seeHow: 'Ver como funciona',
+  sources: {
+    label: 'Pesquisas citadas:',
+    measured: 'Medido por nós: em 40 tentativas de fazer o pupilo responder o que ninguém ensinou, o avaliador não aceitou nenhuma resposta.',
+    experiment: 'Ler o experimento',
+  },
   note: 'A demonstração é grátis e não precisa de cadastro. O histórico fica neste navegador. A cada mensagem da aula, o Pupilo envia o texto e o caderno a um modelo de linguagem da Anthropic para gerar a resposta. A demonstração está em português e em inglês.',
   lesson: {
     label: 'Aula de exemplo',
@@ -293,6 +314,17 @@ const pt: typeof en = {
       { color: 'purple', name: 'Jabuti', topic: 'Leis de Newton' },
       { color: 'yellow', name: 'Lume', topic: 'Figuras de linguagem' },
     ],
+  },
+  testimonials: {
+    title: 'O que os alunos dizem',
+    caroline: {
+      topic: 'Macronutrientes',
+      quote: 'O Batata Doce logo fez perguntas para ir mais a fundo. Achei a prova uma forma bacana de avaliar o que ele aprendeu.',
+    },
+    pedro: {
+      topic: 'Fotografia esportiva',
+      quote: 'Foi muito daora ver o Abertura fazer perguntas mais avançadas. Respondendo a elas, fui me aprofundando no assunto.',
+    },
   },
   school: {
     title: 'Para professores e escolas',

@@ -6,10 +6,14 @@
 
   --page: light-dark(#fafafb, #141417);
   --surface: light-dark(#fff, #1f1f23);
+  --hover-mix: light-dark(#000, #fff);
   --subtle: light-dark(#f1f2f4, #2a2a2f);
   --border: light-dark(rgb(29 31 39 / 0.08), rgb(255 255 255 / 0.1));
+  /* The edge of a text field: 3:1 on --page, --surface and --subtle (WCAG 1.4.11). */
+  --field-border: light-dark(#838895, #6f7480);
   /* The fill of a menu row under the mouse, on any background. */
   --hover: light-dark(rgb(29 31 39 / 0.05), rgb(255 255 255 / 0.07));
+  --hover-wash: light-dark(rgb(0 0 0 / 0.03), rgb(255 255 255 / 0.03));
   /* Room background while an exam runs inside the conversation. */
   --page-dim: light-dark(#eef0f3, #0e0e10);
   --scrim: light-dark(rgb(29 31 39 / 0.32), rgb(0 0 0 / 0.6));
@@ -37,6 +41,7 @@
   --pupil-blue: #2f5bff;
   --pupil-cyan: #1cb4f5;
   --pupil-red: #dc2f33;
+  --pupil-green: #34a853;
   /* The blank notebook of the first run, before it becomes a pupil. */
   --pupil-blank: light-dark(#cfd2da, #5a5e69);
 
@@ -86,6 +91,8 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 24px;
+  --radius-tail: 16px 14px;
+  --radius-tail-cut: 10px;
   --radius-full: 999px;
 
   /* A small blur, so a scroll container needs only --space-3 of padding to hold it uncut. */
@@ -93,7 +100,17 @@
     0 1px 2px light-dark(rgb(29 31 39 / 0.06), rgb(0 0 0 / 0.3)),
     0 4px 12px light-dark(rgb(29 31 39 / 0.06), rgb(0 0 0 / 0.35));
   --shadow-overlay: 0 24px 64px light-dark(rgb(29 31 39 / 0.16), rgb(0 0 0 / 0.6));
+  /* The one 1px outline, drawn with `outline` so forced-colours mode keeps it. Inside the box: outline-offset: -1px. */
+  --ring: 1px solid var(--border);
 
+  --shelf-settle: 700ms;
+  --bubble-fade: 360ms;
+  --bubble-step: 90ms;
+  --bubble-float: 2.4s;
+  --bubble-offset: -350ms;
+  --bar-top: var(--space-4);
+  --bar-height: var(--control);
+  --bar-gap: var(--space-4);
   --duration-fast: 150ms;
   --duration-base: 240ms;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -137,6 +154,7 @@
 .stage {
   --page: #17171a;
   --surface: #26262b;
+  --hover-mix: #fff;
   --subtle: #26262b;
   --ink: #fff;
   --muted: #a9adb8;

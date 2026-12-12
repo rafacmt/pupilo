@@ -16,6 +16,9 @@
 
 .pill[data-tone="pupil"] {
   background: var(--pupil-tint, var(--subtle));
+}
+
+.pill[data-tone] {
   color: var(--ink);
 }
 

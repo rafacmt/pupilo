@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { ExamQuestion, Message } from '../../lib/pupils'
-import { examLog } from './examLog'
+import { endsTurn, examLog, isExamNotice } from './examLog'
 
 const q = (index: number, extra: Partial<ExamQuestion> = {}): Message => ({
   from: 'question',
@@ -28,4 +28,29 @@ it('leaves a visit and a doubt asked again as lines of their own', () => {
   const again = [line('Dúvida anterior · Seu Porquê perguntou de novo'), q(1, { right: false, learned: true })]
   const items = examLog([q(0), q(1), result, visit, ...again], false)
   expect(items.map((i) => (i.kind === 'exam' ? 'exam' : i.message.from))).toEqual(['exam', 'question', 'system', 'question'])
+})
+
+it('ends a turn at a different speaker, note, system message or exam', () => {
+  const items = examLog([{ from: 'pupil', text: 'A' }, { from: 'me', text: 'B' }, { from: 'noted', text: 'C' }, line('D'), q(1), result], false)
+  expect(items.map((next) => endsTurn('pupil', next, false))).toEqual([false, true, true, true, true])
+  expect(items.map((next) => endsTurn('me', next, false))).toEqual([true, false, true, true, true])
+  expect(endsTurn('system', undefined, false)).toBe(false)
+})
+
+it('moves the pupil tail to the pending reply until it finishes', () => {
+  expect(endsTurn('pupil', undefined, true)).toBe(false)
+  expect(endsTurn('me', undefined, true)).toBe(true)
+  expect(endsTurn('pupil', undefined, false)).toBe(true)
+})
+
+it.each(['A prova começou.', 'The exam has started.', 'Repetição da rodada 2', 'Review of round 1', 'A prova parou no meio.', 'The exam stopped halfway.'])(
+  'recognizes only system notices for %s',
+  (text) => {
+    expect(isExamNotice({ from: 'system', text })).toBe(true)
+    expect(isExamNotice({ from: 'me', text })).toBe(false)
+  },
+)
+
+it('leaves other system messages plain', () => {
+  expect(isExamNotice({ from: 'system', text: 'Uma visita' })).toBe(false)
 })

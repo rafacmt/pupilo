@@ -35,7 +35,7 @@
 }
 
 .swatch[data-variant="ink"] {
-  outline: 1px solid var(--border);
+  outline: var(--ring);
   outline-offset: -1px;
 }
 

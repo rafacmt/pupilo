@@ -15,7 +15,8 @@ How each token is used. The values live only in [`app/tokens.css`](../../app/tok
 | `--surface` | Dialogs, the drawer, fields, round and pill buttons. |
 | `--subtle` | The quiet button, the preview stage, hover fills, disabled fills, the sidebar. |
 | `--hover` | The fill of a menu row under the mouse, on any background. |
-| `--border` | The one outline: fields, chips, round and pill buttons, the composer. |
+| `--border` | The outline of chips, round and pill buttons and cards, drawn through `--ring`. Translucent and decorative: under 3:1. |
+| `--field-border` | The edge of a text field, the composer included. #838895 in the light theme, #6f7480 in the dark, which reaches 3:1 on `--page`, `--surface` and `--subtle` in both (3.40, 3.55, 3.17 light; 3.93, 3.51, 3.05 dark; WCAG 1.4.11). |
 | `--page-dim` | Room background while an exam runs inside the conversation. |
 | `--scrim` | Behind a dialog. |
 | `--primary` | Fill of the main button. Inside a `data-pupil` scope it is the pupil colour. |
@@ -26,6 +27,7 @@ How each token is used. The values live only in [`app/tokens.css`](../../app/tok
 | `--wood` | The light wood of the wall shelf (`<ShelfBoard wall />`). |
 | `--shadow` | Under the composer, the floating menu bar and a doubt card. Its blur reaches 12px to each side (16px below), so a scroll container that holds it needs `--space-3` of padding inside; nothing cuts a shadow. |
 | `--shadow-overlay` | Under a dialog or the drawer. |
+| `--ring` | `1px solid var(--border)`, for `outline: var(--ring)`: the 1px edge of a card, field or round button. An outline, not a `box-shadow`, because forced-colours mode keeps it; on a field, add `outline-offset: -1px` to draw it inside. An element that can take focus and carries the ring repeats the 2px ink ring in its own `:focus-visible` rule. |
 
 ### Pupil colours
 
@@ -113,10 +115,11 @@ The text size on the preferences page, 100% to 140%, sets `--text-scale` on the 
 | `--space-6` | Between notebook sections; between the blocks of a screen. |
 | `--space-7` | Reserved for the top of a screen. |
 | `--control` | Height of every button and field; the minimum touch target. In `rem`, like the text, so a control grows with the browser's font size: 44px at the default 16px. |
-| `--radius-xs` | The tail corner of the user's bubble; the rounded tail of the pupil's; the lower corners of the shelf. |
+| `--radius-xs` | The lower corners of the shelf. |
 | `--radius-sm` | Reserved for small insets. |
 | `--radius-md` | Fields, the preview stage, notices, shelf slots. |
 | `--radius-lg` | Dialogs, the drawer, the bubble. |
+| `--radius-tail`, `--radius-tail-cut` | The elliptical base and the inner curve of each speech tail. |
 | `--radius-full` | Buttons, chips, swatches, progress steps. |
 
 The page container, `--page-width` and `--page-gutter`, is described in [patterns/shell-and-pages.md](patterns/shell-and-pages.md#pages-outside-the-classroom).

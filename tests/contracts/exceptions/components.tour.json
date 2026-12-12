@@ -2,9 +2,7 @@
   "focus-outline": 1,
   "raw-button": 1,
   "raw-duration": 3,
-  "raw-shadow": 3,
   "raw-spacing": 1,
   "reduced-motion": 1,
-  "repeated-rule": 3,
-  "role-dialog": 1
+  "repeated-rule": 3
 }

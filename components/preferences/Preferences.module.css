@@ -11,12 +11,18 @@
   border: 0;
 }
 
-.setting legend {
+.setting legend,
+.title {
   padding: 0;
   margin-bottom: var(--space-1);
   font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   line-height: var(--leading-tight);
+}
+
+/* A title that is not a legend sits in the setting's grid, whose gap would add to its margin; this keeps the legends' 4px. */
+.title {
+  margin-bottom: calc(var(--space-1) - var(--space-2));
 }
 
 .choices {
@@ -55,4 +61,80 @@
 
 .choices input:focus-visible {
   outline: none;
+}
+
+/* Slider with fixed points: a 4px line filled up to the value across a 24px track, a 24px thumb, a tick under each point. */
+.value {
+  display: block;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.slider {
+  position: relative;
+  max-width: 400px;
+  margin-top: var(--space-2);
+}
+
+.range {
+  display: block;
+  width: 100%;
+  height: var(--control);
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 24px;
+  background: linear-gradient(to right, var(--ink) calc(12px + (100% - 24px) * var(--fill)), var(--border) 0) center / 100% 4px no-repeat;
+}
+
+.range::-moz-range-track {
+  height: 24px;
+  background: linear-gradient(to right, var(--ink) calc(12px + (100% - 24px) * var(--fill)), var(--border) 0) center / 100% 4px no-repeat;
+}
+
+.range::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  appearance: none;
+}
+
+.range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.range:active::-webkit-slider-thumb {
+  scale: 1.12;
+}
+
+.ticks span {
+  position: absolute;
+  top: calc(50% + var(--space-3));
+  left: calc(12px + (100% - 24px) * var(--f));
+  width: 2px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--border);
+  translate: -50% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .range::-webkit-slider-thumb {
+    transition: scale var(--duration-fast) var(--ease-out);
+  }
 }
