@@ -42,15 +42,14 @@ Besides the two contrast exceptions above, the design accepts these on purpose:
 
 - The colour swatch is 36px and the suggested topic chips are 32px tall; the swatch's touch area is extended to 44px, and a chip is a shortcut for typing ([components.md](components.md#controls)).
 - The nodes of the knowledge map are under the 44px target: the notebook list is the full-size way to read the same entries ([patterns/notebook-and-dialogs.md](patterns/notebook-and-dialogs.md#the-knowledge-map-and-the-origin-mark)).
+- The drawing canvas takes pointer input only (WCAG 2.1.1): a drawing has no keyboard equivalent, and the message's text explains without one. Every other control of the drawing sheet works from the keyboard ([patterns/notebook-and-dialogs.md](patterns/notebook-and-dialogs.md#drawing)).
 
 ## Known not to conform yet
 
 Read in the code of this repository; each is a task of the design-system plan, not an accepted exception.
 
 - Live regions nest in the lesson: the conversation is `aria-live="polite"` and holds a `role="status"`, a `role="alert"` and exam components that declare their own `aria-live` (WCAG 4.1.3). The rule that replaces this is in [announcements.md](announcements.md).
-- The notebook panel is `role="dialog"` with no `aria-modal`, and it does not make the lesson inert while it covers it (APG "Dialog (Modal)").
 - Below the 44px rule, though above WCAG's 24px: the theme and language buttons in the menu's corner (36px) and "+ Guardar" in the source search (32px).
-- The drawing canvas takes pointer input only (WCAG 2.1.1). No exception has been written for it.
 
 ## Never tested
 

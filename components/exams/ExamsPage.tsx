@@ -11,6 +11,7 @@ import { Icon } from '../icons'
 import { type QuestionStatus, summarise } from '../insights/summary'
 import { QUESTIONS } from '../room/useExam'
 import { Card, Empty } from '../shell/Card'
+import { Button } from '../ui/Button'
 import styles from './ExamsPage.module.css'
 
 const dayLabel = (day: string, locale: string) => {
@@ -128,9 +129,9 @@ export function ExamsPage({ id, openDoubt }: { id: string; openDoubt?: (question
           )}
           {canAgain && (
             <div>
-              <button type="button" className="quiet" onClick={again}>
+              <Button variant="quiet" onClick={again}>
                 {t.again}
-              </button>
+              </Button>
             </div>
           )}
         </Card>
