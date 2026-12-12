@@ -105,7 +105,7 @@ describe('MCP server', () => {
 
   it('shares a quota with the student route and keys it on the original client', async () => {
     const ip = '10.10.0.2'
-    for (let i = 0; i < 29; i++) {
+    for (let i = 0; i < 119; i++) {
       const response = await studentTurn(new Request('http://localhost/api/turn', { method: 'POST', headers: { 'x-forwarded-for': ip }, body: '{}' }))
       expect(response.status).toBe(400)
     }
