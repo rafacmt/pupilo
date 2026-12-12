@@ -59,7 +59,7 @@ export function ChatLine({
         requestAnimationFrame(() => document.getElementById(`fact-${named[0]}`)?.scrollIntoView({ block: 'center' }))
       }}
     >
-      <Pill tone="pupil" dot="var(--pupil)">
+      <Pill tone="ink" dot={/\b(fato|fact) \d/.test(m.text) ? 'var(--section-facts)' : 'var(--section-guesses)'}>
         {m.text}
       </Pill>
     </button>
