@@ -31,7 +31,7 @@ const PAGE = { title: 'Fotossíntese', url: 'https://pt.wikipedia.org/wiki/Fotos
 
 function backend(cache: unknown[] = []) {
   return vi.fn(async (url: string, init: RequestInit) => {
-    if (url.includes('firecrawl')) return Response.json({ data: { web: [PAGE] } })
+    if (new URL(url).hostname === 'api.firecrawl.dev') return Response.json({ data: { web: [PAGE] } })
     if (url.endsWith('rpc/class_overview')) return Response.json(OVERVIEW)
     if (url.includes('/pupils?')) return Response.json(PUPILS)
     if (url.includes('/insights?')) return Response.json(cache)
@@ -58,11 +58,11 @@ it('sends only the question and the topic to the search, and keeps the result fo
     facts: [{ text: 'A fotossíntese solta gás carbônico.', pupils: 1 }],
     sources: [{ title: 'Fotossíntese', url: PAGE.url }],
   })
-  const search = fetch.mock.calls.find(([url]) => url.includes('firecrawl'))
+  const search = fetch.mock.calls.find(([url]) => new URL(url).hostname === 'api.firecrawl.dev')
   const query = JSON.parse(search?.[1].body as string)
   expect(query.query).toBe('Que gás a planta solta durante a fotossíntese?')
   expect(JSON.stringify(query)).not.toMatch(/Ana|carbônico/)
-  for (const [, init] of fetch.mock.calls.filter(([url]) => url.startsWith('https://db.test')))
+  for (const [, init] of fetch.mock.calls.filter(([url]) => new URL(url).origin === 'https://db.test'))
     expect((init.headers as Record<string, string>).authorization).toBe(`Bearer ${TOKEN}`)
   const kept = fetch.mock.calls.find(([url, init]) => url.endsWith('/insights') && init.method === 'POST')
   expect(JSON.parse(kept?.[1].body as string)).toMatchObject({ class_id: CLASS, kind: 'gap', payload: { question_no: 3 } })
@@ -79,7 +79,7 @@ it('answers from the class insights when the question was searched in the last d
   vi.stubGlobal('fetch', fetch)
   const body = await (await POST(post('10.2.0.4'))).json()
   expect(body.gaps[0].sources[0].title).toBe('Guardada')
-  expect(fetch.mock.calls.some(([url]) => url.includes('firecrawl'))).toBe(false)
+  expect(fetch.mock.calls.some(([url]) => new URL(url).hostname === 'api.firecrawl.dev')).toBe(false)
 })
 
 it('refuses a class the session does not teach without saying why', async () => {
