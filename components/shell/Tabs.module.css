@@ -9,6 +9,10 @@
   outline: var(--ring);
 }
 
+.tabs:focus-visible {
+  outline: 2px solid var(--ink);
+}
+
 .tabs ul {
   display: flex;
   margin: 0;

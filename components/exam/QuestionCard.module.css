@@ -75,6 +75,14 @@
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 
+/* Forced colours drop the box-shadow edge; an outline in the system colour takes its place (WCAG 1.4.11). */
+@media (forced-colors: active) {
+  .box {
+    outline: 1.5px solid;
+    outline-offset: -1.5px;
+  }
+}
+
 .box svg {
   width: 14px;
   height: 14px;

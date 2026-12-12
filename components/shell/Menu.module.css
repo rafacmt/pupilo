@@ -17,6 +17,10 @@
   transform-origin: top right;
 }
 
+.menu:focus-visible {
+  outline: 2px solid var(--ink);
+}
+
 .menu[data-above="true"] {
   transform-origin: bottom right;
 }

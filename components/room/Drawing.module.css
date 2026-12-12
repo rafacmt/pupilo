@@ -24,7 +24,7 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   border-radius: var(--radius-md);
-  outline: 1px solid var(--border);
+  outline: var(--ring);
   outline-offset: -1px;
   touch-action: none;
   cursor: crosshair;
@@ -93,7 +93,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  outline: 1px solid var(--border);
+  outline: var(--ring);
   outline-offset: -1px;
 }
 
