@@ -1,6 +1,6 @@
 # Roadmap
 
-What is built, what comes next and what comes after. "Built" means it is on `main` and serves on <https://usepupilo.com>. Everything under "Next" and "Later" is a plan, not a feature: none of it exists in the code yet. What Pupilo does not do today, and what was not measured, is in [docs/limitations.md](docs/limitations.md).
+What is built, what comes next and what comes after. "Built" means it is implemented in this version of the code. Everything under "Next" and "Later" is a plan, not a feature: none of it exists in the code yet. What Pupilo does not do today, and what was not measured, is in [docs/limitations.md](docs/limitations.md).
 
 ## Built
 

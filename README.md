@@ -245,7 +245,7 @@ Pupilo Escola, at escola.usepupilo.com, is described in [docs/escola.md](docs/es
 
 ### Test it as an agent
 
-Each call reaches the model, and each address may make 30 requests a minute. The full bodies are in [docs/api.md](docs/api.md).
+Teaching and grading can call the model. Sealing a prepared first-round exam in Portuguese does not. The student routes and MCP tools use the same 30-per-minute limit per client address, per server instance. The full bodies are in [docs/api.md](docs/api.md).
 
 1. Teach a fact. The last line of the stream, `{"done": …}`, carries the new notebook.
 
