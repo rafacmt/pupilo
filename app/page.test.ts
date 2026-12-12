@@ -18,6 +18,10 @@ it('uses the same primary URL for the canonical and social preview', () => {
   expect(metadata.openGraph?.locale).toBe('pt_BR')
 })
 
+it('advertises the landing page’s Markdown alternate', () => {
+  expect(metadata.alternates?.types?.['text/markdown']).toBe('/llms.txt')
+})
+
 it('renders the published pricing and describes it in the social preview', () => {
   const html = renderToStaticMarkup(Pricing())
   expect(html).toContain('<h1>Preços</h1>')
