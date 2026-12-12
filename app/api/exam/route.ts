@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { type AnswerKey, answerOne } from '../../../lib/core/exam'
-import { receipt } from '../../../lib/core/receipt'
+import { examHash, receipt } from '../../../lib/core/receipt'
 import { unseal } from '../../../lib/core/seal'
 import { answerKeySecret, locale, notebook, streamed } from '../input'
 
@@ -11,7 +11,7 @@ const sealed = z
   .max(20_000)
   .transform((s, ctx) => {
     try {
-      return unseal<AnswerKey>(s, answerKeySecret())
+      return { key: unseal<AnswerKey>(s, answerKeySecret()), exam: examHash(s) }
     } catch {
       ctx.addIssue({ code: 'custom', message: 'invalid seal' })
       return z.NEVER
@@ -33,12 +33,15 @@ export const POST = streamed(
     locale,
     escola: z.object({ pupil: z.uuid(), round: z.number().int().min(1).max(100) }).optional(),
   }),
-  async ({ sealed: key, notebook, index, locale, escola }) => {
+  async ({ sealed: { key, exam }, notebook, index, locale, escola }) => {
     const r = await answerOne(key, notebook, index, locale)
     const abstained = !r.right && r.marked.length === 0
     return {
       ...(escola && RECEIPT_SECRET && /^[0-9a-f]{64}$/i.test(RECEIPT_SECRET)
-        ? { receipt: receipt(RECEIPT_SECRET, escola.pupil, escola.round, index + 1, r.right, abstained) }
+        ? {
+            exam,
+            receipt: receipt(RECEIPT_SECRET, escola.pupil, escola.round, index + 1, r.right, abstained, exam, r.question.question),
+          }
         : {}),
       examiner: r.question.examiner,
       question: r.question.question,
