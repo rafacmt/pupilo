@@ -41,6 +41,28 @@ Two things are below the 3:1 guideline for non-text marks, on purpose:
 - The outline of a white button or chip on the page (`--border`). The control is found by its label or its icon, and focus draws a 2px ink ring.
 - The section markers on a white surface (1.5 to 2.6). They are never the only carrier of meaning.
 
+## Targets
+
+Every control has a target of at least 44 by 44px (`--control`). Where the drawing is smaller, an empty `::before` reaches the target and the drawing keeps its size; the target never overlaps a neighbour's (WCAG 2.5.8). A browser test that measures the element's box sees the drawn size, not the target.
+
+| Control | Drawn | Target |
+| --- | --- | --- |
+| A row of the sidebar (`AppShell`) | 40px tall | 44px, into half of the 4px gap above and below |
+| The theme and language buttons (`Corner`) | 44px | 44px; they were 36px |
+
+Left under 44px, and why:
+
+- "+ Guardar" in the source search: 32px tall.
+- The ink swatches of the drawing sheet's palette: 36px.
+- The voice button beside "Testar": 28px; its target reaches 44px on a touch screen only.
+- The exam's "back to the end" button: 32px tall.
+- The class pages' breadcrumbs (`Escola`): about 29px tall.
+- The marks under an exam's result: 24px wide and 44px tall. They touch each other, so a wider target would overlap; the list of questions below them is the full-size way to the same pages.
+- The suggested topic chips when creating a pupil: 32px tall, 8px apart in a wrapping row, so a taller target would overlap the next row's. A chip is a shortcut for typing.
+- The nodes of the knowledge map (see Accepted exceptions).
+- A fact's text in the notebook (`NotebookSections`, "seen") and an open doubt's text on the exams page: buttons drawn as a line of text, as tall as the line. WCAG 2.5.8 exempts a target inside a sentence; these are whole lines, so they are listed here.
+- The progress dots of the tour: owned by the tour, not measured here.
+
 ## Accepted exceptions
 
 Besides the two contrast exceptions above, the design accepts these on purpose:
@@ -54,7 +76,7 @@ Besides the two contrast exceptions above, the design accepts these on purpose:
 Read in the code of this repository; each is a task of the design-system plan, not an accepted exception.
 
 - Live regions nest in the lesson: the conversation is `aria-live="polite"` and holds a `role="status"`, a `role="alert"` and exam components that declare their own `aria-live` (WCAG 4.1.3). The rule that replaces this is in [announcements.md](announcements.md).
-- Below the 44px rule, though above WCAG's 24px: the theme and language buttons in the menu's corner (36px) and "+ Guardar" in the source search (32px).
+- Below the 44px rule, though above WCAG's 24px: the controls listed under [Targets](#targets).
 
 ## Never tested
 
