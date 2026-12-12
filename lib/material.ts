@@ -1,0 +1,133 @@
+import { lookup } from 'node:dns/promises'
+import { isIP } from 'node:net'
+
+/**
+ * A teacher's material read from a link: a web page or a PDF, as plain markdown. It only feeds the exam generator,
+ * never the pupil: what the pupil knows still comes only from what the student teaches.
+ */
+export type Material = { url: string; title: string; markdown: string; words: number; pdf: boolean }
+
+/** Why a link could not be read. Each one has its own message in the interface; none carries a detail from Firecrawl. */
+export type Problem = 'url' | 'unreachable' | 'short' | 'refused' | 'slow' | 'busy'
+
+export class MaterialError extends Error {
+  constructor(readonly problem: Problem) {
+    super(problem)
+    this.name = 'MaterialError'
+  }
+}
+
+/** The most of a material the exam generator reads, in characters. */
+export const MATERIAL_LIMIT = 24_000
+const MIN_WORDS = 80
+const CACHE_MS = 2 * 24 * 60 * 60 * 1000
+
+const BLOCKED_HOSTS = /(^|\.)(localhost|local|internal|intranet|home|lan|corp)$/i
+
+/** Whether an IP address is on the public internet: not private, loopback, link-local, shared, multicast or reserved. */
+export function isPublicIp(ip: string): boolean {
+  if (isIP(ip) === 4) {
+    const [a, b] = ip.split('.').map(Number)
+    return !(
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      a >= 224 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 192 && b === 0) ||
+      (a === 198 && (b === 18 || b === 19))
+    )
+  }
+  if (isIP(ip) !== 6) return false
+  const v6 = ip.toLowerCase()
+  const mapped = v6.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
+  if (mapped) return isPublicIp(mapped[1])
+  if (v6 === '::' || v6 === '::1' || v6.startsWith('::ffff:')) return false
+  return !/^(f[c-d]|fe[89ab]|ff|64:ff9b:|2001:db8:|2001:0?:)/.test(v6)
+}
+
+/**
+ * Checks a link a teacher pasted before anything fetches it: http or https only, on the default port, with no
+ * user name or password, and a host that is a public address or a name whose every address is public.
+ */
+export async function checkLink(raw: string, resolve: (host: string) => Promise<string[]> = addressesOf): Promise<URL> {
+  let url: URL
+  try {
+    url = new URL(raw.trim())
+  } catch {
+    throw new MaterialError('url')
+  }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port) throw new MaterialError('url')
+  const host = url.hostname.replace(/^\[|\]$/g, '')
+  if (isIP(host)) {
+    if (!isPublicIp(host)) throw new MaterialError('url')
+    return url
+  }
+  if (!host.includes('.') || BLOCKED_HOSTS.test(host)) throw new MaterialError('url')
+  const addresses = await resolve(host).catch(() => [])
+  if (!addresses.length) throw new MaterialError('unreachable')
+  if (!addresses.every(isPublicIp)) throw new MaterialError('url')
+  return url
+}
+
+const addressesOf = async (host: string) => (await lookup(host, { all: true })).map((a) => a.address)
+
+/** Markdown as the exam generator should read it: no images, links as their text, no runs of blank lines, at most `MATERIAL_LIMIT` characters. */
+export function plain(markdown: string): string {
+  const text = markdown
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]*>/g, '')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+  return text.length <= MATERIAL_LIMIT ? text : text.slice(0, text.lastIndexOf(' ', MATERIAL_LIMIT))
+}
+
+type Scraped = {
+  success?: boolean
+  code?: string
+  data?: { markdown?: string; metadata?: { title?: string | string[]; statusCode?: number; contentType?: string; numPages?: number } }
+}
+
+/**
+ * Reads a teacher's link with Firecrawl's scrape: the main content as markdown, a PDF through its PDF parser, a copy
+ * up to two days old from Firecrawl's cache when there is one, and Firecrawl's check for instructions hidden in the
+ * page, which refuses the material when it finds any. Throws a `MaterialError` whose problem the interface explains.
+ */
+export async function readMaterial(link: string, key: string): Promise<Material> {
+  const url = await checkLink(link)
+  const response = await fetch('https://api.firecrawl.dev/v2/scrape', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      url: url.href,
+      formats: ['markdown'],
+      onlyMainContent: true,
+      parsers: ['pdf'],
+      maxAge: CACHE_MS,
+      checkPromptInjection: true,
+      blockAds: true,
+      timeout: 20_000,
+    }),
+    signal: AbortSignal.timeout(25_000),
+  }).catch((error: unknown) => {
+    throw new MaterialError(error instanceof Error && error.name === 'TimeoutError' ? 'slow' : 'busy')
+  })
+  const body = (await response.json().catch(() => ({}))) as Scraped
+  if (response.status === 403 && body.code === 'SCRAPE_PROMPT_INJECTION_DETECTED') throw new MaterialError('refused')
+  if (response.status === 408 || body.code === 'SCRAPE_TIMEOUT') throw new MaterialError('slow')
+  if (response.status === 402 || response.status === 429 || response.status >= 500) throw new MaterialError('busy')
+  if (!response.ok || body.success === false) throw new MaterialError('unreachable')
+  const metadata = body.data?.metadata
+  if (metadata?.statusCode && metadata.statusCode >= 400) throw new MaterialError('unreachable')
+  const markdown = plain(body.data?.markdown ?? '')
+  const words = markdown.split(/\s+/).filter((w) => /\p{L}/u.test(w)).length
+  if (words < MIN_WORDS) throw new MaterialError('short')
+  const title = ([metadata?.title].flat()[0] ?? '').replace(/\s+/g, ' ').trim().slice(0, 200) || url.hostname
+  const pdf = /pdf/i.test(metadata?.contentType ?? '') || !!metadata?.numPages || /\.pdf$/i.test(url.pathname)
+  return { url: url.href, title, markdown, words, pdf }
+}

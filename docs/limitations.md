@@ -26,6 +26,8 @@ What Pupilo does not do, and what was not measured. Each line points to the file
 
 ## The exam
 
+- **An exam written from a teacher's material was not evaluated.** Without material, the exam prompt is unchanged and the hint check runs as before. With material, no eval measured whether the questions stay inside the material, and the replacement questions of the hint check are asked to come from it too. Firecrawl's check for hidden instructions is the only filter on the page before the model reads it; the material is also tagged as data in the prompt. ([exam](../lib/core/exam.ts), [material](../lib/material.ts))
+
 - The API sends exam keys sealed, but the three prepared exams and their grading criteria are public in the repository. ([Security](../SECURITY.md#what-pupilo-protects), [prepared exams](../data/exams))
 
 ## The character and the interface

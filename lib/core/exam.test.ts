@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { answerOne, candidatesFor, doubt, findHints, generateAnswerKey, isMalformed, type Question, repeats, takeExam } from './exam'
+import { answerOne, candidatesFor, doubt, findHints, generateAnswerKey, isMalformed, type Question, repeats, takeExam, topicOf } from './exam'
 import { DONT_KNOW, linesFor } from './lines'
 import { ask } from './model'
 
@@ -20,6 +20,14 @@ describe('isMalformed', () => {
   ])('%s -> %s', (q, expected) => expect(isMalformed(q)).toBe(expected))
 })
 
+describe('topicOf', () => {
+  it('names the subject of a material in one line, with no final stop', async () => {
+    model.mockResolvedValueOnce({ assunto: '  Fotossíntese.\n' })
+    expect(await topicOf('Texto da aula sobre plantas.')).toBe('Fotossíntese')
+    expect(model.mock.calls[0][2]).toBe('<material>\nTexto da aula sobre plantas.\n</material>')
+  })
+})
+
 describe('repeats', () => {
   it('finds a question asked before, ignoring case, accents and punctuation', () => {
     expect(repeats(['Por que a Lua brilha?'], ['por que a lua BRILHA'])).toBe(true)
@@ -32,6 +40,20 @@ describe('generateAnswerKey', () => {
     questoes: Array.from({ length: 6 }, (_, i) => ({ avaliador: 'Seu Porquê', pergunta: i ? `Pergunta ${i}?` : pergunta, criterio: 'c' })),
   })
   const noHints = () => model.mockImplementation(async (_, system) => (String(system).includes('aluno esperto') ? { resposta: null } : { nota: 'errado' }))
+
+  it('writes from a teacher material as data, and leaves the prompt as it was without one', async () => {
+    noHints()
+    model.mockResolvedValueOnce(exam('Por que a Lua brilha?'))
+    await generateAnswerKey('Lua', [], 'pt', 'A Lua reflete <b>a luz</b> do Sol.')
+    expect(model.mock.calls[0][1]).toContain('Toda pergunta e todo critério vêm do material')
+    expect(model.mock.calls[0][2]).toContain('<material>\nA Lua reflete ba luz/b do Sol.\n</material>')
+    model.mockReset()
+    noHints()
+    model.mockResolvedValueOnce(exam('Por que a Lua brilha?'))
+    await generateAnswerKey('Lua')
+    expect(model.mock.calls[0][1]).not.toContain('material')
+    expect(model.mock.calls[0][2]).toBe('<tema>Lua</tema>')
+  })
 
   it('tells the model which questions came before, as data, and writes once more when one repeats', async () => {
     noHints()

@@ -116,7 +116,7 @@ The runs used `claude-haiku-5-5`, between 28 and 30 November 2026. Each is one s
 - **Teaching:** by typing or by dictation, in Brazilian Portuguese or English. With "Modo desenho" on, you attach a drawing, and the pupil points at a part and asks what it is.
 - **The notebook:** facts, guesses, sources and a knowledge map. You can rewrite the first message.
 - **Exams:** oral exams in rounds with a sealed key, doubt cards after each round, and an examiner who drops into the lesson to re-ask an open question.
-- **Class exam:** a teacher seals one exam for a topic and shares a link. Students open it with no account, and the questions are never shown in advance.
+- **Class exam:** a teacher seals one exam for a topic and shares a link. Students open it with no account, and the questions are never shown in advance. The teacher can paste the link to a page or a PDF of their own material instead: Firecrawl reads it, and the six questions come only from it. The pupil never reads the material.
 - **Source search:** search reference sites in your language. Sources are kept apart from facts, and the exam never sees them.
 - **Progress:**
   - levels, a title, achievements and badges;
@@ -124,7 +124,7 @@ The runs used `claude-haiku-5-5`, between 28 and 30 November 2026. Each is one s
   - a diploma at the top level.
 
   Nothing rewards a streak of days or whether a fact is true.
-- **Your data:** no account. Your pupils, notebooks and history are stored only in your browser. Each lesson message and the notebook are sent to Anthropic's model to write the reply, and a source search sends the question to Firecrawl. You can export or import a pupil as a file, or erase everything.
+- **Your data:** no account. Your pupils, notebooks and history are stored only in your browser. Each lesson message and the notebook are sent to Anthropic's model to write the reply, and a source search sends the question to Firecrawl. A teacher's material link goes to Firecrawl, and the text it reads goes to Anthropic's model to write the exam. You can export or import a pupil as a file, or erase everything.
 - **Interface:**
   - two pupil styles (3D and drawn), light and dark themes, and text size from 100% to 140%;
   - reduced motion;
@@ -187,7 +187,7 @@ npm run dev                  # http://localhost:3000
 | --- | --- |
 | `ANTHROPIC_API_KEY` | The model calls. Leave it empty for local use with the Claude Code CLI signed in on your machine. In production the build can succeed without it, but requests that need the model fail. |
 | `ANSWER_KEY_SECRET` | Seals the exam answer keys. Generate one with `openssl rand -hex 32`. |
-| `FIRECRAWL_API_KEY` | The source search. Leave it empty to turn the search off. |
+| `FIRECRAWL_API_KEY` | The source search and reading a teacher's material from a link. Leave it empty to turn both off. |
 
 | Command | What it does |
 | --- | --- |

@@ -71,3 +71,17 @@ Body: `{ topic, text }` with `text` of 1–1000 characters. Answer: `{ "notebook
 Finds sources for a question with Firecrawl, on a fixed list of sites in the user's language. Answers `404` when the server has no `FIRECRAWL_API_KEY`.
 
 Body: `{ query, topic?, locale }` with `query` of 2–120 characters. Answer: `{ "sources": [{ title, url, snippet, image? }] }`. Sources are not facts: the pupil and the exam never see them.
+
+## `POST /api/material`
+
+Reads a teacher's link, a web page or a PDF, with Firecrawl's scrape and suggests the topic of an exam on it. Answers `404` when the server has no `FIRECRAWL_API_KEY`.
+
+Body: `{ url, locale }` with `url` of up to 2000 characters. Answer: `{ title, words, pdf, topic }`, never the material's text.
+
+The link must be `http` or `https`, on the default port, with no user name or password, and its host a public address or a name whose every address is public; anything else is refused before Firecrawl is called. Firecrawl reads the main content as markdown (`onlyMainContent`), converts a PDF with its PDF parser (`parsers: ["pdf"]`), may serve a copy up to two days old from its cache (`maxAge`), and checks the page for hidden instructions (`checkPromptInjection`). A link that cannot be used answers `{ "problem": … }`, one of `url` (refused), `unreachable` (no page, or an error status), `short` (fewer than 80 words), `refused` (hidden instructions found), `slow` (Firecrawl timed out) or `busy` (Firecrawl rate limit, credits or server error).
+
+## `POST /api/assignment`
+
+Writes and seals an exam of six questions whose questions and criteria come from a teacher's link, for a class assignment. Answers `404` without `FIRECRAWL_API_KEY`.
+
+Body: `{ url, topic, locale }`. The link is read again, from Firecrawl's cache when `/api/material` just read it, so the material never passes through the browser. Answer: `{ topic, sealed, questions }`, where `questions` is the text of the six questions, for the teacher, and the criteria stay inside `sealed`. The problems are those of `/api/material`.
