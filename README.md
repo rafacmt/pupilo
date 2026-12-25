@@ -213,7 +213,7 @@ Solo study runs with the first two variables alone. Pupilo Escola also needs a S
 | `npm run chat -- "<topic>"` | Teach a pupil in the terminal; `/prova` gives it the exam. Calls the model. |
 | `npm run eval:<name>` | The evaluations in `experiments/`. Each calls the model; [AGENTS.md](AGENTS.md#commands) gives the number of calls. |
 
-CI runs the type check, lint, unit tests, build and `npm audit` of the shipped dependencies on every push and pull request, with no model call.
+CI runs the type check, lint, unit tests, build and `npm audit` of the shipped dependencies on every pull request and every push to `main`, with no model call.
 
 ## For agents
 
