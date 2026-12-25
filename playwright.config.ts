@@ -17,7 +17,7 @@ export default defineConfig<Options>({
   globalTeardown: './e2e/teardown.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  workers: 4,
+  workers: process.env.CI ? 2 : 4,
   reporter: process.env.CI ? 'github' : 'list',
   timeout: 60_000,
   expect: {
